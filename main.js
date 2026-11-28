@@ -70,9 +70,11 @@ using System;using System.Runtime.InteropServices;
 public class XI{[StructLayout(LayoutKind.Sequential)]public struct S{public uint P;public ushort B;public byte LT,RT;public short LX,LY,RX,RY;}
 [DllImport("xinput1_4.dll",EntryPoint="#100")]public static extern int Ex(int i,out S s);}
 "@
-$held=0;$gh=0;$pend=0;$cool=0;$was=$false
-while($true){$on=$false;$g=$false;$c=$false
-for($i=0;$i -lt 4;$i++){$s=New-Object XI+S;if([XI]::Ex($i,[ref]$s) -eq 0){$on=$true;if(($s.B -band 0x400) -ne 0){$g=$true};if(($s.B -band 0x30) -eq 0x30){$c=$true}}}
+$held=0;$gh=0;$pend=0;$cool=0;$was=$false;$cs=$false;$ck=$false
+while($true){$on=$false;$g=$false;$c=$false;$s1=$false;$k1=$false
+for($i=0;$i -lt 4;$i++){$s=New-Object XI+S;if([XI]::Ex($i,[ref]$s) -eq 0){$on=$true;if(($s.B -band 0x400) -ne 0){$g=$true};if(($s.B -band 0x30) -eq 0x30){$c=$true};if(($s.B -band 0x10) -eq 0 -and ($s.B -band 0x20) -ne 0){if(($s.B -band 0x80) -ne 0){$s1=$true};if(($s.B -band 0x40) -ne 0){$k1=$true}}}}
+if($s1 -and -not $cs){Write-Output 'S'};$cs=$s1
+if($k1 -and -not $ck){Write-Output 'K'};$ck=$k1
 if($on -ne $was){$cool=16;$was=$on;$pend=0;$gh=0;$held=0}
 if($cool -gt 0){$cool--}
 if($g){$gh++}else{if($gh -gt 0 -and $gh -le 4 -and $on -and $cool -le 0){$pend=3};$gh=0}
@@ -84,7 +86,10 @@ function startPad(force) {
   try {
     padProc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', Buffer.from(PADPS, 'utf16le').toString('base64')], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
     padProc.stdout.on('data', (d) => {
-      const t = String(d); if (!/[TC]/.test(t)) return;
+      const t = String(d); if (!/[TCSK]/.test(t)) return;
+      /* Atrás + clic del stick derecho = captura; Atrás + clic del stick izquierdo = clip (solo con juego en curso) */
+      try { if (curNonSteam() && cfg.shots) { if (t.includes('S')) takeShot(); if (t.includes('K')) takeClip(); } } catch (e) {}
+      if (!/[TC]/.test(t)) return;
       /* si el launcher está en primer plano, el propio launcher atiende el botón */
       if (win && win.isVisible() && win.isFocused()) return;
       /* tocar el botón Xbox con un juego en curso abre/cierra el overlay; sin juego (o con Atrás+Menú sostenidos) abre el Modo consola */
@@ -1049,9 +1054,9 @@ async function takeShot() {
     if (!s || s.thumbnail.isEmpty()) { shotToast(null, 'No pude capturar la pantalla', 'err'); return; }
     const dir = path.join(SHOTS, String(cur.id).replace(/[^\w.-]/g, '_')); fs.mkdirSync(dir, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19), file = path.join(dir, stamp + '.png'), tfile = path.join(dir, stamp + '.t.jpg');
-    fs.writeFileSync(file, s.thumbnail.toPNG());
-    const th = s.thumbnail.resize({ width: 640 }).toJPEG(85); fs.writeFileSync(tfile, th);
+    const th = s.thumbnail.resize({ width: 640, quality: 'good' }).toJPEG(80);
     shotToast(th, 'Captura guardada', 'shot');
+    await Promise.all([fs.promises.writeFile(tfile, th), fs.promises.writeFile(file, s.thumbnail.toPNG())]);
     send({ type: 'shot', id: cur.id, file: pathToFileURL(file).href, thumb: pathToFileURL(tfile).href });
   } catch (e) { shotToast(null, 'No pude guardar la captura', 'err'); } finally { shotBusy = false; }
 }
@@ -3738,7 +3743,7 @@ app.whenReady().then(() => {
   ipcMain.handle('ovAct', (_e, a) => { try {
     a = typeof a === 'string' ? { a } : (a || {});
     if (a.a === 'close') { ovClose(true); return; }
-    if (a.a === 'shot') { ovClose(); setTimeout(takeShot, 350); }
+    if (a.a === 'shot') { ovClose(); setTimeout(takeShot, 140); }
     if (a.a === 'clip') { ovClose(); setTimeout(takeClip, 350); }
     if (a.a === 'set' && ['ach', 'shots', 'chat', 'perf'].includes(a.k)) { cfg.ovPanes = Object.assign({}, cfg.ovPanes || {}, { [a.k]: !!a.v }); saveCfg(); }
     if (a.a === 'sel') send({ type: 'ovfr', op: 'sel', c: String(a.c || '').slice(0, 40) });
