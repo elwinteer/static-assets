@@ -7,7 +7,7 @@ const { spawn, execFile } = require('child_process');
 const os = require('os');
 
 const PORT = 48731, REDIR = 'http://127.0.0.1:' + PORT + '/callback';
-const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative';
+const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-library-modify';
 const API = 'https://api.spotify.com/v1', ACC = 'https://accounts.spotify.com';
 const b64u = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -201,6 +201,19 @@ function create(ctx) {
         }
         const rs = r.d && r.d.error && r.d.error.reason;
         return { ok: r.s < 300 && r.s > 0, s: r.s, e: r.s === 403 && /PREMIUM/i.test(rs || '') ? 'premium' : (r.s === 401 ? 'auth' : '') };
+      }
+      case 'liked': {
+        const m = /^spotify:track:([A-Za-z0-9]{10,30})$/.exec(a.uri || ''); if (!m) return { ok: true, v: false };
+        let r = await api('GET', '/me/tracks/contains?ids=' + m[1]);
+        if (r.s === 403) return { ok: false, e: 'scope' };
+        if (r.s !== 200 || !Array.isArray(r.d)) return { ok: false, s: r.s };
+        return { ok: true, v: !!r.d[0] };
+      }
+      case 'like': {
+        const m = /^spotify:track:([A-Za-z0-9]{10,30})$/.exec(a.uri || ''); if (!m) return { ok: false };
+        const r = await api(a.v ? 'PUT' : 'DELETE', '/me/tracks?ids=' + m[1]);
+        if (r.s === 403) return { ok: false, e: 'scope', s: 403 };
+        return { ok: r.s < 300 && r.s > 0, s: r.s, e: r.s === 401 ? 'auth' : '' };
       }
       case 'pause': { const r = await api('PUT', '/me/player/pause'); if (r.s >= 300 && bad(r) && (await procs()).length) { const n = await now().catch(() => null); if (n && n.ok && n.idle !== true && n.pl === false) return { ok: true }; return { ok: await mediaKey('play') }; } return { ok: r.s < 300 }; }
       case 'next': { const r = await api('POST', '/me/player/next'); if (r.s >= 300 && bad(r) && (await procs()).length) return { ok: await mediaKey('next') }; return { ok: r.s < 300 }; }
