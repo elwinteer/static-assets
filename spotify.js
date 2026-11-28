@@ -15,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function create(ctx) {
   const { cfg, saveCfg, shell } = ctx;
   const S = () => { if (!cfg.sp || typeof cfg.sp !== 'object') cfg.sp = {}; return cfg.sp; };
-  let refreshing = null, until = 0, srv = null, launching = null, lastPlay = Date.now(), tuneT = null, idleT = null;
+  let refreshing = null, refT = null, until = 0, srv = null, launching = null, lastPlay = Date.now(), tuneT = null, idleT = null;
 
   /* ---------- login ---------- */
   function setCid(c) {
@@ -64,7 +64,8 @@ function create(ctx) {
     const s = S(); if (!s.cid || !s.r) return '';
     if (s.a && Date.now() < s.x) return s.a;
     if (!refreshing) refreshing = tokenReq({ grant_type: 'refresh_token', refresh_token: s.r, client_id: s.cid }).finally(() => { refreshing = null; });
-    const r = await refreshing;
+    let r = await refreshing;
+    if (!r.ok && !r.bad && r.e === 'Sin conexión.') { await sleep(800); refreshing = tokenReq({ grant_type: 'refresh_token', refresh_token: s.r, client_id: s.cid }).finally(() => { refreshing = null; }); r = await refreshing; }
     if (!r.ok) { if (r.bad) { s.a = ''; s.r = ''; saveCfg(); } return ''; }
     return s.a;
   }
@@ -72,16 +73,17 @@ function create(ctx) {
   const connected = () => !!(S().cid && S().r);
 
   /* ---------- API ---------- */
-  async function api(method, p, body) {
+  async function api(method, p, body, retry) {
     if (Date.now() < until) return { s: 429, d: null };
     const t = await token(); if (!t) return { s: 401, d: null };
     try {
       const r = await fetch(API + p, { method, headers: Object.assign({ Authorization: 'Bearer ' + t }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
       if (r.status === 429) { until = Date.now() + (parseInt(r.headers.get('retry-after') || '3', 10) || 3) * 1000; return { s: 429, d: null }; }
-      if (r.status === 401) { S().a = ''; return { s: 401, d: null }; }
+      if (r.status === 401) { S().a = ''; S().x = 0; if (!retry) return api(method, p, body, 1); return { s: 401, d: null }; }
+      if (r.status >= 500 && !retry && method === 'GET') { await sleep(500); return api(method, p, body, 1); }
       let d = null; if (r.status !== 204) { try { d = await r.json(); } catch (e) {} }
       return { s: r.status, d };
-    } catch (e) { return { s: 0, d: null }; }
+    } catch (e) { if (!retry) { await sleep(400); return api(method, p, body, 1); } return { s: 0, d: null }; }
   }
   const img = (a) => { const l = (a || []).slice().sort((x, y) => (x.width || 0) - (y.width || 0)); const m = l.find((i) => (i.width || 0) >= 200) || l[l.length - 1]; return m ? m.url : ''; };
   const trk = (t) => t ? ({ n: t.name, a: (t.artists || []).map((x) => x.name).join(', '), cv: img((t.album || {}).images), uri: t.uri, d: t.duration_ms || 0 }) : null;
@@ -152,6 +154,7 @@ function create(ctx) {
     } catch (e) {}
   }
   function startTimers() {
+    if (!refT) { refT = setInterval(() => { try { const x = S(); if (connected() && x.x && Date.now() > x.x - 12 * 60 * 1000) token(); } catch (e) {} }, 5 * 60 * 1000); try { token(); } catch (e) {} }
     if (!tuneT) tuneT = setInterval(() => { if (connected()) tune(); }, 8 * 60 * 1000);
     if (!idleT) idleT = setInterval(async () => {
       try {
@@ -162,8 +165,18 @@ function create(ctx) {
       } catch (e) {}
     }, 60000);
   }
-  function stopTimers() { try { clearInterval(tuneT); clearInterval(idleT); } catch (e) {} tuneT = idleT = null; }
+  function stopTimers() { try { clearInterval(tuneT); clearInterval(idleT); clearInterval(refT); } catch (e) {} tuneT = idleT = refT = null; }
 
+  /* Respaldo: teclas multimedia de Windows (sirven aunque la API tarde o falle) */
+  function mediaKey(k) {
+    return new Promise((res) => {
+      if (process.platform !== 'win32') return res(false);
+      const vk = { play: 179, next: 176, prev: 177 }[k]; if (!vk) return res(false);
+      const ps = "Add-Type -MemberDefinition '[DllImport(\"user32.dll\")]public static extern void keybd_event(byte a,byte b,uint c,UIntPtr d);' -Name K -Namespace W;[W.K]::keybd_event(" + vk + ",0,0,[UIntPtr]::Zero);[W.K]::keybd_event(" + vk + ",0,2,[UIntPtr]::Zero)";
+      execFile('powershell', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true, timeout: 8000 }, (e) => res(!e));
+    });
+  }
+  const bad = (r) => r.s === 0 || r.s === 429 || r.s >= 500 || r.s === 404;
   /* ---------- operaciones permitidas ---------- */
   const URI = /^spotify:(track|album|playlist|artist|episode|show):[A-Za-z0-9]{10,30}$/;
   async function call(op, a) {
@@ -189,9 +202,9 @@ function create(ctx) {
         const rs = r.d && r.d.error && r.d.error.reason;
         return { ok: r.s < 300 && r.s > 0, s: r.s, e: r.s === 403 && /PREMIUM/i.test(rs || '') ? 'premium' : (r.s === 401 ? 'auth' : '') };
       }
-      case 'pause': { const r = await api('PUT', '/me/player/pause'); return { ok: r.s < 300 }; }
-      case 'next': { const r = await api('POST', '/me/player/next'); return { ok: r.s < 300 }; }
-      case 'prev': { const r = await api('POST', '/me/player/previous'); return { ok: r.s < 300 }; }
+      case 'pause': { const r = await api('PUT', '/me/player/pause'); if (r.s >= 300 && bad(r) && (await procs()).length) { const n = await now().catch(() => null); if (n && n.ok && n.idle !== true && n.pl === false) return { ok: true }; return { ok: await mediaKey('play') }; } return { ok: r.s < 300 }; }
+      case 'next': { const r = await api('POST', '/me/player/next'); if (r.s >= 300 && bad(r) && (await procs()).length) return { ok: await mediaKey('next') }; return { ok: r.s < 300 }; }
+      case 'prev': { const r = await api('POST', '/me/player/previous'); if (r.s >= 300 && bad(r) && (await procs()).length) return { ok: await mediaKey('prev') }; return { ok: r.s < 300 }; }
       case 'seek': { const r = await api('PUT', '/me/player/seek?position_ms=' + Math.max(0, Math.round(+a.v || 0))); return { ok: r.s < 300 }; }
       case 'vol': { const r = await api('PUT', '/me/player/volume?volume_percent=' + Math.max(0, Math.min(100, Math.round(+a.v || 0)))); return { ok: r.s < 300 }; }
       case 'shuffle': { const r = await api('PUT', '/me/player/shuffle?state=' + (a.v ? 'true' : 'false')); return { ok: r.s < 300 }; }
