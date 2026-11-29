@@ -3986,6 +3986,7 @@ app.whenReady().then(() => {
     const srcs = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 320, height: 180 }, fetchWindowIcons: false });
     return srcs.filter(s => !s.thumbnail.isEmpty() && s.name !== 'WINTEER').map(s => ({ id: s.id, name: s.name, th: s.thumbnail.toDataURL() }));
   });
+  ipcMain.handle('cft', () => { try { const j = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'cloudflare-turn.json'), 'utf8')); return { acct: String(j.acct || ''), keyId: String(j.keyId || ''), turnToken: String(j.turnToken || ''), analyticsToken: String(j.analyticsToken || '') }; } catch (e) { return null; } });
   ipcMain.handle('scrPick', (_e, id, audio) => { scrPickId = String(id || ''); scrPickAudio = !!audio; return true; });
   ipcMain.handle('clKeys', (_e, o) => clkSet(o));
   ipcMain.handle('clDuck', (_e, o) => {

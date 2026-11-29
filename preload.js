@@ -182,6 +182,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   winCtl: (a) => ipcRenderer.invoke('winCtl', a),
   toast: (o) => ipcRenderer.invoke('friendToast', o),
   scrSources: () => ipcRenderer.invoke('scrSources'),
+  cft: () => ipcRenderer.invoke('cft'),
   scrPick: (id, audio) => ipcRenderer.invoke('scrPick', id, audio),
   updInfo: () => ipcRenderer.invoke('updInfo'),
   updCheck: () => ipcRenderer.invoke('updCheck'),
