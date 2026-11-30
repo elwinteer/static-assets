@@ -638,6 +638,28 @@ while(-not $job.IsCompleted){ if(-not (Get-Process -Id $par -ErrorAction Silentl
 foreach($h in $hs){ [void][NT]::NtResumeProcess($h); [void][NT]::CloseHandle($h) }
 [Console]::Out.WriteLine('R'); [Console]::Out.Flush()
 `;
+/* juegos con anti-trampas (Easy Anti-Cheat, BattlEye, Vanguard…): nunca se pausan, porque pausarlos puede cerrarlos o dar sanciones */
+const AC_NAMES = /counter-?strike|\bcs2\b|rematch|valorant|apex legends|fortnite|rainbow six|pubg|battlegrounds|marvel rivals|overwatch|rust\b|destiny 2|the finals|deadlock|call of duty|warzone|xdefiant|battlefield|dead by daylight|halo infinite|hunt: showdown|escape from tarkov|fragpunk|spectre divide|delta force|naraka|paladins|smite|splitgate|predecessor|off the grid|the cycle|arc raiders|world of tanks|war thunder|dota 2|team fortress|faceit|gta online|fall guys|rocket league|brawlhalla|warframe|path of exile/i;
+const AC_FILES = /^(easyanticheat.*|eac.*|be_?service.*|battleye|beclient.*|vgc|vgk.*|xigncode.*|nprotect.*|equ8.*|ricochet|eaanticheat.*|anticheat.*|punkbuster|pnkbstr.*|gameguard.*|mhyprot.*)$/i;
+const AC_PROCS = /^(easyanticheat.*|beservice.*|battleye.*|vgc|vgtray|eaanticheat.*|xigncode.*|equ8.*|nprotect.*|gameguard.*)\.exe$/i;
+async function acBlock(cur) {
+  try {
+    const t = cur.t; if (t.ac === true) return true;
+    if (AC_NAMES.test(String(t.name || ''))) return (t.ac = true);
+    if (t.acd === false) { try { const nm0 = await listNamesN(); if (nm0) for (const x of nm0) if (AC_PROCS.test(x)) return (t.ac = true); } catch (e) {} return false; }
+    const roots = [...(t.dirs || []), t.edir].filter(Boolean).map(String);
+    for (const r of roots) {
+      const q = [[r, 0]]; let n = 0;
+      while (q.length && n < 600) {
+        const [d, k] = q.shift(); let l = []; try { l = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { continue; }
+        for (const e of l) { n++; if (AC_FILES.test(e.name.replace(/\.[a-z0-9]+$/i, '')) || AC_FILES.test(e.name)) return (t.ac = true); if (k < 2 && e.isDirectory()) q.push([path.join(d, e.name), k + 1]); }
+      }
+    }
+    t.acd = false;
+    try { const nm = await listNamesN(); if (nm) for (const x of nm) if (AC_PROCS.test(x)) return (t.ac = true); } catch (e) {}
+    return false;
+  } catch (e) { return true; }
+}
 function ovSuspend(cur) {
   try {
     if (process.platform !== 'win32' || ovSusp || cfg.ovPause === false) return;
@@ -732,7 +754,7 @@ function ovStartPerf() {
 }
 function ovOpen(data) {
   try {
-    { const c0 = curAny(); if (!ovSusp && c0 && !c0.t.app) ovSuspend(c0); } /* nunca pauso un juego de Steam (puede tener anti-trampas) */
+    { const c0 = curAny(); if (!ovSusp && c0) acBlock(c0).then((b) => { if (!b && !ovSusp && ovWin) ovSuspend(c0); }).catch(() => {}); } /* no pauso juegos con anti-trampas */
     try { if (cfg.sp && cfg.sp.r && SPM) SPM.call('ensure').catch(() => {}); } catch (e) {}
     if (ovPend) { clearTimeout(ovPend); ovPend = null; }
     if (ovWin && !ovWin.isDestroyed()) { ovStopPerf(); try { ovWin.destroy(); } catch (e) {} ovWin = null; }
