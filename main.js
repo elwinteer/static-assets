@@ -101,7 +101,9 @@ function startPad(force) {
 }
 function stopPad() { if (padProc) { try { padProc.kill(); } catch (e) {} padProc = null; } }
 function applyBg() { mkShortcut(); fixShortcuts(); applyLogin(); if (cfg.bg) { mkTray(); startPad(); } else { rmTray(); stopPad(); } if (!cfg.bg) stopPad(); }
-const send = (ev) => { if (win && !win.isDestroyed()) win.webContents.send('game', ev); };
+/* registro de seguimiento de juegos (para ver por qué una hora no se contó): userData/seguimiento.log */
+function trkLog(s) { try { const f = path.join(app.getPath('userData'), 'seguimiento.log'); try { if (fs.statSync(f).size > 150000) fs.writeFileSync(f, ''); } catch (e) {} fs.appendFileSync(f, new Date().toISOString() + ' ' + s + '\n'); } catch (e) {} }
+const send = (ev) => { try { if (ev && /^(started|stopped|never|learn)$/.test(ev.type)) { const t = track.get(ev.id); trkLog(ev.type + ' ' + ev.id + (t ? ' app=' + (t.app || 0) + ' exe=' + (t.exe ? path.win32.basename(t.exe) : '-') + ' rexe=' + (t.rexe || '-') + ' dirs=' + (t.dirs || []).length : '') + (ev.rexe ? ' ->' + ev.rexe : '')); } } catch (e) {} if (win && !win.isDestroyed()) win.webContents.send('game', ev); };
 
 /* ---------- caché de imágenes en disco ---------- */
 let CACHE = '';
@@ -3263,7 +3265,7 @@ app.whenReady().then(() => {
   protocol.handle('wimg', imgHandler);
   ipcMain.handle('launch', async (_e, o) => {
     const flN = String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''); if (flIs(flN)) flFix();
-    const tracking = o.sw ? false : watch(o); /* software (Lossless Scaling, Wallpaper Engine): se abre sin seguirlo, sin OBS ni horas */
+    const tracking = o.sw ? false : watch(o); trkLog('launch ' + o.id + ' (' + String(o.name || '').slice(0, 40) + ') app=' + (o.app || 0) + ' exe=' + (o.exe ? path.win32.basename(String(o.exe)) : '-') + ' uri=' + (o.uri ? 'si' : 'no') + ' tracking=' + tracking); /* software (Lossless Scaling, Wallpaper Engine): se abre sin seguirlo, sin OBS ni horas */
     try {
       if (o.uri) await shell.openExternal(o.uri);
       else if (o.shellApp) { const c = spawn('explorer.exe', [o.shellApp], { detached: true, stdio: 'ignore' }); c.unref(); }
