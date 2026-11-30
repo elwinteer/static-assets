@@ -93,7 +93,7 @@ function startPad(force) {
       /* si el launcher está en primer plano, el propio launcher atiende el botón */
       if (win && win.isVisible() && win.isFocused()) return;
       /* tocar el botón Xbox con un juego en curso abre/cierra el overlay; sin juego (o con Atrás+Menú sostenidos) abre el Modo consola */
-      try { if (t.includes('T') && !t.includes('C') && ovReg && (ovWin || curNonSteam())) { ovToggle(); return; } } catch (e) {}
+      try { if (t.includes('T') && !t.includes('C') && ovReg && (ovWin || curAny())) { ovToggle(); return; } } catch (e) {}
       bpFromBg();
     });
     padProc.on('exit', () => { padProc = null; });
@@ -208,14 +208,20 @@ function curNonSteam() {
   for (const [id, t] of track) if ((!t.app || cfg.stCap) && t.started && (!best || t.started > best.t.started)) best = { id, t };
   return best;
 }
+/* juego en curso, sea de Steam o no (para el overlay, que es una ventana propia y no se engancha al juego) */
+function curAny() {
+  let best = null;
+  for (const [id, t] of track) if (t.started && (!best || t.started > best.t.started)) best = { id, t };
+  return best;
+}
 function syncShot() {
-  const want = cfg.shots && [...track.values()].some(t => !t.app || cfg.stCap);
+  const want = cfg.shots && [...track.values()].some(t => !t.app || cfg.stCap), wantOv = cfg.shots && track.size > 0;
   try {
     if (shotReg && (!want || shotReg !== cfg.shotKey)) { globalShortcut.unregister(shotReg); shotReg = ''; }
     if (want && !shotReg) { if (globalShortcut.register(cfg.shotKey || 'F12', takeShot)) shotReg = cfg.shotKey || 'F12'; try { desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } }).catch(() => {}); } catch (e) {} }
-    if (ovReg && (!want || ovReg !== (cfg.ovKey || 'Shift+Tab'))) { globalShortcut.unregister(ovReg); ovReg = ''; if (!want) ovClose(); }
-    if (want && !ovReg) { if (globalShortcut.register(cfg.ovKey || 'Shift+Tab', ovToggle)) ovReg = cfg.ovKey || 'Shift+Tab'; }
-    if (want) startPad(true); else if (!cfg.bg) stopPad();
+    if (ovReg && (!wantOv || ovReg !== (cfg.ovKey || 'Shift+Tab'))) { globalShortcut.unregister(ovReg); ovReg = ''; if (!wantOv) ovClose(); }
+    if (wantOv && !ovReg) { if (globalShortcut.register(cfg.ovKey || 'Shift+Tab', ovToggle)) ovReg = cfg.ovKey || 'Shift+Tab'; }
+    if (want || wantOv) startPad(true); else if (!cfg.bg) stopPad();
     if (clipReg && (!want || clipReg !== cfg.clipKey)) { globalShortcut.unregister(clipReg); clipReg = ''; }
     if (want && !clipReg) { if (globalShortcut.register(cfg.clipKey || 'F9', takeClip)) clipReg = cfg.clipKey || 'F9'; }
   } catch (e) {}
@@ -656,7 +662,7 @@ function ovClose(anim) {
 }
 function ovToggle() {
   if (ovWin && !ovWin.isDestroyed()) { ovClose(true); return; }
-  const cur = curNonSteam(); if (!cur) return;
+  const cur = curAny(); if (!cur) return;
   if (ovPend) return;
   ovPend = setTimeout(() => { ovPend = null; ovOpen({ id: cur.id, name: String(cur.id), items: [], t: cur.t.started }); }, 900);
   send({ type: 'ovreq', id: cur.id });
@@ -726,12 +732,12 @@ function ovStartPerf() {
 }
 function ovOpen(data) {
   try {
-    if (!ovSusp) ovSuspend(curNonSteam());
+    { const c0 = curAny(); if (!ovSusp && c0 && !c0.t.app) ovSuspend(c0); } /* nunca pauso un juego de Steam (puede tener anti-trampas) */
     try { if (cfg.sp && cfg.sp.r && SPM) SPM.call('ensure').catch(() => {}); } catch (e) {}
     if (ovPend) { clearTimeout(ovPend); ovPend = null; }
     if (ovWin && !ovWin.isDestroyed()) { ovStopPerf(); try { ovWin.destroy(); } catch (e) {} ovWin = null; }
     const dir = OVP(); fs.mkdirSync(dir, { recursive: true });
-    const cur = curNonSteam(); if (!cur) return;
+    const cur = curAny(); if (!cur) return;
     const shots = listShots(cur.id).slice(0, 9).map(x => ({ n: x.n, clip: !!x.clip, thumb: x.thumb }));
     fs.writeFileSync(path.join(dir, 'pre.js'), `const{ipcRenderer:r,contextBridge:c}=require('electron');c.exposeInMainWorld('ov',{act:a=>r.invoke('ovAct',a),open:n=>r.invoke('ovOpen',n),sp:(o,a)=>r.invoke('ovSp',o,a),on:f=>r.on('ov',(e,t,d)=>{try{f(t,d)}catch(x){}})});`);
     fs.writeFileSync(path.join(dir, 'ov.html'), ovHTML(data, shots, cur.t.started, ovPanes(), { k1: cfg.shotKey || 'F12', k2: cfg.clipKey || 'F9' }));
