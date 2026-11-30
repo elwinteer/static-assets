@@ -13071,7 +13071,7 @@ function clTick(){const e=$('#cl-s'),e2=$('#cl-s2');if(e&&CL&&CL.t0){const q=Mat
 let CLREC=null;
 function clRecOn(){try{if(!CL||CL.st!=='live'||CLREC)return;const AC=window.AudioContext||window.webkitAudioContext;const ac=CL.ac||(CL.ac=new AC());if(ac.state==='suspended')ac.resume().catch(()=>{});const d=ac.createMediaStreamDestination(),srcs=[];
   const add=ms=>{if(ms&&ms.getAudioTracks&&ms.getAudioTracks().length){const s=ac.createMediaStreamSource(new MediaStream(ms.getAudioTracks()));s.connect(d);srcs.push(s)}};
-  add(CL.ms);add(CL.au&&CL.au.srcObject);add(CL.au2&&CL.au2.srcObject);if(!srcs.length)return;
+  {let mt=null;try{mt=CL.pc.getSenders().map(s=>s.track).find(t=>t&&t.kind==='audio')}catch(e){}add(mt?new MediaStream([mt]):CL.ms)}add(CL.au&&CL.au.srcObject);add(CL.au2&&CL.au2.srcObject);if(!srcs.length)return;
   const mr=new MediaRecorder(d.stream,{mimeType:'audio/webm;codecs=opus'}),ch=[],o={mr,ch,srcs,t0:0};mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstart=()=>{o.t0=Date.now()};mr.start(1000);CLREC=o}catch(e){CLREC=null}}
 async function clRecOff(){const o=CLREC;CLREC=null;if(!o){try{winteerNative.clAud(null)}catch(e){}return}
   try{await new Promise(r=>{o.mr.onstop=r;try{o.mr.stop()}catch(e){r()}});o.srcs.forEach(s=>{try{s.disconnect()}catch(e){}});const b=new Blob(o.ch,{type:'audio/webm'});await winteerNative.clAud({buf:await b.arrayBuffer(),t0:o.t0})}catch(e){try{winteerNative.clAud(null)}catch(e2){}}}
@@ -16402,7 +16402,7 @@ if(window.winteerNative)winteerNative.onGame(ev=>{
   const g=gm(ev.id);if(!g||!S.playing||S.playing.id!==ev.id)return;
   if(ev.type==='started'){S.playing.t=ev.t;S.playing.auto=true;renderList();if(S.view==='games')renderDetail(false)}
   else if(ev.type==='stopped'){try{if(S.playing&&(ev.t-S.playing.t)<3*6e4)docRun(g,S.playing.t)}catch(e){}if(S.fromBP){S.fromBP=false;setTimeout(()=>{if(!BP)bpOpen()},600)}S.playing.end=ev.t;const o=S.sel;S.sel=ev.id;A.play();S.sel=o;setTimeout(()=>{try{mqRefresh()}catch(e){}},1500)}
-  else if(ev.type==='never'){toast(ev.err||'No pude detectar el juego. Cuando lo cierres, tocá Detener.');try{docRun(g,S.playing&&S.playing.t)}catch(e){}}});
+  else if(ev.type==='never'){if(ev.rexe){try{const g0=gm(ev.id);if(g0&&g0.rexe){delete g0.rexe;save()}}catch(e){}}toast(ev.err||'No pude detectar el juego. Cuando lo cierres, tocá Detener.');try{docRun(g,S.playing&&S.playing.t)}catch(e){}}});
 /* ---------- precarga de miniaturas ---------- */
 function warm(g){const o=art.grid(g),key=ORIG[o]||o;let cur=o,fb=art.wide(g);return new Promise(res=>{const im=new Image();
   im.onload=()=>{if(cur!==key){GOOD[key]=cur;ORIG[cur]=key;gSave()}res()};

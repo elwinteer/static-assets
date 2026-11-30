@@ -1651,7 +1651,7 @@ async function poll() {
     const run = fastOk.has(id) ? true : fastNo.has(id) ? false : (t.app && sr.get(id) !== null ? sr.get(id) : byProc());
     if (run) { t.miss = 0; t.seen = Date.now(); if (!t.started) { t.started = Date.now(); send({ type: 'started', id, t: t.started }); try { syncShot(); } catch (e) {} } blStep(t); }
     else if (t.started) { if (plFail && !t.app) continue; t.miss++; const gone = Date.now() - (t.seen || t.started), lim = flIs(t.name) ? (Date.now() - t.started < 4 * 60 * 1000 ? 180000 : 20000) : (Date.now() - t.started < 4 * 60 * 1000 ? 15000 : 5000); if (gone >= lim && t.miss >= 2) { send({ type: 'stopped', id, t: t.seen || (Date.now() - t.miss * 1500) }); if (flIs(t.name)) { try { flFiles().forEach(flHist); } catch (e) {} } track.delete(id); syncShot(); backFromGame(); } }
-    else if (Date.now() - t.since > 5 * 60 * 1000) { send({ type: 'never', id }); track.delete(id); syncShot(); backFromGame(); }
+    else if (Date.now() - t.since > 5 * 60 * 1000) { send({ type: 'never', id, rexe: t.rexe || '' }); track.delete(id); syncShot(); backFromGame(); }
   }
 }
 /* juegos que se abren desde un launcher que queda abierto (Minecraft, ReStreet…): busco entre los procesos hijos del launcher el que tiene ventana; ese es el juego de verdad */
@@ -1662,7 +1662,8 @@ function kidLearn() {
   for (const [id, t] of track) {
     if (t.app || !t.exe || t.rexe || t.mc || !t.started) continue;
     t.kn = t.kn || 0; if (now < (t.kNext || 0)) continue;
-    t.kNext = now + (t.kn < 12 ? 7000 : 40000); t.kn++;
+    if ((t.kn || 0) >= 18) continue; /* ~4 min buscando; un juego normal no gasta mas */
+    t.kNext = now + (t.kn < 10 ? 7000 : 30000); t.kn++;
     kidBusy = true;
     const ps = "$ErrorActionPreference='SilentlyContinue';$n=$env:WT_N;$a=@(Get-CimInstance Win32_Process|Select-Object ProcessId,ParentProcessId,Name);$q=New-Object System.Collections.Queue;$a|Where-Object{$_.Name -ieq $n}|ForEach-Object{$q.Enqueue([int]$_.ProcessId)};$seen=@{};$out=@();while($q.Count){$p=$q.Dequeue();foreach($c in ($a|Where-Object{$_.ParentProcessId -eq $p})){if(-not $seen.ContainsKey($c.ProcessId)){$seen[$c.ProcessId]=1;$q.Enqueue([int]$c.ProcessId);$g=Get-Process -Id $c.ProcessId;if($g -and $g.MainWindowHandle -ne 0 -and $g.Path -and $g.Name+'.exe' -ine $n){$out+=[pscustomobject]@{p=$g.Path;t=[int64]([DateTimeOffset]$g.StartTime).ToUnixTimeMilliseconds()}}}}};$out|ConvertTo-Json -Compress";
     execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { windowsHide: true, maxBuffer: 2e6, timeout: 20000, env: Object.assign({}, process.env, { WT_N: path.win32.basename(t.exe) }) }, (err, so) => {
