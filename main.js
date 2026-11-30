@@ -388,7 +388,8 @@ setInterval(() => { if (obsReady) obsFit(); }, 2500);
 /* apunta la captura al juego que esta abierto */
 async function obsAim(cur, pre, fgP) {
   let cands = [];
-  if (cur.t.exe) cands = [path.win32.basename(String(cur.t.exe)).toLowerCase()];
+  if (cur.t.rexe) cands = [cur.t.rexe];
+  else if (cur.t.exe) cands = [path.win32.basename(String(cur.t.exe)).toLowerCase()];
   else if ((cur.t.dirs || []).length) { try { const ps = await listProcs(); cands = [...new Set(ps.filter(p => cur.t.dirs.some(d => String(p).toLowerCase().startsWith(String(d).toLowerCase()))).map(p => path.win32.basename(String(p)).toLowerCase()))]; } catch (e) {} }
   try {
     if (cur.t.edir && !cands.length) { const ps = await listProcs(); cands = [...new Set(ps.filter(p => String(p).toLowerCase().startsWith(cur.t.edir)).map(p => path.win32.basename(String(p)).toLowerCase()))]; }
@@ -1589,17 +1590,41 @@ async function poll() {
       if (nmS) for (const [id, t] of track) if (t.app && t.pn && t.pn.size && (t.pnN || 0) >= 3 && sr.get(id) === true && ![...t.pn].some((n) => nmS.has(n))) sr.set(id, false);
     }
   }
-  if ([...track.values()].some((t) => !t.app && t.exe)) { const nm = await listNamesN(); if (nm) for (const [id, t] of track) if (!t.app && t.exe) { if (nm.has(path.win32.basename(t.exe))) fastOk.add(id); else if (t.started) fastNo.add(id); } }
+  const tn = (t) => t.rexe || (t.exe ? path.win32.basename(t.exe) : '');
+  if ([...track.values()].some((t) => !t.app && tn(t))) { const nm = await listNamesN(); if (nm) for (const [id, t] of track) if (!t.app && tn(t)) { if (nm.has(tn(t))) fastOk.add(id); else if (t.started) fastNo.add(id); } }
   const need = [...track].some(([id, t]) => (!t.app && !fastOk.has(id) && !fastNo.has(id)) || (t.app && sr.get(id) === null));
   const pl = need ? await listProcsN() : [], procs = pl || [], plFail = pl === null;
   for (const [id, t] of [...track]) {
-    const byProc = () => procs.some(p => t.mc ? /[\\/](javaw|minecraft\.windows)\.exe$/i.test(String(p)) : t.exe ? (p === t.exe || (t.edir && p.startsWith(t.edir))) : t.dirs.some(d => p.startsWith(d)));
+    const byProc = () => procs.some(p => t.rexe ? path.win32.basename(String(p)) === t.rexe : t.mc ? /[\\/](javaw|minecraft\.windows)\.exe$/i.test(String(p)) : t.exe ? (p === t.exe || (t.edir && p.startsWith(t.edir))) : t.dirs.some(d => p.startsWith(d)));
     const run = fastOk.has(id) ? true : fastNo.has(id) ? false : (t.app && sr.get(id) !== null ? sr.get(id) : byProc());
     if (run) { t.miss = 0; t.seen = Date.now(); if (!t.started) { t.started = Date.now(); send({ type: 'started', id, t: t.started }); try { syncShot(); } catch (e) {} } blStep(t); }
     else if (t.started) { if (plFail && !t.app) continue; t.miss++; const gone = Date.now() - (t.seen || t.started), lim = flIs(t.name) ? (Date.now() - t.started < 4 * 60 * 1000 ? 180000 : 20000) : (Date.now() - t.started < 4 * 60 * 1000 ? 15000 : 5000); if (gone >= lim && t.miss >= 2) { send({ type: 'stopped', id, t: t.seen || (Date.now() - t.miss * 1500) }); if (flIs(t.name)) { try { flFiles().forEach(flHist); } catch (e) {} } track.delete(id); syncShot(); backFromGame(); } }
     else if (Date.now() - t.since > 5 * 60 * 1000) { send({ type: 'never', id }); track.delete(id); syncShot(); backFromGame(); }
   }
 }
+/* juegos que se abren desde un launcher que queda abierto (Minecraft, ReStreet…): busco entre los procesos hijos del launcher el que tiene ventana; ese es el juego de verdad */
+let kidBusy = false;
+function kidLearn() {
+  if (kidBusy || process.platform !== 'win32') return;
+  const now = Date.now();
+  for (const [id, t] of track) {
+    if (t.app || !t.exe || t.rexe || t.mc || !t.started) continue;
+    t.kn = t.kn || 0; if (now < (t.kNext || 0)) continue;
+    t.kNext = now + (t.kn < 12 ? 7000 : 40000); t.kn++;
+    kidBusy = true;
+    const ps = "$ErrorActionPreference='SilentlyContinue';$n=$env:WT_N;$a=@(Get-CimInstance Win32_Process|Select-Object ProcessId,ParentProcessId,Name);$q=New-Object System.Collections.Queue;$a|Where-Object{$_.Name -ieq $n}|ForEach-Object{$q.Enqueue([int]$_.ProcessId)};$seen=@{};$out=@();while($q.Count){$p=$q.Dequeue();foreach($c in ($a|Where-Object{$_.ParentProcessId -eq $p})){if(-not $seen.ContainsKey($c.ProcessId)){$seen[$c.ProcessId]=1;$q.Enqueue([int]$c.ProcessId);$g=Get-Process -Id $c.ProcessId;if($g -and $g.MainWindowHandle -ne 0 -and $g.Path -and $g.Name+'.exe' -ine $n){$out+=[pscustomobject]@{p=$g.Path;t=[int64]([DateTimeOffset]$g.StartTime).ToUnixTimeMilliseconds()}}}}};$out|ConvertTo-Json -Compress";
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { windowsHide: true, maxBuffer: 2e6, timeout: 20000, env: Object.assign({}, process.env, { WT_N: path.win32.basename(t.exe) }) }, (err, so) => {
+      kidBusy = false; if (err || !track.has(id) || t.rexe) return;
+      let arr = []; try { const j = JSON.parse(String(so || '').trim() || '[]'); arr = Array.isArray(j) ? j : [j]; } catch (e) { return; }
+      arr = arr.filter(x => x && x.p && !/crashhandler|crashreport|setup|unins|webview|steamwebhelper|conhost|cmd\.exe|powershell|winteer|electron/i.test(x.p)).sort((a, b) => b.t - a.t);
+      const k = arr[0]; if (!k) return;
+      t.rexe = path.win32.basename(String(k.p)).toLowerCase(); t.started = Math.max(t.since || 0, +k.t || 0) || t.started;
+      send({ type: 'started', id, t: t.started }); send({ type: 'learn', id, rexe: t.rexe });
+    });
+    break;
+  }
+}
+setInterval(kidLearn, 3000);
 /* PCSX2 no abre .cue: le paso el .bin (o .iso) que dice adentro */
 function cueFix(exe, args) {
   try {
@@ -1661,7 +1686,8 @@ function watch(o) {
   if (!exe && !dirs.length && !mc && !(o.app && process.platform === 'win32')) return false;
   let edir = '';
   if (exe) { try { const d = path.win32.dirname(exe); if (d.length > 3 && !/[\\/](program files( \(x86\))?|windows|system32|syswow64)$/i.test(d)) edir = d.replace(/[\\/]+$/, '') + sep; } catch (e) {} }
-  track.set(o.id, { name: String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''), app: (!o.exe && o.app) ? o.app : 0, exe, edir, dirs, mc, since: Date.now(), started: 0, miss: 0, bl: !!o.borderless, vault: !!o.vault });
+  const rexe = o.rexe ? String(o.rexe).toLowerCase() : '';
+  track.set(o.id, { rexe, name: String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''), app: (!o.exe && o.app) ? o.app : 0, exe, edir, dirs, mc, since: Date.now(), started: 0, miss: 0, bl: !!o.borderless, vault: !!o.vault });
   pollSched(900);
   syncShot();
   return true;
