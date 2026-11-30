@@ -1593,7 +1593,7 @@ async function poll() {
   const need = [...track].some(([id, t]) => (!t.app && !fastOk.has(id) && !fastNo.has(id)) || (t.app && sr.get(id) === null));
   const pl = need ? await listProcsN() : [], procs = pl || [], plFail = pl === null;
   for (const [id, t] of [...track]) {
-    const byProc = () => procs.some(p => t.exe ? (p === t.exe || (t.edir && p.startsWith(t.edir))) : t.dirs.some(d => p.startsWith(d)));
+    const byProc = () => procs.some(p => t.mc ? /[\\/](javaw|minecraft\.windows)\.exe$/i.test(String(p)) : t.exe ? (p === t.exe || (t.edir && p.startsWith(t.edir))) : t.dirs.some(d => p.startsWith(d)));
     const run = fastOk.has(id) ? true : fastNo.has(id) ? false : (t.app && sr.get(id) !== null ? sr.get(id) : byProc());
     if (run) { t.miss = 0; t.seen = Date.now(); if (!t.started) { t.started = Date.now(); send({ type: 'started', id, t: t.started }); try { syncShot(); } catch (e) {} } blStep(t); }
     else if (t.started) { if (plFail && !t.app) continue; t.miss++; const gone = Date.now() - (t.seen || t.started), lim = flIs(t.name) ? (Date.now() - t.started < 4 * 60 * 1000 ? 180000 : 20000) : (Date.now() - t.started < 4 * 60 * 1000 ? 15000 : 5000); if (gone >= lim && t.miss >= 2) { send({ type: 'stopped', id, t: t.seen || (Date.now() - t.miss * 1500) }); if (flIs(t.name)) { try { flFiles().forEach(flHist); } catch (e) {} } track.delete(id); syncShot(); backFromGame(); } }
@@ -1655,10 +1655,13 @@ function watch(o) {
   let exe = '';
   if (o.exe) { exe = norm(o.exe); }
   else if (o.app) { const d = installDir(o.app, o.steamDir); if (d) dirs.push(norm(d) + sep); }
-  if (!exe && !dirs.length && !(o.app && process.platform === 'win32')) return false;
+  const mc = /minecraft/i.test(String(o.name || '')); /* Minecraft: el juego real es javaw.exe (o Minecraft.Windows.exe), no el launcher */
+  if (mc) exe = '';
+  else if (!o.exe && !o.app && o.xdir) dirs.push(norm(String(o.xdir)).replace(/[\\/]+$/, '') + sep); /* juego de Xbox sin .exe conocido: sigo los procesos de su carpeta */
+  if (!exe && !dirs.length && !mc && !(o.app && process.platform === 'win32')) return false;
   let edir = '';
   if (exe) { try { const d = path.win32.dirname(exe); if (d.length > 3 && !/[\\/](program files( \(x86\))?|windows|system32|syswow64)$/i.test(d)) edir = d.replace(/[\\/]+$/, '') + sep; } catch (e) {} }
-  track.set(o.id, { name: String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''), app: (!o.exe && o.app) ? o.app : 0, exe, edir, dirs, since: Date.now(), started: 0, miss: 0, bl: !!o.borderless, vault: !!o.vault });
+  track.set(o.id, { name: String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''), app: (!o.exe && o.app) ? o.app : 0, exe, edir, dirs, mc, since: Date.now(), started: 0, miss: 0, bl: !!o.borderless, vault: !!o.vault });
   pollSched(900);
   syncShot();
   return true;
@@ -1929,7 +1932,7 @@ function scanXbox() {
         m = /<Executable[^>]*Name="([^"]+\.exe)"/i.exec(cfg); if (m) exe = path.join(p.L, m[1]);
         m = /<Application[^>]*Id="([^"]+)"/i.exec(man); if (m) appId = m[1];
         if (!cfg && !/XboxGames/i.test(p.L)) continue;
-        list.push({ id: 'xb_' + p.F, name, exe, shellApp: 'shell:AppsFolder\\' + p.F + '!' + appId });
+        list.push({ id: 'xb_' + p.F, name, exe, dir: p.L, shellApp: 'shell:AppsFolder\\' + p.F + '!' + appId });
       }
       res({ found: true, list });
     });
