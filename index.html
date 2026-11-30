@@ -13003,15 +13003,15 @@ try{navigator.mediaDevices.addEventListener('devicechange',()=>{clDevLoad().then
 function clSinkApply(){if(!CL)return;const id=(ST.cla&&ST.cla.spk)||'';if(CL.sk===id)return;CL.sk=id;[CL.au,CL.au2].forEach(el=>{try{el&&el.setSinkId&&el.setSinkId(id).catch(()=>{})}catch(e){}});try{CL.ac&&CL.ac.setSinkId&&CL.ac.setSinkId(id).catch(()=>{})}catch(e){}try{CLAC&&CLAC.setSinkId&&CLAC.setSinkId(id).catch(()=>{})}catch(e){}}
 function clSpkSet(id){ST.cla=ST.cla||{};ST.cla.spk=id||'';try{save()}catch(e){}if(CL){CL.sk=null;clSinkApply()}}
 async function clMicSet(id){ST.cla=ST.cla||{};ST.cla.mic=id||'';try{save()}catch(e){}if(!CL||!CL.ms||!CL.tx)return;const me=CL;let ns;try{ns=await clMic()}catch(e){toast('No pude usar ese micrófono');return}
-  if(CL!==me){ns.getTracks().forEach(t=>t.stop());return}const nzOn=!!me.nz,old=me.ms;if(nzOn)clNzSet(0);ST.cla.nz=nzOn?1:0;
+  if(CL!==me){ns.getTracks().forEach(t=>t.stop());return}const nzOn=!!me.nz,nzL=nzLvl(),old=me.ms;if(nzOn)clNzSet(0);ST.cla.nz=nzL;
   me.ms=ns;const tr=ns.getAudioTracks()[0];tr.enabled=!me.muted;try{await me.tx.a.sender.replaceTrack(tr)}catch(e){}
-  try{old.getTracks().forEach(t=>t.stop())}catch(e){}me.mt=(me.mt||[]).filter(m=>m.key!=='l');clMeter(ns,'l');if(nzOn)clNzSet(1);toast('Micrófono cambiado')}
+  try{old.getTracks().forEach(t=>t.stop())}catch(e){}me.mt=(me.mt||[]).filter(m=>m.key!=='l');clMeter(ns,'l');if(nzL)clNzSet(nzL);toast('Micrófono cambiado')}
 document.addEventListener('change',e=>{const q=e.target&&e.target.closest&&e.target.closest('select.clsel');if(!q)return;if(q.dataset.dv==='mic')clMicSet(q.value);else if(q.dataset.dv==='spk')clSpkSet(q.value)});
 
 function clMk(c,role){const pc=new RTCPeerConnection(CLICE);CL={c,role,pc,cid:'',st:'',muted:0,t0:0,cam:0,scr:0,rcam:0,rscr:0,rmu:0,au:document.createElement('audio'),au2:document.createElement('audio')};try{const fv=(ST.cla&&ST.cla.fv)||{};if(typeof fv[c]==='number')CL.vol=Math.max(0,Math.min(2,fv[c]))}catch(e){}CL.au.autoplay=CL.au2.autoplay=true;document.body.appendChild(CL.au);document.body.appendChild(CL.au2);
   pc.onconnectionstatechange=()=>{if(!CL||CL.pc!==pc)return;const s=pc.connectionState;
     if(s==='connecting'&&!CL.t0&&!CL.ct)CL.ct=setTimeout(()=>{if(CL&&CL.pc===pc&&!CL.t0)clEnd('No pude conectar la llamada ('+(CL.relay?'con':'sin')+' relay). Puede ser la red de alguno de los dos')},20000);
-    if(s==='connected'){clearTimeout(CL.dt);if(!CL.t0){CL.t0=Date.now();clearInterval(CL.pi);CL.pi=setInterval(clPoll,30000);clRing(false);clTone('cn');try{frPub(true)}catch(e){}CL.tm=setInterval(clTick,1000);setTimeout(()=>{try{if(CL&&ST.cla){if(ST.cla.eq&&ST.cla.eq!=='n')clEqSet(ST.cla.eq);if(ST.cla.nz)clNzSet(1)}}catch(e){}},500);CL.sp=setInterval(clSpeak,100);CL.qt=setInterval(clStats,2000);setTimeout(clStats,600)}if(CL.reco){CL.reco=0;clearTimeout(CL.rto);clearTimeout(CL.rrt);clearInterval(CL.pi);CL.pi=setInterval(clPoll,30000);toast('Conexión recuperada');clTone('cn')}clUI()}
+    if(s==='connected'){clearTimeout(CL.dt);if(!CL.t0){CL.t0=Date.now();clearInterval(CL.pi);CL.pi=setInterval(clPoll,30000);clRing(false);clTone('cn');try{frPub(true)}catch(e){}CL.tm=setInterval(clTick,1000);setTimeout(()=>{try{if(CL&&ST.cla){if(ST.cla.eq&&ST.cla.eq!=='n')clEqSet(ST.cla.eq);if(nzLvl())clNzSet(nzLvl())}}catch(e){}},500);CL.sp=setInterval(clSpeak,100);CL.qt=setInterval(clStats,2000);setTimeout(clStats,600)}if(CL.reco){CL.reco=0;clearTimeout(CL.rto);clearTimeout(CL.rrt);clearInterval(CL.pi);CL.pi=setInterval(clPoll,30000);toast('Conexión recuperada');clTone('cn')}clUI()}
     else if(s==='disconnected'){clearTimeout(CL.dt);CL.dt=setTimeout(()=>{if(CL&&CL.pc===pc&&pc.connectionState!=='connected'){if(CL.t0)clReco();else clEnd('Se perdió la conexión')}},CL.t0?3500:9000)}
     else if(s==='failed'){if(CL.t0)clReco();else clEnd('No pude conectar la llamada ('+(CL.relay?'con':'sin')+' relay). Puede ser la red de alguno de los dos')}};
   pc.ontrack=e=>{if(!CL||CL.pc!==pc)return;const i=pc.getTransceivers().indexOf(e.transceiver),ms=new MediaStream([e.track]);
@@ -13163,20 +13163,50 @@ function clScrApply(){if(!CL||!CL.au2)return;clSinkApply();const v=CL.svol==null
   try{if(v<=1){clChainDrop('sg',CL.au2);CL.au2.volume=v;return}
     if(!CL.sg){CL.sg=clChain('sg',CL.au2,false);if(!CL.sg){CL.au2.volume=1;return}}CL.sg.g.gain.value=v}catch(e){}}
 function clEqSet(k){if(!CL)return;ST.cla=ST.cla||{};ST.cla.eq=k;try{save()}catch(e){}clVoiceApply()}
-function clNzSet(on){if(!CL||!CL.ms)return;ST.cla=ST.cla||{};ST.cla.nz=on?1:0;try{save()}catch(e){}
+const CL_NS_SRC=`class WtNS extends AudioWorkletProcessor{
+constructor(o){super();const N=512,H=256,K=N/2+1;this.N=N;this.K=K;this.ib=new Float32Array(N);this.oa=new Float32Array(N);this.oq=new Float32Array(4096);this.ow=0;this.or=0;this.cnt=0;
+this.w=new Float32Array(N);for(let i=0;i<N;i++)this.w[i]=Math.sqrt(.5-.5*Math.cos(2*Math.PI*i/N));
+this.re=new Float32Array(N);this.im=new Float32Array(N);this.Ps=new Float32Array(K).fill(1e-9);this.Nz=new Float32Array(K).fill(1e-9);this.G=new Float32Array(K).fill(1);this.fr=0;
+this.cs=new Float32Array(N/2);this.sn=new Float32Array(N/2);for(let i=0;i<N/2;i++){this.cs[i]=Math.cos(2*Math.PI*i/N);this.sn[i]=-Math.sin(2*Math.PI*i/N)}
+this.rev=new Uint16Array(N);for(let i=0,b=Math.log2(N);i<N;i++){let r=0;for(let j=0;j<b;j++)if(i&(1<<j))r|=1<<(b-1-j);this.rev[i]=r}
+this.strength=(o&&o.processorOptions&&o.processorOptions.strength)||1;
+this.ow=256}
+fft(re,im,inv){const N=this.N,rev=this.rev;for(let i=0;i<N;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+for(let s=2;s<=N;s<<=1){const h=s>>1,st=N/s;for(let i=0;i<N;i+=s)for(let j=0,k=0;j<h;j++,k+=st){const wr=this.cs[k],wi=inv?-this.sn[k]:this.sn[k],a=i+j,b=a+h,tr=re[b]*wr-im[b]*wi,ti=re[b]*wi+im[b]*wr;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti}}}
+frame(){const N=this.N,K=this.K,re=this.re,im=this.im,w=this.w;for(let i=0;i<N;i++){re[i]=this.ib[i]*w[i];im[i]=0}this.fft(re,im,false);
+const Ps=this.Ps,Nz=this.Nz,G=this.G,st=this.strength,a=st>1?5.5:4,gmin=st>1?.01:.04;this.fr++;const raw=new Float32Array(K);
+for(let k=0;k<K;k++){const p=re[k]*re[k]+im[k]*im[k];Ps[k]=this.fr<3?p:.55*Ps[k]+.45*p;if(this.fr<12||Ps[k]<Nz[k])Nz[k]=this.fr<12?Ps[k]:.85*Nz[k]+.15*Ps[k];else Nz[k]*=1.0007;
+let g=1-a*Nz[k]/(Ps[k]+1e-12);raw[k]=g<gmin?gmin:g>1?1:g}
+for(let k=0;k<K;k++){const l=raw[k>0?k-1:0],r=raw[k<K-1?k+1:K-1],g=.25*l+.5*raw[k]+.25*r;G[k]+= (g>G[k]?.7:.18)*(g-G[k])}
+for(let k=0;k<K;k++){re[k]*=G[k];im[k]*=G[k];if(k>0&&k<N/2){re[N-k]=re[k];im[N-k]=-im[k]}}
+this.fft(re,im,true);const oa=this.oa;for(let i=0;i<N;i++)oa[i]+=re[i]/N*w[i];
+const oq=this.oq,m=oq.length-1;for(let i=0;i<256;i++){oq[(this.ow+i)&m]=oa[i]}this.ow=(this.ow+256)&m;oa.copyWithin(0,256);oa.fill(0,256)}
+process(inp,out){const x=inp[0]&&inp[0][0],o=out[0];if(!x){return true}const n=x.length;this.ib.copyWithin(0,n);this.ib.set(x,this.N-n);this.cnt+=n;if(this.cnt>=256){this.cnt-=256;this.frame()}
+const m=this.oq.length-1;for(let i=0;i<n;i++){const v=this.oq[(this.or+i)&m];for(let c=0;c<o.length;c++)o[c][i]=v}this.or=(this.or+n)&m;return true}}
+registerProcessor('wt-ns',WtNS);
+`;
+const nzLvl=()=>{const v=ST.cla&&ST.cla.nz;return v==null?1:+v||0};
+function clNzOff(snd,raw){if(CL&&CL.nz){clearInterval(CL.ngt);try{CL.nz.src.disconnect();(CL.nz.node||CL.nz.ng).disconnect()}catch(e){}CL.nz=null}try{snd.replaceTrack(raw)}catch(e){}}
+async function clNzBuild(me,snd,raw,lv,tok){const ac=me.ac||(me.ac=new (window.AudioContext||window.webkitAudioContext)());if(ac.state==='suspended')await ac.resume().catch(()=>{});if(!ac.audioWorklet)throw 0;
+  if(!ac.__ns){await ac.audioWorklet.addModule('data:application/javascript;base64,'+btoa(CL_NS_SRC));ac.__ns=1}
+  if(CL!==me||me.nzk!==tok||me.nz)return;
+  const src=ac.createMediaStreamSource(new MediaStream([raw])),hp=ac.createBiquadFilter(),node=new AudioWorkletNode(ac,'wt-ns',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],processorOptions:{strength:lv}}),dest=ac.createMediaStreamDestination();
+  hp.type='highpass';hp.frequency.value=80;hp.Q.value=.7;src.connect(hp);hp.connect(node);node.connect(dest);me.nz={src,node};snd.replaceTrack(dest.stream.getAudioTracks()[0]);
+  setTimeout(()=>{if(CL===me&&me.nz&&ac.state!=='running'){clNzOff(snd,raw);ST.cla.nz=0;clUI()}},1800)}
+function clNzSet(on){if(!CL||!CL.ms)return;const lv=on===true?1:(+on||0);ST.cla=ST.cla||{};ST.cla.nz=lv;try{save()}catch(e){}
   const snd=(CL.tx&&CL.tx.a&&CL.tx.a.sender)||(CL.pc&&CL.pc.getSenders().find(s=>s.track&&s.track.kind==='audio')),raw=CL.ms.getAudioTracks()[0];if(!snd||!raw)return;
-  if(!on){if(CL.nz){clearInterval(CL.ngt);try{CL.nz.src.disconnect();CL.nz.ng.disconnect()}catch(e){}CL.nz=null}try{snd.replaceTrack(raw)}catch(e){}return}
-  if(CL.nz)return;try{const ac=CL.ac||(CL.ac=new (window.AudioContext||window.webkitAudioContext)());if(ac.state==='suspended')ac.resume().catch(()=>{});
-    const src=ac.createMediaStreamSource(new MediaStream([raw])),hp=ac.createBiquadFilter(),hp2=ac.createBiquadFilter(),an=ac.createAnalyser(),ng=ac.createGain(),dest=ac.createMediaStreamDestination();hp.type='highpass';hp.frequency.value=90;hp.Q.value=.7;hp2.type='lowpass';hp2.frequency.value=12000;an.fftSize=512;
-    src.connect(hp);hp.connect(hp2);hp2.connect(an);hp2.connect(ng);ng.connect(dest);const buf=new Uint8Array(an.fftSize);let hold=0;
-    CL.ngt=setInterval(()=>{if(!CL||!CL.nz)return;an.getByteTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;q+=v*v}const r=Math.sqrt(q/buf.length),n=Date.now();if(r>.014)hold=n+320;ng.gain.setTargetAtTime(n<hold?1:.05,ac.currentTime,n<hold?.008:.09)},20);
-    CL.nz={src,ng};snd.replaceTrack(dest.stream.getAudioTracks()[0]);
-    const me=CL;setTimeout(()=>{if(CL===me&&CL.nz&&ac.state!=='running'){clNzSet(0);ST.cla.nz=0;clUI()}},1800)}catch(e){}}
+  clNzOff(snd,raw);if(!lv)return;const me=CL,tok=(me.nzk=(me.nzk||0)+1);
+  clNzBuild(me,snd,raw,lv,tok).catch(()=>{if(CL===me&&me.nzk===tok){try{clNzGate(me,snd,raw)}catch(e){}}})}
+function clNzGate(me,snd,raw){if(CL!==me||me.nz)return;const ac=me.ac||(me.ac=new (window.AudioContext||window.webkitAudioContext)());if(ac.state==='suspended')ac.resume().catch(()=>{});
+  const src=ac.createMediaStreamSource(new MediaStream([raw])),hp=ac.createBiquadFilter(),hp2=ac.createBiquadFilter(),an=ac.createAnalyser(),ng=ac.createGain(),dest=ac.createMediaStreamDestination();hp.type='highpass';hp.frequency.value=90;hp.Q.value=.7;hp2.type='lowpass';hp2.frequency.value=12000;an.fftSize=512;
+  src.connect(hp);hp.connect(hp2);hp2.connect(an);hp2.connect(ng);ng.connect(dest);const buf=new Uint8Array(an.fftSize);let hold=0;
+  me.ngt=setInterval(()=>{if(CL!==me||!me.nz)return;an.getByteTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;q+=v*v}const r=Math.sqrt(q/buf.length),n=Date.now();if(r>.014)hold=n+320;ng.gain.setTargetAtTime(n<hold?1:.05,ac.currentTime,n<hold?.008:.09)},20);
+  me.nz={src,ng};snd.replaceTrack(dest.stream.getAudioTracks()[0])}
 function clCtxRender(){const p=$('#clp');if(!p)return;let m=$('#clx');const X=CL&&CL.ctx;
   p.style.overflow=(X&&X.bar&&!CL.full)?'visible':'';
   if(!X||(!CL.full&&!X.bar)){const ca=$('#clxa');if(ca){ca.classList.add('out');setTimeout(()=>ca.remove(),180)}if(m&&!m.classList.contains('out')){m.classList.add('out');setTimeout(()=>m.remove(),180)}return}
   if(m&&(m.classList.contains('out')||m.dataset.k!==X.k)){m.remove();m=null;const ca=$('#clxa');if(ca)ca.remove()}
-  const e=(ST.cla&&ST.cla.eq)||'n',z=(ST.cla&&ST.cla.nz)?1:0,d=FR().c[CL.c]||{};
+  const e=(ST.cla&&ST.cla.eq)||'n',z=nzLvl(),d=FR().c[CL.c]||{};
   const sg=(items,idx)=>`<div class="seg2" style="--i:${idx};--n:${items.length}"><i></i>${items.map(([k,l,a],j)=>`<button class="${j===idx?'on':''}" data-a="${a}" data-k="${k}">${l}</button>`).join('')}</div>`,
     grp=(t,hint,b)=>`<div class="clg"><div class="clgt">${t}</div>${b}${hint?`<small>${hint}</small>`:''}</div>`,
     sw=(t,hint,on,a)=>`<div class="clg clgw"><div class="clsw"><span>${t}${hint?`<small>${hint}</small>`:''}</span><button class="sw ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on?'true':'false'}"><i></i></button></div></div>`,
@@ -13192,7 +13222,7 @@ function clCtxRender(){const p=$('#clp');if(!p)return;let m=$('#clx');const X=CL
     snd=((ST.cla&&ST.cla.snd)||'c'),sndi=Math.max(0,['c','s','d','m'].indexOf(snd));
   let h='';
   if(X.k==='r')h=hd(frAv(d,(FRM[CL.c]||{}).d,34),esc(d.name||'Amigo'),'Sonido')+cd('Volumen',[rw('clvr2',clVolIc(1),'Voz de '+esc(d.name||'tu amigo'),CL.vol==null?1:CL.vol),CL.rscr?rw('clsv','clscr','Pantalla compartida',CL.svol==null?1:CL.svol):''])+cd('Salida',[fl('Parlantes',sl('spk',CLDEV.out,(ST.cla&&ST.cla.spk)||'')),fl('Ecualizador',sg([['n','Normal','cleq'],['c','Voz clara','cleq'],['g','Graves','cleq']],e==='c'?1:e==='g'?2:0))])+((window.winteerNative&&winteerNative.clDuck)?sw('Bajar el juego cuando habla','Baja el volumen solo del juego mientras habla',!!(ST.cla&&ST.cla.dk),'cldk'):'')+cd('',[fl('Sonidos de llamada',sg([['c','Clásico','clsnd'],['s','Suave','clsnd'],['d','Digital','clsnd'],['m','Mudo','clsnd']],sndi))]);
-  else if(X.k==='l')h=hd(avHTML(PR()||{name:'Vos'},34),'Vos','Micrófono')+`<div class="clg clgw clmsw ${CL.muted?'off':''}"><div class="clsw"><span class="clri">${ic(CL.muted?'clmicoff':'clmic')}</span><span class="clmt">Micrófono<small>${CL.muted?'Silenciado, nadie te escucha':'Tu amigo te escucha'}</small></span><button class="sw ${CL.muted?'':'on'}" data-a="clmute" role="switch" aria-checked="${CL.muted?'false':'true'}"><i></i></button></div></div><div class="clg clgw clmlv"><span>Nivel de entrada</span><div class="clmlb"><i id="clmli" style="clip-path:inset(0 ${((1-(CL.muted?0:(CL.lv||0)))*100).toFixed(1)}% 0 0 round 99px)"></i></div></div>`+cd('Entrada',[fl('Dispositivo',sl('mic',CLDEV.in,(ST.cla&&ST.cla.mic)||'')),fl('Reducción de ruido',sg([[0,'Normal','clnz'],[1,'Fuerte','clnz']],z))])+cd('Atajos globales',['mu','end'].map(k=>`<div class="clkr"><span>${k==='mu'?'Silenciar':'Colgar'}</span><button data-a="clkcap" data-k="${k}" class="${CL.kcap===k?'on':''}">${CL.kcap===k?'Presioná las teclas…':esc(clKeyTxt(clKey(k)))}</button></div>`));
+  else if(X.k==='l')h=hd(avHTML(PR()||{name:'Vos'},34),'Vos','Micrófono')+`<div class="clg clgw clmsw ${CL.muted?'off':''}"><div class="clsw"><span class="clri">${ic(CL.muted?'clmicoff':'clmic')}</span><span class="clmt">Micrófono<small>${CL.muted?'Silenciado, nadie te escucha':'Tu amigo te escucha'}</small></span><button class="sw ${CL.muted?'':'on'}" data-a="clmute" role="switch" aria-checked="${CL.muted?'false':'true'}"><i></i></button></div></div><div class="clg clgw clmlv"><span>Nivel de entrada</span><div class="clmlb"><i id="clmli" style="clip-path:inset(0 ${((1-(CL.muted?0:(CL.lv||0)))*100).toFixed(1)}% 0 0 round 99px)"></i></div></div>`+cd('Entrada',[fl('Dispositivo',sl('mic',CLDEV.in,(ST.cla&&ST.cla.mic)||'')),fl('Reducción de ruido',sg([[0,'Apagada','clnz'],[1,'Normal','clnz'],[2,'Fuerte','clnz']],z))])+cd('Atajos globales',['mu','end'].map(k=>`<div class="clkr"><span>${k==='mu'?'Silenciar':'Colgar'}</span><button data-a="clkcap" data-k="${k}" class="${CL.kcap===k?'on':''}">${CL.kcap===k?'Presioná las teclas…':esc(clKeyTxt(clKey(k)))}</button></div>`));
   else if(X.k==='rs'){const v=$('#cl-rscr'),q=CL.vst,w=(v&&v.videoWidth)||(q&&q.w)||0,hh=(v&&v.videoHeight)||(q&&q.h)||0;h=hd(`<span class="clxi">${ic('clscr')}</span>`,esc(d.name||'Amigo'),'Pantalla compartida')+rng('clsv','Volumen de la transmisión',CL.svol==null?1:CL.svol)+`<div class="cli2">${w?`<span>${w}×${hh}</span>`:''}${q&&q.fps?`<span>${q.fps} fps</span>`:''}${q&&q.kb?`<span>${q.kb>=1000?(q.kb/1000).toFixed(1)+' Mb/s':q.kb+' kb/s'}</span>`:''}${CL.q&&CL.q.rtt!=null?`<span>${Math.round(CL.q.rtt)} ms</span>`:''}</div><button class="clxb" data-a="clfull">${CL.full?'Salir de pantalla completa':'Pantalla completa'}</button>`}
   else if(X.k==='ms'){const sh=CL.ss&&CL.ss.getAudioTracks().length;h=hd(`<span class="clxi">${ic('clscr')}</span>`,'Tu pantalla','En transmisión')+(sh?sw('Audio del sistema','Transmitiendo',!CL.sam,'clsa'):'<div class="clg"><small style="margin:0">Audio del sistema desactivado</small></div>')+grp('Calidad','',sg([['d','Nítida','clsq'],['m','Fluida','clsq']],(ST.cla&&ST.cla.sq)==='m'?1:0))+'<button class="clxb dng" data-a="clscr">Dejar de compartir</button>'}
   const first=!m;if(first){m=document.createElement('div');m.id='clx';m.className='clap fresh';m.dataset.k=X.k;p.appendChild(m);setTimeout(()=>{const q=$('#clx');if(q)q.classList.remove('fresh')},800)}
