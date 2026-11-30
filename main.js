@@ -1046,7 +1046,7 @@ function rcIn(m) {
 async function takeShot() {
   if (shotBusy) return; shotBusy = true;
   try {
-    const cur = curNonSteam(); if (!cur) return;
+    const cur = curNonSteam() || { id: 'otros' }; /* sin juego detectado igual se guarda (carpeta «otros») */
     const d = screen.getPrimaryDisplay(), sf = d.scaleFactor || 1, size = { width: Math.round(d.size.width * sf), height: Math.round(d.size.height * sf) };
     if (size.width < 1920) { const k = 1920 / size.width; size.width = 1920; size.height = Math.round(size.height * k); }
     const srcs = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
