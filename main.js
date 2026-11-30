@@ -443,7 +443,7 @@ async function obsToggle() {
       setImmediate(() => recIcon(true));
       const r0 = await p0;
       obsLog('rapido: StartRecord ' + JSON.stringify(r0 && r0.requestStatus) + ' a los ' + (Date.now() - F0) + ' ms de la tecla');
-      if (obsOk(r0)) { clearTimeout(recTimer); recTimer = null; obsRec = { id: cur.id, t: Date.now() }; clearTimeout(obsLimitT); obsLimitT = setTimeout(() => { if (obsRec && !obsBusy) obsToggle(); }, 20 * 60000); return; }
+      if (obsOk(r0)) { clearTimeout(recTimer); recTimer = null; obsRec = { id: cur.id, t: Date.now() }; try { send({ type: 'clrec', on: true }); } catch (e) {} clearTimeout(obsLimitT); obsLimitT = setTimeout(() => { if (obsRec && !obsBusy) obsToggle(); }, 20 * 60000); return; }
       recIcon(false); obsLog('rapido fallo, sigo por el camino normal');
     }
     const T0 = Date.now(), fgP = (obsAimed === obsKey(cur)) ? null : fgExe();
@@ -463,14 +463,33 @@ async function obsToggle() {
     obsLog('StartRecord: ' + JSON.stringify(r && r.requestStatus) + ' a los ' + (Date.now() - T0) + ' ms');
     if (!obsOk(r)) { recIcon(false); shotToast(null, 'No pude empezar a grabar', 'err'); return; }
     recIcon(true); clearTimeout(recTimer); recTimer = null;
-    obsRec = { id: cur.id, t: Date.now() };
+    obsRec = { id: cur.id, t: Date.now() }; try { send({ type: 'clrec', on: true }); } catch (e) {}
     clearTimeout(obsLimitT); obsLimitT = setTimeout(() => { if (obsRec && !obsBusy) obsToggle(); }, 20 * 60000);
   } catch (e) { obsLog('toggle error ' + (e && e.message)); recIcon(false); } finally { obsBusy = false; }
+}
+/* clips durante una llamada: además del juego, se graba tu micrófono y la voz de tus amigos (solo si hay una llamada conectada) */
+let callAudRes = null;
+function clipCallStop() {
+  return new Promise((res) => { const to = setTimeout(() => { callAudRes = null; res(null); }, 4000); callAudRes = (o) => { clearTimeout(to); callAudRes = null; res(o); }; try { send({ type: 'clrec', on: false }); } catch (e) { clearTimeout(to); callAudRes = null; res(null); } });
+}
+try { ipcMain.handle('clAud', (_e, o) => { if (callAudRes) callAudRes(o && o.buf ? o : null); return true; }); } catch (e) {}
+async function clipMuxCall(file, aud, rec) {
+  const ff = ffExe(); if (!ff) return;
+  const tmpA = path.join(app.getPath('temp'), 'wt-call-' + Date.now() + '.webm'), out = file + '.mux.mp4';
+  fs.writeFileSync(tmpA, Buffer.from(aud.buf));
+  const off = Math.round((+aud.t0 || 0) - rec.t), dl = off > 0 ? off : 0, sk = off < 0 ? Math.min(5, -off / 1000) : 0;
+  const run = (fc, map) => new Promise((res) => execFile(ff, ['-y', '-loglevel', 'error', '-i', file, ...(sk ? ['-ss', String(sk)] : []), '-i', tmpA, '-filter_complex', fc, '-map', '0:v', '-map', map, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out], { windowsHide: true, timeout: 180000 }, (err) => res(!err && fs.existsSync(out) && fs.statSync(out).size > 1000)));
+  try {
+    let ok = await run('[1:a]adelay=' + dl + '|' + dl + '[c];[0:a][c]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]', '[a]');
+    if (!ok) { try { fs.unlinkSync(out); } catch (e) {} ok = await run('[1:a]adelay=' + dl + '|' + dl + '[a]', '[a]'); } /* el clip no tenia audio de juego */
+    if (ok) { fs.renameSync(out, file); trkLog('clip con audio de llamada ok'); } else trkLog('clip con audio de llamada: ffmpeg fallo');
+  } finally { try { fs.unlinkSync(tmpA); } catch (e) {} try { if (fs.existsSync(out)) fs.unlinkSync(out); } catch (e) {} }
 }
 async function obsStopRec() {
   const rec = obsRec; obsRec = null; clearTimeout(obsLimitT); obsLimitT = null; if (!rec) return;
   let th = null;
   try { const s = await obsCall('GetSourceScreenshot', { sourceName: OBS_SC, imageFormat: 'jpg', imageWidth: 640, imageHeight: 360, imageCompressionQuality: 85 }); const m = /^data:image\/\w+;base64,(.+)$/.exec((s && s.responseData && s.responseData.imageData) || ''); if (m) th = Buffer.from(m[1], 'base64'); } catch (e) {}
+  const pAud = clipCallStop(); /* si había llamada, el launcher entrega el audio de la llamada grabado durante el clip */
   const r = await obsCall('StopRecord', {}, 30000); recIcon(false);
   const src = r && r.responseData && r.responseData.outputPath;
   if (!obsOk(r) || !src) { shotToast(null, 'No pude guardar el clip', 'err'); return; }
@@ -480,6 +499,7 @@ async function obsStopRec() {
     const stamp = 'c' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19), file = path.join(dir, stamp + '.mp4');
     try { fs.renameSync(src, file); } catch (e) { fs.copyFileSync(src, file); try { fs.unlinkSync(src); } catch (e2) {} }
     if (!th) { try { const d = screen.getPrimaryDisplay(), ss = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 640, height: 360 } }); const x = ss.find(q => String(q.display_id) === String(d.id)) || ss[0]; if (x) th = x.thumbnail.toJPEG(82); } catch (e) {} }
+    try { const au = await pAud; if (au && au.buf) await clipMuxCall(file, au, rec); } catch (e) { trkLog('mux llamada error ' + (e && e.message)); }
     if (th) fs.writeFileSync(path.join(dir, stamp + '.t.jpg'), th);
     const secs = Math.max(1, Math.round((Date.now() - rec.t) / 1000)), mb = Math.max(1, Math.round(fs.statSync(file).size / 1048576));
     shotToast(th, 'Clip guardado', 'clip', Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' · ' + mb + ' MB');

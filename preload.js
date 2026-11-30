@@ -170,6 +170,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   pzOpen: (w) => ipcRenderer.invoke('pzOpen', w),
   clipDone: () => ipcRenderer.invoke('clipDone'),
   clipRec: (on) => ipcRenderer.invoke('clipRec', on),
+  clAud: (o) => ipcRenderer.invoke('clAud', o),
   vpanicArm: (on) => ipcRenderer.invoke('vpanicArm', on),
   vpanicNow: () => ipcRenderer.invoke('vpanicNow'),
   vver: (u) => ipcRenderer.invoke('vver', u),
