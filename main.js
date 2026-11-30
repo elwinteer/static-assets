@@ -207,17 +207,19 @@ const SHOTS = path.join(app.getPath('userData'), 'shots');
 let shotReg = '', shotBusy = false, toastWin = null;
 function curNonSteam() {
   let best = null;
-  for (const [id, t] of track) if ((!t.app || cfg.stCap) && t.started && (!best || t.started > best.t.started)) best = { id, t };
+  for (const [id, t] of track) if (capOk(t) && t.started && (!best || t.started > best.t.started)) best = { id, t };
   return best;
 }
 /* juego en curso, sea de Steam o no (para el overlay, que es una ventana propia y no se engancha al juego) */
+/* ¿se pueden hacer capturas y clips en este juego? Siempre fuera de Steam; en Steam si está activada la opción, o si es un juego online con anti-trampas (ahí se permite sin tocar nada, solo que no se pausa) */
+const capOk = (t) => !t.app || !!cfg.stCap || t.ac === true || (typeof AC_NAMES !== 'undefined' && AC_NAMES.test(String(t.name || '')));
 function curAny() {
   let best = null;
   for (const [id, t] of track) if (t.started && (!best || t.started > best.t.started)) best = { id, t };
   return best;
 }
 function syncShot() {
-  const want = cfg.shots && [...track.values()].some(t => !t.app || cfg.stCap), wantOv = cfg.shots && track.size > 0;
+  const want = cfg.shots && [...track.values()].some(capOk), wantOv = cfg.shots && track.size > 0;
   try {
     if (shotReg && (!want || shotReg !== cfg.shotKey)) { globalShortcut.unregister(shotReg); shotReg = ''; }
     if (want && !shotReg) { if (globalShortcut.register(cfg.shotKey || 'F12', takeShot)) shotReg = cfg.shotKey || 'F12'; try { desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } }).catch(() => {}); } catch (e) {} }
@@ -1720,6 +1722,7 @@ function watch(o) {
   track.set(o.id, { rexe, name: String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''), app: (!o.exe && o.app) ? o.app : 0, exe, edir, dirs, mc, since: Date.now(), started: 0, miss: 0, bl: !!o.borderless, vault: !!o.vault });
   pollSched(900);
   syncShot();
+  try { const tt = track.get(o.id); if (tt && tt.app) acBlock({ t: tt }).then(() => { if (tt.ac === true) syncShot(); }).catch(() => {}); } catch (e) {}
   return true;
 }
 
