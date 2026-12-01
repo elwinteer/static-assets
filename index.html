@@ -7046,6 +7046,26 @@ const bpvName=n=>n;
 try{if(ST.uiz&&ST.uiz!==1&&window.winteerNative&&winteerNative.setZoom)winteerNative.setZoom(ST.uiz)}catch(e){}
 let BPVL=[];const bpvLoad=async()=>{try{if(window.winteerNative&&winteerNative.fondosList)BPVL=await winteerNative.fondosList()||[]}catch(e){}};bpvLoad();
 const _x=0;/**/
+/* ---- Modo remoto: jugar desde el celular (Sunshine en la PC + Moonlight en el celular) ---- */
+let RM=null,RMB=false,RMMSG='';
+const rmGames=()=>{try{return G.filter(g=>g&&g.id&&g.name&&!(typeof vIs==='function'&&vIs(g))).map(g=>({id:g.id,name:g.name}))}catch(e){return[]}};
+function rmHtml(){
+  if(RMB)return sR('Modo remoto',esc(RMMSG||'Trabajando…'),'<span class="hint2">un momento</span>');
+  if(!RM)return sR('Modo remoto','Cargando…','');
+  if(!RM.win)return sR('Modo remoto','Disponible solo en Windows.','');
+  if(!RM.installed||!RM.up||!RM.creds)return sR('Preparar la PC','Instala Sunshine (gratis), lo configura y agrega tus juegos para jugarlos desde el celular con Moonlight. Windows te pide un permiso una sola vez.'+(RMMSG?'<br><b>'+esc(RMMSG)+'</b>':''),'<button class="b2 sm" data-a="rmgo">Preparar</button>');
+  return sR('PC lista','Sunshine activo con '+RM.apps+' juegos'+(RM.power?'; la PC no se duerme.':'.')+(RMMSG?'<br><b>'+esc(RMMSG)+'</b>':''),'<button class="b2 g sm" data-a="rmapps">Actualizar juegos</button>')
+   +sR('Vincular el celular',(RM.paired?'Vinculado. Podés vincular otro si querés. ':'')+'En Moonlight (iPhone), con el wifi de casa, tocá tu PC: te muestra un código de 4 números. Escribilo acá.','<div style="display:flex;gap:8px;align-items:center"><input id="rmpin" inputmode="numeric" maxlength="4" placeholder="0000" style="width:70px;text-align:center"><button class="b2 sm" data-a="rmpin">Vincular</button></div>')
+   +(!RM.ts?sR('Jugar desde afuera','Para conectarte fuera de casa se usa Tailscale (gratis). Se instala y se inicia sesión una vez.','<button class="b2 sm" data-a="rmtsi">Instalar Tailscale</button>')
+    :!RM.ip?sR('Jugar desde afuera','Tailscale está instalado. Iniciá sesión (se abre el navegador) y después tocá Actualizar. Hacé lo mismo en el iPhone con la app Tailscale.','<div style="display:flex;gap:8px"><button class="b2 sm" data-a="rmtsl">Iniciar sesión</button><button class="b2 g sm" data-a="rmrf">Actualizar</button></div>')
+    :sR('Jugar desde afuera','En Moonlight tocá "+", agregá la PC con esta dirección: <b>'+esc(RM.ip)+'</b>. Funciona con wifi, 5G o la red del trabajo. La PC tiene que quedar prendida.','<button class="b2 g sm" data-a="rmcp">Copiar</button>'));
+}
+async function rmRefresh(){const b=document.getElementById('rmbox');if(!b)return;try{RM=await winteerNative.rmStatus()}catch(e){RM=null}rmDraw()}
+function rmDraw(){const b=document.getElementById('rmbox');if(b)b.innerHTML=rmHtml()}
+async function rmRun(msg,fn){RMB=true;RMMSG=msg;rmDraw();let r=null;try{r=await fn()}catch(e){r={ok:false,err:'Error inesperado.'}}RMB=false;RMMSG=(r&&r.ok===false&&r.err)?r.err:'';await rmRefresh();return r}
+try{if(window.winteerNative&&winteerNative.onRmProg)winteerNative.onRmProg(t=>{RMMSG=t;if(RMB)rmDraw()})}catch(e){}
+/* al abrir WINTEER, si el Modo remoto está preparado, mantiene la lista de juegos al día */
+setTimeout(async()=>{try{if(window.winteerNative&&winteerNative.rmStatus){const s=await winteerNative.rmStatus();if(s&&s.up&&s.creds)winteerNative.rmApps(rmGames())}}catch(e){}},25000);
 function setPane(t){
   const N=!!window.winteerNative,XR=N&&typeof x8Rows==='function'?x8Rows():[],xr=re=>XR.find(r=>typeof r==='string'&&re.test(r))||'';
   if(N&&BGC&&BGC.win&&BGC.shots===false&&winteerNative.shotCfg)winteerNative.shotCfg({shots:true}).then(c=>{BGC=Object.assign(BGC,c)}).catch(()=>{});
@@ -7059,6 +7079,7 @@ function setPane(t){
     ...(N&&BGC.win?[sH('Capturas y clips'),sR('Capturas y clips',(BGC.stCap?'Permite realizar capturas de pantalla y grabar clips, y abrir la carpeta donde se guardan, tanto en los juegos de Steam como en los demás.':'Permite realizar capturas de pantalla y grabar clips, y abrir la carpeta donde se guardan, en los juegos que no pertenecen a Steam.'),`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2 g sm" data-a="shkeyset">Captura ${esc(BGC.shotKey||'F12')}</button><button class="b2 g sm" data-a="shkeyset" data-w="clip">Clip ${esc(BGC.clipKey||'F9')}</button><button class="b2 g sm" data-a="shfolder" data-id="">Abrir carpeta</button></div>`)]:[]),
     xr(/xoinst|xotog|xopt/),
     ...(N&&BGC.win?[sR('Pausar el juego con el overlay abierto','Congela el juego mientras usás el overlay, así ningún botón del mando ni del teclado le llega, y lo reanuda solo al cerrarlo. Si un juego online se desconecta o se queja, apagalo.','<button class="sw '+(BGC.ovPause!==false?'on':'')+'" data-a="ovpause"></button>')]:[]),
+    ...(N&&BGC.win&&winteerNative.rmStatus?[sH('Jugar desde el celular'),'<div id="rmbox">'+rmHtml()+'</div>',(setTimeout(rmRefresh,60),'')]:[]),
     ...(N&&BGC.win?[sR('Capturas, clips y overlay en juegos de Steam','Habilita las capturas, los clips y el overlay de WINTEER también en los juegos de Steam, sin necesidad de migrarlos. No se recomienda su uso en juegos con sistema antitrampas.','<div style="display:flex;gap:8px;align-items:center"><button class="b2 g sm" data-a="stcaphelp">Cómo evitar choques</button><button class="sw '+(BGC.stCap?'on':'')+'" data-a="stcap"></button></div>')]:[]),
     ];
 const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<button data-a="${act||'lkst'}" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
@@ -7313,6 +7334,13 @@ const A={
     shFill(SHG);toast(x.clip?'Clip eliminado':'Captura eliminada')},
   shbg:async()=>{const x=SHL[SHI],g=gm(SHG);if(!x||!g)return;try{const b=await (await fetch(x.file)).blob(),key='c:'+g.id+':hero';await artPut(key,b);if(ART[key])URL.revokeObjectURL(ART[key]);ART[key]=URL.createObjectURL(b);save();$$('.shlb').forEach(e=>e.remove());if(S.view==='games')renderDetail(false);toast('Listo: ahora es el fondo de '+g.name)}catch(e){toast('No pude usar esa captura')}},
   ovpause:()=>winteerNative.shotCfg({ovPause:BGC.ovPause===false}).then(c=>{BGC=Object.assign(BGC,c);go('settings')}),
+  rmgo:()=>{rmRun('Preparando…',async()=>{const r=await winteerNative.rmInstall();if(!r||!r.ok)return r;RMMSG='Configurando…';rmDraw();return await winteerNative.rmSetup(rmGames())}).then(r=>{if(r&&r.ok!==false)toast('Listo: abrí Moonlight en el celular')})},
+  rmapps:()=>{rmRun('Actualizando juegos…',async()=>{const n=await winteerNative.rmApps(rmGames());return n?{ok:true}:{ok:false,err:'No pude actualizar. Probá "Preparar" de nuevo.'}})},
+  rmpin:()=>{const v=(document.getElementById('rmpin')||{}).value||'';rmRun('Vinculando…',()=>winteerNative.rmPin(v)).then(r=>{if(r&&r.ok!==false)toast('Celular vinculado')})},
+  rmtsi:()=>{rmRun('Instalando Tailscale…',()=>winteerNative.rmTsInstall())},
+  rmtsl:()=>{winteerNative.rmTsLogin().then(r=>{if(r&&r.ok===false){RMMSG=r.err;rmDraw()}else toast('Se abrió el navegador para iniciar sesión')})},
+  rmrf:()=>{rmRefresh()},
+  rmcp:()=>{try{navigator.clipboard.writeText(RM.ip);toast('Dirección copiada')}catch(e){}},
   stcap:()=>{if(BGC.stCap){winteerNative.shotCfg({stCap:false}).then(c=>{BGC=Object.assign(BGC,c);go('settings')});return}
     modal(`<h3>Antes de activarlo</h3><p class="hint2"><b>No lo uses en juegos con anti trampas</b> (Easy Anti-Cheat, BattlEye, Vanguard y parecidos, típicos de los online competitivos). Bloquean que se enganche la captura y en el peor caso el juego se puede quejar.</p><p class="hint2">Para que no se pisen con Steam, hay que apagar lo suyo. Te lo explico en dos minutos con el botón "Cómo evitar choques".</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="b2 g" data-a="mclose">Cancelar</button><button class="b2" data-a="stcapok">Activar</button></div>`)},
   stcapok:()=>{$$('.modal').forEach(m=>m.remove());winteerNative.shotCfg({stCap:true}).then(c=>{BGC=Object.assign(BGC,c);go('settings');toast('Listo: ahora también funciona en juegos de Steam')})},
@@ -16387,7 +16415,7 @@ function wtSleepSet(){let v=!!(WTHID||document.hidden);try{if(!v&&WTRUN.size&&!d
   if(v){document.querySelectorAll('video').forEach(x=>{if(!x.paused&&(x.muted||x.volume===0)){try{x.pause();WTVID.push(x)}catch(e){}}})}
   else{WTVID.splice(0).forEach(x=>{try{if(x.isConnected)x.play().catch(()=>{})}catch(e){}});try{wtWake()}catch(e){}}}
 document.addEventListener('visibilitychange',wtSleepSet);window.addEventListener('focus',wtSleepSet);window.addEventListener('blur',()=>setTimeout(wtSleepSet,250));
-if(window.winteerNative)winteerNative.onGame(ev=>{if(!ev)return;if(ev.type==='vis'){WTHID=ev.hid?1:0;wtSleepSet()}else if(ev.type==='clrec'){ev.on?clRecOn():clRecOff()}else if(ev.type==='learn'&&ev.id){try{const gg=gm(ev.id);if(gg&&ev.rexe&&gg.rexe!==ev.rexe){gg.rexe=ev.rexe;save()}}catch(e){}}else if(ev.type==='started'&&ev.id){WTRUN.add(ev.id);setTimeout(wtSleepSet,400)}else if(ev.type==='stopped'&&ev.id){WTRUN.delete(ev.id);wtSleepSet()}});
+if(window.winteerNative)winteerNative.onGame(ev=>{if(!ev)return;if(ev.type==='vis'){WTHID=ev.hid?1:0;wtSleepSet()}else if(ev.type==='clrec'){ev.on?clRecOn():clRecOff()}else if(ev.type==='remoteplay'&&ev.id){try{const gr=gm(ev.id);if(gr)launchGame(gr)}catch(e){}}else if(ev.type==='learn'&&ev.id){try{const gg=gm(ev.id);if(gg&&ev.rexe&&gg.rexe!==ev.rexe){gg.rexe=ev.rexe;save()}}catch(e){}}else if(ev.type==='started'&&ev.id){WTRUN.add(ev.id);setTimeout(wtSleepSet,400)}else if(ev.type==='stopped'&&ev.id){WTRUN.delete(ev.id);wtSleepSet()}});
 
 if(window.winteerNative&&winteerNative.winCtl){const tb=document.getElementById('tbar');if(tb){tb.hidden=false;document.body.classList.add('wtb');tb.addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(b)winteerNative.winCtl(b.dataset.wc)});tb.addEventListener('dblclick',e=>{if(!e.target.closest('.tb-r'))winteerNative.winCtl('max')});winteerNative.onGame(ev=>{if(ev&&ev.type==='wst'){tb.hidden=!!ev.fs;document.body.classList.toggle('wtb',!ev.fs);const m=document.getElementById('tbmx');if(m)m.innerHTML=ev.max?'<svg viewBox="0 0 10 10"><rect x=".5" y="2.5" width="7" height="7"/><path d="M2.5 2.5v-2h7v7h-2"/></svg>':'<svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg>'}})}}
 if(window.winteerNative)winteerNative.onGame(ev=>{

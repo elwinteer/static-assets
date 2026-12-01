@@ -1585,6 +1585,121 @@ function parseNxm(u) {
 function nxmArgv(argv) { for (const a of (argv || [])) if (/^nxm:\/\//i.test(a)) { const r = parseNxm(a); if (r) { nxmPending.push(r); nxmFlush(); } } }
 function nxmFlush() { if (win && !win.isDestroyed() && nxmPending.length && win.webContents && !win.webContents.isLoading()) { for (const r of nxmPending.splice(0)) win.webContents.send('nxm', r); showWin(); } }
 
+/* ---------- Modo remoto: jugar desde el celular con Sunshine (en la PC) + Moonlight (en el celular) ---------- */
+const RM_F = () => path.join(app.getPath('userData'), 'remote.json');
+const rmCfg = () => { try { return JSON.parse(fs.readFileSync(RM_F(), 'utf8')) || {}; } catch (e) { return {}; } };
+const rmSave = (o) => { try { fs.writeFileSync(RM_F(), JSON.stringify(Object.assign(rmCfg(), o))); } catch (e) {} };
+const SUN_EXE = () => { for (const b of [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], 'C:\\Program Files']) { if (!b) continue; const p = path.join(b, 'Sunshine', 'sunshine.exe'); if (fs.existsSync(p)) return p; } return ''; };
+const TS_EXE = () => { for (const b of [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], 'C:\\Program Files']) { if (!b) continue; const p = path.join(b, 'Tailscale', 'tailscale.exe'); if (fs.existsSync(p)) return p; } return ''; };
+function rmProg(t) { try { if (win && !win.isDestroyed()) win.webContents.send('rmprog', t); } catch (e) {} trkLog('remoto: ' + t); }
+function sunReq(method, p, body, auth) {
+  return new Promise((res) => {
+    const https = require('https'); const data = body ? Buffer.from(JSON.stringify(body)) : null;
+    const h = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (data) h['Content-Length'] = data.length;
+    if (auth) h.Authorization = 'Basic ' + Buffer.from(auth.u + ':' + auth.p).toString('base64');
+    if (auth && auth.csrf) h['X-CSRF-Token'] = auth.csrf;
+    const rq = https.request({ host: '127.0.0.1', port: 47990, path: p, method, headers: h, rejectUnauthorized: false, timeout: 8000 }, (r) => {
+      let s = ''; r.on('data', (c) => { s += c; }); r.on('end', () => { let j = null; try { j = JSON.parse(s); } catch (e) {} res({ status: r.statusCode, json: j, text: s }); });
+    });
+    rq.on('error', () => res(null)); rq.on('timeout', () => { rq.destroy(); res(null); });
+    if (data) rq.write(data); rq.end();
+  });
+}
+async function sunAuth() {
+  const c = rmCfg(); if (!c.u || !c.p) return null; const a = { u: c.u, p: c.p };
+  try { const r = await sunReq('GET', '/api/csrf-token', null, a); if (r && r.json && (r.json.csrf_token || r.json.token)) a.csrf = r.json.csrf_token || r.json.token; } catch (e) {}
+  return a;
+}
+function psRun(script, ms) { return new Promise((res) => execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, timeout: ms || 60000, maxBuffer: 4e6 }, (err, so, se) => res({ err, out: String(so || '').trim(), se: String(se || '').trim() }))); }
+async function rmStatus() {
+  if (process.platform !== 'win32') return { win: false };
+  const c = rmCfg(), exe = SUN_EXE(), r0 = await sunReq('GET', '/', null, null);
+  const ts = TS_EXE(); let ip = '';
+  if (ts) { const q = await new Promise((res) => execFile(ts, ['ip', '-4'], { windowsHide: true, timeout: 6000 }, (e, so) => res(e ? '' : String(so || '').trim().split(/\s+/)[0]))); if (/^\d+\.\d+\.\d+\.\d+$/.test(q)) ip = q; }
+  return { win: true, installed: !!exe, up: !!r0, creds: !!(c.u && c.p), apps: c.apps || 0, paired: !!c.paired, power: !!c.power, ts: !!ts, ip };
+}
+async function rmInstall() {
+  if (process.platform !== 'win32') return { ok: false, err: 'os' };
+  try {
+    if (!SUN_EXE()) {
+      rmProg('Buscando la última versión de Sunshine…');
+      const api = await net.fetch('https://api.github.com/repos/LizardByte/Sunshine/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
+      const rel = await api.json(); const as = (rel.assets || []).find(a => /windows.*installer\.exe$/i.test(a.name || '') && !/arm/i.test(a.name || '')) || (rel.assets || []).find(a => /installer\.exe$/i.test(a.name || '') && /win/i.test(a.name || ''));
+      if (!as) return { ok: false, err: 'No encontré el instalador de Sunshine.' };
+      rmProg('Descargando Sunshine…');
+      const r = await net.fetch(as.browser_download_url); if (!r.ok) return { ok: false, err: 'Falló la descarga.' };
+      const f = path.join(app.getPath('temp'), 'sunshine-installer.exe'); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
+      rmProg('Instalando… aceptá el permiso de Windows que aparece');
+      const ps = await psRun("$p=Start-Process -FilePath '" + f.replace(/'/g, "''") + "' -ArgumentList '/S' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 300000);
+      try { fs.unlinkSync(f); } catch (e) {}
+      if (!SUN_EXE()) return { ok: false, err: 'No se pudo instalar (¿cancelaste el permiso de Windows?).' };
+    }
+    rmProg('Iniciando Sunshine…');
+    for (let i = 0; i < 40; i++) { if (await sunReq('GET', '/', null, null)) break; if (i === 6) { try { const e = SUN_EXE(); if (e) spawn(e, [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (e) {} } await new Promise(q => setTimeout(q, 1500)); }
+    if (!(await sunReq('GET', '/', null, null))) return { ok: false, err: 'Sunshine no arrancó. Probá reiniciar la PC.' };
+    return { ok: true };
+  } catch (e) { trkLog('remoto install error ' + (e && e.message)); return { ok: false, err: 'Error: ' + ((e && e.message) || e) }; }
+}
+async function rmSetup(games) {
+  if (process.platform !== 'win32') return { ok: false, err: 'os' };
+  try {
+    let c = rmCfg();
+    if (!c.u || !c.p) {
+      const pw = require('crypto').randomBytes(12).toString('hex'), u = 'winteer';
+      const r = await sunReq('POST', '/api/password', { newUsername: u, newPassword: pw, confirmNewPassword: pw }, null);
+      if (!r || r.status >= 400) { const r2 = await sunReq('GET', '/api/apps', null, null); if (r2 && r2.status === 401) return { ok: false, err: 'Sunshine ya tiene un usuario que WINTEER no conoce. Desinstalalo y probá de nuevo.' }; }
+      rmSave({ u, p: pw }); c = rmCfg();
+    }
+    /* que la PC no se duerma mientras estás afuera (la pantalla sí puede apagarse) */
+    try { await new Promise((res) => execFile('powercfg', ['/change', 'standby-timeout-ac', '0'], { windowsHide: true }, () => res())); await new Promise((res) => execFile('powercfg', ['/change', 'hibernate-timeout-ac', '0'], { windowsHide: true }, () => res())); rmSave({ power: true }); } catch (e) {}
+    const ap = await rmApps(games); return { ok: true, apps: ap };
+  } catch (e) { trkLog('remoto setup error ' + (e && e.message)); return { ok: false, err: 'Error: ' + ((e && e.message) || e) }; }
+}
+async function rmApps(games) {
+  const a = await sunAuth(); if (!a) return 0;
+  const cur = await sunReq('GET', '/api/apps', null, a); if (!cur || cur.status >= 400 || !cur.json) return 0;
+  const list = Array.isArray(cur.json.apps) ? cur.json.apps : [];
+  for (let i = list.length - 1; i >= 0; i--) if (/--remote-play=/.test(String(list[i].cmd || ''))) await sunReq('DELETE', '/api/apps/' + i, null, a);
+  let n = 0; const exe = process.execPath;
+  for (const g of (Array.isArray(games) ? games : []).slice(0, 200)) {
+    if (!g || !g.id || !g.name) continue;
+    const r = await sunReq('POST', '/api/apps', { index: -1, name: String(g.name).slice(0, 80), cmd: '"' + exe + '" --remote-play=' + encodeURIComponent(String(g.id)), output: '', 'working-dir': '', elevated: false, 'auto-detach': true, 'wait-all': false, 'exit-timeout': 5, 'exclude-global-prep-cmd': false, 'prep-cmd': [], detached: [], 'image-path': '' }, a);
+    if (r && r.status < 400) n++;
+  }
+  rmSave({ apps: n }); return n;
+}
+async function rmPin(pin) {
+  const a = await sunAuth(); if (!a) return { ok: false, err: 'Primero preparalo.' };
+  pin = String(pin || '').replace(/\D/g, '').slice(0, 4); if (pin.length !== 4) return { ok: false, err: 'El código tiene 4 números.' };
+  const r = await sunReq('POST', '/api/pin', { pin, name: 'Celular' }, a);
+  if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
+  return { ok: false, err: 'No funcionó. Abrí Moonlight, tocá tu PC y escribí el código que te muestra, rápido.' };
+}
+async function rmTsInstall() {
+  if (TS_EXE()) return { ok: true };
+  rmProg('Instalando Tailscale… aceptá el permiso de Windows');
+  const r = await psRun("winget install -e --id Tailscale.Tailscale --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 420000);
+  if (TS_EXE()) return { ok: true };
+  try { shell.openExternal('https://tailscale.com/download/windows'); } catch (e) {}
+  return { ok: false, err: 'No pude instalarlo solo; te abrí la página de descarga.' };
+}
+function rmTsLogin() {
+  const ts = TS_EXE(); if (!ts) return { ok: false, err: 'Falta instalar Tailscale.' };
+  try {
+    const p = spawn(ts, ['up'], { windowsHide: true }); let opened = false;
+    const on = (d) => { const m = /(https:\/\/login\.tailscale\.com\/\S+)/.exec(String(d)); if (m && !opened) { opened = true; try { shell.openExternal(m[1]); } catch (e) {} } };
+    p.stdout.on('data', on); p.stderr.on('data', on); setTimeout(() => { try { p.kill(); } catch (e) {} }, 300000);
+    return { ok: true };
+  } catch (e) { return { ok: false, err: 'No pude abrir el inicio de sesión.' }; }
+}
+let rpPending = [], rpTries = 0;
+function rpFlush() {
+  if (!rpPending.length) return;
+  if (win && !win.isDestroyed() && win.webContents && !win.webContents.isLoading()) { for (const id of rpPending.splice(0)) send({ type: 'remoteplay', id }); return; }
+  if (++rpTries < 60) setTimeout(rpFlush, 1500);
+}
+function rpArgv(argv) { for (const a of (argv || [])) { const m = /^--remote-play=(.+)$/.exec(String(a)); if (m) { try { rpPending.push(decodeURIComponent(m[1])); } catch (e) {} rpTries = 0; rpFlush(); } } }
 /* ---------- ventana sin bordes para juegos que no la tienen ---------- */
 const BL_PS = 'JABFAHIAcgBvAHIAQQBjAHQAaQBvAG4AUAByAGUAZgBlAHIAZQBuAGMAZQA9ACcAUwBpAGwAZQBuAHQAbAB5AEMAbwBuAHQAaQBuAHUAZQAnAAoAQQBkAGQALQBUAHkAcABlACAALQBBAHMAcwBlAG0AYgBsAHkATgBhAG0AZQAgAFMAeQBzAHQAZQBtAC4AVwBpAG4AZABvAHcAcwAuAEYAbwByAG0AcwAKAEEAZABkAC0AVAB5AHAAZQAgAEAAIgAKAHUAcwBpAG4AZwAgAFMAeQBzAHQAZQBtADsAdQBzAGkAbgBnACAAUwB5AHMAdABlAG0ALgBSAHUAbgB0AGkAbQBlAC4ASQBuAHQAZQByAG8AcABTAGUAcgB2AGkAYwBlAHMAOwAKAHAAdQBiAGwAaQBjACAAYwBsAGEAcwBzACAAVwBUAHsACgBbAEQAbABsAEkAbQBwAG8AcgB0ACgAIgB1AHMAZQByADMAMgAuAGQAbABsACIAKQBdAHAAdQBiAGwAaQBjACAAcwB0AGEAdABpAGMAIABlAHgAdABlAHIAbgAgAGkAbgB0ACAARwBlAHQAVwBpAG4AZABvAHcATABvAG4AZwAoAEkAbgB0AFAAdAByACAAaAAsAGkAbgB0ACAAaQApADsACgBbAEQAbABsAEkAbQBwAG8AcgB0ACgAIgB1AHMAZQByADMAMgAuAGQAbABsACIAKQBdAHAAdQBiAGwAaQBjACAAcwB0AGEAdABpAGMAIABlAHgAdABlAHIAbgAgAGkAbgB0ACAAUwBlAHQAVwBpAG4AZABvAHcATABvAG4AZwAoAEkAbgB0AFAAdAByACAAaAAsAGkAbgB0ACAAaQAsAGkAbgB0ACAAdgApADsACgBbAEQAbABsAEkAbQBwAG8AcgB0ACgAIgB1AHMAZQByADMAMgAuAGQAbABsACIAKQBdAHAAdQBiAGwAaQBjACAAcwB0AGEAdABpAGMAIABlAHgAdABlAHIAbgAgAGIAbwBvAGwAIABTAGUAdABXAGkAbgBkAG8AdwBQAG8AcwAoAEkAbgB0AFAAdAByACAAaAAsAEkAbgB0AFAAdAByACAAYQAsAGkAbgB0ACAAeAAsAGkAbgB0ACAAeQAsAGkAbgB0ACAAdwAsAGkAbgB0ACAAYwAsAHUAaQBuAHQAIABmACkAOwAKAFsARABsAGwASQBtAHAAbwByAHQAKAAiAHUAcwBlAHIAMwAyAC4AZABsAGwAIgApAF0AcAB1AGIAbABpAGMAIABzAHQAYQB0AGkAYwAgAGUAeAB0AGUAcgBuACAAYgBvAG8AbAAgAFMAaABvAHcAVwBpAG4AZABvAHcAKABJAG4AdABQAHQAcgAgAGgALABpAG4AdAAgAGMAKQA7AAoAWwBEAGwAbABJAG0AcABvAHIAdAAoACIAdQBzAGUAcgAzADIALgBkAGwAbAAiACkAXQBwAHUAYgBsAGkAYwAgAHMAdABhAHQAaQBjACAAZQB4AHQAZQByAG4AIABiAG8AbwBsACAAUwBlAHQAUAByAG8AYwBlAHMAcwBEAFAASQBBAHcAYQByAGUAKAApADsACgB9AAoAIgBAAAoAWwB2AG8AaQBkAF0AWwBXAFQAXQA6ADoAUwBlAHQAUAByAG8AYwBlAHMAcwBEAFAASQBBAHcAYQByAGUAKAApAAoAJABlAHgAPQAkAGUAbgB2ADoAVwBUAF8ARQBYAEUAOwAkAGQAaQByAHMAPQBAACgAKQA7AGkAZgAoACQAZQBuAHYAOgBXAFQAXwBEAEkAUgApAHsAJABkAGkAcgBzAD0AJABlAG4AdgA6AFcAVABfAEQASQBSAC4AUwBwAGwAaQB0ACgAJwB8ACcAKQB9AAoAJABuAD0AMAAKAGYAbwByAGUAYQBjAGgAKAAkAHAAIABpAG4AIAAoAEcAZQB0AC0AUAByAG8AYwBlAHMAcwAgAHwAIABXAGgAZQByAGUALQBPAGIAagBlAGMAdAAgAHsAIAAkAF8ALgBNAGEAaQBuAFcAaQBuAGQAbwB3AEgAYQBuAGQAbABlACAALQBuAGUAIAAwACAAfQApACkAewAKACAAIAAkAHAAYQA9ACQAbgB1AGwAbAA7AHQAcgB5AHsAJABwAGEAPQAkAHAALgBQAGEAdABoAC4AVABvAEwAbwB3AGUAcgAoACkAfQBjAGEAdABjAGgAewB9AAoAIAAgAGkAZgAoAC0AbgBvAHQAIAAkAHAAYQApAHsAYwBvAG4AdABpAG4AdQBlAH0ACgAgACAAJABoAGkAdAA9ACQAZgBhAGwAcwBlADsAaQBmACgAJABlAHgAIAAtAGEAbgBkACAAJABwAGEAIAAtAGUAcQAgACQAZQB4ACkAewAkAGgAaQB0AD0AJAB0AHIAdQBlAH0AOwBmAG8AcgBlAGEAYwBoACgAJABkACAAaQBuACAAJABkAGkAcgBzACkAewBpAGYAKAAkAGQAIAAtAGEAbgBkACAAJABwAGEALgBTAHQAYQByAHQAcwBXAGkAdABoACgAJABkACkAKQB7ACQAaABpAHQAPQAkAHQAcgB1AGUAfQB9AAoAIAAgAGkAZgAoAC0AbgBvAHQAIAAkAGgAaQB0ACkAewBjAG8AbgB0AGkAbgB1AGUAfQAKACAAIAAkAGgAPQAkAHAALgBNAGEAaQBuAFcAaQBuAGQAbwB3AEgAYQBuAGQAbABlAAoAIAAgAFsAdgBvAGkAZABdAFsAVwBUAF0AOgA6AFMAaABvAHcAVwBpAG4AZABvAHcAKAAkAGgALAA5ACkACgAgACAAJABzAD0AWwBXAFQAXQA6ADoARwBlAHQAVwBpAG4AZABvAHcATABvAG4AZwAoACQAaAAsAC0AMQA2ACkAOwAkAHMAPQAkAHMAIAAtAGIAYQBuAGQAIAAoAC0AYgBuAG8AdAAgADAAeABDAEYAMAAwADAAMAApADsAWwB2AG8AaQBkAF0AWwBXAFQAXQA6ADoAUwBlAHQAVwBpAG4AZABvAHcATABvAG4AZwAoACQAaAAsAC0AMQA2ACwAJABzACkACgAgACAAJAB4AD0AWwBXAFQAXQA6ADoARwBlAHQAVwBpAG4AZABvAHcATABvAG4AZwAoACQAaAAsAC0AMgAwACkAOwAkAHgAPQAkAHgAIAAtAGIAYQBuAGQAIAAoAC0AYgBuAG8AdAAgADAAeAAyADAAMwAwADEAKQA7AFsAdgBvAGkAZABdAFsAVwBUAF0AOgA6AFMAZQB0AFcAaQBuAGQAbwB3AEwAbwBuAGcAKAAkAGgALAAtADIAMAAsACQAeAApAAoAIAAgACQAYgA9AFsAUwB5AHMAdABlAG0ALgBXAGkAbgBkAG8AdwBzAC4ARgBvAHIAbQBzAC4AUwBjAHIAZQBlAG4AXQA6ADoARgByAG8AbQBIAGEAbgBkAGwAZQAoACQAaAApAC4AQgBvAHUAbgBkAHMACgAgACAAWwB2AG8AaQBkAF0AWwBXAFQAXQA6ADoAUwBlAHQAVwBpAG4AZABvAHcAUABvAHMAKAAkAGgALABbAEkAbgB0AFAAdAByAF0AOgA6AFoAZQByAG8ALAAkAGIALgBYACwAJABiAC4AWQAsACQAYgAuAFcAaQBkAHQAaAAsACQAYgAuAEgAZQBpAGcAaAB0ACwAMAB4ADAAMAA2ADAAKQAKACAAIAAkAG4AKwArAAoAfQAKAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAKAAiAGQAbwBuAGUAIAAiACsAJABuACkA';
 function applyBl(t) {
@@ -4092,10 +4207,17 @@ app.whenReady().then(() => {
   ipcMain.handle('cfgSet', (_e, o) => { if (o && ['bg', 'auto', 'pad'].includes(o.k)) { cfg[o.k] = !!o.v; if (o.k === 'bg' && !cfg.bg) cfg.auto = false; saveCfg(); applyBg(); } return cfg; });
   ipcMain.handle('toBg', () => { if (!win) return; fromBg = false; bgForGame = true; win.setFullScreen(false); if (cfg.bg) hideWin(); else win.minimize(); });
   ipcMain.handle('bpClosed', () => { if (fromBg && cfg.bg && win) { fromBg = false; win.setFullScreen(false); hideWin(); } fromBg = false; });
+  ipcMain.handle('rmStatus', () => rmStatus().catch(() => ({ win: false })));
+  ipcMain.handle('rmInstall', () => rmInstall());
+  ipcMain.handle('rmSetup', (_e, g) => rmSetup(g));
+  ipcMain.handle('rmApps', async (_e, g) => { try { return await rmApps(g); } catch (e) { return 0; } });
+  ipcMain.handle('rmPin', (_e, p) => rmPin(p));
+  ipcMain.handle('rmTsInstall', () => rmTsInstall());
+  ipcMain.handle('rmTsLogin', () => rmTsLogin());
   startApp();
   try { if (cfg.nxm) app.setAsDefaultProtocolClient('nxm'); } catch (e) {}
-  nxmArgv(process.argv);
+  nxmArgv(process.argv); rpArgv(process.argv);
 });
-app.on('second-instance', (_e, argv) => { showWin(); nxmArgv(argv); });
+app.on('second-instance', (_e, argv) => { if (!argv.some(a => /^--remote-play=/.test(String(a)))) showWin(); nxmArgv(argv); rpArgv(argv); });
 app.on('before-quit', () => { quitting = true; try { ovResume(); } catch (e) {} try { whStop(); } catch (e) {} try { dlEng && dlEng.shutdown(); } catch (e) {} stopPad(); try { globalShortcut.unregisterAll(); } catch (e) {} });
 app.on('window-all-closed', () => { if (!cfg.bg || quitting) app.quit(); });
