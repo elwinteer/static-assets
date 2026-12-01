@@ -1619,6 +1619,25 @@ async function rmStatus() {
   if (ts) { const q = await new Promise((res) => execFile(ts, ['ip', '-4'], { windowsHide: true, timeout: 6000 }, (e, so) => res(e ? '' : String(so || '').trim().split(/\s+/)[0]))); if (/^\d+\.\d+\.\d+\.\d+$/.test(q)) ip = q; }
   return { win: true, installed: !!exe, up: !!r0, creds: !!(c.u && c.p), apps: c.apps || 0, paired: !!c.paired, power: !!c.power, ts: !!ts, ip };
 }
+const https = require('https');
+function rmDownload(url, dest, hops) {
+  return new Promise((res) => {
+    hops = hops || 0; if (hops > 6) return res(false);
+    let done = false; const fin = (v) => { if (!done) { done = true; res(v); } };
+    try {
+      const rq = https.get(url, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, timeout: 20000 }, (r) => {
+        if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) { r.resume(); return rmDownload(new URL(r.headers.location, url).toString(), dest, hops + 1).then(fin); }
+        if (r.statusCode !== 200) { r.resume(); trkLog('remoto descarga http ' + r.statusCode + ' ' + url); return fin(false); }
+        const tot = +r.headers['content-length'] || 0; let got = 0, last = 0; const ws = fs.createWriteStream(dest);
+        r.on('data', (c) => { got += c.length; if (tot && Date.now() - last > 700) { last = Date.now(); rmProg('Descargando Sunshine… ' + Math.round(got * 100 / tot) + '%'); } });
+        r.on('error', () => { try { ws.destroy(); } catch (e) {} fin(false); });
+        r.pipe(ws); ws.on('finish', () => { trkLog('remoto descargado ' + got + ' bytes'); fin(got > 1e6); }); ws.on('error', () => fin(false));
+      });
+      rq.on('timeout', () => { trkLog('remoto descarga timeout ' + url); rq.destroy(); fin(false); });
+      rq.on('error', (e) => { trkLog('remoto descarga error ' + (e && e.message)); fin(false); });
+    } catch (e) { fin(false); }
+  });
+}
 async function rmInstall() {
   if (process.platform !== 'win32') return { ok: false, err: 'os' };
   try {
@@ -1633,10 +1652,17 @@ async function rmInstall() {
       } catch (e) {}
       urls.push(base + 'Sunshine-Windows-AMD64-installer.exe', base + 'sunshine-windows-installer.exe');
       rmProg('Descargando Sunshine…');
-      let buf = null;
-      for (const u of urls) { try { const r = await net.fetch(u); if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); if (b.length > 1e6) { buf = b; break; } } } catch (e) {} }
-      if (!buf) return { ok: false, err: 'No pude descargar Sunshine (¿sin internet?).' };
-      const f = path.join(app.getPath('temp'), 'sunshine-installer.exe'); fs.writeFileSync(f, buf);
+      const f = path.join(app.getPath('temp'), 'sunshine-installer.exe');
+      let okd = false;
+      for (const u of urls) { okd = await rmDownload(u, f); if (okd) break; }
+      if (!okd) {
+        rmProg('Probando otra forma de descarga…');
+        for (const u of urls) {
+          const ps0 = await psRun("$ProgressPreference='SilentlyContinue';[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;try{Invoke-WebRequest -UseBasicParsing -Uri '" + u + "' -OutFile '" + f.replace(/'/g, "''") + "' -TimeoutSec 120}catch{exit 1}", 150000);
+          try { if (!ps0.err && fs.statSync(f).size > 1e6) { okd = true; break; } } catch (e) {}
+        }
+      }
+      if (!okd) return { ok: false, err: 'No pude descargar Sunshine. Revisá tu internet o el antivirus y probá de nuevo.' };
       rmProg('Instalando… aceptá el permiso de Windows que aparece');
       const ps = await psRun("$p=Start-Process -FilePath '" + f.replace(/'/g, "''") + "' -ArgumentList '/S' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 300000);
       try { fs.unlinkSync(f); } catch (e) {}
