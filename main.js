@@ -1624,12 +1624,19 @@ async function rmInstall() {
   try {
     if (!SUN_EXE()) {
       rmProg('Buscando la última versión de Sunshine…');
-      const api = await net.fetch('https://api.github.com/repos/LizardByte/Sunshine/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
-      const rel = await api.json(); const as = (rel.assets || []).find(a => /windows.*installer\.exe$/i.test(a.name || '') && !/arm/i.test(a.name || '')) || (rel.assets || []).find(a => /installer\.exe$/i.test(a.name || '') && /win/i.test(a.name || ''));
-      if (!as) return { ok: false, err: 'No encontré el instalador de Sunshine.' };
+      const base = 'https://github.com/LizardByte/Sunshine/releases/latest/download/';
+      const urls = [];
+      try {
+        const api = await net.fetch('https://api.github.com/repos/LizardByte/Sunshine/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
+        const rel = await api.json(); const as = (rel.assets || []).find(a => /windows.*amd64.*installer\.exe$/i.test(a.name || '')) || (rel.assets || []).find(a => /windows.*installer\.exe$/i.test(a.name || '') && !/arm/i.test(a.name || ''));
+        if (as && as.browser_download_url) urls.push(as.browser_download_url);
+      } catch (e) {}
+      urls.push(base + 'Sunshine-Windows-AMD64-installer.exe', base + 'sunshine-windows-installer.exe');
       rmProg('Descargando Sunshine…');
-      const r = await net.fetch(as.browser_download_url); if (!r.ok) return { ok: false, err: 'Falló la descarga.' };
-      const f = path.join(app.getPath('temp'), 'sunshine-installer.exe'); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
+      let buf = null;
+      for (const u of urls) { try { const r = await net.fetch(u); if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); if (b.length > 1e6) { buf = b; break; } } } catch (e) {} }
+      if (!buf) return { ok: false, err: 'No pude descargar Sunshine (¿sin internet?).' };
+      const f = path.join(app.getPath('temp'), 'sunshine-installer.exe'); fs.writeFileSync(f, buf);
       rmProg('Instalando… aceptá el permiso de Windows que aparece');
       const ps = await psRun("$p=Start-Process -FilePath '" + f.replace(/'/g, "''") + "' -ArgumentList '/S' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 300000);
       try { fs.unlinkSync(f); } catch (e) {}
