@@ -177,6 +177,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   rmApps: (g) => ipcRenderer.invoke('rmApps', g),
   rmPin: (p) => ipcRenderer.invoke('rmPin', p),
   rmTsInstall: () => ipcRenderer.invoke('rmTsInstall'),
+  rmPadInstall: () => ipcRenderer.invoke('rmPadInstall'),
   rmTsLogin: () => ipcRenderer.invoke('rmTsLogin'),
   onRmProg: (f) => { ipcRenderer.on('rmprog', (_e, t) => { try { f(t) } catch (e) {} }) },
   vpanicArm: (on) => ipcRenderer.invoke('vpanicArm', on),

@@ -1612,12 +1612,31 @@ async function sunAuth() {
   return a;
 }
 function psRun(script, ms) { return new Promise((res) => execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, timeout: ms || 60000, maxBuffer: 4e6 }, (err, so, se) => res({ err, out: String(so || '').trim(), se: String(se || '').trim() }))); }
+const rmPadOk = () => new Promise((res) => execFile('sc.exe', ['query', 'ViGEmBus'], { windowsHide: true, timeout: 6000 }, (e, so) => res(!e && /STATE/i.test(String(so || '')))));
+async function rmPadInstall() {
+  if (process.platform !== 'win32') return { ok: false, err: 'os' };
+  try {
+    if (await rmPadOk()) return { ok: true };
+    rmProg('Instalando el mando virtual… aceptá el permiso de Windows');
+    const f = path.join(app.getPath('temp'), 'vigembus.exe');
+    const urls = ['https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe', 'https://github.com/ViGEm/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe'];
+    let okd = false; for (const u of urls) { okd = await rmDownload(u, f); if (okd) break; }
+    if (okd) { const ps = await psRun("$p=Start-Process -FilePath '" + f.replace(/'/g, "''") + "' -ArgumentList '/passive /norestart' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 300000); trkLog('remoto vigem instalador ' + (ps.err ? (ps.err.code || ps.err.message) : 0)); try { fs.unlinkSync(f); } catch (e) {} }
+    if (!(await rmPadOk())) {
+      const w = await psRun("winget install -e --id Nefarius.ViGEmBus --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 300000); trkLog('remoto vigem winget ' + String(w.out).slice(-160).replace(/\s+/g, ' '));
+    }
+    if (!(await rmPadOk())) return { ok: false, err: 'No pude instalar el mando virtual. Probá de nuevo y aceptá el permiso de Windows.' };
+    /* Sunshine toma el driver al reiniciarse */
+    await psRun("Restart-Service SunshineService -ErrorAction SilentlyContinue", 30000);
+    return { ok: true };
+  } catch (e) { trkLog('remoto vigem error ' + (e && e.message)); return { ok: false, err: 'Error: ' + ((e && e.message) || e) }; }
+}
 async function rmStatus() {
   if (process.platform !== 'win32') return { win: false };
   const c = rmCfg(), exe = SUN_EXE(), r0 = await sunReq('GET', '/', null, null);
   const ts = TS_EXE(); let ip = '';
   if (ts) { const q = await new Promise((res) => execFile(ts, ['ip', '-4'], { windowsHide: true, timeout: 6000 }, (e, so) => res(e ? '' : String(so || '').trim().split(/\s+/)[0]))); if (/^\d+\.\d+\.\d+\.\d+$/.test(q)) ip = q; }
-  return { win: true, installed: !!exe, up: !!r0, creds: !!(c.u && c.p), apps: c.apps || 0, paired: !!c.paired, power: !!c.power, ts: !!ts, ip };
+  return { win: true, installed: !!exe, up: !!r0, creds: !!(c.u && c.p), apps: c.apps || 0, paired: !!c.paired, power: !!c.power, ts: !!ts, ip, pad: await rmPadOk() };
 }
 const https = require('https');
 function rmDownload(url, dest, hops) {
@@ -1672,6 +1691,7 @@ async function rmInstall() {
     rmProg('Iniciando Sunshine…');
     for (let i = 0; i < 40; i++) { if (await sunReq('GET', '/', null, null)) break; if (i === 6) { try { const e = SUN_EXE(); if (e) spawn(e, [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (e) {} } await new Promise(q => setTimeout(q, 1500)); }
     if (!(await sunReq('GET', '/', null, null))) return { ok: false, err: 'Sunshine no arrancó. Probá reiniciar la PC.' };
+    try { await rmPadInstall(); } catch (e) {}
     return { ok: true };
   } catch (e) { trkLog('remoto install error ' + (e && e.message)); return { ok: false, err: 'Error: ' + ((e && e.message) || e) }; }
 }
@@ -4267,6 +4287,7 @@ app.whenReady().then(() => {
   ipcMain.handle('rmApps', async (_e, g) => { try { return await rmApps(g); } catch (e) { return 0; } });
   ipcMain.handle('rmPin', (_e, p) => rmPin(p));
   ipcMain.handle('rmTsInstall', () => rmTsInstall());
+  ipcMain.handle('rmPadInstall', () => rmPadInstall());
   ipcMain.handle('rmTsLogin', () => rmTsLogin());
   startApp();
   try { if (cfg.nxm) app.setAsDefaultProtocolClient('nxm'); } catch (e) {}
