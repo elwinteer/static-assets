@@ -1706,9 +1706,15 @@ async function rmApps(games) {
 async function rmPin(pin) {
   const a = await sunAuth(); if (!a) return { ok: false, err: 'Primero preparalo.' };
   pin = String(pin || '').replace(/\D/g, '').slice(0, 4); if (pin.length !== 4) return { ok: false, err: 'El código tiene 4 números.' };
-  const r = await sunReq('POST', '/api/pin', { pin, name: 'Celular' }, a);
-  if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
-  return { ok: false, err: 'No funcionó. Abrí Moonlight, tocá tu PC y escribí el código que te muestra, rápido.' };
+  let last = null;
+  for (let i = 0; i < 3; i++) {
+    const r = await sunReq('POST', '/api/pin', { pin, name: 'Celular' }, i === 2 ? { u: a.u, p: a.p } : a);
+    last = r; trkLog('remoto pin intento ' + (i + 1) + ' -> ' + (r ? (r.status + ' ' + String(r.text || '').slice(0, 120)) : 'sin respuesta'));
+    if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
+    await new Promise(q => setTimeout(q, 1200));
+  }
+  const why = !last ? 'Sunshine no responde.' : (last.status === 401 || last.status === 403) ? 'Sunshine rechazó el usuario de WINTEER.' : 'Sunshine no encontró un pedido de vinculación activo: tocá tu PC en Moonlight y escribí el código enseguida (en menos de 20 segundos).';
+  return { ok: false, err: why };
 }
 async function rmTsInstall() {
   if (TS_EXE()) return { ok: true };
