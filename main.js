@@ -1592,14 +1592,14 @@ const rmSave = (o) => { try { fs.writeFileSync(RM_F(), JSON.stringify(Object.ass
 const SUN_EXE = () => { for (const b of [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], 'C:\\Program Files']) { if (!b) continue; const p = path.join(b, 'Sunshine', 'sunshine.exe'); if (fs.existsSync(p)) return p; } return ''; };
 const TS_EXE = () => { for (const b of [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], 'C:\\Program Files']) { if (!b) continue; const p = path.join(b, 'Tailscale', 'tailscale.exe'); if (fs.existsSync(p)) return p; } return ''; };
 function rmProg(t) { try { if (win && !win.isDestroyed()) win.webContents.send('rmprog', t); } catch (e) {} trkLog('remoto: ' + t); }
-function sunReq(method, p, body, auth) {
+function sunReq(method, p, body, auth, tmo) {
   return new Promise((res) => {
     const https = require('https'); const data = body ? Buffer.from(JSON.stringify(body)) : null;
     const h = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
     if (data) h['Content-Length'] = data.length;
     if (auth) h.Authorization = 'Basic ' + Buffer.from(auth.u + ':' + auth.p).toString('base64');
     if (auth && auth.csrf) h['X-CSRF-Token'] = auth.csrf;
-    const rq = https.request({ host: '127.0.0.1', port: 47990, path: p, method, headers: h, rejectUnauthorized: false, timeout: 8000 }, (r) => {
+    const rq = https.request({ host: '127.0.0.1', port: 47990, path: p, method, headers: h, rejectUnauthorized: false, timeout: tmo || 8000 }, (r) => {
       let s = ''; r.on('data', (c) => { s += c; }); r.on('end', () => { let j = null; try { j = JSON.parse(s); } catch (e) {} res({ status: r.statusCode, json: j, text: s }); });
     });
     rq.on('error', () => res(null)); rq.on('timeout', () => { rq.destroy(); res(null); });
@@ -1706,15 +1706,29 @@ async function rmApps(games) {
 async function rmPin(pin) {
   const a = await sunAuth(); if (!a) return { ok: false, err: 'Primero preparalo.' };
   pin = String(pin || '').replace(/\D/g, '').slice(0, 4); if (pin.length !== 4) return { ok: false, err: 'El código tiene 4 números.' };
-  let last = null;
-  for (let i = 0; i < 3; i++) {
-    const r = await sunReq('POST', '/api/pin', { pin, name: 'Celular' }, i === 2 ? { u: a.u, p: a.p } : a);
-    last = r; trkLog('remoto pin intento ' + (i + 1) + ' -> ' + (r ? (r.status + ' ' + String(r.text || '').slice(0, 120)) : 'sin respuesta'));
-    if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
-    await new Promise(q => setTimeout(q, 1200));
+  /* Sunshine 2026.9+: cada celular que espera tiene un pairing_id; hay que listarlo (GET /api/pin) y mandarlo junto al PIN */
+  let ids = [];
+  for (let i = 0; i < 8 && !ids.length; i++) {
+    const g = await sunReq('GET', '/api/pin', null, a);
+    trkLog('remoto pin lista -> ' + (g ? (g.status + ' ' + String(g.text || '').slice(0, 220)) : 'sin respuesta'));
+    if (g && g.status === 404) break;
+    if (g && g.status === 401) return { ok: false, err: 'Sunshine rechazó el usuario de WINTEER.' };
+    ids = [...new Set((String((g && g.text) || '').match(/\b[0-9a-f]{32}\b/gi) || []))];
+    if (!ids.length) await new Promise(q => setTimeout(q, 1000));
   }
-  const why = !last ? 'Sunshine no responde.' : (last.status === 401 || last.status === 403) ? 'Sunshine rechazó el usuario de WINTEER.' : 'Sunshine no encontró un pedido de vinculación activo: tocá tu PC en Moonlight y escribí el código enseguida (en menos de 20 segundos).';
-  return { ok: false, err: why };
+  let last = null;
+  if (ids.length) {
+    for (const id of ids.slice(0, 3)) {
+      const r = await sunReq('POST', '/api/pin', { pairing_id: id, pin, name: 'Celular' }, a, 70000);
+      last = r; trkLog('remoto pin envío ' + id.slice(0, 6) + ' -> ' + (r ? (r.status + ' ' + String(r.text || '').slice(0, 120)) : 'sin respuesta'));
+      if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
+    }
+    return { ok: false, err: 'El código no coincide o Moonlight se cansó de esperar. Tocá tu PC en Moonlight otra vez y escribí el nuevo código.' };
+  }
+  const r = await sunReq('POST', '/api/pin', { pin, name: 'Celular' }, a, 20000);
+  trkLog('remoto pin sin id -> ' + (r ? (r.status + ' ' + String(r.text || '').slice(0, 120)) : 'sin respuesta'));
+  if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
+  return { ok: false, err: 'Sunshine no ve ningún celular esperando. En Moonlight tocá tu PC (te muestra el código) y recién ahí escribilo y tocá Vincular.' };
 }
 async function rmTsInstall() {
   if (TS_EXE()) return { ok: true };
