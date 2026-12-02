@@ -1647,24 +1647,25 @@ async function rmInstall() {
       const urls = [];
       try {
         const api = await net.fetch('https://api.github.com/repos/LizardByte/Sunshine/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
-        const rel = await api.json(); const as = (rel.assets || []).find(a => /windows.*amd64.*installer\.exe$/i.test(a.name || '')) || (rel.assets || []).find(a => /windows.*installer\.exe$/i.test(a.name || '') && !/arm/i.test(a.name || ''));
+        const rel = await api.json(); const as = (rel.assets || []).find(a => /windows.*amd64.*installer\.msi$/i.test(a.name || '')) || (rel.assets || []).find(a => /windows.*amd64.*installer\.exe$/i.test(a.name || ''));
         if (as && as.browser_download_url) urls.push(as.browser_download_url);
       } catch (e) {}
-      urls.push(base + 'Sunshine-Windows-AMD64-installer.exe', base + 'sunshine-windows-installer.exe');
+      urls.push(base + 'Sunshine-Windows-AMD64-installer.msi', base + 'Sunshine-Windows-AMD64-installer.exe');
       rmProg('Descargando Sunshine…');
-      const f = path.join(app.getPath('temp'), 'sunshine-installer.exe');
+      let isMsi = true; const f = path.join(app.getPath('temp'), 'sunshine-installer.msi');
       let okd = false;
-      for (const u of urls) { okd = await rmDownload(u, f); if (okd) break; }
+      for (const u of urls) { okd = await rmDownload(u, f); if (okd) { isMsi = /\.msi$/i.test(u); break; } }
       if (!okd) {
         rmProg('Probando otra forma de descarga…');
         for (const u of urls) {
           const ps0 = await psRun("$ProgressPreference='SilentlyContinue';[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;try{Invoke-WebRequest -UseBasicParsing -Uri '" + u + "' -OutFile '" + f.replace(/'/g, "''") + "' -TimeoutSec 120}catch{exit 1}", 150000);
-          try { if (!ps0.err && fs.statSync(f).size > 1e6) { okd = true; break; } } catch (e) {}
+          try { if (!ps0.err && fs.statSync(f).size > 1e6) { okd = true; isMsi = /\.msi$/i.test(u); break; } } catch (e) {}
         }
       }
       if (!okd) return { ok: false, err: 'No pude descargar Sunshine. Revisá tu internet o el antivirus y probá de nuevo.' };
       rmProg('Instalando… aceptá el permiso de Windows que aparece');
-      const ps = await psRun("$p=Start-Process -FilePath '" + f.replace(/'/g, "''") + "' -ArgumentList '/S' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 300000);
+      const fq = f.replace(/'/g, "''"); const ps = await psRun(isMsi ? "$p=Start-Process -FilePath 'msiexec.exe' -ArgumentList '/i \"" + fq + "\" /qn /norestart' -Verb RunAs -Wait -PassThru; exit $p.ExitCode" : "$p=Start-Process -FilePath '" + fq + "' -ArgumentList '/S' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 420000);
+      trkLog('remoto instalador salió ' + (ps.err ? (ps.err.code || ps.err.message) : 0) + ' ' + ps.se.slice(0, 200));
       try { fs.unlinkSync(f); } catch (e) {}
       if (!SUN_EXE()) return { ok: false, err: 'No se pudo instalar (¿cancelaste el permiso de Windows?).' };
     }
