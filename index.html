@@ -7047,7 +7047,7 @@ try{if(ST.uiz&&ST.uiz!==1&&window.winteerNative&&winteerNative.setZoom)winteerNa
 let BPVL=[];const bpvLoad=async()=>{try{if(window.winteerNative&&winteerNative.fondosList)BPVL=await winteerNative.fondosList()||[]}catch(e){}};bpvLoad();
 const _x=0;/**/
 /* ---- Modo remoto: jugar desde el celular (Sunshine en la PC + Moonlight en el celular) ---- */
-let RM=null,RMB=false,RMMSG='';
+let RM=null,RMB=false,RMMSG='',PM='';
 const rmGames=()=>{try{return G.filter(g=>g&&g.id&&g.name&&!(typeof vIs==='function'&&vIs(g))).map(g=>({id:g.id,name:g.name}))}catch(e){return[]}};
 function rmHtml(){
   if(RMB)return sR('Modo remoto',esc(RMMSG||'Trabajando…'),'<span class="hint2">un momento</span>');
@@ -7055,13 +7055,13 @@ function rmHtml(){
   if(!RM.win)return sR('Modo remoto','Disponible solo en Windows.','');
   if(!RM.installed||!RM.up||!RM.creds)return sR('Preparar la PC','Instala Sunshine (gratis), lo configura y agrega tus juegos para jugarlos desde el celular con Moonlight. Windows te pide un permiso una sola vez.'+(RMMSG?'<br><b>'+esc(RMMSG)+'</b>':''),'<button class="b2 sm" data-a="rmgo">Preparar</button>');
   return sR('PC lista','Sunshine activo con '+RM.apps+' juegos'+(RM.power?'; la PC no se duerme.':'.')+(RMMSG?'<br><b>'+esc(RMMSG)+'</b>':''),'<button class="b2 g sm" data-a="rmapps">Actualizar juegos</button>')
-   +sR('Vincular el celular',(RM.paired?'Vinculado. Podés vincular otro si querés. ':'')+'En Moonlight (iPhone), con el wifi de casa, tocá tu PC: te muestra un código de 4 números. Escribilo acá.','<div style="display:flex;gap:8px;align-items:center"><input id="rmpin" inputmode="numeric" maxlength="4" placeholder="0000" style="width:70px;text-align:center"><button class="b2 sm" data-a="rmpin">Vincular</button></div>')
+   +sR('Vincular el celular',(RM.paired?'Vinculado. Podés vincular otro si querés. ':'')+'En Moonlight (iPhone), con el wifi de casa, tocá tu PC: te muestra un código de 4 números. Escribilo acá.'+(PM?'<br><b>'+esc(PM)+'</b>':''),'<div style="display:flex;gap:8px;align-items:center"><input id="rmpin" inputmode="numeric" maxlength="4" placeholder="0000" style="width:70px;text-align:center"><button class="b2 sm" data-a="rmpin">Vincular</button></div>')
    +(!RM.ts?sR('Jugar desde afuera','Para conectarte fuera de casa se usa Tailscale (gratis). Se instala y se inicia sesión una vez.','<button class="b2 sm" data-a="rmtsi">Instalar Tailscale</button>')
     :!RM.ip?sR('Jugar desde afuera','Tailscale está instalado. Iniciá sesión (se abre el navegador) y después tocá Actualizar. Hacé lo mismo en el iPhone con la app Tailscale.','<div style="display:flex;gap:8px"><button class="b2 sm" data-a="rmtsl">Iniciar sesión</button><button class="b2 g sm" data-a="rmrf">Actualizar</button></div>')
     :sR('Jugar desde afuera','En Moonlight tocá "+", agregá la PC con esta dirección: <b>'+esc(RM.ip)+'</b>. Funciona con wifi, 5G o la red del trabajo. La PC tiene que quedar prendida.','<button class="b2 g sm" data-a="rmcp">Copiar</button>'));
 }
 async function rmRefresh(){const b=document.getElementById('rmbox');if(!b)return;try{RM=await winteerNative.rmStatus()}catch(e){RM=null}rmDraw()}
-function rmDraw(){const b=document.getElementById('rmbox');if(b)b.innerHTML=rmHtml()}
+function rmDraw(){const b=document.getElementById('rmbox');if(!b)return;const o=document.getElementById('rmpin'),v=o?o.value:'';b.innerHTML=rmHtml();const n=document.getElementById('rmpin');if(n&&v)n.value=v}
 async function rmRun(msg,fn){RMB=true;RMMSG=msg;rmDraw();let r=null;try{r=await fn()}catch(e){r={ok:false,err:'Error inesperado.'}}RMB=false;RMMSG=(r&&r.ok===false&&r.err)?r.err:'';await rmRefresh();return r}
 try{if(window.winteerNative&&winteerNative.onRmProg)winteerNative.onRmProg(t=>{RMMSG=t;if(RMB)rmDraw()})}catch(e){}
 /* al abrir WINTEER, si el Modo remoto está preparado, mantiene la lista de juegos al día */
@@ -7336,7 +7336,7 @@ const A={
   ovpause:()=>winteerNative.shotCfg({ovPause:BGC.ovPause===false}).then(c=>{BGC=Object.assign(BGC,c);go('settings')}),
   rmgo:()=>{rmRun('Preparando…',async()=>{const r=await winteerNative.rmInstall();if(!r||!r.ok)return r;RMMSG='Configurando…';rmDraw();return await winteerNative.rmSetup(rmGames())}).then(r=>{if(r&&r.ok!==false)toast('Listo: abrí Moonlight en el celular')})},
   rmapps:()=>{rmRun('Actualizando juegos…',async()=>{const n=await winteerNative.rmApps(rmGames());return n?{ok:true}:{ok:false,err:'No pude actualizar. Probá "Preparar" de nuevo.'}})},
-  rmpin:()=>{const v=(document.getElementById('rmpin')||{}).value||'';rmRun('Vinculando…',()=>winteerNative.rmPin(v)).then(r=>{if(r&&r.ok!==false)toast('Celular vinculado')})},
+  rmpin:async()=>{const v=((document.getElementById('rmpin')||{}).value||'').replace(/\D/g,'');if(v.length!==4){PM='Escribí los 4 números que muestra Moonlight.';rmDraw();return}PM='Vinculando…';rmDraw();let r=null;try{r=await winteerNative.rmPin(v)}catch(e){r={ok:false,err:'Error inesperado.'}}PM=(r&&r.ok!==false)?'Celular vinculado ✓':((r&&r.err)||'No funcionó.');if(r&&r.ok!==false){try{toast('Celular vinculado')}catch(e){}}await rmRefresh()},
   rmtsi:()=>{rmRun('Instalando Tailscale…',()=>winteerNative.rmTsInstall())},
   rmtsl:()=>{winteerNative.rmTsLogin().then(r=>{if(r&&r.ok===false){RMMSG=r.err;rmDraw()}else toast('Se abrió el navegador para iniciar sesión')})},
   rmrf:()=>{rmRefresh()},
