@@ -131,12 +131,14 @@ html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-we
 .rv{background:#141414;border:1px solid #242424;border-radius:18px;padding:14px;margin-bottom:10px}
 .rv b{display:block;color:#fff;font-size:15px;margin-bottom:2px}.rv p{color:#a8a8a8;font-size:13.5px;line-height:1.4;margin-top:6px}
 .str{color:#f5d27a;letter-spacing:2px;font-size:13px}
+.ins{display:none;background:#171717;border:1px solid #2c2c2c;border-radius:18px;padding:14px;margin-bottom:14px;font-size:14px;color:#cfcfcf;line-height:1.45}
+.ins b{color:#fff}.ins button{float:right;background:none;border:0;color:#777;font-size:18px;margin:-6px -4px 0 8px}
 </style></head><body>
 <div id="app"><div class="toast" id="toast"></div>
 <div class="top"><b>WINTEER</b><button class="rf" id="rf" onclick="load(1)"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button></div>
 <div class="view on" id="v0">
 <h2>Jugar</h2><div class="sb" id="hi">Controlá tu PC desde acá</div>
-<div id="liveb"></div><div class="hero"><div class="row"><div class="ring" id="ring"><i></i></div><div class="grow"><div class="t">TU PC</div><div class="n" id="pcn">Tu PC</div><div class="mut" id="pcst">Conectando…</div></div></div>
+<div class="ins" id="ins"><button onclick="ls('lins','1');this.parentNode.style.display='none'">✕</button><b>Instalala como app</b><br>Tocá Compartir en Safari y elegí «Agregar a pantalla de inicio». Se abre a pantalla completa, sin barras del navegador.</div><div id="liveb"></div><div class="hero"><div class="row"><div class="ring" id="ring"><i></i></div><div class="grow"><div class="t">TU PC</div><div class="n" id="pcn">Tu PC</div><div class="mut" id="pcst">Conectando…</div></div></div>
 <button class="btn" onclick="moon()"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Abrir Moonlight</button></div>
 <div id="offb"></div><div class="tiles"><button class="tile" onclick="cmd('desktop')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><div><b>Escritorio</b><span>Mouse y teclado de tu PC</span></div></button>
 <button class="tile" onclick="cmd('console')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><div><b>Elegir juego</b><span>Modo consola con mando</span></div></button></div>
@@ -208,5 +210,6 @@ function launch(n){var ts=Date.now();toast('Enviando a tu PC…');set('winteer_c
 function cmd(k){toast(k==='desktop'?'Abrí Moonlight y elegí Desktop':'Abrí Moonlight y elegí WINTEER · Elegir juego')}
 function moon(){toast('Abriendo Moonlight…');location.href='moonlight://'}
 (function(){var y0=0,v=null;document.addEventListener('touchstart',function(e){v=e.target.closest&&e.target.closest('.view.on');y0=e.touches[0].clientY},{passive:true});document.addEventListener('touchend',function(e){if(v&&v.scrollTop<=0&&e.changedTouches[0].clientY-y0>90){load(1);toast('Actualizando…')}v=null},{passive:true})})();
+try{var st=window.navigator.standalone||matchMedia('(display-mode:standalone)').matches;if(!st&&!ls('lins'))$('#ins').style.display='block';if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 start();
 </script></body></html>
