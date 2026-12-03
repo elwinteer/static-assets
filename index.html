@@ -17403,6 +17403,16 @@ let FRPB=0;
 async function frPub(force){const f=FR();if(!f.on||!fbOn()||FRPB||(!window.winteerNative&&!window.FBMOCK))return;if(!force&&Date.now()-(f.lastPub||0)<45000)return;FRPB=1;
   try{await fbSet(frId(frCode()),frSnap());f.lastPub=Date.now();save();try{await frMedia()}catch(e){}}catch(e){}FRPB=0}
 const FRM={};
+/* WINTEER Lite (iPhone): latido de estado y comandos remotos */
+let LTB=0;
+async function ltTick(){if(LTB||!fbOn()||!window.winteerNative)return;LTB=1;try{const id=frId(frCode()),f=FR();
+  if(Date.now()-(f.ltS||0)>25000){f.ltS=Date.now();await fbSet('LS_'+id,{seen:Date.now(),playing:(S.playing&&gm(S.playing.id)?gm(S.playing.id).name:''),v:1},'winteer_chats')}
+  const c=await fbGet('LC_'+id,'winteer_chats');
+  if(c&&c.ts&&c.ts!==f.ltC&&Date.now()-c.ts<120000){f.ltC=c.ts;
+   if(c.cmd==='launch'){const n=frN(c.name),g=G.find(x=>frN(x.name)===n);if(g){toast('Desde el celular: abriendo '+g.name);launchGame(g);await fbSet('LS_'+id,{seen:Date.now(),playing:g.name,ack:c.ts,v:1},'winteer_chats')}}
+   }
+ }catch(e){}LTB=0}
+setInterval(ltTick,6000);
 async function frLoadM(c){const m=FRM[c];if(m&&Date.now()-m.t<10*6e4)return m.d;try{const d=await fbGet(frId(c),'winteer_media');FRM[c]={t:Date.now(),d:d||{}};return FRM[c].d}catch(e){return (m&&m.d)||{}}}
 let FRSY=0;
 async function frSync(){const f=FR();if(!fbOn()||FRSY||!f.list.length)return;FRSY=1;
