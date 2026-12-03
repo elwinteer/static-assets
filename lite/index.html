@@ -96,6 +96,34 @@ html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-we
 .chk div{display:flex;gap:12px;align-items:center;padding:10px 0;font-size:14px;color:#cfcfcf}.chk div+div{border-top:1px solid #222}
 .chk b{width:24px;height:24px;border-radius:50%;background:#222;color:#aaa;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .off{background:#1d1414;border:1px solid #3d2222;color:#f1a5a5;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+
+:root{--e:cubic-bezier(.22,1,.36,1)}
+.view.on{animation:vin .35s var(--e)}
+@keyframes vin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.view.on .tile,.view.on .item,.view.on .fav,.view.on .cov,.view.on .card,.view.on .hero,.view.on .chk,.view.on .live,.view.on .lbl{animation:rise .5s var(--e) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.view.on .hero{animation-delay:.04s}.view.on .tile:nth-child(1){animation-delay:.1s}.view.on .tile:nth-child(2){animation-delay:.16s}
+.view.on .fav:nth-child(1),.view.on .cov:nth-child(1),.view.on .item:nth-child(1){animation-delay:.12s}.view.on .fav:nth-child(2),.view.on .cov:nth-child(2),.view.on .item:nth-child(2){animation-delay:.18s}
+.view.on .fav:nth-child(3),.view.on .cov:nth-child(3),.view.on .item:nth-child(3){animation-delay:.24s}.view.on .cov:nth-child(n+4),.view.on .item:nth-child(n+4){animation-delay:.3s}
+.btn,.tile,.item,.cov,.fav,.pill,.chip,.tabs button{transition:transform .18s var(--e),background .2s,opacity .2s}
+.btn:active,.tile:active,.item:active,.cov:active,.fav:active,.pill:active,.chip:active{transform:scale(.96)}
+.ring.on{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.35)}50%{box-shadow:0 0 0 10px rgba(74,222,128,0)}}
+.dot:not(.off){animation:blink 2s ease-in-out infinite}@keyframes blink{50%{opacity:.55}}
+.hero{position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:-40% -20% auto auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.07),transparent 70%);animation:fl 7s ease-in-out infinite;pointer-events:none}
+@keyframes fl{50%{transform:translate(-30px,20px)}}
+.btn{position:relative;overflow:hidden}.btn:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(0,0,0,.08),transparent);animation:shn 4s ease-in-out infinite}
+@keyframes shn{0%,60%{left:-60%}100%{left:130%}}
+.tabs{position:relative}.tabs .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:20px;background:#262626;transition:transform .4s var(--e);z-index:0}
+.tabs button{position:relative;z-index:1;background:none!important}.tabs button.on svg{transform:translateY(-1px) scale(1.08)}.tabs svg{transition:transform .3s var(--e)}
+.sheet{background:rgba(0,0,0,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);visibility:hidden;display:flex;transition:background .3s,backdrop-filter .3s,visibility 0s .3s}
+.sheet.on{background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);visibility:visible;transition:background .3s,backdrop-filter .3s}
+.sheet .sh{transform:translateY(100%);animation:none;transition:transform .42s var(--e)}.sheet.on .sh{transform:none}
+#setup.sheet{display:flex}#app{overflow:clip}.sheet{overflow:hidden;pointer-events:none}.sheet.on{pointer-events:auto}
+.bub{animation:pop .3s var(--e)}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+.toast{transform:translate(-50%,-14px) scale(.96);transition:transform .35s var(--e),opacity .25s}.toast.on{transform:translate(-50%,0) scale(1)}
+.chip.on{box-shadow:0 0 0 1px #fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"><div class="toast" id="toast"></div>
 <div class="top"><b>WINTEER</b><button class="rf" id="rf" onclick="load(1)"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button></div>
@@ -113,7 +141,7 @@ html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-we
 <div class="grid" id="grid"></div></div>
 <div class="view" id="v2"><h2>Chat</h2><div class="sb">Con tus amigos de WINTEER</div><div id="flist"><div class="mut">Cargando amigos…</div></div></div>
 <div class="view" id="v3"><div id="prof"></div><div id="achs"></div><button class="pill g" style="margin:20px auto 0;display:block" onclick="reset()">Cambiar código</button></div>
-<div class="tabs" id="tabs">
+<div class="tabs" id="tabs"><i class="ind" id="ind"></i>
 <button class="on" data-t="0"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Jugar</button>
 <button data-t="1"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="16" rx="1"/><rect x="13" y="4" width="7" height="16" rx="1"/></svg>Biblioteca</button>
 <button data-t="2"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
@@ -133,7 +161,7 @@ function enc(v){return typeof v==='string'?{stringValue:v}:{integerValue:String(
 function set(col,id,o){var f={};for(var k in o)f[k]=enc(o[k]);return fetch(B+col+'/'+id+'?key='+FK,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:f})})}
 function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2400)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){var n=+b.dataset.t;document.querySelectorAll('.view').forEach(function(v,i){v.classList.toggle('on',i===n)});document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)})}});
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){var n=+b.dataset.t;$('#ind').style.transform='translateX('+(n*100)+'%)';document.querySelectorAll('.view').forEach(function(v,i){v.classList.toggle('on',i===n)});document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)})}});
 function link(){var c=$('#code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<10){toast('El código tiene 10 letras o números');return}ID=c;ls('lid',c);start()}
 function reset(){ls('lid',null);location.reload()}
 function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return h}
@@ -146,18 +174,20 @@ get('winteer_chats','LS_'+ID).then(function(s){ST=s;drawPc()}).catch(function(){
 function drawPc(){drawFr();var on=ST&&Date.now()-ST.seen<70000;$('#ring').className='ring'+(on?' on':'');offUI(on||!ST&&!P);$('#pcst').textContent=on?(ST.playing?'Jugando '+ST.playing:'En línea · lista para jugar'):(ST&&ST.seen?'Sin conexión · visto '+ago(ST.seen):'Apagada o WINTEER cerrado');$('#liveb').innerHTML=on&&ST.playing?'<div class="live"><div class="dot"></div><div>Tu PC está jugando <b>'+esc(ST.playing)+'</b></div></div>':''}
 function offUI(on){$('#offb').innerHTML=on?'':'<div class="chk"><div><b>1</b>Prendé tu PC (o pedile a alguien de tu casa)</div><div><b>2</b>Que WINTEER esté abierto en la PC</div><div><b>3</b>Tailscale conectado en el iPhone si no estás en tu WiFi</div></div>'}
 function ago(t){var m=Math.floor((Date.now()-t)/6e4);return m<2?'recién':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h':'hace '+Math.floor(m/1440)+' d'}
+function cnt(){document.querySelectorAll('.stat b').forEach(function(e){if(e._d)return;e._d=1;var t=parseFloat(e.textContent)||0,t0=performance.now();function f(n){var k=Math.min(1,(n-t0)/900);e.textContent=Math.round(t*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)})}
 function ini(n){return n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()||'?'}
 var F='all';
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.chip');if(c){F=c.dataset.f;document.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x===c)});drawLib()}});
 function draw(){var hr=new Date().getHours(),gr=hr<6?'Buenas noches':hr<13?'Buen día':hr<20?'Buenas tardes':'Buenas noches';$('#hi').textContent=gr+', '+(P.name||'')+'. ¿Qué jugamos?';$('#pcn').textContent='PC de '+(P.name||'');drawPc();
 var top=(P.top||[]);$('#fcount').textContent=top.length?top.length+' juegos':'';
 $('#recent').innerHTML=top.length?top.map(function(g){return '<div class="fav"><div class="c" style="background:'+cov(g.n)+'"><span class="hrs">'+g.h+' h</span>'+esc(ini(g.n))+'</div><div class="b"><div>'+esc(g.n)+'</div><div class="mut">Favorito</div><button class="pill" data-n="'+esc(g.n)+'" onclick="launch(this.dataset.n)">Jugar en la PC</button></div></div>'}).join(''):'<div class="mut">Marcá favoritos en WINTEER y aparecen acá.</div>';
-var ac=(P.ac||[]).slice(0,5);$('#achs').innerHTML=ac.length?'<div class="lbl"><span>Logros más raros</span></div>'+ac.map(function(a){var rn={l:'Legendario',e:'Épico',r:'Raro',c:'Común'}[a.r]||'';return '<div class="item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div><div class="grow"><div>'+esc(a.n)+'</div><div class="mut" style="white-space:normal">'+esc(a.d)+'</div></div><span class="rar '+esc(a.r)+'">'+rn+'</span></div>'}).join(''):'';$('#lc').textContent=LIB.length+' juegos en tu PC';drawLib();
+setTimeout(cnt,0);var ac=(P.ac||[]).slice(0,5);$('#achs').innerHTML=ac.length?'<div class="lbl"><span>Logros más raros</span></div>'+ac.map(function(a){var rn={l:'Legendario',e:'Épico',r:'Raro',c:'Común'}[a.r]||'';return '<div class="item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div><div class="grow"><div>'+esc(a.n)+'</div><div class="mut" style="white-space:normal">'+esc(a.d)+'</div></div><span class="rar '+esc(a.r)+'">'+rn+'</span></div>'}).join(''):'';$('#lc').textContent=LIB.length+' juegos en tu PC';drawLib();
 var pc=Math.min(100,Math.round(((P.h||0)%100)));
 $('#prof').innerHTML='<div class="ban"></div><div style="padding:0 6px"><div class="ic" style="width:88px;height:88px;border-radius:50%;background:#171717;border:3px solid #0a0a0a;position:relative"><svg viewBox="5 4 30 30" style="width:62px;height:62px;stroke:none"><circle cx="20" cy="20" r="14" fill="#d9bfa3" stroke="#111" stroke-width="2.4"/><ellipse cx="15" cy="19" rx="1.7" ry="2.6" fill="#111"/><ellipse cx="25" cy="19" rx="1.7" ry="2.6" fill="#111"/></svg></div><div style="font-size:26px;font-weight:700;margin-top:10px;color:#fff">'+esc(P.name)+'</div><div class="mut">'+esc(P.lt||'')+' · Nivel '+(P.lv||1)+'</div></div><div style="height:16px"></div><div class="grid"><div class="card stat"><b>'+(P.h||0)+'</b><span class="mut">horas</span></div><div class="card stat"><b>'+(P.n||0)+'</b><span class="mut">juegos</span></div><div class="card stat"><b>'+(P.d||0)+'</b><span class="mut">terminados</span></div><div class="card stat"><b>'+(P.ga||0)+'</b><span class="mut">logros</span></div></div>'}
 function drawLib(){var q=$('#q').value.toLowerCase(),tp=(P&&P.top||[]),fv=tp.map(function(g){return g.n}),hm={};tp.forEach(function(g){hm[g.n]=g.h});var L=LIB.slice();if(F==='top')L.sort(function(a,b){return (hm[b]||0)-(hm[a]||0)});$('#grid').innerHTML=L.filter(function(n){return n.toLowerCase().indexOf(q)>-1&&(F==='all'||(F==='fav'&&fv.indexOf(n)>-1)||F==='top')}).slice(0,200).map(function(n){return '<button class="cov" style="background:'+cov(n)+'" data-n="'+esc(n)+'" onclick="ficha(this.dataset.n)">'+(hm[n]?'<span class="hrs">'+hm[n]+' h</span>':'')+'<em>'+esc(ini(n))+'</em>'+esc(n)+'</button>'}).join('')||'<div class="mut">Nada por acá.</div>'}
 function ficha(n){$('#gsc').innerHTML='<div style="height:130px;border-radius:20px;margin-bottom:14px;display:flex;align-items:flex-end;padding:14px;font-size:44px;font-weight:700;color:rgba(255,255,255,.3);background:'+cov(n)+'">'+esc(ini(n))+'</div><div style="font-size:22px;font-weight:600;color:#fff;margin-bottom:8px">'+esc(n)+'</div><div class="row" style="gap:8px;margin-bottom:16px">'+(function(){var g=((P&&P.top)||[]).filter(function(x){return x.n===n})[0];return g?'<span class="tag">'+g.h+' horas</span><span class="tag">Favorito</span>':'<span class="tag">En tu biblioteca</span>'})()+'</div><button class="btn" data-n="'+esc(n)+'" onclick="launch(this.dataset.n);closeS()">Jugar en la PC</button><button class="btn" style="background:#222;color:#ddd" onclick="closeS()">Cerrar</button>';$('#gs').classList.add('on')}
 var CC=null,CM=[];
+(function(){var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');['recent','grid','achs','prof','flist'].forEach(function(i){var e=document.getElementById(i);Object.defineProperty(e,'innerHTML',{get:function(){return d.get.call(this)},set:function(v){if(this._h!==v){this._h=v;d.set.call(this,v)}}})})})();
 function pair(c){return [ID,c].sort().join('_')}
 function drawFr(){var l=(ST&&ST.fr)||[];$('#flist').innerHTML=l.length?l.map(function(f){return '<div class="item" data-c="'+esc(f.c)+'" data-n="'+esc(f.n)+'" onclick="openChat(this.dataset.c,this.dataset.n)"><div class="ic" style="border-radius:50%;background:'+cov(f.n)+';font-weight:700;color:#fff">'+esc(ini(f.n))+'</div><div class="grow"><div>'+esc(f.n)+'</div><div class="mut">Tocá para chatear</div></div></div>'}).join(''):'<div class="card"><div>Sin amigos para mostrar</div><div class="mut" style="margin-top:6px">Con la PC prendida y WINTEER abierto, tu lista aparece acá.</div></div>'}
 function pullChat(){if(!CC)return;Promise.all([get('winteer_chats',pair(CC)+'_'+ID),get('winteer_chats',pair(CC)+'_'+CC)]).then(function(r){var a=((r[0]&&r[0].m)||[]).map(function(m){m.me=1;return m}),b=(r[1]&&r[1].m)||[];var all=a.concat(b).filter(function(m){return m&&m.x}).sort(function(x,y){return x.t-y.t});var keep=CM.filter(function(m){return m.pend&&!all.some(function(z){return z.me&&z.x===m.x&&Math.abs(z.t-m.t)<120000})});CM=all.concat(keep);drawMsgs()}).catch(function(){})}
