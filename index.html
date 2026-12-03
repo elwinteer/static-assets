@@ -17396,8 +17396,9 @@ function frSnap(){const p=PR()||{},l=lvlOf(),f=FR(),pl=S.playing&&gm(S.playing.i
   const rv=f.rv?RV().filter(r=>r.text||r.head).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40).map(r=>{const g=gm(r.gid);return{g:g?g.name:'',r:r.rate||0,h:(r.head||'').slice(0,80),t:(r.text||'').slice(0,320),s:r.spoil?1:0,ts:r.ts||0}}).filter(x=>x.g):[];
   return{name:p.name||UN(),handle:p.handle||hnd(p.name||UN()),bio:(p.bio||'').slice(0,200),genres:(p.genres||[]).slice(0,6),av:{k:av.k,c:av.c||0},avx:av.k==='custom'?avNorm(p.avx||ST.avc):undefined,ban:{k:bn.k,i:bn.i||0,n:bg?bg.name:''},th:{a:cs.getPropertyValue('--a').trim(),a2:cs.getPropertyValue('--a2').trim(),rgb:cs.getPropertyValue('--argb').trim()},
    pet:(()=>{try{const q=petCur();if(!q)return undefined;const o={n:q.name,coat:q.coat||0,ear:q.ear||'down',pat:q.pat||'none',xp:q.xp||0};if(q.ccol)o.ccol=q.ccol;if(q.acc)o.acc=q.acc;if(q.bd)o.bd=q.bd;return o}catch(e){return undefined}})(),lv:l.l,lt:rwTitle()||l.t,h:Math.round(totalH()),n:G.length,d:doneN(),ga:gaN(),top,ac,rv,now:'',na:0,dnd:0,cl:1,ic:(typeof CL!=='undefined'&&CL&&CL.t0)?1:0,lib:f.lib?G.map(g=>g.name).join('\n'):'',lc:f.lib?G.filter(g=>!g.hide&&x8Coop(g)).map(g=>g.name).join('\n'):'',seen:f.inv?0:Date.now(),v:2}}
-async function frMedia(){const p=PR()||{},f=FR(),bu=p.ban&&p.ban.k==='img'?(p.banUrl||ART['p:banner']):'',sig=(p.pic?p.pic.length:0)+'|'+(bu||'');
-  if(f.mSig===sig||(!p.pic&&!bu&&!f.mSig))return;const o={pic:p.pic?await frImg(p.pic,192,192):'',ban:bu?await frImg(bu,760,220):''};
+async function frMedia(){const p=PR()||{},f=FR(),bu=p.ban&&p.ban.k==='img'?(p.banUrl||ART['p:banner']):'',ax=ST.avc?JSON.stringify(ST.avc):'',sig=(p.pic?p.pic.length:0)+'|'+(bu||'')+'|'+ax;
+  if(f.mSig===sig||(!p.pic&&!bu&&!ax&&!f.mSig))return;const o={pic:p.pic?await frImg(p.pic,192,192):'',ban:bu?await frImg(bu,760,220):''};
+  if(ax){try{const x=avNorm(ST.avc),sv=avSVG(x,{vb:'8 -42 184 184',floor:false}),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)}),cv=document.createElement('canvas');cv.width=cv.height=340;cv.getContext('2d').drawImage(im,0,0,340,340);o.av=cv.toDataURL('image/png');o.abg=String(avItem('bg',x.bg)[4]||'')}catch(e){try{trkLog('lite avatar '+(e&&e.message))}catch(_){}}}
   await fbSet(frId(frCode()),o,'winteer_media');f.mSig=sig;save()}
 let FRPB=0;
 async function frPub(force){const f=FR();if(!f.on||!fbOn()||FRPB||(!window.winteerNative&&!window.FBMOCK))return;if(!force&&Date.now()-(f.lastPub||0)<45000)return;FRPB=1;
@@ -17407,6 +17408,7 @@ const FRM={};
 let LTB=0;
 async function ltTick(){if(LTB||!fbOn()||!window.winteerNative)return;LTB=1;try{const id=frId(frCode()),f=FR();
   if(Date.now()-(f.ltS||0)>25000||(!f.ltS)){f.ltS=Date.now();await fbSet('LS_'+id,{seen:Date.now(),playing:(S.playing&&gm(S.playing.id)?gm(S.playing.id).name:''),fr:(f.list||[]).filter(x=>f.c[x]&&!f.c[x].gone).slice(0,30).map(x=>({c:frId(x),n:String(f.c[x].name||x).slice(0,40)})),v:2},'winteer_chats')}
+  {const ll=G.map(g=>g.name+'\t'+(g.app||'')).join('\n'),sg=ll.length+'|'+G.length;if(f.ltL!==sg){f.ltL=sg;await fbSet('LL_'+id,{l:ll.slice(0,200000),ts:Date.now()},'winteer_chats')}}
   const c=await fbGet('LC_'+id,'winteer_chats');
   if(c&&c.ts&&c.ts!==f.ltC&&Date.now()-c.ts<120000){f.ltC=c.ts;
    if(c.cmd==='say'&&c.to&&c.text){const k=(f.list||[]).find(x=>frId(x)===frId(c.to));if(k){await frSend(k,String(c.text).slice(0,500));try{if(S.frSel===k&&$('#fr-msgs'))frChatDraw(k,true)}catch(e){}}}
