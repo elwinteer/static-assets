@@ -73,7 +73,7 @@ input.s{width:100%;background:#141414;border:1px solid #242424;border-radius:14p
 <button data-t="2"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
 <button data-t="3"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Perfil</button></div>
 <div class="sheet" id="gs" onclick="if(event.target===this)closeS()"><div class="sh" id="gsc"></div></div>
-<div class="sheet on" id="setup"><div class="sh"><div style="font-size:22px;font-weight:600;color:#fff;margin-bottom:6px">Vincular con tu PC</div><div class="mut" style="margin-bottom:14px">Escribí tu código de WINTEER (lo ves en Social, ej. ABCDE-12345).</div><input class="s" id="code" placeholder="ABCDE-12345" autocapitalize="characters" style="margin-bottom:12px"><button class="btn" style="margin:0" onclick="link()">Vincular</button></div></div>
+<div class="sheet on" id="setup"><div class="sh"><div style="font-size:22px;font-weight:600;color:#fff;margin-bottom:6px">Vincular con tu PC</div><div class="mut" style="margin-bottom:14px">Tocá tu perfil. Si no aparece, escribí tu código de WINTEER.</div><div id="who" style="margin-bottom:12px"></div><div class="mut" style="margin-bottom:8px">O escribí tu código:</div><input class="s" id="code" placeholder="ABCDE-12345" autocapitalize="characters" style="margin-bottom:12px"><button class="btn" style="margin:0" onclick="link()">Vincular</button></div></div>
 </div>
 <script>
 var FK='AIzaSyAtuOVtqa9awbvf_ba28Nrfe47jll2A-gU',PID='elwinteer-6e4cd',B='https://firestore.googleapis.com/v1/projects/'+PID+'/databases/(default)/documents/';
@@ -91,7 +91,8 @@ function link(){var c=$('#code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if
 function reset(){ls('lid',null);location.reload()}
 function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return h}
 function cov(n){var h=hue(n);return 'linear-gradient(160deg,hsl('+h+',28%,22%),hsl('+((h+50)%360)+',22%,12%))'}
-function start(){if(!ID){$('#setup').classList.add('on');return}$('#setup').classList.remove('on');load();setInterval(load,20000)}
+function who(){fetch(B+'winteer_profiles?key='+FK+'&pageSize=60&mask.fieldPaths=name&mask.fieldPaths=lv&mask.fieldPaths=h&mask.fieldPaths=seen').then(function(r){return r.json()}).then(function(j){var d=(j.documents||[]).map(function(x){var f=x.fields||{};return {id:x.name.split('/').pop(),n:f.name?dec(f.name):'',lv:f.lv?dec(f.lv):0,h:f.h?dec(f.h):0,seen:f.seen?dec(f.seen):0}}).filter(function(x){return x.n&&x.id.length>=10});d.sort(function(a,b){return b.seen-a.seen});if(!d.length)return;$('#who').innerHTML='<div class="mut" style="margin-bottom:8px">¿Cuál sos vos?</div>'+d.slice(0,8).map(function(x){return '<div class="item" data-id="'+esc(x.id)+'" onclick="ID=this.dataset.id;ls(\'lid\',ID);start()"><div class="grow"><div>'+esc(x.n)+'</div><div class="mut">Nivel '+x.lv+' · '+x.h+' h</div></div></div>'}).join('')}).catch(function(){})}
+function start(){if(!ID){$('#setup').classList.add('on');who();return}$('#setup').classList.remove('on');load();setInterval(load,20000)}
 function load(){get('winteer_profiles',ID).then(function(p){if(!p){$('#pcst').textContent='No encontré ese código';return}P=p;LIB=(p.lib||'').split('\n').filter(Boolean);draw()}).catch(function(){$('#pcst').textContent='Sin conexión'});
 get('winteer_chats','LS_'+ID).then(function(s){ST=s;drawPc()}).catch(function(){})}
 function drawPc(){var on=ST&&Date.now()-ST.seen<70000;$('#pcdot').className='dot'+(on?'':' off');$('#pcst').textContent=on?(ST.playing?'En línea · jugando '+ST.playing:'En línea · lista para jugar'):'Apagada o WINTEER cerrado';$('#ping').textContent=''}
