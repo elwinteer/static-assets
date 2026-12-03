@@ -52,20 +52,50 @@ input.s{width:100%;background:#141414;border:1px solid #242424;border-radius:14p
 .badge{width:62px;height:62px;border-radius:18px;background:#171717;border:1px solid #2c2c2c;display:flex;align-items:center;justify-content:center}
 .badge svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.5}
 .tag{font-size:11px;color:#9a9a9a;border:1px solid #2c2c2c;border-radius:10px;padding:3px 8px}
+
+.top{background:linear-gradient(#0a0a0a 70%,transparent);position:relative;z-index:3}
+h2{font-size:32px;letter-spacing:-.5px;margin:2px 0 4px}.sb{color:#777;font-size:14px;margin-bottom:16px}
+.hero{border-radius:24px;padding:18px;margin-bottom:14px;background:radial-gradient(120% 140% at 0% 0%,#262626,#111 60%);border:1px solid #2a2a2a}
+.hero .t{font-size:13px;color:#8a8a8a;letter-spacing:1px}.hero .n{font-size:22px;font-weight:600;margin:4px 0 2px;color:#fff}
+.ring{width:46px;height:46px;border-radius:50%;border:2px solid #333;display:flex;align-items:center;justify-content:center;flex:none}
+.ring i{width:14px;height:14px;border-radius:50%;background:#555}.ring.on{border-color:#4ade80}.ring.on i{background:#4ade80;box-shadow:0 0 14px #4ade80}
+.btn{border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 0}
+.btn svg{width:20px;height:20px;stroke:#000;fill:none;stroke-width:2}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.tile{background:#141414;border:1px solid #242424;border-radius:20px;padding:16px;text-align:left;color:#fff;display:flex;flex-direction:column;gap:12px;min-height:128px}
+.tile:active{transform:scale(.97);background:#1b1b1b}
+.tile .ic{width:42px;height:42px}.tile b{font-size:16px;font-weight:600;display:block}.tile span{font-size:12.5px;color:#7d7d7d;line-height:1.3}
+.lbl{display:flex;justify-content:space-between;margin:22px 2px 10px;font-weight:600}
+.hs{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;scroll-snap-type:x mandatory}
+.fav{flex:none;width:150px;scroll-snap-align:start;background:#141414;border:1px solid #242424;border-radius:20px;overflow:hidden}
+.fav .c{height:108px;display:flex;align-items:flex-end;padding:10px;font-size:30px;font-weight:700;color:rgba(255,255,255,.85)}
+.fav .b{padding:10px 12px 12px}.fav .b div:first-child{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav .pill{width:100%;margin-top:9px;padding:9px}
+.sw{position:relative;margin-bottom:12px}.sw svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#777;fill:none;stroke-width:2}.sw input{padding-left:42px;border-radius:16px}
+.cov{height:auto;aspect-ratio:3/4;border-radius:20px;font-size:14px;line-height:1.2;justify-content:space-between}
+.cov em{font-style:normal;font-size:44px;font-weight:700;color:rgba(255,255,255,.22);letter-spacing:-2px}
+.tabs{margin:0 12px calc(env(safe-area-inset-bottom) + 10px);border:1px solid #262626;border-radius:26px;background:rgba(20,20,20,.92);padding:6px}
+.tabs button{border-radius:20px;padding:8px 0;font-size:11px;transition:.2s}.tabs button.on{background:#232323}
+.ban{height:120px;border-radius:24px;margin-bottom:-44px;background:radial-gradient(120% 160% at 100% 0%,#3a3a3a,#161616 60%);border:1px solid #2a2a2a}
+.sh:before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#333;margin:-6px auto 16px}
+.sh .btn{margin:0 0 8px}
+.bar{height:8px}.bar b{border-radius:6px}
 </style></head><body>
 <div id="app"><div class="toast" id="toast"></div>
 <div class="top"><b>WINTEER</b><span id="sub">Lite</span></div>
 <div class="view on" id="v0">
-<h2>Tu PC</h2>
-<div class="card"><div class="row"><div class="dot off" id="pcdot"></div><div class="grow"><div id="pcn">Tu PC</div></div><span class="mut" id="ping"></span></div><div class="mut" style="margin-top:6px" id="pcst">Conectando…</div></div>
-<button class="btn" onclick="moon()">Abrir Moonlight</button>
-<div class="lbl">ENTRAR COMO</div>
-<div class="item" onclick="cmd('desktop')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><div class="grow"><div>Escritorio completo</div><div class="mut">En Moonlight elegí Desktop</div></div></div>
-<div class="item" onclick="cmd('console')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><div class="grow"><div>Elegir juego</div><div class="mut">En Moonlight elegí «WINTEER · Elegir juego»</div></div></div>
-<div class="lbl">TUS FAVORITOS</div><div id="recent"></div>
+<h2>Jugar</h2><div class="sb" id="hi">Controlá tu PC desde acá</div>
+<div class="hero"><div class="row"><div class="ring" id="ring"><i></i></div><div class="grow"><div class="t">TU PC</div><div class="n" id="pcn">Tu PC</div><div class="mut" id="pcst">Conectando…</div></div></div>
+<button class="btn" onclick="moon()"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Abrir Moonlight</button></div>
+<div class="tiles"><button class="tile" onclick="cmd('desktop')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><div><b>Escritorio</b><span>Mouse y teclado de tu PC</span></div></button>
+<button class="tile" onclick="cmd('console')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><div><b>Elegir juego</b><span>Modo consola con mando</span></div></button></div>
+<div class="lbl"><span>Tus favoritos</span><span class="mut" id="fcount"></span></div><div class="hs" id="recent"></div>
 </div>
-<div class="view" id="v1"><h2>Biblioteca</h2><input class="s" id="q" placeholder="Buscar" oninput="drawLib()"><div class="grid" id="grid" style="margin-top:14px"></div></div>
-<div class="view" id="v2"><h2>Chat</h2><div class="card"><div>Próximamente</div><div class="mut" style="margin-top:6px">El chat con tus amigos llega en la próxima versión.</div></div></div>
+<div class="view" id="v1"><h2>Biblioteca</h2><div class="sb" id="lc"></div>
+<div class="sw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="s" id="q" placeholder="Buscar juego" oninput="drawLib()"></div>
+<div class="chips"><button class="chip on" data-f="all">Todos</button><button class="chip" data-f="fav">Favoritos</button></div>
+<div class="grid" id="grid"></div></div>
+<div class="view" id="v2"><h2>Chat</h2><div class="sb">Con tus amigos de WINTEER</div><div class="card"><div>Próximamente</div><div class="mut" style="margin-top:6px">El chat con tus amigos llega en la próxima versión.</div></div></div>
 <div class="view" id="v3"><div id="prof"></div><button class="pill g" style="margin:20px auto 0;display:block" onclick="reset()">Cambiar código</button></div>
 <div class="tabs" id="tabs">
 <button class="on" data-t="0"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Jugar</button>
@@ -95,13 +125,18 @@ function who(){fetch(B+'winteer_profiles?key='+FK+'&pageSize=60&mask.fieldPaths=
 function start(){if(!ID){$('#setup').classList.add('on');who();return}$('#setup').classList.remove('on');load();setInterval(load,20000)}
 function load(){get('winteer_profiles',ID).then(function(p){if(!p){$('#pcst').textContent='No encontré ese código';return}P=p;LIB=(p.lib||'').split('\n').filter(Boolean);draw()}).catch(function(){$('#pcst').textContent='Sin conexión'});
 get('winteer_chats','LS_'+ID).then(function(s){ST=s;drawPc()}).catch(function(){})}
-function drawPc(){var on=ST&&Date.now()-ST.seen<70000;$('#pcdot').className='dot'+(on?'':' off');$('#pcst').textContent=on?(ST.playing?'En línea · jugando '+ST.playing:'En línea · lista para jugar'):'Apagada o WINTEER cerrado';$('#ping').textContent=''}
-function draw(){$('#sub').textContent=P.name||'Lite';$('#pcn').textContent='PC de '+(P.name||'');drawPc();
-var top=(P.top||[]);$('#recent').innerHTML=top.length?top.map(function(g){return '<div class="item"><div class="ic" style="background:'+cov(g.n)+'"></div><div class="grow"><div>'+esc(g.n)+'</div><div class="mut">'+g.h+' h</div></div><button class="pill" data-n="'+esc(g.n)+'" onclick="launch(this.dataset.n)">Preparar en la PC</button></div>'}).join(''):'<div class="mut">Todavía no marcaste favoritos.</div>';
-drawLib();
-$('#prof').innerHTML='<div style="display:flex;flex-direction:column;align-items:center;margin:8px 0 14px"><div class="ic" style="width:96px;height:96px;border-radius:50%;background:#171717"><svg viewBox="5 4 30 30" style="width:68px;height:68px;stroke:none"><circle cx="20" cy="20" r="14" fill="#d9bfa3" stroke="#111" stroke-width="2.4"/><ellipse cx="15" cy="19" rx="1.7" ry="2.6" fill="#111"/><ellipse cx="25" cy="19" rx="1.7" ry="2.6" fill="#111"/></svg></div><div style="font-size:22px;font-weight:600;margin-top:8px;color:#fff">'+esc(P.name)+'</div><div class="mut">Nivel '+(P.lv||1)+' · '+esc(P.lt||'')+'</div></div><div class="grid"><div class="card stat"><b>'+(P.h||0)+'</b><span class="mut">horas</span></div><div class="card stat"><b>'+(P.n||0)+'</b><span class="mut">juegos</span></div><div class="card stat"><b>'+(P.d||0)+'</b><span class="mut">terminados</span></div><div class="card stat"><b>'+(P.ga||0)+'</b><span class="mut">logros</span></div></div>'}
-function drawLib(){var q=$('#q').value.toLowerCase();$('#grid').innerHTML=LIB.filter(function(n){return n.toLowerCase().indexOf(q)>-1}).slice(0,200).map(function(n){return '<button class="cov" style="background:'+cov(n)+'" data-n="'+esc(n)+'" onclick="ficha(this.dataset.n)">'+esc(n)+'</button>'}).join('')}
-function ficha(n){$('#gsc').innerHTML='<div style="font-size:22px;font-weight:600;color:#fff;margin-bottom:14px">'+esc(n)+'</div><button class="btn" style="margin-bottom:8px" data-n="'+esc(n)+'" onclick="launch(this.dataset.n);closeS()">Preparar en la PC</button><button class="btn" style="background:#222;color:#ddd;margin:0" onclick="closeS()">Cerrar</button>';$('#gs').classList.add('on')}
+function drawPc(){var on=ST&&Date.now()-ST.seen<70000;$('#ring').className='ring'+(on?' on':'');$('#pcst').textContent=on?(ST.playing?'Jugando '+ST.playing:'En línea · lista para jugar'):'Apagada o WINTEER cerrado'}
+function ini(n){return n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()||'?'}
+var F='all';
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.chip');if(c){F=c.dataset.f;document.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x===c)});drawLib()}});
+function draw(){$('#sub').textContent='Lite';$('#hi').textContent='Hola '+(P.name||'')+', ¿qué jugamos hoy?';$('#pcn').textContent='PC de '+(P.name||'');drawPc();
+var top=(P.top||[]);$('#fcount').textContent=top.length?top.length+' juegos':'';
+$('#recent').innerHTML=top.length?top.map(function(g){return '<div class="fav"><div class="c" style="background:'+cov(g.n)+'">'+esc(ini(g.n))+'</div><div class="b"><div>'+esc(g.n)+'</div><div class="mut">'+g.h+' h jugadas</div><button class="pill" data-n="'+esc(g.n)+'" onclick="launch(this.dataset.n)">Jugar en la PC</button></div></div>'}).join(''):'<div class="mut">Marcá favoritos en WINTEER y aparecen acá.</div>';
+$('#lc').textContent=LIB.length+' juegos en tu PC';drawLib();
+var pc=Math.min(100,Math.round(((P.h||0)%100)));
+$('#prof').innerHTML='<div class="ban"></div><div style="padding:0 6px"><div class="ic" style="width:88px;height:88px;border-radius:50%;background:#171717;border:3px solid #0a0a0a;position:relative"><svg viewBox="5 4 30 30" style="width:62px;height:62px;stroke:none"><circle cx="20" cy="20" r="14" fill="#d9bfa3" stroke="#111" stroke-width="2.4"/><ellipse cx="15" cy="19" rx="1.7" ry="2.6" fill="#111"/><ellipse cx="25" cy="19" rx="1.7" ry="2.6" fill="#111"/></svg></div><div style="font-size:26px;font-weight:700;margin-top:10px;color:#fff">'+esc(P.name)+'</div><div class="mut">'+esc(P.lt||'')+' · Nivel '+(P.lv||1)+'</div></div><div style="height:16px"></div><div class="grid"><div class="card stat"><b>'+(P.h||0)+'</b><span class="mut">horas</span></div><div class="card stat"><b>'+(P.n||0)+'</b><span class="mut">juegos</span></div><div class="card stat"><b>'+(P.d||0)+'</b><span class="mut">terminados</span></div><div class="card stat"><b>'+(P.ga||0)+'</b><span class="mut">logros</span></div></div>'}
+function drawLib(){var q=$('#q').value.toLowerCase(),fv=(P&&P.top||[]).map(function(g){return g.n});$('#grid').innerHTML=LIB.filter(function(n){return n.toLowerCase().indexOf(q)>-1&&(F==='all'||fv.indexOf(n)>-1)}).slice(0,200).map(function(n){return '<button class="cov" style="background:'+cov(n)+'" data-n="'+esc(n)+'" onclick="ficha(this.dataset.n)"><em>'+esc(ini(n))+'</em>'+esc(n)+'</button>'}).join('')||'<div class="mut">Nada por acá.</div>'}
+function ficha(n){$('#gsc').innerHTML='<div style="height:130px;border-radius:20px;margin-bottom:14px;display:flex;align-items:flex-end;padding:14px;font-size:44px;font-weight:700;color:rgba(255,255,255,.3);background:'+cov(n)+'">'+esc(ini(n))+'</div><div style="font-size:22px;font-weight:600;color:#fff;margin-bottom:16px">'+esc(n)+'</div><button class="btn" data-n="'+esc(n)+'" onclick="launch(this.dataset.n);closeS()">Jugar en la PC</button><button class="btn" style="background:#222;color:#ddd" onclick="closeS()">Cerrar</button>';$('#gs').classList.add('on')}
 function closeS(){$('#gs').classList.remove('on')}
 function launch(n){var ts=Date.now();toast('Enviando a tu PC…');set('winteer_chats','LC_'+ID,{cmd:'launch',name:n,ts:ts}).then(function(r){if(!r.ok)throw 0;var t=0,iv=setInterval(function(){t++;get('winteer_chats','LS_'+ID).then(function(s){if(s&&s.ack===ts){clearInterval(iv);ST=s;drawPc();toast(n+' abierto en tu PC')}}).catch(function(){});if(t>8){clearInterval(iv);toast('La PC no respondió. ¿Está prendida?')}},2500)}).catch(function(){toast('No pude enviar el comando')})}
 function cmd(k){toast(k==='desktop'?'Abrí Moonlight y elegí Desktop':'Abrí Moonlight y elegí WINTEER · Elegir juego')}
