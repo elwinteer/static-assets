@@ -7174,10 +7174,12 @@ async function acRefresh(){const b=document.getElementById('acbox');if(!b)return
 function acDraw(){try{acDot()}catch(e){}const b=document.getElementById('acbox');if(b)b.innerHTML=acHtml()}
 /* copias anteriores (las últimas 5) y bienvenida en una PC nueva */
 async function acBkList(){const a=await winteerNative.acctStatus();if(!a.signed)return[];const o=[];for(let i=0;i<5;i++){try{const m=await acFs('GET','users/'+a.uid+'/bkm/'+i);if(m.status===200&&m.j&&m.j.fields){const f=m.j.fields;o.push({i,ts:+(f.ts&&f.ts.integerValue||0),n:+(f.n&&f.n.integerValue||0)})}}catch(e){}}return o.filter(x=>x.ts).sort((x,y)=>y.ts-x.ts)}
-function acBkOpen(){const sh=h=>'<div style="width:100%"><div style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><span style="width:40px;height:40px;border-radius:12px;background:#7dd3fc1a;border:1px solid #7dd3fc40;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.700L21 8M21 3v5h-5"/></svg></span><div><h3 style="margin:0">Copias anteriores</h3><small style="color:var(--muted)">Las últimas 5 versiones de tus datos, en tu cuenta</small></div></div>'+h+'</div>';
-  modal(sh('<p style="color:var(--muted);margin:14px 0">Cargando…</p><div class="bs"><button class="b2 g" data-a="mclose">Cerrar</button></div>'));
-  {const mb=document.querySelector('.modal:last-child .mb');if(mb)mb.style.cssText+=';width:min(480px,90vw);max-width:none;text-align:left'}
-  acBkList().then(L=>{const m=document.querySelector('.modal:last-child .mb');if(!m)return;m.innerHTML=sh('<p style="color:var(--muted);margin:10px 0 12px;font-size:13px">Si algo salió mal, volvé a una versión anterior. Antes de restaurar te pedimos confirmación.</p>'+(L.length?L.map((x,k)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12"><div><b>'+acAgo(x.ts).replace(/^hace /,'Hace ')+'</b>'+(k===0?' <span style="font-size:10.5px;padding:2px 8px;border-radius:99px;background:#4ade8026;color:#4ade80;margin-left:6px">MÁS RECIENTE</span>':'')+'<br><small style="color:var(--muted)">'+new Date(x.ts).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small></div><button class="b2 sm" data-a="acrest" data-s="'+x.i+'">Restaurar</button></div>').join(''):'<p style="color:var(--muted)">Todavía no hay copias. Se crean solas a medida que sincronizás.</p>')+'<div class="bs" style="margin-top:14px"><button class="b2 g" data-a="mclose" style="width:100%">Cerrar</button></div>')})}
+function acBkOpen(){acFx();acFxClose();const o=document.createElement('div');o.className='acf';
+  const shell=h=>'<div class="acc" role="dialog"><button class="ac-x" data-a="acwx" title="Cerrar">×</button><div class="hd" style="margin-bottom:18px"><div class="ac-badge" style="width:58px;height:58px;margin-bottom:12px"><b style="inset:4px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.700L21 8M21 3v5h-5"/></svg></b></div><div class="ey">Tu cuenta</div><h2 style="font-size:24px">Copias anteriores</h2><p class="sb" style="margin:0">Las últimas 5 versiones de tus datos, guardadas en la nube.</p></div>'+h+'</div>';
+  o.innerHTML=shell('<div class="ac-tl"><div class="ac-sk"></div><div class="ac-sk" style="animation-delay:.15s"></div><div class="ac-sk" style="animation-delay:.3s"></div></div>');document.body.appendChild(o);acFxSnow(o,14);
+  o.addEventListener('mousedown',e=>{if(e.target===o)acFxClose()});
+  acBkList().then(L=>{if(!o.isConnected)return;const rows=L.length?'<div class="ac-tl">'+L.map((x,k)=>'<div class="ac-it'+(k===0?' first':'')+'" style="animation-delay:'+(.1+k*.09)+'s"><div><b>'+acAgo(x.ts).replace(/^hace /,'Hace ')+(k===0?'<span class="ac-tag">MÁS RECIENTE</span>':'')+'</b><small>'+new Date(x.ts).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'</small></div><button class="ac-rs" data-a="acrest" data-s="'+x.i+'">Restaurar</button></div>').join('')+'</div><p style="color:#7e8697;font-size:12px;margin:6px 2px 0;text-align:center">Restaurar reemplaza tus datos actuales por los de esa copia.</p>':'<p style="color:#9aa3b5;text-align:center;margin:20px 0">Todavía no hay copias. Se crean solas a medida que sincronizás.</p>';
+    o.innerHTML=shell(rows).replace('acfUp .6s','acfUp 0s');const c=o.querySelector('.acc');if(c)c.style.animation='none'})}
 async function acRestore(sl){const a=await winteerNative.acctStatus();if(!a.signed)return;let R=null;try{R=await acPull(a.uid,'bk'+sl,'users/'+a.uid+'/bkm/'+sl);if(R)R=acScrub(R)}catch(e){toast('No se pudo leer esa copia');return}
   if(!R||!Array.isArray(R.G)){toast('Esa copia está vacía');return}
   const loc=new Map(G.map(g=>[g.id,g]));G=R.G.map(r=>{const l=loc.get(r.id),n=Object.assign({},l||{},r);if(l)['inst','size','exe','dir','path'].forEach(k=>{if(l[k]!==undefined)n[k]=l[k];else delete n[k]});else{n.inst=false;delete n.exe;delete n.size;delete n.dir;delete n.path}return n});
@@ -7185,14 +7187,66 @@ async function acRestore(sl){const a=await winteerNative.acctStatus();if(!a.sign
   if(R.info)for(const k in INFO)delete INFO[k],Object.assign(INFO,R.info);
   if(R.good){for(const k in GOOD)delete GOOD[k];Object.assign(GOOD,R.good)}
   try{saveInfo()}catch(e){}try{gSave()}catch(e){}save();$$('.modal').forEach(m=>m.remove());toast('Copia restaurada');try{go(S.view)}catch(e){}acSync('manual')}
-function acWelcome(n){const T=Math.round(totalH()),L=Object.keys(ST.gach||{}).length,
-  box=(v,t,d)=>'<div style="flex:1;text-align:center;padding:18px 8px 14px;border-radius:16px;background:linear-gradient(180deg,#ffffff0d,#ffffff04);border:1px solid #ffffff14;animation:svPop .6s both cubic-bezier(.2,.9,.25,1);animation-delay:'+d+'s"><div class="acn" data-v="'+v+'" style="font-size:34px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,#7dd3fc,#a78bfa);-webkit-background-clip:text;color:transparent">0</div><div style="font-size:12px;color:#9aa3b5;margin-top:3px">'+t+'</div></div>';
-  modal('<div style="position:relative;width:100%;text-align:center">'
-   +'<div style="width:54px;height:54px;margin:8px auto 12px;border-radius:16px;background:linear-gradient(135deg,#7dd3fc,#a78bfa);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px #7dd3fc50"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>'
-   +'<div style="font-size:11px;letter-spacing:.16em;color:#7dd3fc;text-transform:uppercase">Cuenta vinculada</div><h2 style="margin:6px 0 4px;font-size:24px">Bienvenido de vuelta</h2><p style="color:#9aa3b5;margin:0 0 18px">Recuperamos tu progreso desde la nube'+(n?' · '+n+' juegos nuevos en esta PC':'')+'.</p>'
-   +'<div style="display:flex;gap:10px">'+box(G.length,'juegos',.1)+box(T,'horas',.2)+box(L,'logros',.3)+'</div><div class="bs" style="margin-top:20px"><button class="b2" data-a="mclose" style="width:100%;padding:13px">Seguir</button></div></div>');
-  {const mb=document.querySelector('.modal:last-child .mb');if(mb)mb.style.cssText+=';width:min(520px,90vw);max-width:none;text-align:left'}
-  setTimeout(()=>{document.querySelectorAll('.acn').forEach(e=>{const v=+e.dataset.v,t0=performance.now();const tk=t=>{const k=Math.min(1,(t-t0)/1100),x=1-Math.pow(1-k,3);e.textContent=Math.round(v*x).toLocaleString('es-AR');if(k<1)requestAnimationFrame(tk)};requestAnimationFrame(tk)})},120)}
+
+function acFx(){if(document.getElementById('acfx'))return;const st=document.createElement('style');st.id='acfx';st.textContent=`
+@keyframes acfIn{from{opacity:0}to{opacity:1}}
+@keyframes acfUp{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes acfOut{to{opacity:0;transform:scale(.97)}}
+@keyframes acfBg{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+@keyframes acfDraw{to{stroke-dashoffset:0}}
+@keyframes acfRing{0%{transform:scale(.6);opacity:.55}100%{transform:scale(2.1);opacity:0}}
+@keyframes acfShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+@keyframes acfFall{0%{transform:translate3d(0,-30px,0);opacity:0}10%{opacity:.9}100%{transform:translate3d(var(--dx),110vh,0);opacity:0}}
+@keyframes acfPop{0%{opacity:0;transform:translateY(18px) scale(.9)}60%{transform:translateY(-3px) scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes acfSk{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes acfGlow{0%,100%{box-shadow:0 0 0 0 #4ade8040}50%{box-shadow:0 0 0 6px #4ade8000}}
+.acf{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:radial-gradient(60% 50% at 50% 0%,#7dd3fc26,transparent 70%),radial-gradient(50% 50% at 90% 100%,#a78bfa26,transparent 70%),#05060af2;backdrop-filter:blur(14px);animation:acfIn .4s ease both;overflow:hidden}
+.acf.out{animation:acfOut .28s ease both}
+.acf .sn{position:absolute;top:0;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:0;filter:blur(.4px);animation:acfFall var(--t) linear var(--d) infinite;pointer-events:none}
+.acc{position:relative;width:min(540px,92vw);max-height:92vh;overflow:auto;border-radius:26px;padding:52px 34px 28px;color:#e8eaf0;background:linear-gradient(180deg,#181b24,#0f1117);animation:acfUp .6s cubic-bezier(.2,.9,.2,1) both;box-shadow:0 40px 100px #000d}
+.acc:before{content:"";position:absolute;inset:-1px;border-radius:27px;padding:1px;background:linear-gradient(120deg,#7dd3fc,#a78bfa,#f9a8d4,#7dd3fc,#a78bfa) 0 0/300% 300%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:acfBg 6s ease-in-out infinite;pointer-events:none;opacity:.8}
+.acc .hd{text-align:center}
+.ac-badge{position:relative;width:72px;height:72px;margin:0 auto 16px}
+.ac-badge i{position:absolute;inset:0;border-radius:50%;border:2px solid #7dd3fc;animation:acfRing 2.4s ease-out infinite}.ac-badge i:nth-child(2){animation-delay:.8s}.ac-badge i:nth-child(3){animation-delay:1.6s}
+.ac-badge b{position:absolute;inset:6px;border-radius:50%;background:linear-gradient(135deg,#7dd3fc,#a78bfa);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 36px #7dd3fc55}
+.ac-badge svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:acfDraw .6s .5s ease forwards}
+.acc .ey{font-size:11px;letter-spacing:.18em;color:#7dd3fc;text-transform:uppercase}
+.acc h2{margin:6px 0 4px;font-size:27px;letter-spacing:-.02em}.acc .sb{margin:0 0 20px;color:#9aa3b5}
+.ac-grid{display:flex;gap:10px}
+.ac-card{position:relative;flex:1;text-align:center;padding:18px 8px 14px;border-radius:18px;background:linear-gradient(180deg,#ffffff0f,#ffffff05);border:1px solid #ffffff14;overflow:hidden;opacity:0;animation:acfPop .7s cubic-bezier(.2,.9,.25,1) forwards}
+.ac-card:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff1c 50%,transparent 70%);transform:translateX(-120%);animation:acfShine 2.6s 1.3s ease-in-out infinite}
+.ac-card svg{width:20px;height:20px;stroke:#7dd3fc;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px;opacity:.9}
+.ac-card .n{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.1;background:linear-gradient(135deg,#7dd3fc,#a78bfa);-webkit-background-clip:text;color:transparent}
+.ac-card small{display:block;color:#9aa3b5;font-size:12px;margin-top:2px}
+.ac-go{position:relative;overflow:hidden;width:100%;margin-top:22px;padding:14px;border:0;border-radius:14px;font-size:14.5px;font-weight:700;color:#0b0d12;background:linear-gradient(135deg,#fff,#cfe9ff);cursor:pointer;box-shadow:0 10px 30px #7dd3fc44;transition:transform .15s,box-shadow .15s;opacity:0;animation:acfPop .6s 1.05s cubic-bezier(.2,.9,.25,1) forwards}
+.ac-go:hover{transform:translateY(-2px);box-shadow:0 16px 40px #7dd3fc66}.ac-go:active{transform:scale(.98)}
+.ac-go.g{background:#ffffff0d;color:#e8eaf0;box-shadow:none;border:1px solid #ffffff1f}
+.ac-tl{position:relative;margin:4px 0 4px;padding-left:26px}
+.ac-tl:before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:linear-gradient(#7dd3fc88,#a78bfa22);border-radius:2px}
+.ac-it{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin-bottom:10px;border-radius:16px;background:linear-gradient(180deg,#ffffff0d,#ffffff05);border:1px solid #ffffff12;opacity:0;animation:acfPop .6s cubic-bezier(.2,.9,.25,1) forwards;transition:transform .2s,border-color .2s,background .2s}
+.ac-it:hover{transform:translateX(4px);border-color:#7dd3fc55;background:#ffffff10}
+.ac-it:before{content:"";position:absolute;left:-23px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#2a2e3a;border:2px solid #7dd3fc}
+.ac-it.first:before{background:#4ade80;border-color:#4ade80;animation:acfGlow 2s infinite}
+.ac-it b{display:block;font-size:14.5px}.ac-it small{color:#8b93a4;font-size:12px}
+.ac-tag{font-size:10px;letter-spacing:.08em;padding:2px 8px;border-radius:99px;background:#4ade8026;color:#4ade80;margin-left:8px;vertical-align:middle}
+.ac-rs{flex:none;padding:8px 16px;border-radius:11px;border:1px solid #ffffff22;background:#ffffff0d;color:#e8eaf0;font-weight:600;font-size:12.5px;cursor:pointer;transition:all .2s}
+.ac-rs:hover{background:#ffffff1a}.ac-rs.arm{background:#f87171;border-color:#f87171;color:#fff;animation:acfGlow 1s infinite}
+.ac-sk{height:62px;border-radius:16px;margin-bottom:10px;background:linear-gradient(90deg,#ffffff08 25%,#ffffff14 50%,#ffffff08 75%) 0 0/400px 100%;animation:acfSk 1.2s linear infinite}
+.ac-x{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;border:1px solid #ffffff1f;background:#ffffff0a;color:#aab2c2;cursor:pointer;font-size:16px;line-height:1;transition:all .2s}.ac-x:hover{background:#ffffff1a;color:#fff;transform:rotate(90deg)}
+`;document.head.appendChild(st)}
+function acFxClose(){document.querySelectorAll('.acf').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),280)})}
+function acFxSnow(box,n){let h='';for(let i=0;i<n;i++){const s=2+Math.random()*3.5;h+=`<span class="sn" style="left:${Math.random()*100}%;--s:${s}px;--t:${7+Math.random()*7}s;--d:${-Math.random()*10}s;--dx:${(Math.random()*80-40)|0}px"></span>`}box.insertAdjacentHTML('afterbegin',h)}
+function acCount(el){const v=+el.dataset.v,t0=performance.now()+(+el.dataset.w||0);const tk=t=>{if(t<t0){requestAnimationFrame(tk);return}const k=Math.min(1,(t-t0)/1300),x=1-Math.pow(1-k,4);el.textContent=Math.round(v*x).toLocaleString('es-AR');if(k<1)requestAnimationFrame(tk)};requestAnimationFrame(tk)}
+function acWelcome(n){acFx();acFxClose();const T=Math.round(totalH()),L=Object.keys(ST.gach||{}).length,
+  card=(ic,v,t,d)=>'<div class="ac-card" style="animation-delay:'+d+'s"><svg viewBox="0 0 24 24">'+ic+'</svg><div class="n" data-v="'+v+'" data-w="'+(d*1000)+'">0</div><small>'+t+'</small></div>',
+  o=document.createElement('div');o.className='acf';
+  o.innerHTML='<div class="acc" role="dialog"><div class="hd"><div class="ac-badge"><i></i><i></i><i></i><b><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></b></div>'
+   +'<div class="ey">Cuenta vinculada</div><h2>Bienvenido de vuelta</h2><p class="sb">Recuperamos tu progreso desde la nube'+(n?' · <b style="color:#e8eaf0">'+n+' juegos nuevos</b> en esta PC':'')+'.</p></div>'
+   +'<div class="ac-grid">'+card('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.500v5M4.500 13h5M16 12h.01M18 14h.01"/>',G.length,'juegos',.35)+card('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',T,'horas',.5)+card('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',L,'logros',.65)+'</div>'
+   +'<button class="ac-go" data-a="acwx">Seguir</button></div>';
+  document.body.appendChild(o);acFxSnow(o,26);o.querySelectorAll('.n').forEach(acCount);
+  o.addEventListener('mousedown',e=>{if(e.target===o)acFxClose()});
+  const esc=e=>{if(e.key==='Escape'){acFxClose();document.removeEventListener('keydown',esc)}};document.addEventListener('keydown',esc)}
 /* puntito de estado de la sincronización */
 function acDot(){let d=document.getElementById('acdot');const ok=ACC&&ACC.signed;if(!ok){if(d)d.remove();return}
   if(!d){d=document.createElement('div');d.id='acdot';d.style.cssText='position:fixed;left:10px;bottom:10px;width:9px;height:9px;border-radius:50%;z-index:50;opacity:.75;transition:background .3s';document.body.appendChild(d)}
@@ -7545,7 +7599,7 @@ const A={
   acout:async()=>{await winteerNative.acctLogout();ACC=await winteerNative.acctStatus();ACM='';acDraw();acGateShow('')},
   acgin:async()=>{if(ACGB)return;if(navigator.onLine===false){acGateShow('Sin conexión. Conectate a internet y volvé a intentar.');return}ACGB=true;acGateShow('');let r=null;try{r=await winteerNative.acctLogin(fbKey())}catch(e){r={ok:false,err:'Error inesperado.'}}ACGB=false;if(r&&r.ok){ACC=await winteerNative.acctStatus();const g=document.getElementById('acgate');if(g)g.remove();acDraw();toast('Cuenta vinculada');acSync('login')}else acGateShow((r&&r.err)||'No se pudo iniciar sesión.')},
   acgquit:()=>{winteerNative.quit()},
-  acbk:()=>acBkOpen(),acrest:a=>{if(confirm('Se reemplazan tus datos actuales por los de esa copia. ¿Seguir?'))acRestore(+a.dataset.s)},
+  acbk:()=>acBkOpen(),acrest:a=>{if(a.dataset.arm){acFxClose();acRestore(+a.dataset.s);return}a.dataset.arm=1;a.classList.add('arm');a.textContent='¿Seguro? Confirmar';setTimeout(()=>{if(a.isConnected){delete a.dataset.arm;a.classList.remove('arm');a.textContent='Restaurar'}},4000)},acwx:()=>acFxClose(),
   acguide:()=>{acGuide()},
   rmgo:()=>{rmRun('Preparando…',async()=>{const r=await winteerNative.rmInstall();if(!r||!r.ok)return r;RMMSG='Configurando…';rmDraw();return await winteerNative.rmSetup(rmGames())}).then(r=>{if(r&&r.ok!==false)toast('Listo: abrí Moonlight en el celular')})},
   rmapps:()=>{rmRun('Actualizando juegos…',async()=>{const n=await winteerNative.rmApps(rmGames());return n?{ok:true}:{ok:false,err:'No pude actualizar. Probá "Preparar" de nuevo.'}})},
