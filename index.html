@@ -7046,6 +7046,87 @@ const bpvName=n=>n;
 try{if(ST.uiz&&ST.uiz!==1&&window.winteerNative&&winteerNative.setZoom)winteerNative.setZoom(ST.uiz)}catch(e){}
 let BPVL=[];const bpvLoad=async()=>{try{if(window.winteerNative&&winteerNative.fondosList)BPVL=await winteerNative.fondosList()||[]}catch(e){}};bpvLoad();
 const _x=0;/**/
+/* ---- Cuenta de WINTEER: tus datos atados a tu cuenta de Google ---- */
+let ACC=null,ACB=false,ACM='',ACT=0;
+const AC_DENY=['bk','key','igid','igsec','sgdb','useSgdb','steamDir','fbk','fbp','vlt','vis','ai','pre','fakeSnap','betaOk','pads','oskOn','oskBtn','scale'];
+const acDn=s=>{const m=String(s||'').match(/(\d+)\D+(\d+)\D+(\d+)/);return m?(+m[3])*1e4+(+m[2])*100+(+m[1]):0};
+const acEmp=v=>v==null||v===''||v===false||v===0||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
+function acMerge(L,R,mx){
+  if(R===undefined)return L;
+  if(L===undefined||acEmp(L))return R;
+  if(Array.isArray(L)&&Array.isArray(R)){const seen=new Set(L.map(x=>JSON.stringify(x)));const o=L.slice();R.forEach(x=>{const k=JSON.stringify(x);if(!seen.has(k)){seen.add(k);o.push(x)}});return o}
+  if(L&&R&&typeof L==='object'&&typeof R==='object'&&!Array.isArray(L)&&!Array.isArray(R)){const o=Object.assign({},L);for(const k in R)o[k]=acMerge(L[k],R[k],mx||k==='log');return o}
+  if(typeof L==='number'&&typeof R==='number'&&mx)return Math.max(L,R);
+  return L}
+function acMergeG(LG,RG){
+  const m=new Map(LG.map(g=>[g.id,g]));let add=0;
+  RG.forEach(r=>{if(!r||!r.id)return;const l=m.get(r.id);
+    if(!l){const n=Object.assign({},r);n.inst=false;delete n.exe;delete n.size;delete n.dir;delete n.path;LG.push(n);m.set(n.id,n);add++;return}
+    if((r.hours||0)>(l.hours||0))l.hours=r.hours;
+    if(acDn(r.last)>acDn(l.last))l.last=r.last;
+    if(r.status==='Terminado')l.status='Terminado';else if(!l.status&&r.status)l.status=r.status;
+    if(!l.notes&&r.notes)l.notes=r.notes;
+    for(const k in r){if(['inst','size','exe','dir','path'].includes(k))continue;if(l[k]===undefined||acEmp(l[k]))l[k]=r[k]}});
+  return add}
+function acPack(){
+  const st={};for(const k in ST){if(!AC_DENY.includes(k))st[k]=ST[k]}
+  return {v:1,t:Date.now(),ST:st,G:G.map(g=>Object.assign({},g)),info:INFO,good:GOOD,sagas:SGC}}
+async function acZip(str){const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();const b=new Uint8Array(await new Response(cs.readable).arrayBuffer());let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+async function acUnzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(u);w.close();return await new Response(ds.readable).text()}
+const acFs=(m,r,b)=>winteerNative.acctFs(m,r,b||null,fbKey(),fbPid());
+async function acPull(uid){
+  const m=await acFs('GET','users/'+uid);
+  if(m.status===404)return null;
+  if(m.status===403)throw new Error('Firebase no deja leer tus datos: faltan las reglas de seguridad (ver la guía).');
+  if(m.status!==200)throw new Error('Firebase respondió '+m.status);
+  const n=parseInt(m.j&&m.j.fields&&m.j.fields.n&&m.j.fields.n.integerValue||'0',10);let z='';
+  for(let i=0;i<n;i++){const c=await acFs('GET','users/'+uid+'/data/'+i);if(c.status!==200||!c.j||!c.j.fields)throw new Error('Faltan partes de tu copia en la nube ('+c.status+')');z+=c.j.fields.d.stringValue}
+  return n?JSON.parse(await acUnzip(z)):null}
+async function acPush(uid,o){
+  const z=await acZip(JSON.stringify(o)),CH=600000,n=Math.max(1,Math.ceil(z.length/CH));
+  for(let i=0;i<n;i++){const r=await acFs('PATCH','users/'+uid+'/data/'+i,{fields:{d:{stringValue:z.slice(i*CH,(i+1)*CH)}}});if(r.status!==200)throw new Error(r.status===403?'Firebase no deja guardar tus datos: faltan las reglas de seguridad (ver la guía).':'No se pudo guardar en la nube ('+r.status+')')}
+  const r=await acFs('PATCH','users/'+uid,{fields:{n:{integerValue:String(n)},ts:{integerValue:String(Date.now())},sz:{integerValue:String(z.length)}}});
+  if(r.status!==200)throw new Error('No se pudo guardar en la nube ('+r.status+')');return z.length}
+async function acSync(why){
+  if(ACB||!window.winteerNative||!winteerNative.acctStatus||!fbOn())return;
+  const a=await winteerNative.acctStatus();ACC=a;if(!a.signed)return;
+  ACB=true;ACM='Sincronizando…';acDraw();let added=0;
+  try{
+    const R=await acPull(a.uid);
+    if(R){
+      if(Array.isArray(R.G))added=acMergeG(G,R.G);
+      if(R.ST){for(const k in R.ST){if(AC_DENY.includes(k))continue;ST[k]=acMerge(ST[k],R.ST[k],k==='log')}}
+      if(R.info&&typeof R.info==='object')for(const k in R.info)INFO[k]=acMerge(INFO[k],R.info[k]);
+      if(R.good&&typeof R.good==='object')for(const k in R.good)GOOD[k]=acMerge(GOOD[k],R.good[k]);
+      if(R.sagas&&typeof R.sagas==='object'){try{for(const k in R.sagas)SGC[k]=acMerge(SGC[k],R.sagas[k]);sgSave()}catch(e){}}
+      try{saveInfo()}catch(e){}try{gSave()}catch(e){}save()}
+    const sz=await acPush(a.uid,acPack());
+    ACT=await winteerNative.acctMark();ACM='';
+    if(added||(why==='login'&&R)){toast('Tu cuenta recuperó '+(added?added+' juegos y ':'')+'tus datos');try{go(S.view)}catch(e){}}
+    else if(why==='manual')toast('Datos sincronizados');
+    try{trkLog&&0}catch(e){}
+  }catch(e){ACM=(e&&e.message)||'No se pudo sincronizar.'}
+  ACB=false;ACC=await winteerNative.acctStatus();acDraw()}
+const acAgo=t=>{if(!t)return'todavía no';const m=Math.floor((Date.now()-t)/6e4);return m<2?'hace un momento':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h':'hace '+Math.floor(m/1440)+' d'};
+function acHtml(){
+  if(!window.winteerNative||!winteerNative.acctStatus)return sR('Cuenta','Disponible en la app de escritorio.','');
+  if(!ACC)return sR('Cuenta','Cargando…','');
+  if(!ACC.signed)return sR('Entrar con Google','Atá tus horas, juegos, logros y hitos a tu cuenta. Si cambiás de PC, entrás y vuelve todo, incluso los juegos que ya no tenés instalados.'+(ACM?'<br><b>'+esc(ACM)+'</b>':'')+(ACC.cfg?'':'<br><b>Falta configurar el acceso con Google (ver la guía).</b>'),'<div style="display:flex;gap:8px"><button class="b2 sm" data-a="acin"'+(ACB||!ACC.cfg?' disabled':'')+'>Entrar con Google</button><button class="b2 g sm" data-a="acguide">Guía</button></div>');
+  return sR('Cuenta conectada',esc(ACC.name||ACC.email)+(ACC.name&&ACC.email?' · '+esc(ACC.email):'')+'<br>Última sincronización: '+acAgo(ACC.last||ACT)+(ACM?'<br><b>'+esc(ACM)+'</b>':''),'<div style="display:flex;gap:8px"><button class="b2 sm" data-a="acsync"'+(ACB?' disabled':'')+'>Sincronizar</button><button class="b2 g sm" data-a="acout">Salir</button></div>')}
+async function acRefresh(){const b=document.getElementById('acbox');if(!b)return;try{ACC=await winteerNative.acctStatus()}catch(e){ACC=null}acDraw()}
+function acDraw(){const b=document.getElementById('acbox');if(b)b.innerHTML=acHtml()}
+/* al abrir y cada 10 minutos, si hay cuenta, mantiene los datos sincronizados */
+setTimeout(()=>{acSync('auto')},35000);setInterval(()=>{acSync('auto')},600000);
+function acGuide(){
+  const pid=fbPid(),L=(u)=>`data-a="acopen" data-u="${u}"`;
+  modal(`<h2 style="margin:0 0 6px">Activar tu cuenta</h2><small style="color:var(--mut)">Se hace una sola vez, en el navegador. Después cada amigo solo toca "Entrar con Google".</small>
+  <ol style="margin:14px 0;padding-left:20px;line-height:1.55">
+   <li><b>Firebase, acceso con Google.</b> Authentication, Sign-in method, Google, activar y guardar. <button class="b2 g sm" ${L('https://console.firebase.google.com/project/'+pid+'/authentication/providers')}>Abrir</button></li>
+   <li><b>Firebase, reglas.</b> Firestore Database, Reglas: agregá este bloque dentro de <code>match /databases/{database}/documents</code> y publicá. <button class="b2 g sm" ${L('https://console.firebase.google.com/project/'+pid+'/firestore/rules')}>Abrir</button><pre style="user-select:text;background:#0008;padding:10px;border-radius:8px;white-space:pre-wrap;margin:8px 0">match /users/{uid}/{document=**} {\n  allow read, write: if request.auth != null && request.auth.uid == uid;\n}</pre></li>
+   <li><b>Google Cloud, cliente de escritorio.</b> APIs y servicios, Credenciales, Crear credenciales, ID de cliente de OAuth, tipo "Aplicación de escritorio". Si te pide la pantalla de consentimiento: tipo Externo y publicala ("En producción"). <button class="b2 g sm" ${L('https://console.cloud.google.com/apis/credentials?project='+pid)}>Abrir</button></li>
+   <li><b>Pegá acá lo que te da Google:</b>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><input id="acCid" class="in" placeholder="ID de cliente (termina en .apps.googleusercontent.com)" style="width:100%"><input id="acCsec" class="in" placeholder="Secreto del cliente" style="width:100%"><button class="b2 sm" data-a="acsave">Guardar</button><small id="acGM" style="color:var(--mut)"></small></div></li>
+  </ol>`,'vm')}
 /* ---- Modo remoto: jugar desde el celular (Sunshine en la PC + Moonlight en el celular) ---- */
 let RM=null,RMB=false,RMMSG='',PM='';
 const rmGames=()=>{try{return G.filter(g=>g&&g.id&&g.name&&!(typeof vIs==='function'&&vIs(g))).map(g=>({id:g.id,name:g.name}))}catch(e){return[]}};
@@ -7080,6 +7161,7 @@ function setPane(t){
     ...(N&&BGC.win?[sH('Capturas y clips'),sR('Capturas y clips',(BGC.stCap?'Permite realizar capturas de pantalla y grabar clips, y abrir la carpeta donde se guardan, tanto en los juegos de Steam como en los demás.':'Permite realizar capturas de pantalla y grabar clips, y abrir la carpeta donde se guardan, en los juegos que no pertenecen a Steam.'),`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2 g sm" data-a="shkeyset">Captura ${esc(BGC.shotKey||'F12')}</button><button class="b2 g sm" data-a="shkeyset" data-w="clip">Clip ${esc(BGC.clipKey||'F9')}</button><button class="b2 g sm" data-a="shfolder" data-id="">Abrir carpeta</button></div>`)]:[]),
     xr(/xoinst|xotog|xopt/),
     ...(N&&BGC.win?[sR('Pausar el juego con el overlay abierto','Congela el juego mientras usás el overlay, así ningún botón del mando ni del teclado le llega, y lo reanuda solo al cerrarlo. Si un juego online se desconecta o se queja, apagalo.','<button class="sw '+(BGC.ovPause!==false?'on':'')+'" data-a="ovpause"></button>')]:[]),
+    ...(N&&winteerNative.acctStatus?[sH('Cuenta'),'<div id="acbox">'+acHtml()+'</div>',(setTimeout(acRefresh,60),'')]:[]),
     ...(N&&BGC.win&&winteerNative.rmStatus?[sH('Jugar desde el celular'),'<div id="rmbox">'+rmHtml()+'</div>',(setTimeout(rmRefresh,60),'')]:[]),
     ...(N&&BGC.win?[sR('Capturas, clips y overlay en juegos de Steam','Habilita las capturas, los clips y el overlay de WINTEER también en los juegos de Steam, sin necesidad de migrarlos. No se recomienda su uso en juegos con sistema antitrampas.','<div style="display:flex;gap:8px;align-items:center"><button class="b2 g sm" data-a="stcaphelp">Cómo evitar choques</button><button class="sw '+(BGC.stCap?'on':'')+'" data-a="stcap"></button></div>')]:[]),
     ];
@@ -7335,6 +7417,12 @@ const A={
     shFill(SHG);toast(x.clip?'Clip eliminado':'Captura eliminada')},
   shbg:async()=>{const x=SHL[SHI],g=gm(SHG);if(!x||!g)return;try{const b=await (await fetch(x.file)).blob(),key='c:'+g.id+':hero';await artPut(key,b);if(ART[key])URL.revokeObjectURL(ART[key]);ART[key]=URL.createObjectURL(b);save();$$('.shlb').forEach(e=>e.remove());if(S.view==='games')renderDetail(false);toast('Listo: ahora es el fondo de '+g.name)}catch(e){toast('No pude usar esa captura')}},
   ovpause:()=>winteerNative.shotCfg({ovPause:BGC.ovPause===false}).then(c=>{BGC=Object.assign(BGC,c);go('settings')}),
+  acin:async()=>{if(ACB)return;ACB=true;ACM='Se abrió el navegador: elegí tu cuenta de Google…';acDraw();let r=null;try{r=await winteerNative.acctLogin(fbKey())}catch(e){r={ok:false,err:'Error inesperado.'}}ACB=false;ACM=r&&r.ok?'':(r&&r.err)||'No se pudo iniciar sesión.';ACC=await winteerNative.acctStatus();acDraw();if(r&&r.ok)acSync('login')},
+  acsync:()=>{acSync('manual')},
+  acopen:b=>{try{winteerNative.acctOpen(b.dataset.u)}catch(e){}},
+  acsave:async()=>{const c=document.getElementById('acCid'),k=document.getElementById('acCsec'),m=document.getElementById('acGM');if(!c||!k)return;const r=await winteerNative.acctCfgSet(c.value,k.value);if(m)m.textContent=r&&r.ok?'Guardado. Ya podés tocar "Entrar con Google".':(r&&r.err)||'No se pudo guardar.';if(r&&r.ok){ACC=await winteerNative.acctStatus();acDraw()}},
+  acout:async()=>{await winteerNative.acctLogout();ACC=await winteerNative.acctStatus();ACM='';acDraw();toast('Saliste de tu cuenta. Tus datos siguen en esta PC.')},
+  acguide:()=>{acGuide()},
   rmgo:()=>{rmRun('Preparando…',async()=>{const r=await winteerNative.rmInstall();if(!r||!r.ok)return r;RMMSG='Configurando…';rmDraw();return await winteerNative.rmSetup(rmGames())}).then(r=>{if(r&&r.ok!==false)toast('Listo: abrí Moonlight en el celular')})},
   rmapps:()=>{rmRun('Actualizando juegos…',async()=>{const n=await winteerNative.rmApps(rmGames());return n?{ok:true}:{ok:false,err:'No pude actualizar. Probá "Preparar" de nuevo.'}})},
   rmpad:()=>{rmRun('Instalando el mando virtual…',()=>winteerNative.rmPadInstall()).then(r=>{if(r&&r.ok!==false)toast('Mando virtual listo')})},

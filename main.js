@@ -3476,6 +3476,87 @@ async function aiSetup(model, force) {
 }
 
 
+
+/* ---- Cuenta de WINTEER (Google + Firebase): datos atados a la cuenta ---- */
+const ACCT_F = () => path.join(app.getPath('userData'), 'account.json');
+const ACCT_OAUTH = { cid: '', csec: '' }; /* cliente OAuth tipo "Escritorio" de Google (no es un secreto real) */
+let ACCT_TK = { id: '', exp: 0 };
+function acctCfg() {
+  let c = { cid: ACCT_OAUTH.cid, csec: ACCT_OAUTH.csec };
+  try { const j = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'account-oauth.json'), 'utf8')); if (j.cid) c = { cid: String(j.cid).trim(), csec: String(j.csec || '').trim() }; } catch (e) {}
+  return c;
+}
+function acctRead() {
+  try {
+    const j = JSON.parse(fs.readFileSync(ACCT_F(), 'utf8'));
+    let rt = '';
+    if (j.rt) { try { if (j.enc) { const { safeStorage } = require('electron'); rt = safeStorage.decryptString(Buffer.from(j.rt, 'base64')); } else rt = Buffer.from(j.rt, 'base64').toString('utf8'); } catch (e) { rt = ''; } }
+    return { rt, uid: j.uid || '', email: j.email || '', name: j.name || '', last: j.last || 0 };
+  } catch (e) { return { rt: '', uid: '', email: '', name: '', last: 0 }; }
+}
+function acctWrite(o) {
+  let rt = '', enc = false;
+  try { const { safeStorage } = require('electron'); if (safeStorage.isEncryptionAvailable()) { rt = safeStorage.encryptString(o.rt || '').toString('base64'); enc = true; } } catch (e) {}
+  if (!rt) rt = Buffer.from(o.rt || '', 'utf8').toString('base64');
+  fs.writeFileSync(ACCT_F(), JSON.stringify({ rt, enc, uid: o.uid || '', email: o.email || '', name: o.name || '', last: o.last || 0 }));
+}
+async function acctJson(url, opt) {
+  const r = await net.fetch(url, opt); let j = null; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, j };
+}
+async function acctToken(fbk) {
+  if (ACCT_TK.id && Date.now() < ACCT_TK.exp - 60000) return ACCT_TK.id;
+  const a = acctRead(); if (!a.rt) return '';
+  const r = await acctJson('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(fbk), { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.rt) });
+  if (r.status !== 200 || !r.j || !r.j.id_token) { try { trkLog('cuenta refresco falló ' + r.status); } catch (e) {} return ''; }
+  ACCT_TK = { id: r.j.id_token, exp: Date.now() + (parseInt(r.j.expires_in, 10) || 3600) * 1000 };
+  if (r.j.refresh_token && r.j.refresh_token !== a.rt) acctWrite(Object.assign(a, { rt: r.j.refresh_token }));
+  return ACCT_TK.id;
+}
+function acctStatus() {
+  const a = acctRead(), c = acctCfg();
+  return { signed: !!(a.rt && a.uid), email: a.email, name: a.name, uid: a.uid, last: a.last, cfg: !!c.cid };
+}
+async function acctLogin(fbk) {
+  const c = acctCfg();
+  if (!c.cid) return { ok: false, err: 'Falta configurar el acceso con Google (ver la guía).' };
+  const http = require('http');
+  const verifier = crypto.randomBytes(32).toString('base64url'), challenge = crypto.createHash('sha256').update(verifier).digest('base64url'), state = crypto.randomBytes(12).toString('hex');
+  return await new Promise(resolve => {
+    let done = false, srv = null;
+    const fin = r => { if (done) return; done = true; try { srv && srv.close(); } catch (e) {} resolve(r); };
+    srv = http.createServer(async (req, res) => {
+      try {
+        const u = new URL(req.url, 'http://127.0.0.1');
+        if (u.pathname !== '/') { res.writeHead(404); res.end(); return; }
+        const code = u.searchParams.get('code'), err = u.searchParams.get('error');
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        res.end('<!doctype html><meta charset="utf-8"><title>WINTEER</title><body style="background:#0b0b0b;color:#fff;font-family:system-ui;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><h2>' + (code && u.searchParams.get('state') === state ? 'Listo, ya podés volver a WINTEER' : 'No se pudo iniciar sesión') + '</h2><p style="color:#999">Podés cerrar esta pestaña.</p></div>');
+        if (!code || u.searchParams.get('state') !== state) { fin({ ok: false, err: err === 'access_denied' ? 'Cancelaste el inicio de sesión.' : 'No se pudo iniciar sesión.' }); return; }
+        const redirect = 'http://127.0.0.1:' + srv.address().port;
+        const t = await acctJson('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'code=' + encodeURIComponent(code) + '&client_id=' + encodeURIComponent(c.cid) + '&client_secret=' + encodeURIComponent(c.csec) + '&redirect_uri=' + encodeURIComponent(redirect) + '&grant_type=authorization_code&code_verifier=' + encodeURIComponent(verifier) });
+        if (t.status !== 200 || !t.j || !t.j.id_token) { try { trkLog('cuenta google token ' + t.status + ' ' + JSON.stringify(t.j || {}).slice(0, 200)); } catch (e) {} fin({ ok: false, err: 'Google rechazó el inicio de sesión (' + ((t.j && (t.j.error_description || t.j.error)) || t.status) + ').' }); return; }
+        const f = await acctJson('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=' + encodeURIComponent(fbk), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ postBody: 'id_token=' + t.j.id_token + '&providerId=google.com', requestUri: 'http://localhost', returnIdpCredential: true, returnSecureToken: true }) });
+        if (f.status !== 200 || !f.j || !f.j.idToken) { try { trkLog('cuenta firebase ' + f.status + ' ' + JSON.stringify(f.j || {}).slice(0, 300)); } catch (e) {} fin({ ok: false, err: 'Firebase no aceptó la cuenta (' + ((f.j && f.j.error && f.j.error.message) || f.status) + '). Revisá que el acceso con Google esté activado en Firebase.' }); return; }
+        ACCT_TK = { id: f.j.idToken, exp: Date.now() + (parseInt(f.j.expiresIn, 10) || 3600) * 1000 };
+        acctWrite({ rt: f.j.refreshToken, uid: f.j.localId, email: f.j.email || '', name: f.j.displayName || '', last: 0 });
+        fin({ ok: true, email: f.j.email || '', name: f.j.displayName || '', uid: f.j.localId });
+      } catch (e) { try { trkLog('cuenta login error ' + (e && e.message)); } catch (_) {} fin({ ok: false, err: 'Error al iniciar sesión.' }); }
+    });
+    srv.on('error', () => fin({ ok: false, err: 'No pude abrir el puerto local para el inicio de sesión.' }));
+    srv.listen(0, '127.0.0.1', () => {
+      const redirect = 'http://127.0.0.1:' + srv.address().port;
+      shell.openExternal('https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(c.cid) + '&redirect_uri=' + encodeURIComponent(redirect) + '&response_type=code&scope=' + encodeURIComponent('openid email profile') + '&code_challenge=' + challenge + '&code_challenge_method=S256&state=' + state + '&prompt=select_account');
+      setTimeout(() => fin({ ok: false, err: 'Se agotó el tiempo para iniciar sesión.' }), 180000);
+    });
+  });
+}
+async function acctFs(method, rel, body, fbk, fbp) {
+  const tk = await acctToken(fbk); if (!tk) return { status: 401, j: null };
+  const url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(fbp) + '/databases/(default)/documents/' + rel;
+  return await acctJson(url, { method, headers: { authorization: 'Bearer ' + tk, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+}
+
 app.whenReady().then(() => {
   /* limpieza unica: restos de LaunchBox y manuales de una version beta anterior */
   try { for (const n of ['lb', 'manuals']) { const d = path.join(app.getPath('userData'), n); if (fs.existsSync(d)) fs.rmSync(d, { recursive: true, force: true }); } } catch (e) {}
@@ -4294,6 +4375,13 @@ app.whenReady().then(() => {
   ipcMain.handle('rmPin', (_e, p) => rmPin(p));
   ipcMain.handle('rmTsInstall', () => rmTsInstall());
   ipcMain.handle('rmPadInstall', () => rmPadInstall());
+  ipcMain.handle('acctStatus', () => acctStatus());
+  ipcMain.handle('acctCfgSet', (e, cid, csec) => { try { cid = String(cid || '').trim(); csec = String(csec || '').trim(); if (!/\.apps\.googleusercontent\.com$/.test(cid)) return { ok: false, err: 'El ID de cliente tiene que terminar en .apps.googleusercontent.com' }; fs.writeFileSync(path.join(app.getPath('userData'), 'account-oauth.json'), JSON.stringify({ cid, csec })); return { ok: true }; } catch (x) { return { ok: false, err: 'No se pudo guardar.' }; } });
+  ipcMain.handle('acctLogin', (e, fbk) => acctLogin(String(fbk || '')).catch(() => ({ ok: false, err: 'Error al iniciar sesión.' })));
+  ipcMain.handle('acctLogout', () => { try { fs.unlinkSync(ACCT_F()); } catch (e) {} ACCT_TK = { id: '', exp: 0 }; return { ok: true }; });
+  ipcMain.handle('acctFs', (e, m, rel, body, fbk, fbp) => acctFs(String(m), String(rel), body, String(fbk), String(fbp)).catch(() => ({ status: 0, j: null })));
+  ipcMain.handle('acctMark', () => { const a = acctRead(); a.last = Date.now(); try { acctWrite(a); } catch (e) {} return a.last; });
+  ipcMain.handle('acctOpen', (e, u) => { if (/^https:\/\/(console\.firebase\.google\.com|console\.cloud\.google\.com)\//.test(String(u))) shell.openExternal(String(u)); return true; });
   ipcMain.handle('rmTsLogin', () => rmTsLogin());
   startApp();
   try { if (cfg.nxm) app.setAsDefaultProtocolClient('nxm'); } catch (e) {}
