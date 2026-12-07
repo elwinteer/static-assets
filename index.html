@@ -7091,6 +7091,23 @@ function acScrub(o,V,strict){V=V||acVSet();if(!V.ids.size&&!V.nm.size&&!V.ap.siz
   const rec=(x,d)=>{if(typeof x==='string'){if(x.indexOf('\n')>=0){return x.split('\n').filter(l=>{const a=l.split('\t');return !(acVHit(l,V,strict)||acVHit(a[0],V,strict)||(a[1]&&V.ap.has(a[1].trim())))}).join('\n')}return acVHit(x,V,strict)?'':x}
     if(Array.isArray(x))return x.filter(e=>!acIsV(e,V,strict)).map(e=>rec(e,d+1));
     if(x&&typeof x==='object'){const r={};for(const k in x){if(V.ids.has(k)||(d>=2&&acN(k).length>=3&&acVHit(k,V)))continue;r[k]=rec(x[k],d+1)}return r}return x};return rec(o,0)}
+/* Verificador independiente: revisa el resultado FINAL antes de enviarlo. Si encuentra algo privado, no se envía nada. */
+function acVerify(o,strict){const V=acVSet();if(!V.ids.size&&!V.nm.size&&!V.ap.size&&!V.px.size)return true;
+  const vals=[];let bad=false;
+  const walk=x=>{if(bad||x===null||x===undefined)return;
+    if(typeof x==='string'){vals.push(x);return}
+    if(typeof x==='number'||typeof x==='boolean')return;
+    if(Array.isArray(x)){x.forEach(walk);return}
+    if(typeof x==='object'){for(const k in x){if(V.ids.has(k)){bad=true;return}
+        const v=x[k];if(['g','id','gid','game','gameId','sid','vid'].includes(k)&&v!==null&&typeof v!=='object'&&V.ids.has(String(v))){bad=true;return}
+        if(['app','appid','app_id','steam'].includes(k)&&v&&typeof v!=='object'&&V.ap.has(String(v))){bad=true;return}
+        walk(v)}}};
+  walk(o);if(bad)return false;
+  const txt=JSON.stringify(o);for(const id of V.ids){if(id.length>=4&&txt.indexOf(id)>=0)return false}
+  for(const sv of vals){for(const line of sv.split('\n')){const a=line.split('\t');
+      if(acVHit(line,V,false)||acVHit(a[0],V,false)||(a[1]&&V.ap.has(a[1].trim())))return false}}
+  if(strict){const all=acNW(vals.join('\n'));for(const x of V.nw){if(all.indexOf(x)>=0)return false}}
+  return true}
 function acPack(){
   const st={};for(const k in ST){if(!AC_DENY.includes(k))st[k]=ST[k]}
   return acScrub(JSON.parse(JSON.stringify({v:1,t:Date.now(),ST:st,G:G.map(g=>Object.assign({},g)),info:INFO,good:GOOD,sagas:SGC})))}
@@ -7106,7 +7123,7 @@ async function acPull(uid,col,meta){
   for(let i=0;i<n;i++){const c=await acFs('GET','users/'+uid+'/'+col+'/'+i);if(c.status!==200||!c.j||!c.j.fields)throw new Error('Faltan partes de tu copia en la nube ('+c.status+')');z+=c.j.fields.d.stringValue}
   return n?JSON.parse(await acUnzip(z)):null}
 async function acPush(uid,o,col,meta){
-  if(acVLocked())throw new Error('Sincronización en pausa: no se pudo comprobar lo privado.');o=acScrub(o);
+  if(acVLocked())throw new Error('Sincronización en pausa: no se pudo comprobar lo privado.');o=acScrub(o);if(!acVerify(o,false))throw new Error('Sincronización en pausa: se detectó contenido privado y no se envió nada.');
   col=col||'data';meta=meta||'users/'+uid;
   const z=await acZip(JSON.stringify(o)),CH=600000,n=Math.max(1,Math.ceil(z.length/CH));
   for(let i=0;i<n;i++){const r=await acFs('PATCH','users/'+uid+'/'+col+'/'+i,{fields:{d:{stringValue:z.slice(i*CH,(i+1)*CH)}}});if(r.status!==200)throw new Error(r.status===403?'Firebase no deja guardar tus datos: faltan las reglas de seguridad (ver la guía).':'No se pudo guardar en la nube ('+r.status+')')}
@@ -17564,7 +17581,7 @@ async function fbGet(id,col='winteer_profiles'){
   const r=await winteerNative.http({url:fsUrl(col,id)});if(r.status===404)return null;if(r.status!==200)throw new Error('fb '+r.status);
   const j=JSON.parse(r.text);return Object.fromEntries(Object.entries(j.fields||{}).map(([k,x])=>[k,fsDec(x)]))}
 async function fbSet(id,o,col='winteer_profiles'){
-  try{if(col==='winteer_profiles'||/^L[SLC]_/.test(id))o=acScrub(o,null,true)}catch(e){}
+  if(col==='winteer_profiles'||/^L[SLC]_/.test(id)){o=acScrub(o,null,true);if(!acVerify(o,true)){const o2={};for(const k in o){if(acVerify({[k]:o[k]},true))o2[k]=o[k]}o=o2;if(!acVerify(o,true))return false}}
   if(window.FBMOCK){window.FBMOCK.docs[col+'/'+id]=JSON.parse(JSON.stringify(o));return true}
   const r=await winteerNative.http({url:fsUrl(col,id),method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,x])=>[k,fsEnc(x)]))})});
   if(r.status!==200)throw new Error('fb '+r.status);return true}
