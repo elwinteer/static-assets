@@ -7112,9 +7112,42 @@ function acHtml(){
   if(!window.winteerNative||!winteerNative.acctStatus)return sR('Cuenta','Disponible en la app de escritorio.','');
   if(!ACC)return sR('Cuenta','Cargando…','');
   if(!ACC.signed)return sR('Entrar con Google','Atá tus horas, juegos, logros y hitos a tu cuenta. Si cambiás de PC, entrás y vuelve todo, incluso los juegos que ya no tenés instalados.'+(ACM?'<br><b>'+esc(ACM)+'</b>':'')+(ACC.cfg?'':'<br><b>Falta configurar el acceso con Google (ver la guía).</b>'),'<div style="display:flex;gap:8px"><button class="b2 sm" data-a="acin"'+(ACB||!ACC.cfg?' disabled':'')+'>Entrar con Google</button><button class="b2 g sm" data-a="acguide">Guía</button></div>');
-  return sR('Cuenta conectada',esc(ACC.name||ACC.email)+(ACC.name&&ACC.email?' · '+esc(ACC.email):'')+'<br>Última sincronización: '+acAgo(ACC.last||ACT)+(ACM?'<br><b>'+esc(ACM)+'</b>':''),'<div style="display:flex;gap:8px"><button class="b2 sm" data-a="acsync"'+(ACB?' disabled':'')+'>Sincronizar</button><button class="b2 g sm" data-a="acout">Salir</button></div>')}
+  return sR('Cuenta conectada',esc(ACC.name||ACC.email)+(ACC.name&&ACC.email?' · '+esc(ACC.email):'')+'<br>Última sincronización: '+acAgo(ACC.last||ACT)+(ACM?'<br><b>'+esc(ACM)+'</b>':''),'<div style="display:flex;gap:8px"><button class="b2 sm" data-a="acsync"'+(ACB?' disabled':'')+'>Sincronizar</button><button class="b2 g sm" data-a="acout">Cambiar de cuenta</button></div>')}
 async function acRefresh(){const b=document.getElementById('acbox');if(!b)return;try{ACC=await winteerNative.acctStatus()}catch(e){ACC=null}acDraw()}
 function acDraw(){const b=document.getElementById('acbox');if(b)b.innerHTML=acHtml()}
+
+/* Pop-up obligatorio: vincular la cuenta de Google (no se puede saltear) */
+let ACG=false,ACGB=false;
+function acGateHtml(msg){
+  const li=a=>'<li style="margin:5px 0">'+a+'</li>';
+  return '<div style="max-width:560px;width:92%;max-height:92vh;overflow:auto;background:#14161b;border:1px solid #2a2e37;border-radius:18px;padding:26px 28px;box-shadow:0 20px 70px #000c;color:#e8eaf0;font-size:13.5px;line-height:1.5">'
+  +'<div style="font-size:11px;letter-spacing:.14em;color:#8b93a4;text-transform:uppercase">Paso necesario</div>'
+  +'<h2 style="margin:4px 0 10px;font-size:21px">Vinculá tu cuenta de Google</h2>'
+  +'<p style="margin:0 0 12px;color:#c3c8d4">WINTEER ahora guarda tu progreso en tu propia cuenta. Es un paso de una sola vez y tarda menos de un minuto.</p>'
+  +'<b>Qué se guarda</b><ul style="margin:6px 0 12px;padding-left:18px;color:#c3c8d4">'
+  +li('Tus horas y todos tus juegos, incluso los que ya no tenés instalados.')
+  +li('Logros, hitos, sagas, récords y la ropa de tu Winter.')+'</ul>'
+  +'<b>Por qué es obligatorio</b><ul style="margin:6px 0 12px;padding-left:18px;color:#c3c8d4">'
+  +li('Si cambiás de PC, formateás o se rompe el disco, entrás con Google y todo vuelve. Hoy esos datos viven solo en esta máquina.')
+  +li('Es más seguro a largo plazo: Google protege el acceso con verificación en dos pasos y WINTEER nunca ve ni guarda tu contraseña.')
+  +li('Tu copia solo puede leerla y escribirla tu cuenta. Hoy tu perfil social se identifica apenas por el código de amigo; con la cuenta queda atado a vos.')
+  +li('La misma cuenta se usa en WINTEER Lite del celular y con tus amigos.')+'</ul>'
+  +'<b>Qué NO se guarda</b><p style="margin:6px 0 12px;color:#c3c8d4">Contraseñas, la Bóveda, rutas de tu PC, capturas, clips ni partidas guardadas. Tus amigos solo ven lo que ya mostraba tu perfil.</p>'
+  +(msg?'<p style="color:#ff9a8a;margin:0 0 10px"><b>'+esc(msg)+'</b></p>':'')
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="b2" data-a="acgin"'+(ACGB?' disabled':'')+'>'+(ACGB?'Esperando a Google…':msg?'Reintentar con Google':'Vincular con Google')+'</button><button class="b2 g" data-a="acgquit">Cerrar WINTEER</button></div></div>'}
+function acGateShow(msg){
+  let g=document.getElementById('acgate');
+  if(!g){g=document.createElement('div');g.id='acgate';g.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#05060acc;backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center';
+    g.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}},true);document.body.appendChild(g)}
+  g.innerHTML=acGateHtml(msg)}
+async function acGateCheck(){
+  if(ACGB)return;
+  try{if(!window.winteerNative||!winteerNative.acctStatus||!fbOn())return;
+    const s=await winteerNative.acctStatus();
+    const g=document.getElementById('acgate');
+    if(s&&s.signed){ACC=s;if(g)g.remove();return}
+    if(s&&s.cfg&&!g)acGateShow('')}catch(e){}}
+setTimeout(acGateCheck,2500);setInterval(acGateCheck,30000);
 /* al abrir y cada 10 minutos, si hay cuenta, mantiene los datos sincronizados */
 setTimeout(()=>{acSync('auto')},35000);setInterval(()=>{acSync('auto')},600000);
 function acGuide(){
@@ -7421,7 +7454,9 @@ const A={
   acsync:()=>{acSync('manual')},
   acopen:b=>{try{winteerNative.acctOpen(b.dataset.u)}catch(e){}},
   acsave:async()=>{const c=document.getElementById('acCid'),k=document.getElementById('acCsec'),m=document.getElementById('acGM');if(!c||!k)return;const r=await winteerNative.acctCfgSet(c.value,k.value);if(m)m.textContent=r&&r.ok?'Guardado. Ya podés tocar "Entrar con Google".':(r&&r.err)||'No se pudo guardar.';if(r&&r.ok){ACC=await winteerNative.acctStatus();acDraw()}},
-  acout:async()=>{await winteerNative.acctLogout();ACC=await winteerNative.acctStatus();ACM='';acDraw();toast('Saliste de tu cuenta. Tus datos siguen en esta PC.')},
+  acout:async()=>{await winteerNative.acctLogout();ACC=await winteerNative.acctStatus();ACM='';acDraw();acGateShow('')},
+  acgin:async()=>{if(ACGB)return;ACGB=true;acGateShow('');let r=null;try{r=await winteerNative.acctLogin(fbKey())}catch(e){r={ok:false,err:'Error inesperado.'}}ACGB=false;if(r&&r.ok){ACC=await winteerNative.acctStatus();const g=document.getElementById('acgate');if(g)g.remove();acDraw();toast('Cuenta vinculada');acSync('login')}else acGateShow((r&&r.err)||'No se pudo iniciar sesión.')},
+  acgquit:()=>{winteerNative.quit()},
   acguide:()=>{acGuide()},
   rmgo:()=>{rmRun('Preparando…',async()=>{const r=await winteerNative.rmInstall();if(!r||!r.ok)return r;RMMSG='Configurando…';rmDraw();return await winteerNative.rmSetup(rmGames())}).then(r=>{if(r&&r.ok!==false)toast('Listo: abrí Moonlight en el celular')})},
   rmapps:()=>{rmRun('Actualizando juegos…',async()=>{const n=await winteerNative.rmApps(rmGames());return n?{ok:true}:{ok:false,err:'No pude actualizar. Probá "Preparar" de nuevo.'}})},
