@@ -7175,7 +7175,7 @@ function acDraw(){try{acDot()}catch(e){}const b=document.getElementById('acbox')
 /* copias anteriores (las últimas 5) y bienvenida en una PC nueva */
 async function acBkList(){const a=await winteerNative.acctStatus();if(!a.signed)return[];const o=[];for(let i=0;i<5;i++){try{const m=await acFs('GET','users/'+a.uid+'/bkm/'+i);if(m.status===200&&m.j&&m.j.fields){const f=m.j.fields;o.push({i,ts:+(f.ts&&f.ts.integerValue||0),n:+(f.n&&f.n.integerValue||0)})}}catch(e){}}return o.filter(x=>x.ts).sort((x,y)=>y.ts-x.ts)}
 function acBkOpen(){acFx();acFxClose();const o=document.createElement('div');o.className='acf';
-  const shell=h=>'<div class="acc" role="dialog"><button class="ac-x" data-a="acwx" title="Cerrar">×</button><div class="hd" style="margin-bottom:18px"><div class="ac-badge" style="width:58px;height:58px;margin-bottom:12px"><b style="inset:4px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.700L21 8M21 3v5h-5"/></svg></b></div><div class="ey">Tu cuenta</div><h2 style="font-size:24px">Copias anteriores</h2><p class="sb" style="margin:0">Las últimas 5 versiones de tus datos, guardadas en la nube.</p></div>'+h+'</div>';
+  const shell=h=>'<div class="acc" role="dialog"><button class="ac-x" data-a="acwx" title="Cerrar">×</button><div class="hd" style="margin-bottom:18px"><div class="ac-badge" style="width:58px;height:58px;margin-bottom:12px"><b style="inset:4px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+ACI.restore+'</svg></b></div><div class="ey">Tu cuenta</div><h2 style="font-size:24px">Copias anteriores</h2><p class="sb" style="margin:0">Las últimas 5 versiones de tus datos, guardadas en la nube.</p></div>'+h+'</div>';
   o.innerHTML=shell('<div class="ac-tl"><div class="ac-sk"></div><div class="ac-sk" style="animation-delay:.15s"></div><div class="ac-sk" style="animation-delay:.3s"></div></div>');document.body.appendChild(o);acFxSnow(o,14);
   o.addEventListener('mousedown',e=>{if(e.target===o)acFxClose()});
   acBkList().then(L=>{if(!o.isConnected)return;const rows=L.length?'<div class="ac-tl">'+L.map((x,k)=>'<div class="ac-it'+(k===0?' first':'')+'" style="animation-delay:'+(.1+k*.09)+'s"><div><b>'+acAgo(x.ts).replace(/^hace /,'Hace ')+(k===0?'<span class="ac-tag">MÁS RECIENTE</span>':'')+'</b><small>'+new Date(x.ts).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'</small></div><button class="ac-rs" data-a="acrest" data-s="'+x.i+'">Restaurar</button></div>').join('')+'</div><p style="color:#7e8697;font-size:12px;margin:6px 2px 0;text-align:center">Restaurar reemplaza tus datos actuales por los de esa copia.</p>':'<p style="color:#9aa3b5;text-align:center;margin:20px 0">Todavía no hay copias. Se crean solas a medida que sincronizás.</p>';
@@ -7188,6 +7188,20 @@ async function acRestore(sl){const a=await winteerNative.acctStatus();if(!a.sign
   if(R.good){for(const k in GOOD)delete GOOD[k];Object.assign(GOOD,R.good)}
   try{saveInfo()}catch(e){}try{gSave()}catch(e){}save();$$('.modal').forEach(m=>m.remove());toast('Copia restaurada');try{go(S.view)}catch(e){}acSync('manual')}
 
+
+/* Iconos propios de la cuenta: duotono, trazo parejo, cada uno con su baldosa de color */
+const ACI={
+ shield:'<path d="M12 3 19.500 6v5.500c0 4.600-3.100 8.100-7.500 9.500C7.600 19.600 4.500 16.100 4.500 11.500V6z" fill="currentColor" fill-opacity=".2"/><path d="m8.700 12.200 2.300 2.300 4.300-4.600"/>',
+ clock:'<circle cx="12" cy="12" r="8.500" fill="currentColor" fill-opacity=".2"/><path d="M12 7.500V12l3 1.800"/>',
+ trophy:'<path d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0z" fill="currentColor" fill-opacity=".2"/><path d="M7.500 6H4.500v1.500a3 3 0 0 0 3 3M16.500 6h3v1.500a3 3 0 0 1-3 3M12 14v3.500M8.500 20.500h7M10 17.500h4"/>',
+ restore:'<path d="M20 12a8 8 0 1 1-2.600-5.900" /><path d="M20 4.500v4h-4"/><path d="M12 8.500V12l2.300 1.500"/>',
+ lock:'<rect x="5" y="10.500" width="14" height="10" rx="3" fill="currentColor" fill-opacity=".2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500M12 14.500v2.200"/>',
+ phone:'<rect x="7" y="2.800" width="10" height="18.400" rx="3" fill="currentColor" fill-opacity=".2"/><path d="M10.500 18h3"/>',
+ game:'<path d="M7.500 7.500h9a4.500 4.500 0 0 1 4.400 5.400l-.7 3.300a2.300 2.300 0 0 1-3.900 1.100L14.500 15.500h-5l-1.800 1.800a2.300 2.300 0 0 1-3.900-1.100l-.7-3.300a4.500 4.500 0 0 1 4.400-5.400z" fill="currentColor" fill-opacity=".2"/><path d="M8 10.500v3M6.500 12h3M15.500 11.500h.01M17.500 13.500h.01"/>',
+ cloud:'<path d="M7.500 18.500h9.200a3.800 3.800 0 0 0 .7-7.500A5.500 5.500 0 0 0 7 9.600a4.500 4.500 0 0 0 .5 8.900z" fill="currentColor" fill-opacity=".2"/><path d="m9.500 13.800 2 2 3.200-3.600"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>'};
+const ACTN={sky:['#7dd3fc','#38bdf8'],vio:['#a78bfa','#7c3aed'],pink:['#f9a8d4','#ec4899'],green:['#4ade80','#16a34a'],amber:['#fbbf24','#d97706']};
+const acTile=(n,t,sz)=>{const c=(ACTN[t||'sky']||ACTN.sky)[0],z=sz||42;return '<span class="ac-tile" style="--c:'+c+';width:'+z+'px;height:'+z+'px"><svg width="'+Math.round(z*.52)+'" height="'+Math.round(z*.52)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ACI[n]+'</svg></span>'};
 function acFx(){if(document.getElementById('acfx'))return;const st=document.createElement('style');st.id='acfx';st.textContent=`
 @keyframes acfIn{from{opacity:0}to{opacity:1}}
 @keyframes acfUp{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
@@ -7215,7 +7229,7 @@ function acFx(){if(document.getElementById('acfx'))return;const st=document.crea
 .ac-grid{display:flex;gap:10px}
 .ac-card{position:relative;flex:1;text-align:center;padding:18px 8px 14px;border-radius:18px;background:linear-gradient(180deg,#ffffff0f,#ffffff05);border:1px solid #ffffff14;overflow:hidden;opacity:0;animation:acfPop .7s cubic-bezier(.2,.9,.25,1) forwards}
 .ac-card:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff1c 50%,transparent 70%);transform:translateX(-120%);animation:acfShine 2.6s 1.3s ease-in-out infinite}
-.ac-card svg{width:20px;height:20px;stroke:#7dd3fc;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px;opacity:.9}
+.ac-card .ac-tile{margin-bottom:8px}
 .ac-card .n{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.1;background:linear-gradient(135deg,#7dd3fc,#a78bfa);-webkit-background-clip:text;color:transparent}
 .ac-card small{display:block;color:#9aa3b5;font-size:12px;margin-top:2px}
 .ac-go{position:relative;overflow:hidden;width:100%;margin-top:22px;padding:14px;border:0;border-radius:14px;font-size:14.5px;font-weight:700;color:#0b0d12;background:linear-gradient(135deg,#fff,#cfe9ff);cursor:pointer;box-shadow:0 10px 30px #7dd3fc44;transition:transform .15s,box-shadow .15s;opacity:0;animation:acfPop .6s 1.05s cubic-bezier(.2,.9,.25,1) forwards}
@@ -7232,17 +7246,30 @@ function acFx(){if(document.getElementById('acfx'))return;const st=document.crea
 .ac-rs{flex:none;padding:8px 16px;border-radius:11px;border:1px solid #ffffff22;background:#ffffff0d;color:#e8eaf0;font-weight:600;font-size:12.5px;cursor:pointer;transition:all .2s}
 .ac-rs:hover{background:#ffffff1a}.ac-rs.arm{background:#f87171;border-color:#f87171;color:#fff;animation:acfGlow 1s infinite}
 .ac-sk{height:62px;border-radius:16px;margin-bottom:10px;background:linear-gradient(90deg,#ffffff08 25%,#ffffff14 50%,#ffffff08 75%) 0 0/400px 100%;animation:acfSk 1.2s linear infinite}
+
+.ac-tile{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:30%;color:var(--c);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 6%,transparent));border:1px solid color-mix(in srgb,var(--c) 38%,transparent);box-shadow:inset 0 1px 0 #ffffff26,0 6px 18px color-mix(in srgb,var(--c) 18%,transparent)}
+.ac-row{display:flex;gap:14px;align-items:flex-start;padding:11px 0;opacity:0;animation:acfPop .6s cubic-bezier(.2,.9,.25,1) forwards}
+.ac-row b{display:block;color:#f1f3f8;font-size:14px}.ac-row span.t{display:block;color:#9aa3b5;font-size:12.5px;margin-top:2px;line-height:1.45}
+.ac-hd{display:flex;align-items:center;gap:10px;margin:18px 0 2px;font-size:10.5px;letter-spacing:.18em;color:#6f7889;text-transform:uppercase;opacity:0;animation:acfIn .5s forwards}.ac-hd:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ffffff1a,transparent)}
+.ac-steps{display:flex;align-items:center;margin-top:22px;padding:14px 16px;border-radius:16px;background:#ffffff06;border:1px solid #ffffff0d;opacity:0;animation:acfPop .6s 1.1s forwards}
+.ac-steps .s{display:flex;align-items:center;gap:8px;font-size:12px;color:#aab2c2;white-space:nowrap}.ac-steps .s i{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:11px;color:#7dd3fc;background:#7dd3fc1f;border:1px solid #7dd3fc66}
+.ac-steps .l{flex:1;height:1px;margin:0 10px;background:repeating-linear-gradient(90deg,#ffffff33 0 4px,transparent 4px 8px)}
+.ac-err{margin-top:14px;padding:11px 14px;border-radius:12px;background:#ff6b5a17;border:1px solid #ff6b5a55;color:#ffb3a8;font-weight:600;animation:acfPop .4s both}
+.acf.nr *{animation:none!important;opacity:1!important}
+.acf.nr .ac-badge i{animation:acfRing 2.4s ease-out infinite!important;opacity:.5!important}
+.ac-btns{display:flex;gap:10px;align-items:stretch;margin-top:18px}.ac-btns .ac-go{margin-top:0}.ac-btns .ac-go.g{width:auto;padding:14px 18px}
+.ac-go:disabled{opacity:.7!important;cursor:default;transform:none}
 .ac-x{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;border:1px solid #ffffff1f;background:#ffffff0a;color:#aab2c2;cursor:pointer;font-size:16px;line-height:1;transition:all .2s}.ac-x:hover{background:#ffffff1a;color:#fff;transform:rotate(90deg)}
 `;document.head.appendChild(st)}
-function acFxClose(){document.querySelectorAll('.acf').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),280)})}
+function acFxClose(){document.querySelectorAll('.acf:not(#acgate)').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),280)})}
 function acFxSnow(box,n){let h='';for(let i=0;i<n;i++){const s=2+Math.random()*3.5;h+=`<span class="sn" style="left:${Math.random()*100}%;--s:${s}px;--t:${7+Math.random()*7}s;--d:${-Math.random()*10}s;--dx:${(Math.random()*80-40)|0}px"></span>`}box.insertAdjacentHTML('afterbegin',h)}
 function acCount(el){const v=+el.dataset.v,t0=performance.now()+(+el.dataset.w||0);const tk=t=>{if(t<t0){requestAnimationFrame(tk);return}const k=Math.min(1,(t-t0)/1300),x=1-Math.pow(1-k,4);el.textContent=Math.round(v*x).toLocaleString('es-AR');if(k<1)requestAnimationFrame(tk)};requestAnimationFrame(tk)}
 function acWelcome(n){acFx();acFxClose();const T=Math.round(totalH()),L=Object.keys(ST.gach||{}).length,
-  card=(ic,v,t,d)=>'<div class="ac-card" style="animation-delay:'+d+'s"><svg viewBox="0 0 24 24">'+ic+'</svg><div class="n" data-v="'+v+'" data-w="'+(d*1000)+'">0</div><small>'+t+'</small></div>',
+  card=(ic,tn,v,t,d)=>'<div class="ac-card" style="animation-delay:'+d+'s">'+acTile(ic,tn,40)+'<div class="n" data-v="'+v+'" data-w="'+(d*1000)+'">0</div><small>'+t+'</small></div>',
   o=document.createElement('div');o.className='acf';
-  o.innerHTML='<div class="acc" role="dialog"><div class="hd"><div class="ac-badge"><i></i><i></i><i></i><b><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></b></div>'
+  o.innerHTML='<div class="acc" role="dialog"><div class="hd"><div class="ac-badge"><i></i><i></i><i></i><b><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+ACI.check+'</svg></b></div>'
    +'<div class="ey">Cuenta vinculada</div><h2>Bienvenido de vuelta</h2><p class="sb">Recuperamos tu progreso desde la nube'+(n?' · <b style="color:#e8eaf0">'+n+' juegos nuevos</b> en esta PC':'')+'.</p></div>'
-   +'<div class="ac-grid">'+card('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.500v5M4.500 13h5M16 12h.01M18 14h.01"/>',G.length,'juegos',.35)+card('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',T,'horas',.5)+card('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',L,'logros',.65)+'</div>'
+   +'<div class="ac-grid">'+card('game','sky',G.length,'juegos',.35)+card('clock','vio',T,'horas',.5)+card('trophy','amber',L,'logros',.65)+'</div>'
    +'<button class="ac-go" data-a="acwx">Seguir</button></div>';
   document.body.appendChild(o);acFxSnow(o,26);o.querySelectorAll('.n').forEach(acCount);
   o.addEventListener('mousedown',e=>{if(e.target===o)acFxClose()});
@@ -7258,30 +7285,21 @@ window.addEventListener('online',()=>{if(document.getElementById('acgate')&&!ACG
 /* Pop-up obligatorio: vincular la cuenta de Google (no se puede saltear) */
 let ACG=false,ACGB=false;
 function acGateHtml(msg){
-  const ic=d=>'<span style="flex:none;width:34px;height:34px;border-radius:10px;background:#7dd3fc1a;border:1px solid #7dd3fc40;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg></span>';
-  const row=(d,t,x)=>'<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0">'+ic(d)+'<div><div style="font-weight:600;color:#f1f3f8">'+t+'</div><div style="color:#9aa3b5;font-size:12.5px;margin-top:2px">'+x+'</div></div></div>';
-  const hd=t=>'<div style="font-size:10.5px;letter-spacing:.16em;color:#6f7889;text-transform:uppercase;margin:16px 0 2px">'+t+'</div>';
-  return '<div style="position:relative;max-width:600px;width:92%;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#171a22,#101218);border:1px solid #2b303b;border-radius:22px;padding:30px 32px 26px;box-shadow:0 30px 90px #000d,0 0 0 1px #ffffff08 inset;color:#e8eaf0;font-size:13.5px;line-height:1.5">'
-  +'<div style="position:absolute;inset:0 0 auto 0;height:3px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,#7dd3fc,#a78bfa,#f9a8d4)"></div>'
-  +'<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px"><span style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#7dd3fc,#a78bfa);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #7dd3fc40"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>'
-  +'<div><div style="font-size:11px;letter-spacing:.16em;color:#7dd3fc;text-transform:uppercase">Un solo paso · menos de un minuto</div><h2 style="margin:2px 0 0;font-size:22px;letter-spacing:-.01em">Vinculá tu cuenta de Google</h2></div></div>'
-  +'<p style="margin:12px 0 0;color:#aab2c2">WINTEER guarda tu progreso en tu propia cuenta, así nunca lo perdés.</p>'
-  +hd('Qué se guarda')
-  +row('<path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/>','Tus horas y todos tus juegos','Incluso los que ya no tenés instalados.')
-  +row('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>','Logros, hitos, sagas y récords','Más la ropa de tu Winter.')
-  +hd('Por qué es obligatorio')
-  +row('<path d="M21 12a9 9 0 1 1-3-6.700L21 8M21 3v5h-5"/>','Cambiás de PC y todo vuelve','Si formateás o se rompe el disco, entrás con Google y recuperás todo. Hoy esos datos viven solo en esta máquina.')
-  +row('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','Más seguro a largo plazo','Google protege el acceso con verificación en dos pasos y WINTEER nunca ve tu contraseña. Solo tu cuenta puede leer y escribir tu copia; hoy tu perfil se identifica apenas por el código de amigo.')
-  +row('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>','Una cuenta para todo','La misma sirve en WINTEER Lite del celular y con tus amigos.')
-  +(msg?'<div style="margin-top:14px;padding:10px 12px;border-radius:10px;background:#ff6b5a1a;border:1px solid #ff6b5a50;color:#ffb3a8"><b>'+esc(msg)+'</b></div>':'')
-  +'<div style="display:flex;gap:8px;margin-top:20px;padding:12px 14px;border-radius:12px;background:#ffffff06;border:1px solid #ffffff0d"><div style="flex:1;display:flex;align-items:center;gap:8px"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#7dd3fc22;border:1px solid #7dd3fc66;color:#7dd3fc;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><span style="font-size:12px;color:#aab2c2">Se abre el navegador</span></div><div style="flex:1;display:flex;align-items:center;gap:8px"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#7dd3fc22;border:1px solid #7dd3fc66;color:#7dd3fc;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><span style="font-size:12px;color:#aab2c2">Elegís tu cuenta</span></div><div style="flex:1;display:flex;align-items:center;gap:8px"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#7dd3fc22;border:1px solid #7dd3fc66;color:#7dd3fc;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><span style="font-size:12px;color:#aab2c2">Tocás vincular y listo</span></div></div>'
-  +'<div style="display:flex;gap:10px;align-items:center;margin-top:14px"><button class="b2" data-a="acgin" style="flex:1;padding:13px 18px;font-size:14px;font-weight:700"'+(ACGB?' disabled':'')+'>'+(ACGB?'Esperando a Google en el navegador…':msg?'Reintentar con Google':'Vincular con Google')+'</button><button class="b2 g" data-a="acgquit" style="padding:13px 16px">Cerrar WINTEER</button></div></div>'}
-function acGateShow(msg){
-  if(!document.getElementById('acgcss')){const st=document.createElement('style');st.id='acgcss';st.textContent='@keyframes acgf{from{opacity:0}to{opacity:1}}@keyframes acgu{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}#acgate>div{animation:acgu .55s cubic-bezier(.2,.9,.2,1) both}#acgate [data-a=acgin]{background:linear-gradient(135deg,#fff,#cfe9ff);color:#0b0d12;border:0;box-shadow:0 8px 28px #7dd3fc40;transition:transform .15s,box-shadow .15s}#acgate [data-a=acgin]:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 34px #7dd3fc66}#acgate [data-a=acgin]:disabled{opacity:.7}';document.head.appendChild(st)}
-  let g=document.getElementById('acgate');
-  if(!g){g=document.createElement('div');g.id='acgate';g.style.cssText='position:fixed;inset:0;z-index:2147483647;background:radial-gradient(60% 50% at 50% 0%,#7dd3fc22,transparent 70%),radial-gradient(50% 50% at 90% 100%,#a78bfa22,transparent 70%),#05060af0;backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;animation:acgf .45s ease both';
-    g.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}},true);document.body.appendChild(g)}
-  g.innerHTML=acGateHtml(msg)}
+  const row=(ic,tn,t,x,d)=>'<div class="ac-row" style="animation-delay:'+d+'s">'+acTile(ic,tn)+'<div><b>'+t+'</b><span class="t">'+x+'</span></div></div>',hd=(t,d)=>'<div class="ac-hd" style="animation-delay:'+d+'s">'+t+'</div>';
+  return '<div class="acc" role="dialog" style="width:min(620px,94vw)"><div class="hd" style="text-align:left;display:flex;gap:16px;align-items:center"><div class="ac-badge" style="margin:0;flex:none;width:58px;height:58px"><i></i><i></i><b style="inset:4px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+ACI.shield+'</svg></b></div><div><div class="ey">Un solo paso · menos de un minuto</div><h2 style="margin:4px 0 0;font-size:25px">Vinculá tu cuenta de Google</h2></div></div>'
+  +'<p style="margin:14px 0 0;color:#aab2c2;line-height:1.5">WINTEER guarda tu progreso en tu propia cuenta, así nunca lo perdés.</p>'
+  +hd('Qué se guarda',.25)+row('clock','sky','Tus horas y todos tus juegos','Incluso los que ya no tenés instalados.',.3)+row('trophy','amber','Logros, hitos, sagas y récords','Más la ropa de tu Winter.',.38)
+  +hd('Por qué es obligatorio',.5)+row('restore','green','Cambiás de PC y todo vuelve','Si formateás o se rompe el disco, entrás con Google y recuperás todo. Hoy esos datos viven solo en esta máquina.',.55)
+  +row('lock','vio','Más seguro a largo plazo','Google protege el acceso con verificación en dos pasos y WINTEER nunca ve tu contraseña. Solo tu cuenta puede leer y escribir tu copia; hoy tu perfil se identifica apenas por el código de amigo.',.63)
+  +row('phone','pink','Una cuenta para todo','La misma sirve en WINTEER Lite del celular y con tus amigos.',.71)
+  +'<div class="ac-steps"><div class="s"><i>1</i>Se abre el navegador</div><div class="l"></div><div class="s"><i>2</i>Elegís tu cuenta</div><div class="l"></div><div class="s"><i>3</i>Tocás vincular</div></div>'
+  +(msg?'<div class="ac-err">'+esc(msg)+'</div>':'')
+  +'<div class="ac-btns"><button class="ac-go" data-a="acgin" style="animation-delay:1.25s"'+(ACGB?' disabled':'')+'>'+(ACGB?'Esperando a Google en el navegador…':msg?'Reintentar con Google':'Vincular con Google')+'</button><button class="ac-go g" data-a="acgquit" style="animation-delay:1.3s">Cerrar WINTEER</button></div></div>'}
+function acGateShow(msg){acFx();
+  let g=document.getElementById('acgate'),fresh=!g;
+  if(!g){g=document.createElement('div');g.id='acgate';g.className='acf';g.style.zIndex='2147483647';
+    g.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}},true);document.body.appendChild(g);acFxSnow(g,22)}
+  const sn=[...g.querySelectorAll('.sn')];g.innerHTML=acGateHtml(msg);sn.forEach(x=>g.prepend(x));g.classList.toggle('nr',!fresh)}
 async function acGateCheck(){
   if(ACGB)return;
   try{if(!window.winteerNative||!winteerNative.acctStatus||!fbOn())return;
