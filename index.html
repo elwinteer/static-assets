@@ -7119,22 +7119,25 @@ function acDraw(){const b=document.getElementById('acbox');if(b)b.innerHTML=acHt
 /* Pop-up obligatorio: vincular la cuenta de Google (no se puede saltear) */
 let ACG=false,ACGB=false;
 function acGateHtml(msg){
-  const li=a=>'<li style="margin:5px 0">'+a+'</li>';
-  return '<div style="max-width:560px;width:92%;max-height:92vh;overflow:auto;background:#14161b;border:1px solid #2a2e37;border-radius:18px;padding:26px 28px;box-shadow:0 20px 70px #000c;color:#e8eaf0;font-size:13.5px;line-height:1.5">'
-  +'<div style="font-size:11px;letter-spacing:.14em;color:#8b93a4;text-transform:uppercase">Paso necesario</div>'
-  +'<h2 style="margin:4px 0 10px;font-size:21px">Vinculá tu cuenta de Google</h2>'
-  +'<p style="margin:0 0 12px;color:#c3c8d4">WINTEER ahora guarda tu progreso en tu propia cuenta. Es un paso de una sola vez y tarda menos de un minuto.</p>'
-  +'<b>Qué se guarda</b><ul style="margin:6px 0 12px;padding-left:18px;color:#c3c8d4">'
-  +li('Tus horas y todos tus juegos, incluso los que ya no tenés instalados.')
-  +li('Logros, hitos, sagas, récords y la ropa de tu Winter.')+'</ul>'
-  +'<b>Por qué es obligatorio</b><ul style="margin:6px 0 12px;padding-left:18px;color:#c3c8d4">'
-  +li('Si cambiás de PC, formateás o se rompe el disco, entrás con Google y todo vuelve. Hoy esos datos viven solo en esta máquina.')
-  +li('Es más seguro a largo plazo: Google protege el acceso con verificación en dos pasos y WINTEER nunca ve ni guarda tu contraseña.')
-  +li('Tu copia solo puede leerla y escribirla tu cuenta. Hoy tu perfil social se identifica apenas por el código de amigo; con la cuenta queda atado a vos.')
-  +li('La misma cuenta se usa en WINTEER Lite del celular y con tus amigos.')+'</ul>'
-  +'<b>Qué NO se guarda</b><p style="margin:6px 0 12px;color:#c3c8d4">Contraseñas, la Bóveda, rutas de tu PC, capturas, clips ni partidas guardadas. Tus amigos solo ven lo que ya mostraba tu perfil.</p>'
-  +(msg?'<p style="color:#ff9a8a;margin:0 0 10px"><b>'+esc(msg)+'</b></p>':'')
-  +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="b2" data-a="acgin"'+(ACGB?' disabled':'')+'>'+(ACGB?'Esperando a Google…':msg?'Reintentar con Google':'Vincular con Google')+'</button><button class="b2 g" data-a="acgquit">Cerrar WINTEER</button></div></div>'}
+  const ic=d=>'<span style="flex:none;width:34px;height:34px;border-radius:10px;background:#7dd3fc1a;border:1px solid #7dd3fc40;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg></span>';
+  const row=(d,t,x)=>'<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0">'+ic(d)+'<div><div style="font-weight:600;color:#f1f3f8">'+t+'</div><div style="color:#9aa3b5;font-size:12.5px;margin-top:2px">'+x+'</div></div></div>';
+  const hd=t=>'<div style="font-size:10.5px;letter-spacing:.16em;color:#6f7889;text-transform:uppercase;margin:16px 0 2px">'+t+'</div>';
+  return '<div style="position:relative;max-width:600px;width:92%;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#171a22,#101218);border:1px solid #2b303b;border-radius:22px;padding:30px 32px 26px;box-shadow:0 30px 90px #000d,0 0 0 1px #ffffff08 inset;color:#e8eaf0;font-size:13.5px;line-height:1.5">'
+  +'<div style="position:absolute;inset:0 0 auto 0;height:3px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,#7dd3fc,#a78bfa,#f9a8d4)"></div>'
+  +'<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px"><span style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#7dd3fc,#a78bfa);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #7dd3fc40"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>'
+  +'<div><div style="font-size:11px;letter-spacing:.16em;color:#7dd3fc;text-transform:uppercase">Un solo paso · menos de un minuto</div><h2 style="margin:2px 0 0;font-size:22px;letter-spacing:-.01em">Vinculá tu cuenta de Google</h2></div></div>'
+  +'<p style="margin:12px 0 0;color:#aab2c2">WINTEER guarda tu progreso en tu propia cuenta, así nunca lo perdés. Se abre el navegador, elegís tu cuenta, tocás vincular y listo.</p>'
+  +hd('Qué se guarda')
+  +row('<path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/>','Tus horas y todos tus juegos','Incluso los que ya no tenés instalados.')
+  +row('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>','Logros, hitos, sagas y récords','Más la ropa de tu Winter.')
+  +hd('Por qué es obligatorio')
+  +row('<path d="M21 12a9 9 0 1 1-3-6.700L21 8M21 3v5h-5"/>','Cambiás de PC y todo vuelve','Si formateás o se rompe el disco, entrás con Google y recuperás todo. Hoy esos datos viven solo en esta máquina.')
+  +row('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','Más seguro a largo plazo','Google protege el acceso con verificación en dos pasos y WINTEER nunca ve tu contraseña. Solo tu cuenta puede leer y escribir tu copia; hoy tu perfil se identifica apenas por el código de amigo.')
+  +row('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>','Una cuenta para todo','La misma sirve en WINTEER Lite del celular y con tus amigos.')
+  +hd('Qué no se guarda')
+  +'<p style="margin:6px 0 0;color:#9aa3b5;font-size:12.5px">Contraseñas, rutas de tu PC, capturas, clips ni partidas guardadas. Tus amigos solo ven lo que ya mostraba tu perfil.</p>'
+  +(msg?'<div style="margin-top:14px;padding:10px 12px;border-radius:10px;background:#ff6b5a1a;border:1px solid #ff6b5a50;color:#ffb3a8"><b>'+esc(msg)+'</b></div>':'')
+  +'<div style="display:flex;gap:10px;align-items:center;margin-top:20px"><button class="b2" data-a="acgin" style="flex:1;padding:13px 18px;font-size:14px;font-weight:700"'+(ACGB?' disabled':'')+'>'+(ACGB?'Esperando a Google en el navegador…':msg?'Reintentar con Google':'Vincular con Google')+'</button><button class="b2 g" data-a="acgquit" style="padding:13px 16px">Cerrar WINTEER</button></div></div>'}
 function acGateShow(msg){
   let g=document.getElementById('acgate');
   if(!g){g=document.createElement('div');g.id='acgate';g.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#05060acc;backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center';
