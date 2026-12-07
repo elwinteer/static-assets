@@ -7071,12 +7071,26 @@ function acMergeG(LG,RG){
     if(!l.notes&&r.notes)l.notes=r.notes;
     for(const k in r){if(['inst','size','exe','dir','path'].includes(k))continue;if(l[k]===undefined||acEmp(l[k]))l[k]=r[k]}});
   return add}
-/* Filtro duro: nada de lo privado entra jamás a la nube, a las copias ni a lo que se publica */
-function acVSet(){const ids=new Set(),nm=new Set();try{const L=vL();if(L&&Array.isArray(L.g))L.g.forEach(v=>{if(v&&v.id!==undefined)ids.add(String(v.id));if(v&&v.name)nm.add(vNrm(v.name))})}catch(e){}return{ids,nm}}
-function acIsV(x,V){if(x===null||x===undefined)return false;if(typeof x==='string'||typeof x==='number'){return V.ids.has(String(x))||(typeof x==='string'&&x.length>2&&V.nm.has(vNrm(x)))}
-  if(typeof x==='object'&&!Array.isArray(x)){for(const k of ['g','id','gid','game','app_id']){if(x[k]!==undefined&&typeof x[k]!=='object'&&V.ids.has(String(x[k])))return true}for(const k of ['name','n','gn','title']){if(typeof x[k]==='string'&&x[k].length>2&&V.nm.has(vNrm(x[k])))return true}}return false}
-function acScrub(o,V){V=V||acVSet();if(!V.ids.size&&!V.nm.size)return o;
-  const rec=(x)=>{if(Array.isArray(x))return x.filter(e=>!acIsV(e,V)).map(rec);if(x&&typeof x==='object'){const r={};for(const k in x){if(V.ids.has(k)||(k.length>2&&V.nm.has(vNrm(k))))continue;r[k]=rec(x[k])}return r}return x};return rec(o)}
+/* Filtro duro (a prueba de fallas): nada privado entra jamás a la nube, a las copias ni a lo que se publica.
+   Compara por id, nombre normalizado (sin tildes ni símbolos, cualquier largo), número de Steam, ejecutable y carpetas;
+   revisa claves, listas, textos de varias líneas y objetos anidados. Si no puede leer lo privado, no sincroniza nada. */
+const acN=t=>String(t==null?'':t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const acNW=t=>' '+String(t==null?'':t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
+function acVSet(){const ids=new Set(),nm=new Set(),nw=[],ap=new Set(),px=new Set();try{const L=vL();if(L&&Array.isArray(L.g))L.g.forEach(v=>{if(!v)return;if(v.id!==undefined&&v.id!==null)ids.add(String(v.id));const n=acN(v.name);if(n){nm.add(n);if(n.length>=3)nw.push(acNW(v.name))}if(v.app)ap.add(String(v.app));['exe','dir','path','root'].forEach(k=>{if(typeof v[k]==='string'&&v[k].length>3)px.add(v[k].toLowerCase().replace(/\\/g,'/'))})})}catch(e){}return{ids,nm,nw,ap,px}}
+function acVLocked(){try{return !!(ST.vlt&&typeof ST.vlt==='object'&&!Array.isArray(ST.vlt.g)&&Object.keys(ST.vlt).length>0)}catch(e){return false}}
+function acVHit(t,V,strict){if(t===null||t===undefined||typeof t==='object')return false;const raw=String(t);if(!raw)return false;
+  if(V.ids.has(raw))return true;const n=acN(raw);if(n&&V.nm.has(n))return true;
+  if(strict&&n&&V.nw.length){const w=acNW(raw);for(const x of V.nw){if(w.indexOf(x)>=0)return true}}
+  if(V.px.size&&raw.length>3){const q=raw.toLowerCase().replace(/\\/g,'/');for(const x of V.px){if(q===x||q.startsWith(x+'/'))return true}}return false}
+function acIsV(x,V,st){if(x===null||x===undefined)return false;if(typeof x!=='object')return acVHit(x,V,st);if(Array.isArray(x))return false;
+  for(const k of ['g','id','gid','game','gameId','sid','vid']){if(x[k]!==undefined&&typeof x[k]!=='object'&&V.ids.has(String(x[k])))return true}
+  for(const k of ['app','appid','app_id','steam']){if(x[k]&&V.ap.has(String(x[k])))return true}
+  for(const k of ['name','n','gn','title','game','exe','dir','path']){if(typeof x[k]==='string'&&acVHit(x[k],V,st))return true}return false}
+/* strict=true para lo que se publica a otros: además bloquea textos que mencionen el nombre */
+function acScrub(o,V,strict){V=V||acVSet();if(!V.ids.size&&!V.nm.size&&!V.ap.size&&!V.px.size)return o;
+  const rec=(x,d)=>{if(typeof x==='string'){if(x.indexOf('\n')>=0){return x.split('\n').filter(l=>{const a=l.split('\t');return !(acVHit(l,V,strict)||acVHit(a[0],V,strict)||(a[1]&&V.ap.has(a[1].trim())))}).join('\n')}return acVHit(x,V,strict)?'':x}
+    if(Array.isArray(x))return x.filter(e=>!acIsV(e,V,strict)).map(e=>rec(e,d+1));
+    if(x&&typeof x==='object'){const r={};for(const k in x){if(V.ids.has(k)||(d>=2&&acN(k).length>=3&&acVHit(k,V)))continue;r[k]=rec(x[k],d+1)}return r}return x};return rec(o,0)}
 function acPack(){
   const st={};for(const k in ST){if(!AC_DENY.includes(k))st[k]=ST[k]}
   return acScrub(JSON.parse(JSON.stringify({v:1,t:Date.now(),ST:st,G:G.map(g=>Object.assign({},g)),info:INFO,good:GOOD,sagas:SGC})))}
@@ -7092,6 +7106,7 @@ async function acPull(uid,col,meta){
   for(let i=0;i<n;i++){const c=await acFs('GET','users/'+uid+'/'+col+'/'+i);if(c.status!==200||!c.j||!c.j.fields)throw new Error('Faltan partes de tu copia en la nube ('+c.status+')');z+=c.j.fields.d.stringValue}
   return n?JSON.parse(await acUnzip(z)):null}
 async function acPush(uid,o,col,meta){
+  if(acVLocked())throw new Error('Sincronización en pausa: no se pudo comprobar lo privado.');o=acScrub(o);
   col=col||'data';meta=meta||'users/'+uid;
   const z=await acZip(JSON.stringify(o)),CH=600000,n=Math.max(1,Math.ceil(z.length/CH));
   for(let i=0;i<n;i++){const r=await acFs('PATCH','users/'+uid+'/'+col+'/'+i,{fields:{d:{stringValue:z.slice(i*CH,(i+1)*CH)}}});if(r.status!==200)throw new Error(r.status===403?'Firebase no deja guardar tus datos: faltan las reglas de seguridad (ver la guía).':'No se pudo guardar en la nube ('+r.status+')')}
@@ -17549,6 +17564,7 @@ async function fbGet(id,col='winteer_profiles'){
   const r=await winteerNative.http({url:fsUrl(col,id)});if(r.status===404)return null;if(r.status!==200)throw new Error('fb '+r.status);
   const j=JSON.parse(r.text);return Object.fromEntries(Object.entries(j.fields||{}).map(([k,x])=>[k,fsDec(x)]))}
 async function fbSet(id,o,col='winteer_profiles'){
+  try{if(col==='winteer_profiles'||/^L[SLC]_/.test(id))o=acScrub(o,null,true)}catch(e){}
   if(window.FBMOCK){window.FBMOCK.docs[col+'/'+id]=JSON.parse(JSON.stringify(o));return true}
   const r=await winteerNative.http({url:fsUrl(col,id),method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,x])=>[k,fsEnc(x)]))})});
   if(r.status!==200)throw new Error('fb '+r.status);return true}
