@@ -7060,7 +7060,8 @@ function acMerge(L,R,mx){
   return L}
 function acMergeG(LG,RG){
   const m=new Map(LG.map(g=>[g.id,g]));let add=0;
-  RG.forEach(r=>{if(!r||!r.id)return;const l=m.get(r.id);
+  const DL=ST.gdel||{};
+  RG.forEach(r=>{if(!r||!r.id||DL[r.id])return;const l=m.get(r.id);
     if(!l){const n=Object.assign({},r);n.inst=false;delete n.exe;delete n.size;delete n.dir;delete n.path;LG.push(n);m.set(n.id,n);add++;return}
     if((r.hours||0)>(l.hours||0))l.hours=r.hours;
     if(acDn(r.last)>acDn(l.last))l.last=r.last;
@@ -7074,18 +7075,19 @@ function acPack(){
 async function acZip(str){const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();const b=new Uint8Array(await new Response(cs.readable).arrayBuffer());let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
 async function acUnzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(u);w.close();return await new Response(ds.readable).text()}
 const acFs=(m,r,b)=>winteerNative.acctFs(m,r,b||null,fbKey(),fbPid());
-async function acPull(uid){
-  const m=await acFs('GET','users/'+uid);
+async function acPull(uid,col,meta){
+  col=col||'data';const m=await acFs('GET',meta||'users/'+uid);
   if(m.status===404)return null;
   if(m.status===403)throw new Error('Firebase no deja leer tus datos: faltan las reglas de seguridad (ver la guía).');
   if(m.status!==200)throw new Error('Firebase respondió '+m.status);
   const n=parseInt(m.j&&m.j.fields&&m.j.fields.n&&m.j.fields.n.integerValue||'0',10);let z='';
-  for(let i=0;i<n;i++){const c=await acFs('GET','users/'+uid+'/data/'+i);if(c.status!==200||!c.j||!c.j.fields)throw new Error('Faltan partes de tu copia en la nube ('+c.status+')');z+=c.j.fields.d.stringValue}
+  for(let i=0;i<n;i++){const c=await acFs('GET','users/'+uid+'/'+col+'/'+i);if(c.status!==200||!c.j||!c.j.fields)throw new Error('Faltan partes de tu copia en la nube ('+c.status+')');z+=c.j.fields.d.stringValue}
   return n?JSON.parse(await acUnzip(z)):null}
-async function acPush(uid,o){
+async function acPush(uid,o,col,meta){
+  col=col||'data';meta=meta||'users/'+uid;
   const z=await acZip(JSON.stringify(o)),CH=600000,n=Math.max(1,Math.ceil(z.length/CH));
-  for(let i=0;i<n;i++){const r=await acFs('PATCH','users/'+uid+'/data/'+i,{fields:{d:{stringValue:z.slice(i*CH,(i+1)*CH)}}});if(r.status!==200)throw new Error(r.status===403?'Firebase no deja guardar tus datos: faltan las reglas de seguridad (ver la guía).':'No se pudo guardar en la nube ('+r.status+')')}
-  const r=await acFs('PATCH','users/'+uid,{fields:{n:{integerValue:String(n)},ts:{integerValue:String(Date.now())},sz:{integerValue:String(z.length)}}});
+  for(let i=0;i<n;i++){const r=await acFs('PATCH','users/'+uid+'/'+col+'/'+i,{fields:{d:{stringValue:z.slice(i*CH,(i+1)*CH)}}});if(r.status!==200)throw new Error(r.status===403?'Firebase no deja guardar tus datos: faltan las reglas de seguridad (ver la guía).':'No se pudo guardar en la nube ('+r.status+')')}
+  const r=await acFs('PATCH',meta,{fields:{n:{integerValue:String(n)},ts:{integerValue:String(Date.now())},sz:{integerValue:String(z.length)}}});
   if(r.status!==200)throw new Error('No se pudo guardar en la nube ('+r.status+')');return z.length}
 async function acSync(why){
   if(ACB||!window.winteerNative||!winteerNative.acctStatus||!fbOn())return;
@@ -7094,15 +7096,18 @@ async function acSync(why){
   try{
     const R=await acPull(a.uid);
     if(R){
+      if(R.ST&&R.ST.gdel&&typeof R.ST.gdel==='object'){ST.gdel=Object.assign({},R.ST.gdel,ST.gdel||{});G=G.filter(g=>!(ST.gdel[g.id]&&g.inst===false))}
       if(Array.isArray(R.G))added=acMergeG(G,R.G);
       if(R.ST){for(const k in R.ST){if(AC_DENY.includes(k))continue;ST[k]=acMerge(ST[k],R.ST[k],k==='log')}}
       if(R.info&&typeof R.info==='object')for(const k in R.info)INFO[k]=acMerge(INFO[k],R.info[k]);
       if(R.good&&typeof R.good==='object')for(const k in R.good)GOOD[k]=acMerge(GOOD[k],R.good[k]);
       if(R.sagas&&typeof R.sagas==='object'){try{for(const k in R.sagas)SGC[k]=acMerge(SGC[k],R.sagas[k]);sgSave()}catch(e){}}
       try{saveInfo()}catch(e){}try{gSave()}catch(e){}save()}
+    if(R&&Date.now()-(ST.acBk||0)>6*36e5){try{const sl=(ST.acBkN||0)%5;await acPush(a.uid,R,'bk'+sl,'users/'+a.uid+'/bkm/'+sl);ST.acBkN=sl+1;ST.acBk=Date.now();save()}catch(e){}}
     const sz=await acPush(a.uid,acPack());
     ACT=await winteerNative.acctMark();ACM='';
-    if(added||(why==='login'&&R)){toast('Tu cuenta recuperó '+(added?added+' juegos y ':'')+'tus datos');try{go(S.view)}catch(e){}}
+    if(why==='login'&&added>0){acWelcome(added)}
+    else if(added||(why==='login'&&R)){toast('Tu cuenta recuperó '+(added?added+' juegos y ':'')+'tus datos');try{go(S.view)}catch(e){}}
     else if(why==='manual')toast('Datos sincronizados');
     try{trkLog&&0}catch(e){}
   }catch(e){ACM=(e&&e.message)||'No se pudo sincronizar.'}
@@ -7112,9 +7117,29 @@ function acHtml(){
   if(!window.winteerNative||!winteerNative.acctStatus)return sR('Cuenta','Disponible en la app de escritorio.','');
   if(!ACC)return sR('Cuenta','Cargando…','');
   if(!ACC.signed)return sR('Entrar con Google','Atá tus horas, juegos, logros y hitos a tu cuenta. Si cambiás de PC, entrás y vuelve todo, incluso los juegos que ya no tenés instalados.'+(ACM?'<br><b>'+esc(ACM)+'</b>':'')+(ACC.cfg?'':'<br><b>Falta configurar el acceso con Google (ver la guía).</b>'),'<div style="display:flex;gap:8px"><button class="b2 sm" data-a="acin"'+(ACB||!ACC.cfg?' disabled':'')+'>Entrar con Google</button><button class="b2 g sm" data-a="acguide">Guía</button></div>');
-  return sR('Cuenta conectada',esc(ACC.name||ACC.email)+(ACC.name&&ACC.email?' · '+esc(ACC.email):'')+'<br>Última sincronización: '+acAgo(ACC.last||ACT)+(ACM?'<br><b>'+esc(ACM)+'</b>':''),'<div style="display:flex;gap:8px"><button class="b2 sm" data-a="acsync"'+(ACB?' disabled':'')+'>Sincronizar</button><button class="b2 g sm" data-a="acout">Cambiar de cuenta</button></div>')}
+  return sR('Cuenta conectada',esc(ACC.name||ACC.email)+(ACC.name&&ACC.email?' · '+esc(ACC.email):'')+'<br>Última sincronización: '+acAgo(ACC.last||ACT)+(ACM?'<br><b>'+esc(ACM)+'</b>':''),'<div style="display:flex;gap:8px"><button class="b2 sm" data-a="acsync"'+(ACB?' disabled':'')+'>Sincronizar</button><button class="b2 g sm" data-a="acbk">Copias</button><button class="b2 g sm" data-a="acout">Cambiar de cuenta</button></div>')}
 async function acRefresh(){const b=document.getElementById('acbox');if(!b)return;try{ACC=await winteerNative.acctStatus()}catch(e){ACC=null}acDraw()}
-function acDraw(){const b=document.getElementById('acbox');if(b)b.innerHTML=acHtml()}
+function acDraw(){try{acDot()}catch(e){}const b=document.getElementById('acbox');if(b)b.innerHTML=acHtml()}
+/* copias anteriores (las últimas 5) y bienvenida en una PC nueva */
+async function acBkList(){const a=await winteerNative.acctStatus();if(!a.signed)return[];const o=[];for(let i=0;i<5;i++){try{const m=await acFs('GET','users/'+a.uid+'/bkm/'+i);if(m.status===200&&m.j&&m.j.fields){const f=m.j.fields;o.push({i,ts:+(f.ts&&f.ts.integerValue||0),n:+(f.n&&f.n.integerValue||0)})}}catch(e){}}return o.filter(x=>x.ts).sort((x,y)=>y.ts-x.ts)}
+function acBkOpen(){modal('<h3 style="margin:0 0 6px">Copias anteriores</h3><p style="color:var(--muted);margin:0 0 12px">Cargando…</p><div class="bs"><button class="b2 g" data-a="mclose">Cerrar</button></div>');
+  acBkList().then(L=>{const m=document.querySelector('.modal:last-child .mb');if(!m)return;m.innerHTML='<h3 style="margin:0 0 6px">Copias anteriores</h3><p style="color:var(--muted);margin:0 0 12px">WINTEER guarda en tu cuenta las últimas 5 versiones de tus datos. Si algo salió mal, volvé a una anterior.</p>'+(L.length?L.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #ffffff10"><span>'+new Date(x.ts).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span><button class="b2 sm" data-a="acrest" data-s="'+x.i+'">Restaurar</button></div>').join(''):'<p style="color:var(--muted)">Todavía no hay copias. Se crean solas a medida que sincronizás.</p>')+'<div class="bs" style="margin-top:12px"><button class="b2 g" data-a="mclose">Cerrar</button></div>'})}
+async function acRestore(sl){const a=await winteerNative.acctStatus();if(!a.signed)return;let R=null;try{R=await acPull(a.uid,'bk'+sl,'users/'+a.uid+'/bkm/'+sl)}catch(e){toast('No se pudo leer esa copia');return}
+  if(!R||!Array.isArray(R.G)){toast('Esa copia está vacía');return}
+  const loc=new Map(G.map(g=>[g.id,g]));G=R.G.map(r=>{const l=loc.get(r.id),n=Object.assign({},l||{},r);if(l)['inst','size','exe','dir','path'].forEach(k=>{if(l[k]!==undefined)n[k]=l[k];else delete n[k]});else{n.inst=false;delete n.exe;delete n.size;delete n.dir;delete n.path}return n});
+  for(const k in (R.ST||{})){if(!AC_DENY.includes(k))ST[k]=R.ST[k]}
+  if(R.info)for(const k in INFO)delete INFO[k],Object.assign(INFO,R.info);
+  if(R.good){for(const k in GOOD)delete GOOD[k];Object.assign(GOOD,R.good)}
+  try{saveInfo()}catch(e){}try{gSave()}catch(e){}save();$$('.modal').forEach(m=>m.remove());toast('Copia restaurada');try{go(S.view)}catch(e){}acSync('manual')}
+function acWelcome(n){const T=Math.round(totalH()),L=Object.keys(ST.gach||{}).length,box=(v,t)=>'<div style="flex:1;text-align:center;padding:16px 8px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12"><div style="font-size:30px;font-weight:800;background:linear-gradient(135deg,#7dd3fc,#a78bfa);-webkit-background-clip:text;color:transparent">'+v+'</div><div style="font-size:12px;color:#9aa3b5;margin-top:2px">'+t+'</div></div>';
+  modal('<div style="text-align:center;max-width:460px"><div style="font-size:11px;letter-spacing:.16em;color:#7dd3fc;text-transform:uppercase">Cuenta vinculada</div><h2 style="margin:6px 0 4px">Bienvenido de vuelta</h2><p style="color:#9aa3b5;margin:0 0 16px">Recuperamos tu progreso desde la nube.</p><div style="display:flex;gap:10px">'+box(G.length,'juegos')+box(T,'horas')+box(L,'logros')+'</div><div class="bs" style="margin-top:18px"><button class="b2" data-a="mclose" style="width:100%">Seguir</button></div></div>')}
+/* puntito de estado de la sincronización */
+function acDot(){let d=document.getElementById('acdot');const ok=ACC&&ACC.signed;if(!ok){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.id='acdot';d.style.cssText='position:fixed;left:10px;bottom:10px;width:9px;height:9px;border-radius:50%;z-index:50;opacity:.75;transition:background .3s';document.body.appendChild(d)}
+  const bad=!!ACM&&!ACB&&!/Sincronizando/.test(ACM);d.style.background=ACB?'#fbbf24':bad?'#f87171':'#4ade80';d.style.boxShadow='0 0 8px '+d.style.background;d.title=ACB?'Sincronizando…':bad?ACM:'Sincronizado '+acAgo(ACC.last||ACT)}
+setInterval(()=>{try{acDot()}catch(e){}},30000);
+window.addEventListener('online',()=>{if(document.getElementById('acgate')&&!ACGB)acGateShow('')});
+
 
 /* Pop-up obligatorio: vincular la cuenta de Google (no se puede saltear) */
 let ACG=false,ACGB=false;
@@ -7458,8 +7483,9 @@ const A={
   acopen:b=>{try{winteerNative.acctOpen(b.dataset.u)}catch(e){}},
   acsave:async()=>{const c=document.getElementById('acCid'),k=document.getElementById('acCsec'),m=document.getElementById('acGM');if(!c||!k)return;const r=await winteerNative.acctCfgSet(c.value,k.value);if(m)m.textContent=r&&r.ok?'Guardado. Ya podés tocar "Entrar con Google".':(r&&r.err)||'No se pudo guardar.';if(r&&r.ok){ACC=await winteerNative.acctStatus();acDraw()}},
   acout:async()=>{await winteerNative.acctLogout();ACC=await winteerNative.acctStatus();ACM='';acDraw();acGateShow('')},
-  acgin:async()=>{if(ACGB)return;ACGB=true;acGateShow('');let r=null;try{r=await winteerNative.acctLogin(fbKey())}catch(e){r={ok:false,err:'Error inesperado.'}}ACGB=false;if(r&&r.ok){ACC=await winteerNative.acctStatus();const g=document.getElementById('acgate');if(g)g.remove();acDraw();toast('Cuenta vinculada');acSync('login')}else acGateShow((r&&r.err)||'No se pudo iniciar sesión.')},
-  acgquit:()=>{winteerNative.quit()},
+  acgin:async()=>{if(ACGB)return;if(navigator.onLine===false){acGateShow('Sin conexión. Conectate a internet y volvé a intentar.');return}ACGB=true;acGateShow('');let r=null;try{r=await winteerNative.acctLogin(fbKey())}catch(e){r={ok:false,err:'Error inesperado.'}}ACGB=false;if(r&&r.ok){ACC=await winteerNative.acctStatus();const g=document.getElementById('acgate');if(g)g.remove();acDraw();toast('Cuenta vinculada');acSync('login')}else acGateShow((r&&r.err)||'No se pudo iniciar sesión.')},
+  acgquit:()=>{winteerNative.quit()},frhist:()=>frHistOpen(),
+  acbk:()=>acBkOpen(),acrest:a=>{if(confirm('Se reemplazan tus datos actuales por los de esa copia. ¿Seguir?'))acRestore(+a.dataset.s)},
   acguide:()=>{acGuide()},
   rmgo:()=>{rmRun('Preparando…',async()=>{const r=await winteerNative.rmInstall();if(!r||!r.ok)return r;RMMSG='Configurando…';rmDraw();return await winteerNative.rmSetup(rmGames())}).then(r=>{if(r&&r.ok!==false)toast('Listo: abrí Moonlight en el celular')})},
   rmapps:()=>{rmRun('Actualizando juegos…',async()=>{const n=await winteerNative.rmApps(rmGames());return n?{ok:true}:{ok:false,err:'No pude actualizar. Probá "Preparar" de nuevo.'}})},
@@ -7542,7 +7568,7 @@ const A={
       if(!app||G.some(g=>g.app===app))return;G.push({id:'g'+app,app,name:p[1]||'Juego '+app,hours:parseFloat(p[2])||0,status:'',last:'',notes:''});n++});
     save();a.closest('.modal').remove();toast(n?`${n} juego${n>1?'s':''} agregado${n>1?'s':''}`:'No se agregó ninguno (¿AppID repetido o inválido?)');go(S.view==='settings'?'games':S.view)},
   delm:()=>{const g=gm(S.sel);modal(`<h3>¿Quitar ${esc(g.name)}?</h3><p>Se borra de WINTEER junto con sus horas y notas. No se desinstala de Steam.</p><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="dodel">Quitar</button></div>`)},
-  dodel:a=>{const g=gm(S.sel);if(S.playing&&S.playing.id===g.id)S.playing=null;G=G.filter(x=>x!==g);S.sel=G[0]&&G[0].id;save();a.closest('.modal').remove();go('games')},
+  dodel:a=>{const g=gm(S.sel);if(S.playing&&S.playing.id===g.id)S.playing=null;(ST.gdel=ST.gdel||{})[g.id]=Date.now();G=G.filter(x=>x!==g);S.sel=G[0]&&G[0].id;save();a.closest('.modal').remove();go('games')},
   reset:()=>modal(`<h3>¿Restablecer biblioteca?</h3><p>Vuelve a la lista inicial y borra horas, estados y notas.</p><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="doreset">Restablecer</button></div>`),
   doreset:a=>{G=SEED.map(g=>({...g}));ST.pre=0;mergePre();ST.log={};S.playing=null;S.sel=G[0]&&G[0].id;save();a.closest('.modal').remove();toast('Biblioteca restablecida');go('settings')},
   logout:()=>modal(`<svg class="i" viewBox="0 0 24 24" style="font-size:44px;color:var(--ice);margin-bottom:12px;stroke-width:1.5">${P.flake}</svg><h3>¿Cerrar sesión?</h3><p>Tu progreso queda guardado. ¡Hasta la próxima, ${esc(UN())}!</p><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="bye">Salir</button></div>`),
@@ -17479,7 +17505,7 @@ Promise.race([loadArt(),new Promise(r=>setTimeout(r,2500))]).then(()=>{applyThem
 const FBC={key:'AIzaSyAtuOVtqa9awbvf_ba28Nrfe47jll2A-gU',pid:'elwinteer-6e4cd'};
 const fbKey=()=>ST.fbk||FBC.key,fbPid=()=>ST.fbp||FBC.pid;
 const fbOn=()=>!!(window.FBMOCK||(fbKey()&&fbPid()));
-const FR=()=>{const f=(ST.fr=ST.fr||{});if(f.on===undefined)Object.assign(f,{on:true,code:'',list:[],lib:true,now:true,rv:true,ac:true,c:{}});f.un=f.un||{};f.sn=f.sn||{};f.chat=f.chat||{};f.on=f.lib=f.rv=f.ac=true;f.now=false;f.inv=false;for(const k in f.c){if(f.c[k]){f.c[k].now='';f.c[k].na=0}}ST.frEv=[];return f};
+const FR=()=>{const f=(ST.fr=ST.fr||{});if(f.on===undefined)Object.assign(f,{on:true,code:'',list:[],lib:true,now:true,rv:true,ac:true,c:{}});f.un=f.un||{};f.sn=f.sn||{};f.chat=f.chat||{};f.on=f.lib=f.rv=f.ac=true;f.now=true;f.inv=false;return f};
 try{const f=FR(),c='DEMO0-00000';if((f.list||[]).includes(c)||f.c[c]){f.list=f.list.filter(x=>x!==c);[f.c,f.un,f.sn,f.chat].forEach(o=>{delete o[c]});if(S.frSel===c)S.frSel=null;save()}}catch(e){}
 const frId=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const frFmt=id=>id.slice(0,5)+'-'+id.slice(5);
@@ -17515,13 +17541,21 @@ async function fbDel(id,col='winteer_profiles'){
   const r=await winteerNative.http({url:fsUrl(col,id),method:'DELETE'});return r.status===200||r.status===404}
 const frN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const frImg=(src,w,h)=>new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.max(w/i.width,h/i.height),W=i.width*k,H=i.height*k;c.width=w;c.height=h;c.getContext('2d').drawImage(i,(w-W)/2,(h-H)/2,W,H);r(c.toDataURL('image/jpeg',.74))};i.onerror=()=>r('');i.src=src});
+/* jugando ahora: siempre público; nunca cuenta lo de la Bóveda ni juegos ocultos */
+function frNow(){try{const g=S.playing&&gm(S.playing.id);if(!g||g.hide||S.vok)return{n:'',t:0};const L=vL();if(L&&L.g.some(v=>v.id===g.id))return{n:'',t:0};return{n:g.name,t:S.playing.t||0}}catch(e){return{n:'',t:0}}}
+function frAct(c,o,d){try{if(!d||!frOnl(d))return;const A2=ST.frAct=ST.frAct||[],on=d.now||'',was=(o&&o.now)||'';if(on===was)return;const now=Date.now();
+  if(was){for(let i=0;i<A2.length;i++){if(A2[i].c===c&&!A2[i].e){A2[i].e=now;break}}}
+  if(on)A2.unshift({c,n:d.name||'',g:on,s:d.na||now});
+  if(A2.length>400)A2.length=400;try{svEv(c,o,d)}catch(e){}save()}catch(e){}}
+function frHistOpen(){const A2=(ST.frAct||[]).slice(0,120),f=FR();const fmt=t=>new Date(t).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  modal('<h3 style="margin:0 0 4px">Historial de actividad</h3><p style="color:var(--muted);margin:0 0 10px">Qué jugó cada amigo y cuándo.</p>'+(A2.length?A2.map(e=>{const dur=e.e?Math.max(1,Math.round((e.e-e.s)/6e4)):0;return '<div style="padding:8px 0;border-top:1px solid #ffffff10"><b>'+esc(e.n)+'</b> jugó <b>'+esc(e.g)+'</b><br><small style="color:var(--muted)">'+fmt(e.s)+(e.e?' · '+(dur<60?dur+' min':Math.floor(dur/60)+' h '+(dur%60)+' min'):' · ahora')+'</small></div>'}).join(''):'<p style="color:var(--muted)">Todavía no hay actividad registrada.</p>')+'<div class="bs" style="margin-top:12px"><button class="b2 g" data-a="mclose">Cerrar</button></div>')}
 function frSnap(){const p=PR()||{},l=lvlOf(),f=FR(),pl=S.playing&&gm(S.playing.id),av=p.av||{k:'letter',c:0},bn=p.ban||{k:'g',i:0},bg=bn.k==='game'?gm(bn.id):null;
   const top=(p.fav||[]).map(gm).filter(Boolean).slice(0,5).map(g=>({n:g.name,h:Math.round(g.hours*10)/10,a:g.app||0}));
   const cs=getComputedStyle(document.body),rk={l:0,e:1,r:2,c:3};
   const ac=f.ac?GA.filter(a=>(ST.gach||{})[a[0]]).sort((x,y)=>rk[x[4]]-rk[y[4]]||ST.gach[y[0]]-ST.gach[x[0]]).slice(0,80).map(a=>({n:a[1],d:(a[2]||'').slice(0,90),i:a[3],r:a[4]})):[];
   const rv=f.rv?RV().filter(r=>r.text||r.head).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40).map(r=>{const g=gm(r.gid);return{g:g?g.name:'',r:r.rate||0,h:(r.head||'').slice(0,80),t:(r.text||'').slice(0,320),s:r.spoil?1:0,ts:r.ts||0}}).filter(x=>x.g):[];
   return{name:p.name||UN(),handle:p.handle||hnd(p.name||UN()),bio:(p.bio||'').slice(0,200),genres:(p.genres||[]).slice(0,6),av:{k:av.k,c:av.c||0},avx:av.k==='custom'?avNorm(p.avx||ST.avc):undefined,ban:{k:bn.k,i:bn.i||0,n:bg?bg.name:''},th:{a:cs.getPropertyValue('--a').trim(),a2:cs.getPropertyValue('--a2').trim(),rgb:cs.getPropertyValue('--argb').trim()},
-   pet:(()=>{try{const q=petCur();if(!q)return undefined;const o={n:q.name,coat:q.coat||0,ear:q.ear||'down',pat:q.pat||'none',xp:q.xp||0};if(q.ccol)o.ccol=q.ccol;if(q.acc)o.acc=q.acc;if(q.bd)o.bd=q.bd;return o}catch(e){return undefined}})(),lv:l.l,lt:rwTitle()||l.t,h:Math.round(totalH()),n:G.length,d:doneN(),ga:gaN(),top,ac,rv,now:'',na:0,dnd:0,cl:1,ic:(typeof CL!=='undefined'&&CL&&CL.t0)?1:0,lib:f.lib?G.map(g=>g.name).join('\n'):'',lc:f.lib?G.filter(g=>!g.hide&&x8Coop(g)).map(g=>g.name).join('\n'):'',seen:f.inv?0:Date.now(),v:2}}
+   pet:(()=>{try{const q=petCur();if(!q)return undefined;const o={n:q.name,coat:q.coat||0,ear:q.ear||'down',pat:q.pat||'none',xp:q.xp||0};if(q.ccol)o.ccol=q.ccol;if(q.acc)o.acc=q.acc;if(q.bd)o.bd=q.bd;return o}catch(e){return undefined}})(),lv:l.l,lt:rwTitle()||l.t,h:Math.round(totalH()),n:G.length,d:doneN(),ga:gaN(),top,ac,rv,now:frNow().n,na:frNow().t,dnd:0,cl:1,ic:(typeof CL!=='undefined'&&CL&&CL.t0)?1:0,lib:f.lib?G.map(g=>g.name).join('\n'):'',lc:f.lib?G.filter(g=>!g.hide&&x8Coop(g)).map(g=>g.name).join('\n'):'',seen:f.inv?0:Date.now(),v:2}}
 async function frMedia(){const p=PR()||{},f=FR(),bu=p.ban&&p.ban.k==='img'?(p.banUrl||ART['p:banner']):'',ax=ST.avc?JSON.stringify(ST.avc):'',pq=(()=>{try{return petCur()}catch(e){return null}})(),pk=pq?[pq.name,pq.coat,pq.ccol,pq.acc,pq.ear,pq.pat,pq.bd].join('~'):'',sig=(p.pic?p.pic.length:0)+'|'+(bu||'')+'|'+ax+'|'+pk;
   if(f.mSig===sig||(!p.pic&&!bu&&!ax&&!pk&&!f.mSig))return;const o={pic:p.pic?await frImg(p.pic,192,192):'',ban:bu?await frImg(bu,760,220):''};
   if(pq){try{let sv=petSVG(pq,'',{size:240,body:true});if(!/xmlns=/.test(sv))sv=sv.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)}),cv=document.createElement('canvas');cv.width=240;cv.height=324;cv.getContext("2d").drawImage(im,0,0,240,324);o.pet=cv.toDataURL('image/png')}catch(e){}}
@@ -17539,9 +17573,10 @@ async function frDir(){const f=FR();if(FRDB||!f.on||!fbOn()||(!window.winteerNat
     else{const u=`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(fbPid())}/databases/(default)/documents/winteer_chats/WDIR?key=${encodeURIComponent(fbKey())}&updateMask.fieldPaths=${encodeURIComponent('m.`'+me+'`')}`;
       const r=await winteerNative.http({url:u,method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{m:{mapValue:{fields:{[me]:{integerValue:String(Date.now())}}}}}})});
       if(r.status!==200)throw new Error('dir '+r.status);const j=JSON.parse(r.text);d={m:Object.fromEntries(Object.entries((j.fields&&j.fields.m&&j.fields.m.mapValue&&j.fields.m.mapValue.fields)||{}).map(([k,x])=>[k,fsDec(x)]))}}
-    f.rm=f.rm||[];let add=0;
+    f.rm=f.rm||[];let add=0;const first=!f.dirInit,nw=[];
     for(const id of Object.keys((d&&d.m)||{})){if(add>=12)break;if(id===me||!/^[A-Z0-9]{10}$/.test(id))continue;const c=frFmt(id);if((f.list||[]).includes(c)||f.rm.includes(c))continue;
-      try{const p=await fbGet(id);if(!p)continue;f.list.push(c);f.c[c]=p;add++}catch(e){}}
+      try{const p=await fbGet(id);if(!p)continue;f.list.push(c);f.c[c]=p;add++;nw.push(p.name||'Alguien')}catch(e){}}
+    f.dirInit=1;if(add&&!first)toast(nw.slice(0,2).join(' y ')+(nw.length>1?' se unieron':' se unió')+' a WINTEER')
     if(add){save();try{fbWatchSync()}catch(e){}if(S.view==='friends')try{go('friends')}catch(e){}}
   }catch(e){}FRDB=0}
 setTimeout(()=>{frDir()},12000);setInterval(()=>{frDir()},120000);
@@ -17561,7 +17596,7 @@ setInterval(ltTick,6000);
 async function frLoadM(c){const m=FRM[c];if(m&&Date.now()-m.t<10*6e4)return m.d;try{const d=await fbGet(frId(c),'winteer_media');FRM[c]={t:Date.now(),d:d||{}};return FRM[c].d}catch(e){return (m&&m.d)||{}}}
 let FRSY=0;
 async function frSync(){const f=FR();if(!fbOn()||FRSY||!f.list.length)return;FRSY=1;
-  await Promise.all(f.list.map(async c=>{try{const d=await fbGet(frId(c));if(d){d.now='';d.na=0;f.c[c]=d}else if(f.c[c])f.c[c].gone=1}catch(e){}}));
+  await Promise.all(f.list.map(async c=>{try{const d=await fbGet(frId(c));if(d){const o=f.c[c];f.c[c]=d;frAct(c,o,d)}else if(f.c[c])f.c[c].gone=1}catch(e){}}));
   FRSY=0;f.lastSync=Date.now();const sig=JSON.stringify(Object.values(f.c).map(d=>[d.seen,d.now,d.lv,d.h]));if(sig!==frSync.sig){frSync.sig=sig;save();if(frOn()&&!document.querySelector('.modal')&&!(document.activeElement&&/^fr-/.test(document.activeElement.id||'')))frRender()}}
 const frAgo=t=>{if(!t)return '';const m=Math.floor((Date.now()-t)/6e4);return m<2?'ahora':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h':'hace '+Math.floor(m/1440)+' d'};
 const frOnl=d=>d&&!d.gone&&Date.now()-d.seen<6*6e4;
@@ -17789,10 +17824,10 @@ function svEv(c,o,d){if(!o||!d)return;const E=ST.frEv=ST.frEv||[],now=Date.now()
   const oa=(o.ac||[]).length,na=(d.ac||[]).length;if(na>oa&&oa>0){const x=(d.ac||[]).slice(0,na-oa)[0]||{};E.unshift({c,t:'ach',g:x.n||'un logro',ts:now})}
   if(E.length>40)E.length=40}
 function svNews(){const f=FR(),E=(ST.frEv||[]).filter(e=>f.c[e.c]).slice(0,6);
-  if(!E.length)return `<div class="sv-ne"><b>Todo tranquilo</b><span>Cuando tus amigos empiecen un juego o desbloqueen un logro, lo ves acá.</span></div>`;
+  if(!E.length&&!(ST.frAct||[]).length)return `<div class="sv-ne"><b>Todo tranquilo</b><span>Cuando tus amigos empiecen un juego o desbloqueen un logro, lo ves acá.</span></div>`;
   const day=ts=>{const n=Math.floor((Date.now()-ts)/864e5);return n<=0?'Hoy':n===1?'Ayer':'Esta semana'};let last='',h='';
   E.forEach(e=>{const d=f.c[e.c],g=svGm(e.g,e.a),dd=day(e.ts);if(dd!==last){h+=`<div class="sv-nd">${dd}</div>`;last=dd}
-    h+=`<div class="sv-ni"><div class="sv-nt" style="${g?`background-image:url('${art.grid(g)}')`:''}"><i>${e.t==='ach'?'⭐':'▶'}</i></div><div><div><b>${esc(d.name)}</b> ${e.t==='ach'?'desbloqueó':'empezó'} <b>${esc(e.g)}</b></div><small>${frAgo(e.ts)}</small></div></div>`});return h}
+    h+=`<div class="sv-ni"><div class="sv-nt" style="${g?`background-image:url('${art.grid(g)}')`:''}"><i>${e.t==='ach'?'⭐':'▶'}</i></div><div><div><b>${esc(d.name)}</b> ${e.t==='ach'?'desbloqueó':'empezó'} <b>${esc(e.g)}</b></div><small>${frAgo(e.ts)}</small></div></div>`});return h+((ST.frAct||[]).length?`<button class="b2 g sm" data-a="frhist" style="margin-top:8px">Ver historial</button>`:'')}
 function svCards(){const f=FR(),L=f.list.map(c=>[c,f.c[c]]).filter(x=>x[1]).sort((a,b)=>(frOnl(b[1])?1:0)-(frOnl(a[1])?1:0)||(b[1].now?1:0)-(a[1].now?1:0)).slice(0,2);
   const card=([c,d])=>{const g=null,on=frOnl(d);return `<div class="sv-fc ${S.frSel===c?'sel':''}" data-a="frsel" data-id="${c}" title="Chatear con ${esc(d.name)}" style="${g?`background-image:url('${art.wide(g)||art.hero(g)}')`:''}"><span class="sv-st ${on?'on':''}">${on?'● en línea':frAgoL(d)}</span><div class="sv-fb">${frAv(d,(FRM[c]||{}).d||{},40)}<div><b>${esc(d.name)}</b><small>${on?'En línea':frAgoL(d)}</small></div></div></div>`};
   let h=L.map(card).join('');while((h.match(/sv-fc|sv-add/g)||[]).length<2)h+=`<button class="sv-add" data-a="fradd2">${ic('useradd')}<b>Agregar amigo</b><small>Con su código</small></button>`;return h}

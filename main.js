@@ -3540,6 +3540,7 @@ async function acctLogin(fbk) {
         if (f.status !== 200 || !f.j || !f.j.idToken) { try { trkLog('cuenta firebase ' + f.status + ' ' + JSON.stringify(f.j || {}).slice(0, 300)); } catch (e) {} fin({ ok: false, err: 'Firebase no aceptó la cuenta (' + ((f.j && f.j.error && f.j.error.message) || f.status) + '). Revisá que el acceso con Google esté activado en Firebase.' }); return; }
         ACCT_TK = { id: f.j.idToken, exp: Date.now() + (parseInt(f.j.expiresIn, 10) || 3600) * 1000 };
         acctWrite({ rt: f.j.refreshToken, uid: f.j.localId, email: f.j.email || '', name: f.j.displayName || '', last: 0 });
+        try { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } } catch (e) {}
         fin({ ok: true, email: f.j.email || '', name: f.j.displayName || '', uid: f.j.localId });
       } catch (e) { try { trkLog('cuenta login error ' + (e && e.message)); } catch (_) {} fin({ ok: false, err: 'Error al iniciar sesión.' }); }
     });
