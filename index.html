@@ -7090,9 +7090,9 @@ function acIsV(x,V,st){if(x===null||x===undefined)return false;if(typeof x!=='ob
 function acScrub(o,V,strict){V=V||acVSet();if(!V.ids.size&&!V.nm.size&&!V.ap.size&&!V.px.size)return o;
   const rec=(x,d)=>{if(typeof x==='string'){if(x.indexOf('\n')>=0){return x.split('\n').filter(l=>{const a=l.split('\t');return !(acVHit(l,V,strict)||acVHit(a[0],V,strict)||(a[1]&&V.ap.has(a[1].trim())))}).join('\n')}return acVHit(x,V,strict)?'':x}
     if(Array.isArray(x))return x.filter(e=>!acIsV(e,V,strict)).map(e=>rec(e,d+1));
-    if(x&&typeof x==='object'){const r={};for(const k in x){if(V.ids.has(k)||(d>=2&&acN(k).length>=3&&acVHit(k,V)))continue;r[k]=rec(x[k],d+1)}return r}return x};return rec(o,0)}
+    if(x&&typeof x==='object'){const r={};for(const k in x){if(V.ids.has(k)||(d>=2&&acN(k)&&acVHit(k,V)))continue;const v=x[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&acIsV(v,V,strict))continue;r[k]=rec(v,d+1)}return r}return x};return rec(o,0)}
 /* Verificador independiente: revisa el resultado FINAL antes de enviarlo. Si encuentra algo privado, no se envía nada. */
-function acVerify(o,strict){const V=acVSet();if(!V.ids.size&&!V.nm.size&&!V.ap.size&&!V.px.size)return true;
+function acVerify(o,strict,V0){const V=V0||acVSet();if(!V.ids.size&&!V.nm.size&&!V.ap.size&&!V.px.size)return true;
   const vals=[];let bad=false;
   const walk=x=>{if(bad||x===null||x===undefined)return;
     if(typeof x==='string'){vals.push(x);return}
@@ -7108,6 +7108,18 @@ function acVerify(o,strict){const V=acVSet();if(!V.ids.size&&!V.nm.size&&!V.ap.s
       if(acVHit(line,V,false)||acVHit(a[0],V,false)||(a[1]&&V.ap.has(a[1].trim())))return false}}
   if(strict){const all=acNW(vals.join('\n'));for(const x of V.nw){if(all.indexOf(x)>=0)return false}}
   return true}
+
+/* Autotest: el filtro se prueba a sí mismo con un juego "canario" inventado. Si alguna vez falla (por un cambio de código), se bloquea todo envío. */
+let ACOK=false;
+function acSelfTest(){try{const V={ids:new Set(['vCANARY99887766']),nm:new Set([acN('Zzz Canario Secreto')]),nw:[acNW('Zzz Canario Secreto')],ap:new Set(['987654321']),px:new Set(['z:/canario/g.exe'])};
+  const dirty={G:[{id:'vCANARY99887766',name:'x'},{id:'pub',name:'Publico Ok'}],ST:{a:{b:[{g:'vCANARY99887766'},{g:'pub'}],'vCANARY99887766':1,n:['Zzz Canario Secreto','Publico Ok'],c:{d:{'zzzcanariosecreto':1,k:'Publico Ok'}}},t:'Publico Ok\tx\nZzz-Canario secreto\t987654321\nPublico Ok\t2',now:'ZZZ canario SECRETO'},app:{app:987654321},ex:'Z:/Canario/g.exe/sub',bio:'hablo de zzz canario secreto hoy'};
+  const clean=acScrub(JSON.parse(JSON.stringify(dirty)),V,true),js=JSON.stringify(clean);
+  ACOK=!!(acVerify(clean,true,V)&&acVerify(dirty,true,V)===false&&js.indexOf('Publico Ok')>=0&&!/CANARY|anario|canario|987654321|Canario/i.test(js))}catch(e){ACOK=false}return ACOK}
+acSelfTest();setInterval(acSelfTest,36e5);
+/* transporte: ninguna escritura de perfil/Lite pasa a Firestore sin la verificación final */
+async function fsHttp(o){try{if(o&&o.body&&/^(PATCH|POST|PUT)$/i.test(o.method||'')){const m=/documents\/([^/?]+)\/([^/?]+)/.exec(o.url||'');if(m){const col=m[1],id=decodeURIComponent(m[2]);if(col==='winteer_profiles'||/^L[SLC]_|^WDIR$/.test(id)){let j=null;try{j=JSON.parse(o.body)}catch(e){}
+  const dec=j&&j.fields?Object.fromEntries(Object.entries(j.fields).map(([k,x])=>[k,fsDec(x)])):null;if(!ACOK||!dec||!acVerify(dec,true))return{status:403,text:'blocked',headers:{}}}}}}catch(e){return{status:403,text:'blocked',headers:{}}}
+  return winteerNative.http(o)}
 function acPack(){
   const st={};for(const k in ST){if(!AC_DENY.includes(k))st[k]=ST[k]}
   return acScrub(JSON.parse(JSON.stringify({v:1,t:Date.now(),ST:st,G:G.map(g=>Object.assign({},g)),info:INFO,good:GOOD,sagas:SGC})))}
@@ -7123,7 +7135,7 @@ async function acPull(uid,col,meta){
   for(let i=0;i<n;i++){const c=await acFs('GET','users/'+uid+'/'+col+'/'+i);if(c.status!==200||!c.j||!c.j.fields)throw new Error('Faltan partes de tu copia en la nube ('+c.status+')');z+=c.j.fields.d.stringValue}
   return n?JSON.parse(await acUnzip(z)):null}
 async function acPush(uid,o,col,meta){
-  if(acVLocked())throw new Error('Sincronización en pausa: no se pudo comprobar lo privado.');o=acScrub(o);if(!acVerify(o,false))throw new Error('Sincronización en pausa: se detectó contenido privado y no se envió nada.');
+  if(acVLocked()||!ACOK)throw new Error('Sincronización en pausa: no se pudo comprobar lo privado.');if(o&&o.ST&&AC_DENY.some(k=>k in o.ST))throw new Error('Sincronización en pausa: datos reservados en el paquete.');o=acScrub(o);if(!acVerify(o,false))throw new Error('Sincronización en pausa: se detectó contenido privado y no se envió nada.');
   col=col||'data';meta=meta||'users/'+uid;
   const z=await acZip(JSON.stringify(o)),CH=600000,n=Math.max(1,Math.ceil(z.length/CH));
   for(let i=0;i<n;i++){const r=await acFs('PATCH','users/'+uid+'/'+col+'/'+i,{fields:{d:{stringValue:z.slice(i*CH,(i+1)*CH)}}});if(r.status!==200)throw new Error(r.status===403?'Firebase no deja guardar tus datos: faltan las reglas de seguridad (ver la guía).':'No se pudo guardar en la nube ('+r.status+')')}
@@ -17578,16 +17590,16 @@ setTimeout(()=>{try{fbRtInit()}catch(e){}},7000);setInterval(()=>{try{if(FBRT.li
 async function fbGet(id,col='winteer_profiles'){
   {const w=FBRT.live&&FBW[col+'/'+id];if(w&&w.ok)return w.d?JSON.parse(JSON.stringify(w.d)):null}
   if(window.FBMOCK){const d=window.FBMOCK.docs[col+'/'+id];return d?JSON.parse(JSON.stringify(d)):null}
-  const r=await winteerNative.http({url:fsUrl(col,id)});if(r.status===404)return null;if(r.status!==200)throw new Error('fb '+r.status);
+  const r=await fsHttp({url:fsUrl(col,id)});if(r.status===404)return null;if(r.status!==200)throw new Error('fb '+r.status);
   const j=JSON.parse(r.text);return Object.fromEntries(Object.entries(j.fields||{}).map(([k,x])=>[k,fsDec(x)]))}
 async function fbSet(id,o,col='winteer_profiles'){
-  if(col==='winteer_profiles'||/^L[SLC]_/.test(id)){o=acScrub(o,null,true);if(!acVerify(o,true)){const o2={};for(const k in o){if(acVerify({[k]:o[k]},true))o2[k]=o[k]}o=o2;if(!acVerify(o,true))return false}}
+  if(col==='winteer_profiles'||/^L[SLC]_/.test(id)){if(!ACOK)return false;o=acScrub(o,null,true);if(!acVerify(o,true)){const o2={};for(const k in o){if(acVerify({[k]:o[k]},true))o2[k]=o[k]}o=o2;if(!acVerify(o,true))return false}}
   if(window.FBMOCK){window.FBMOCK.docs[col+'/'+id]=JSON.parse(JSON.stringify(o));return true}
-  const r=await winteerNative.http({url:fsUrl(col,id),method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,x])=>[k,fsEnc(x)]))})});
+  const r=await fsHttp({url:fsUrl(col,id),method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,x])=>[k,fsEnc(x)]))})});
   if(r.status!==200)throw new Error('fb '+r.status);return true}
 async function fbDel(id,col='winteer_profiles'){
   if(window.FBMOCK){delete window.FBMOCK.docs[col+'/'+id];return true}
-  const r=await winteerNative.http({url:fsUrl(col,id),method:'DELETE'});return r.status===200||r.status===404}
+  const r=await fsHttp({url:fsUrl(col,id),method:'DELETE'});return r.status===200||r.status===404}
 const frN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const frImg=(src,w,h)=>new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.max(w/i.width,h/i.height),W=i.width*k,H=i.height*k;c.width=w;c.height=h;c.getContext('2d').drawImage(i,(w-W)/2,(h-H)/2,W,H);r(c.toDataURL('image/jpeg',.74))};i.onerror=()=>r('');i.src=src});
 /* jugando ahora: siempre público; nunca cuenta lo de la Bóveda ni juegos ocultos */
@@ -17618,7 +17630,7 @@ async function frDir(){const f=FR();if(FRDB||!f.on||!fbOn()||(!window.winteerNat
   try{const me=frId(frCode());let d=null;
     if(window.FBMOCK){const x=window.FBMOCK.docs['winteer_chats/WDIR']=window.FBMOCK.docs['winteer_chats/WDIR']||{m:{}};x.m=x.m||{};x.m[me]=Date.now();d=JSON.parse(JSON.stringify(x))}
     else{const u=`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(fbPid())}/databases/(default)/documents/winteer_chats/WDIR?key=${encodeURIComponent(fbKey())}&updateMask.fieldPaths=${encodeURIComponent('m.`'+me+'`')}`;
-      const r=await winteerNative.http({url:u,method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{m:{mapValue:{fields:{[me]:{integerValue:String(Date.now())}}}}}})});
+      const r=await fsHttp({url:u,method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{m:{mapValue:{fields:{[me]:{integerValue:String(Date.now())}}}}}})});
       if(r.status!==200)throw new Error('dir '+r.status);const j=JSON.parse(r.text);d={m:Object.fromEntries(Object.entries((j.fields&&j.fields.m&&j.fields.m.mapValue&&j.fields.m.mapValue.fields)||{}).map(([k,x])=>[k,fsDec(x)]))}}
     f.rm=f.rm||[];let add=0;const first=!f.dirInit,nw=[];
     for(const id of Object.keys((d&&d.m)||{})){if(add>=12)break;if(id===me||!/^[A-Z0-9]{10}$/.test(id))continue;const c=frFmt(id);if((f.list||[]).includes(c)||f.rm.includes(c))continue;

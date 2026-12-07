@@ -1,0 +1,4 @@
+Pruebas de privacidad (nada de lo privado sale a la nube, a las copias ni a los amigos).
+Correr cada una con: python3 tests/privacidad/vN.py  (necesita Playwright y Chrome).
+Resultados esperados: leaks [] / leak False / falsePositives 0 / selfOk True.
+Antes de agregar código nuevo que mande datos afuera, correr todas.
