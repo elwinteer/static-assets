@@ -17530,6 +17530,21 @@ async function frMedia(){const p=PR()||{},f=FR(),bu=p.ban&&p.ban.k==='img'?(p.ba
 let FRPB=0;
 async function frPub(force){const f=FR();if(!f.on||!fbOn()||FRPB||(!window.winteerNative&&!window.FBMOCK))return;if(!force&&Date.now()-(f.lastPub||0)<45000)return;FRPB=1;
   try{await fbSet(frId(frCode()),frSnap());f.lastPub=Date.now();save();try{await frMedia()}catch(e){}}catch(e){}FRPB=0}
+
+/* Amigos automáticos: todos los que usan WINTEER quedan agregados entre sí, sin invitaciones */
+let FRDB=0;
+async function frDir(){const f=FR();if(FRDB||!f.on||!fbOn()||(!window.winteerNative&&!window.FBMOCK))return;FRDB=1;
+  try{const me=frId(frCode());let d=null;
+    if(window.FBMOCK){const x=window.FBMOCK.docs['winteer_chats/WDIR']=window.FBMOCK.docs['winteer_chats/WDIR']||{m:{}};x.m=x.m||{};x.m[me]=Date.now();d=JSON.parse(JSON.stringify(x))}
+    else{const u=`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(fbPid())}/databases/(default)/documents/winteer_chats/WDIR?key=${encodeURIComponent(fbKey())}&updateMask.fieldPaths=${encodeURIComponent('m.`'+me+'`')}`;
+      const r=await winteerNative.http({url:u,method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{m:{mapValue:{fields:{[me]:{integerValue:String(Date.now())}}}}}})});
+      if(r.status!==200)throw new Error('dir '+r.status);const j=JSON.parse(r.text);d={m:Object.fromEntries(Object.entries((j.fields&&j.fields.m&&j.fields.m.mapValue&&j.fields.m.mapValue.fields)||{}).map(([k,x])=>[k,fsDec(x)]))}}
+    f.rm=f.rm||[];let add=0;
+    for(const id of Object.keys((d&&d.m)||{})){if(add>=12)break;if(id===me||!/^[A-Z0-9]{10}$/.test(id))continue;const c=frFmt(id);if((f.list||[]).includes(c)||f.rm.includes(c))continue;
+      try{const p=await fbGet(id);if(!p)continue;f.list.push(c);f.c[c]=p;add++}catch(e){}}
+    if(add){save();try{fbWatchSync()}catch(e){}if(S.view==='friends')try{go('friends')}catch(e){}}
+  }catch(e){}FRDB=0}
+setTimeout(()=>{frDir()},12000);setInterval(()=>{frDir()},120000);
 const FRM={};
 /* WINTEER Lite (iPhone): latido de estado y comandos remotos */
 let LTB=0;
@@ -17875,7 +17890,7 @@ Object.assign(A,{
   if(id===frId(frCode())){toast('Ese es tu propio código');return}const code=frFmt(id);if(f.list.includes(code)){toast('Ya lo tenés agregado');return}
   if(!fbOn()){toast('Primero hay que conectar el servicio');return}
   try{const d=await fbGet(id);if(!d){toast('No encontré a nadie con ese código');return}f.list.push(code);f.c[code]=d;S.frSel=code;S.frTab='chat';save();$$('.modal').forEach(m=>m.remove());toast(d.name+' agregado');go('friends')}catch(e){toast('No pude conectar. Revisá tu internet')}},
- frdel:a=>{const f=FR(),c=a.dataset.id;f.list=f.list.filter(x=>x!==c);delete f.c[c];if(S.frSel===c)S.frSel=null;save();go('friends')},
+ frdel:a=>{const f=FR(),c=a.dataset.id;(f.rm=f.rm||[]).push(c);f.list=f.list.filter(x=>x!==c);delete f.c[c];if(S.frSel===c)S.frSel=null;save();go('friends')},
  frtest:async()=>{if(!fbOn()){toast('Primero pegá la API key y el ID del proyecto');return}toast('Probando…');try{await fbSet(frId(frCode()),frSnap());const d=await fbGet(frId(frCode()));toast(d&&d.name?'¡Conexión perfecta! Tu perfil ya está en el servicio':'Se conectó pero no pude leer tu perfil. Revisá las reglas')}catch(e){toast('No pude conectar ('+(e.message||e)+'). Revisá la API key, el ID y las reglas')}},
  frdemo:async()=>{if(!fbOn()){toast('Primero pegá la API key y el ID del proyecto');return}const id='DEMO000000',demo={name:'Amigo de prueba',handle:'amigo_de_prueba',bio:'Cuenta de prueba para ver cómo luce un perfil.',genres:['Acción','Aventura','RPG'],av:{k:'letter',c:4},ban:{k:'g',i:2,n:''},lv:9,lt:'Veterano',h:512,n:180,d:14,ga:30,top:G.slice(0,5).map(g=>({n:g.name,h:Math.round(g.hours)})),ac:GA.slice(0,30).map(a=>({n:a[1],d:(a[2]||'').slice(0,90),i:a[3],r:a[4]})),rv:G.slice(0,8).map((g,i)=>({g:g.name,r:Math.max(1,5-i*.5),h:i%2?'Se hace largo pero vale la pena':'Una joya',t:'Reseña de prueba para ver cómo se muestran las opiniones de tus amigos.',s:i%3==1?1:0,ts:Date.now()-i*86400000})),now:G[0]?G[0].name:'',lib:G.slice(0,Math.ceil(G.length/2)).map(g=>g.name).join('\n')+'\nHades\nCeleste',seen:Date.now(),v:2};
   try{await fbSet(id,demo);const f=FR(),c='DEMO0-00000';if(!f.list.includes(c))f.list.push(c);f.c[c]=await fbGet(id);S.frSel=c;save();$$('.modal').forEach(m=>m.remove());toast('Amigo de prueba agregado');go('friends')}catch(e){toast('No pude conectar ('+(e.message||e)+')')}},
