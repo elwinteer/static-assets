@@ -7071,9 +7071,15 @@ function acMergeG(LG,RG){
     if(!l.notes&&r.notes)l.notes=r.notes;
     for(const k in r){if(['inst','size','exe','dir','path'].includes(k))continue;if(l[k]===undefined||acEmp(l[k]))l[k]=r[k]}});
   return add}
+/* Filtro duro: nada de lo privado entra jamás a la nube, a las copias ni a lo que se publica */
+function acVSet(){const ids=new Set(),nm=new Set();try{const L=vL();if(L&&Array.isArray(L.g))L.g.forEach(v=>{if(v&&v.id!==undefined)ids.add(String(v.id));if(v&&v.name)nm.add(vNrm(v.name))})}catch(e){}return{ids,nm}}
+function acIsV(x,V){if(x===null||x===undefined)return false;if(typeof x==='string'||typeof x==='number'){return V.ids.has(String(x))||(typeof x==='string'&&x.length>2&&V.nm.has(vNrm(x)))}
+  if(typeof x==='object'&&!Array.isArray(x)){for(const k of ['g','id','gid','game','app_id']){if(x[k]!==undefined&&typeof x[k]!=='object'&&V.ids.has(String(x[k])))return true}for(const k of ['name','n','gn','title']){if(typeof x[k]==='string'&&x[k].length>2&&V.nm.has(vNrm(x[k])))return true}}return false}
+function acScrub(o,V){V=V||acVSet();if(!V.ids.size&&!V.nm.size)return o;
+  const rec=(x)=>{if(Array.isArray(x))return x.filter(e=>!acIsV(e,V)).map(rec);if(x&&typeof x==='object'){const r={};for(const k in x){if(V.ids.has(k)||(k.length>2&&V.nm.has(vNrm(k))))continue;r[k]=rec(x[k])}return r}return x};return rec(o)}
 function acPack(){
   const st={};for(const k in ST){if(!AC_DENY.includes(k))st[k]=ST[k]}
-  return {v:1,t:Date.now(),ST:st,G:G.map(g=>Object.assign({},g)),info:INFO,good:GOOD,sagas:SGC}}
+  return acScrub(JSON.parse(JSON.stringify({v:1,t:Date.now(),ST:st,G:G.map(g=>Object.assign({},g)),info:INFO,good:GOOD,sagas:SGC})))}
 async function acZip(str){const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();const b=new Uint8Array(await new Response(cs.readable).arrayBuffer());let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
 async function acUnzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(u);w.close();return await new Response(ds.readable).text()}
 const acFs=(m,r,b)=>winteerNative.acctFs(m,r,b||null,fbKey(),fbPid());
@@ -7096,7 +7102,7 @@ async function acSync(why){
   const a=await winteerNative.acctStatus();ACC=a;if(!a.signed)return;
   ACB=true;ACM='Sincronizando…';acDraw();let added=0;
   try{
-    const R=await acPull(a.uid);
+    let R=await acPull(a.uid);if(R)R=acScrub(R);
     if(R){
       if(R.ST&&R.ST.gdel&&typeof R.ST.gdel==='object'){ST.gdel=Object.assign({},R.ST.gdel,ST.gdel||{});G=G.filter(g=>!(ST.gdel[g.id]&&g.inst===false))}
       if(Array.isArray(R.G))added=acMergeG(G,R.G);
@@ -7128,7 +7134,7 @@ function acBkOpen(){const sh=h=>'<div style="width:100%"><div style="display:fle
   modal(sh('<p style="color:var(--muted);margin:14px 0">Cargando…</p><div class="bs"><button class="b2 g" data-a="mclose">Cerrar</button></div>'));
   {const mb=document.querySelector('.modal:last-child .mb');if(mb)mb.style.cssText+=';width:min(480px,90vw);max-width:none;text-align:left'}
   acBkList().then(L=>{const m=document.querySelector('.modal:last-child .mb');if(!m)return;m.innerHTML=sh('<p style="color:var(--muted);margin:10px 0 12px;font-size:13px">Si algo salió mal, volvé a una versión anterior. Antes de restaurar te pedimos confirmación.</p>'+(L.length?L.map((x,k)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12"><div><b>'+acAgo(x.ts).replace(/^hace /,'Hace ')+'</b>'+(k===0?' <span style="font-size:10.5px;padding:2px 8px;border-radius:99px;background:#4ade8026;color:#4ade80;margin-left:6px">MÁS RECIENTE</span>':'')+'<br><small style="color:var(--muted)">'+new Date(x.ts).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small></div><button class="b2 sm" data-a="acrest" data-s="'+x.i+'">Restaurar</button></div>').join(''):'<p style="color:var(--muted)">Todavía no hay copias. Se crean solas a medida que sincronizás.</p>')+'<div class="bs" style="margin-top:14px"><button class="b2 g" data-a="mclose" style="width:100%">Cerrar</button></div>')})}
-async function acRestore(sl){const a=await winteerNative.acctStatus();if(!a.signed)return;let R=null;try{R=await acPull(a.uid,'bk'+sl,'users/'+a.uid+'/bkm/'+sl)}catch(e){toast('No se pudo leer esa copia');return}
+async function acRestore(sl){const a=await winteerNative.acctStatus();if(!a.signed)return;let R=null;try{R=await acPull(a.uid,'bk'+sl,'users/'+a.uid+'/bkm/'+sl);if(R)R=acScrub(R)}catch(e){toast('No se pudo leer esa copia');return}
   if(!R||!Array.isArray(R.G)){toast('Esa copia está vacía');return}
   const loc=new Map(G.map(g=>[g.id,g]));G=R.G.map(r=>{const l=loc.get(r.id),n=Object.assign({},l||{},r);if(l)['inst','size','exe','dir','path'].forEach(k=>{if(l[k]!==undefined)n[k]=l[k];else delete n[k]});else{n.inst=false;delete n.exe;delete n.size;delete n.dir;delete n.path}return n});
   for(const k in (R.ST||{})){if(!AC_DENY.includes(k))ST[k]=R.ST[k]}
@@ -17552,7 +17558,7 @@ async function fbDel(id,col='winteer_profiles'){
 const frN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const frImg=(src,w,h)=>new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.max(w/i.width,h/i.height),W=i.width*k,H=i.height*k;c.width=w;c.height=h;c.getContext('2d').drawImage(i,(w-W)/2,(h-H)/2,W,H);r(c.toDataURL('image/jpeg',.74))};i.onerror=()=>r('');i.src=src});
 /* jugando ahora: siempre público; nunca cuenta lo de la Bóveda ni juegos ocultos */
-function frNow(){try{const g=S.playing&&gm(S.playing.id);if(!g||g.hide||S.vok)return{n:'',t:0};const L=vL();if(L&&L.g.some(v=>v.id===g.id))return{n:'',t:0};return{n:g.name,t:S.playing.t||0}}catch(e){return{n:'',t:0}}}
+function frNow(){try{const g=S.playing&&gm(S.playing.id);if(!g||g.hide||S.vok||S.vplay||S.vweb)return{n:'',t:0};const L=vL();if(L&&L.g.some(v=>v.id===g.id))return{n:'',t:0};return{n:g.name,t:S.playing.t||0}}catch(e){return{n:'',t:0}}}
 function frAct(c,o,d){try{if(!d||!frOnl(d))return;const A2=ST.frAct=ST.frAct||[],on=d.now||'',was=(o&&o.now)||'';if(on===was)return;const now=Date.now();
   if(was){for(let i=0;i<A2.length;i++){if(A2[i].c===c&&!A2[i].e){A2[i].e=now;break}}}
   if(on)A2.unshift({c,n:d.name||'',g:on,s:d.na||now});
