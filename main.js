@@ -3566,7 +3566,13 @@ app.whenReady().then(() => {
   protocol.handle('wimg', imgHandler);
   ipcMain.handle('launch', async (_e, o) => {
     const flN = String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''); if (flIs(flN)) flFix();
-    const isScr = !!(o.exe && /\.(bat|cmd|lnk|url|ps1)$/i.test(String(o.exe))); const tracking = (o.sw || isScr) ? false : watch(o); trkLog('launch ' + o.id + ' (' + String(o.name || '').slice(0, 40) + ') app=' + (o.app || 0) + ' exe=' + (o.exe ? path.win32.basename(String(o.exe)) : '-') + ' uri=' + (o.uri ? 'si' : 'no') + ' tracking=' + tracking); /* software (Lossless Scaling, Wallpaper Engine): se abre sin seguirlo, sin OBS ni horas */
+    const isScr = !!(o.exe && /\.(bat|cmd|lnk|url|ps1)$/i.test(String(o.exe)));
+    /* ports que abren con .bat/.cmd/acceso directo: sigo los programas que corren desde la carpeta del juego para contar las horas */
+    let tracking = false;
+    if (!o.sw) {
+      if (!isScr) tracking = watch(o);
+      else { let sd = ''; try { const x = String(o.exe), ex = path.extname(x).toLowerCase(); if (ex === '.lnk') { const t = shell.readShortcutLink(x); sd = path.dirname(String(t.target || '')); if (!/[\\/]/.test(sd) || /[\\/](windows|system32|syswow64)$/i.test(sd)) sd = ''; } else if (ex !== '.url') sd = path.dirname(x); } catch (e) {} if (sd && sd.length > 3) tracking = watch(Object.assign({}, o, { exe: '', xdir: sd })); }
+    } trkLog('launch ' + o.id + ' (' + String(o.name || '').slice(0, 40) + ') app=' + (o.app || 0) + ' exe=' + (o.exe ? path.win32.basename(String(o.exe)) : '-') + ' uri=' + (o.uri ? 'si' : 'no') + ' tracking=' + tracking); /* software (Lossless Scaling, Wallpaper Engine): se abre sin seguirlo, sin OBS ni horas */
     try {
       if (o.uri) await shell.openExternal(o.uri);
       else if (o.shellApp) { const c = spawn('explorer.exe', [o.shellApp], { detached: true, stdio: 'ignore' }); c.unref(); }
