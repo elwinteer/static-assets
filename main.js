@@ -3566,10 +3566,16 @@ app.whenReady().then(() => {
   protocol.handle('wimg', imgHandler);
   ipcMain.handle('launch', async (_e, o) => {
     const flN = String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''); if (flIs(flN)) flFix();
-    const tracking = o.sw ? false : watch(o); trkLog('launch ' + o.id + ' (' + String(o.name || '').slice(0, 40) + ') app=' + (o.app || 0) + ' exe=' + (o.exe ? path.win32.basename(String(o.exe)) : '-') + ' uri=' + (o.uri ? 'si' : 'no') + ' tracking=' + tracking); /* software (Lossless Scaling, Wallpaper Engine): se abre sin seguirlo, sin OBS ni horas */
+    const isScr = !!(o.exe && /\.(bat|cmd|lnk|url|ps1)$/i.test(String(o.exe))); const tracking = (o.sw || isScr) ? false : watch(o); trkLog('launch ' + o.id + ' (' + String(o.name || '').slice(0, 40) + ') app=' + (o.app || 0) + ' exe=' + (o.exe ? path.win32.basename(String(o.exe)) : '-') + ' uri=' + (o.uri ? 'si' : 'no') + ' tracking=' + tracking); /* software (Lossless Scaling, Wallpaper Engine): se abre sin seguirlo, sin OBS ni horas */
     try {
       if (o.uri) await shell.openExternal(o.uri);
       else if (o.shellApp) { const c = spawn('explorer.exe', [o.shellApp], { detached: true, stdio: 'ignore' }); c.unref(); }
+      else if (o.exe && isScr) {
+        const x = String(o.exe), ext = path.extname(x).toLowerCase();
+        if (ext === '.bat' || ext === '.cmd') { const c = spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/c', 'call', path.basename(x)], { cwd: path.dirname(x), detached: true, stdio: 'ignore' }); c.on('error', () => send({ type: 'never', id: o.id, err: 'No pude abrir el archivo' })); c.unref(); }
+        else if (ext === '.ps1') { const c = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', x], { cwd: path.dirname(x), detached: true, stdio: 'ignore' }); c.on('error', () => send({ type: 'never', id: o.id, err: 'No pude abrir el archivo' })); c.unref(); }
+        else { const er = await shell.openPath(x); if (er) return { ok: false, err: er }; }
+      }
       else if (o.exe) {
         const fl = flIs(String(o.name || '') + ' ' + path.basename(String(o.exe))), env = fl ? Object.assign({}, process.env, { __COMPAT_LAYER: 'RunAsInvoker' }) : process.env;
         if (fl) { try { const sp = flSider(o.exe); if (sp) { const ps = await listProcs(); if (!ps.some((q) => /[\\/]sider\.exe$/i.test(String(q)))) { const sc = spawn(sp, [], { cwd: path.dirname(sp), detached: true, stdio: 'ignore', env }); sc.on('error', () => {}); sc.unref(); await new Promise((r) => setTimeout(r, 2500)); } } } catch (e) {} }
@@ -3928,7 +3934,7 @@ app.whenReady().then(() => {
     return out;
   });
   ipcMain.handle('pickExe', async () => {
-    const r = await dialog.showOpenDialog(win, { title: 'Elegí el juego', properties: ['openFile'], filters: [{ name: 'Programas', extensions: ['exe'] }] });
+    const r = await dialog.showOpenDialog(win, { title: 'Elegí el juego', properties: ['openFile'], filters: [{ name: 'Juegos y accesos', extensions: ['exe', 'bat', 'cmd', 'lnk', 'url', 'ps1'] }, { name: 'Todos los archivos', extensions: ['*'] }] });
     return r.canceled ? '' : r.filePaths[0];
   });
   ipcMain.handle('cacheInfo', () => { let n = 0, b = 0; try { for (const f of fs.readdirSync(CACHE)) { n++; b += fs.statSync(path.join(CACHE, f)).size; } } catch (e) {} let tn = 0, tb = 0; try { const td = path.join(app.getPath('userData'), 'trailers'); for (const f of fs.readdirSync(td)) { if (!/\.(mp4|webm)$/.test(f)) continue; tn++; tb += fs.statSync(path.join(td, f)).size; } } catch (e) {} let mn = 0, mb = 0; try { const td = path.join(app.getPath('userData'), 'trailers'); for (const f of fs.readdirSync(td)) { if (!/\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/.test(f)) continue; mn++; mb += fs.statSync(path.join(td, f)).size; } } catch (e) {} return { n, mb: Math.round(b / 1048576), dir: CACHE, tn, tmb: Math.round(tb / 1048576), mn, mmb: Math.round(mb / 1048576) }; });
