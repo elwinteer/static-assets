@@ -54,6 +54,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   igdbMonth: (o) => ipcRenderer.invoke('igdbMonth', o),
   hltb: (o) => ipcRenderer.invoke('hltb', o),
   pickExe: () => ipcRenderer.invoke('pickExe'),
+  findGames: (d) => ipcRenderer.invoke('findGames', d),
   trailer: (id) => ipcRenderer.invoke('trailer', id),
   pickVideo: () => ipcRenderer.invoke('pickVideo'),
   cacheInfo: () => ipcRenderer.invoke('cacheInfo'),

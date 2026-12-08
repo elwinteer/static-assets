@@ -3906,6 +3906,27 @@ app.whenReady().then(() => {
     const r = await dialog.showOpenDialog(win, { title: 'Elegí el tráiler', properties: ['openFile'], filters: [{ name: 'Video', extensions: ['mp4', 'webm', 'mkv', 'mov'] }] });
     return r.canceled ? '' : pathToFileURL(r.filePaths[0]).href;
   });
+  /* Detecta solo los juegos fuera de Steam: busca su carpeta en las ubicaciones habituales y elige el ejecutable; también avisa si el ejecutable guardado ya no existe */
+  ipcMain.handle('findGames', async (_e, d) => {
+    const out = [];
+    try {
+      const nrm = (x) => String(x || '').toLowerCase().replace(/\b(free download|steamrip|repack|deluxe|edition|goty|definitive|complete|remastered|v?\d+(\.\d+)+)\b/g, '').replace(/[^a-z0-9]/g, '');
+      const roots = new Set([path.join(os.homedir(), 'Games', 'WINTEER'), path.join(os.homedir(), 'Games'), path.join(app.getPath('downloads'), 'WINTEER')]);
+      try { const cr = cfg && cfg.installDir; if (cr) roots.add(cr); } catch (x) {}
+      for (let c = 67; c <= 90; c++) { const L = String.fromCharCode(c) + ':\\'; try { if (!fs.existsSync(L)) continue; for (const n of ['Games', 'Juegos', 'Game', 'SteamRip', 'WINTEER', 'Games\\WINTEER']) roots.add(path.join(L, n)); } catch (x) {} }
+      const dirs = [];
+      for (const r of roots) { let ents; try { ents = fs.readdirSync(r, { withFileTypes: true }); } catch (x) { continue; } for (const e of ents) if (e.isDirectory() && !e.name.startsWith('.')) dirs.push({ p: path.join(r, e.name), n: nrm(e.name) }); }
+      for (const g of (d && d.games) || []) {
+        const r = { id: g.id };
+        if (g.exe) { let ex = false, drv = true; try { ex = fs.existsSync(g.exe); if (!ex) drv = fs.existsSync(path.parse(g.exe).root); } catch (x) {} if (ex) { r.ok = true; } else if (drv) { r.gone = true; } else r.ok = true; out.push(r); if (ex || !drv) continue; }
+        const t = nrm(g.t); if (t.length < 4) { if (!g.exe) out.push(r); continue; }
+        const m = dirs.filter((x) => x.n.length >= 4 && (x.n === t || (Math.min(x.n.length, t.length) >= 6 && (x.n.includes(t) || t.includes(x.n))))).sort((a, b) => Math.abs(a.n.length - t.length) - Math.abs(b.n.length - t.length))[0];
+        if (m) { const w = wdlExes(m.p); if (w && w.pick) { r.exe = w.pick; r.dir = m.p; r.gone = false; r.ok = true; } }
+        if (!g.exe) out.push(r); else { const i = out.findIndex((x) => x.id === g.id); if (i >= 0) out[i] = r; }
+      }
+    } catch (e) {}
+    return out;
+  });
   ipcMain.handle('pickExe', async () => {
     const r = await dialog.showOpenDialog(win, { title: 'Elegí el juego', properties: ['openFile'], filters: [{ name: 'Programas', extensions: ['exe'] }] });
     return r.canceled ? '' : r.filePaths[0];
