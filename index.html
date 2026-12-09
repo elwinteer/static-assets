@@ -2829,6 +2829,24 @@ body.eg-lis{--a:#2dd4bf;--a2:#fb923c;--argb:45,212,191}body.eg-twd{--a:#ef4444;-
 @keyframes egd{0%{transform:translate(0,0);opacity:0}10%{opacity:.8}100%{transform:translate(112vw,-30px);opacity:0}}
 .egg-rdr .play{background:linear-gradient(180deg,#d4a24c,#92400e);color:#1c1007;border:2px solid #f5d089;border-radius:4px;font-family:Georgia,serif;font-weight:800;text-transform:uppercase;letter-spacing:.2em}
 .perf .egp,.nomo .egp{display:none}
+/* easter egg Chop */
+body.eg-chop{--a:#f59e3b;--a2:#ea580c;--argb:245,158,59;--bg:#0b0807;--shell:#0e0a08;--panel:rgba(32,20,14,.68);--card:rgba(48,30,20,.6);--card2:rgba(66,42,26,.56);--text:#fff1e0;--muted:#d9a874}
+body.eg-chop #amb b:nth-of-type(1){background:rgba(245,120,30,.45)}body.eg-chop #amb b:nth-of-type(2){background:rgba(150,50,10,.45)}
+body.eg-chop .side{box-shadow:inset 0 0 0 1.5px rgba(245,158,59,.45),inset 0 0 0 6px rgba(0,0,0,.22),inset 0 0 0 6px rgba(245,158,59,.14),0 0 50px rgba(245,120,30,.14)}
+body.eg-chop .logo-mark,body.eg-chop .brand svg{filter:sepia(1) saturate(2.4) hue-rotate(-14deg)}
+body.eg-chop .card{border-color:rgba(245,158,59,.2)}body.eg-chop h1{text-shadow:0 0 28px rgba(245,120,30,.45)}
+body.eg-chop .nav a.active,body.eg-chop .nav a.on{background:linear-gradient(120deg,rgba(245,158,59,.3),rgba(234,88,12,.2))!important}
+body.eg-chop .pt-stage{box-shadow:0 0 0 2px rgba(245,158,59,.55),0 24px 80px rgba(245,120,30,.28)}
+body.eg-chop .pm{box-shadow:0 0 0 1.5px rgba(245,158,59,.5),0 0 30px rgba(245,120,30,.3)}
+#egfx.egx-chop .v{inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(20,6,0,.42))}
+#egfx.egx-chop .gl{inset:0;background:radial-gradient(ellipse at 0% 100%,rgba(251,146,60,.3),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(234,88,12,.24),transparent 45%);mix-blend-mode:screen;animation:sfpl 5s ease-in-out infinite}
+#egfx.egx-chop .fr{inset:7px;border:2px dashed rgba(245,158,59,.4);border-radius:28px}
+#egfx.egx-chop{color:#ffd9a8}
+#egfx.egx-chop .k{color:#fdba74}
+#egfx.egx-chop .n{background:#1a0f0a;border:2px solid #f59e3b;color:#fff1e0;border-radius:18px;box-shadow:0 0 30px rgba(245,158,59,.4)}
+  if(v==='friends'||v==='profile'||v==='diary'){const cur=v==='friends'?'friends':v==='diary'?'diary':S.ptab==='card'?'card':'home',d=document.createElement('div');if(v==='profile'&&(S.ptab==='av'||S.ptab==='pet')){const pe=(()=>{try{return petCur()}catch(e){return null}})(),tg=document.createElement('div');tg.className='h2-tabs vtabs sv-tg';tg.innerHTML=`<button class="${S.ptab==='av'?'on':''}" data-a="ptab" data-v="av">Winter</button><button class="${S.ptab==='pet'?'on':''}" data-a="ptab" data-v="pet">${esc(pe?pe.name:'Mascota')}</button>`;ce.insertBefore(tg,el)}d.className='h2-tabs vtabs';d.innerHTML=[['friends','Amigos'],['home','Mi perfil'],['diary','Diario'],['card','Tarjeta pública']].map(([k,l])=>`<button class="${k===cur?'on':''}" data-a="soctab" data-k="${k}">${l}</button>`).join('');el.classList.add('vtp');ce.insertBefore(d,el);return}
+ ptab:a=>{S.ptab=a.dataset.v;S.avp=null;go('profile')},
+ soctab:a=>{const k=a.dataset.k;if(k==='friends'){S.frX=0;go('friends');return}if(k==='diary'){go('diary');return}S.ptab=k;S.avp=null;go('profile')},
 /* GTA VI (Vice City): atardecer en Leonida. Rosa neón, turquesa y naranja sobre violeta; la imagen no lleva filtros */
 body.eg-gta{--a:#ff3d8f;--a2:#ff9a3c;--argb:255,61,143;--bg:#12061a;--shell:#170820;--panel:rgba(60,18,74,.5);--card:rgba(82,26,92,.42);--card2:rgba(53,224,208,.1);--text:#fff1f7;--muted:#e3a8cf;--r:20px}
 body.eg-gta #amb b:nth-of-type(1){background:rgba(255,61,143,.4)}body.eg-gta #amb b:nth-of-type(2){background:rgba(53,224,208,.26)}
@@ -14893,7 +14911,7 @@ function petMini(){return;const e=$('#petmini');if(!e)return;PETS().forEach(p=>{
   const m=petMood(p),MD=PMOOD[m],bar=(v,c)=>`<i style="--w:${Math.round(v)}%;--c:${c}"></i>`;
   e.innerHTML=`<div class="pm ${m}${on}" data-a="go" data-v="pet" title="${esc(p.name)} · ${MD[0]}"><span class="pm-av">${petFace(p,58)}${m==='hungry'?'<i class="pm-b">🍖</i>':m==='sad'?'<i class="pm-b">💧</i>':m==='sleepy'?'<i class="pm-b">💤</i>':m==='grumpy'?'<i class="pm-b">💢</i>':petBd(p)?'<i class="pm-b">🎂</i>':''}</span><div class="pm-t"><em class="pm-l">MASCOTA · NV ${pLvl(p)}</em><b>${esc(p.name)}</b><small>${MD[1]} ${MD[0]}</small><span class="pm-bars">${bar(p.food,'#fb923c')}${bar(p.joy,'#38bdf8')}${bar(p.love,'#f472b6')}</span><span class="pm-x"><i style="width:${pLvlPct(p)}%"></i></span></div></div>`}
 const petOn=()=>S.view==='profile'&&S.ptab==='pet';
-function chopEg(v){return ''}
+function chopEg(v){try{return (v==='pet'||(v==='profile'&&S.ptab==='pet'))&&(petCur()||{}).pre==='chop'?'chop':''}catch(e){return ''}}
 const _pgo=go;go=function(v,o){const r=_pgo(v,o);try{petMini();if((v==='pet'||v==='profile')&&petOn()&&((petCur()||{}).pre==='chop'))setTimeout(()=>{if(petOn())petBark()},500)}catch(e){}return r};
 
 setInterval(()=>{try{petLife();petMini();if(petOn()&&!$('.modal')){const b=$('#petb');if(b){S.petMsg='';const bub=$('.pt-bub');if(bub)bub.textContent=petSay(petCur())}}}catch(e){}},60000);
