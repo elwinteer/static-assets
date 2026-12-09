@@ -1117,7 +1117,6 @@ body.cpg #cpfx::after{content:"";position:absolute;inset:0;background:radial-gra
 #cpfx .cb.c{left:10px;bottom:10px;border-width:0 0 3px 3px;border-color:#ff2a6d;filter:drop-shadow(0 0 8px #ff2a6d)}#cpfx .cb.d{right:10px;bottom:10px;border-width:0 3px 3px 0;border-color:#ff2a6d;filter:drop-shadow(0 0 8px #ff2a6d)}
 #cpfx .tk{position:absolute;left:60px;right:60px;bottom:12px;overflow:hidden;white-space:nowrap;font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.22em;color:rgba(0,240,255,.8);text-shadow:0 0 8px rgba(0,240,255,.6)}
 #cpfx .tk div{display:inline-flex;animation:cptk 50s linear infinite}
-body.cpg #app{animation:cpin .8s steps(1)}
 body.cpg .it,body.cpg .txt,body.cpg select,body.cpg .search{border-radius:0!important;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 body.cpg .it.sel{border-left:3px solid #fcee09}
 body.cpg .th{border-radius:0}
@@ -2890,6 +2889,8 @@ body.eg-gta .side{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 44px rgba
 
 /* ===== eggs globales ===== */
 #egfx{display:block;position:fixed;inset:0;z-index:58;pointer-events:none;overflow:hidden}
+#egfx{animation:egfin .7s ease both}@keyframes egfin{from{opacity:0}}
+body[class*="eg-"] .side,body[class*="eg-"] .libl,body[class*="eg-"] .detail,body.cpg .side,body.cpg .libl,body.cpg .detail{transition:background-color .45s ease,box-shadow .45s ease}
 #egfx>*{position:absolute}#egfx .t,#egfx .t2,#egfx .v,#egfx .g,#egfx .h,#egfx .f,#egfx .lk{inset:0}
 #egfx .g{opacity:.07;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");animation:egg 1s steps(4) infinite}
 #egfx .k{left:70px;right:70px;bottom:8px;overflow:hidden;white-space:nowrap;font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.26em;opacity:.7}#egfx .k div{display:inline-flex;animation:cptk 70s linear infinite}#egfx .k span{padding-right:40px}
@@ -2897,7 +2898,6 @@ body.eg-gta .side{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 44px rgba
 @keyframes egnt{0%{opacity:0;transform:translateY(20px)}8%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
 #egfx .p{display:block;font-style:normal}
 .perf #egfx .p,.perf #egfx .g,.nomo #egfx .p,.nomo #egfx .g{display:none}
-body[class*="eg-"] #app{animation:cpin .8s steps(1)}
 /* RDR */
 body.eg-rdr{--bg:#120a04;--shell:#160d06;--panel:rgba(58,36,16,.62);--card:rgba(74,48,22,.55);--card2:rgba(96,64,30,.5);--text:#f6e7c8;--muted:#c4a574;--r:12px}
 body.eg-rdr #amb b:nth-of-type(1){background:rgba(190,120,40,.5)}body.eg-rdr #amb b:nth-of-type(2){background:rgba(120,50,14,.5)}
