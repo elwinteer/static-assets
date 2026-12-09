@@ -2851,6 +2851,19 @@ body.eg-gta .side{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 44px rgba
 @keyframes gpl{from{rotate:-1.6deg}to{rotate:1.8deg}}
 .egg-gta .play{background:linear-gradient(120deg,#ff3d8f,#ff9a3c);color:#2a0816;font-weight:800;box-shadow:0 10px 30px rgba(255,61,143,.4)}
 .perf .egr.gpalm,.nomo .egr.gpalm{animation:none}
+/* GTA VI: movimiento lento y suave, siempre dentro de la escena */
+.egg-gta .egr.gsun{animation:gsr 2.2s cubic-bezier(.2,.7,.2,1) both,gsb 16s ease-in-out 2.2s infinite alternate}
+@keyframes gsr{from{translate:0 120px;opacity:0}to{translate:0 0;opacity:.4}}
+@keyframes gsb{from{translate:0 0;box-shadow:0 0 80px 10px rgba(255,100,110,.26)}to{translate:0 10px;box-shadow:0 0 110px 20px rgba(255,100,110,.4)}}
+.egg-gta .egr.ghz{background-size:220% 100%;animation:ghz 7s linear infinite}
+@keyframes ghz{from{background-position:0 0}to{background-position:-220% 0}}
+.egg-gta .egr.ghz{background-image:linear-gradient(90deg,transparent,#35e0d0 18%,#ff3d8f 42%,#ff9a3c 60%,#35e0d0 82%,transparent)}
+#egfx.egx-gta .h{animation:gh 11s ease-in-out infinite alternate}
+@keyframes gh{from{opacity:.75}to{opacity:1}}
+.egg-gta .play:not(.run){animation:gpp 3.2s ease-in-out infinite}
+@keyframes gpp{0%,100%{box-shadow:0 10px 28px rgba(255,61,143,.35)}50%{box-shadow:0 10px 42px rgba(255,61,143,.62),0 0 0 6px rgba(255,61,143,.12)}}
+.egg-gta .egr.gpalm.b{animation-duration:10s}
+.perf .egg-gta .egr.gsun,.nomo .egg-gta .egr.gsun,.perf .egg-gta .egr.ghz,.nomo .egg-gta .egr.ghz,.perf #egfx.egx-gta .h,.nomo #egfx.egx-gta .h,.perf .egg-gta .play,.nomo .egg-gta .play{animation:none}
 
 
 .egr{position:absolute;pointer-events:none;z-index:3;font-style:normal;display:block}
