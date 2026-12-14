@@ -18056,7 +18056,9 @@ P.settings=P.gear.replace('<path','<path '+'fill="currentColor" fill-opacity=".1
 const FRI={},FRIP={};
 const frCh=c=>{const f=FR();return(f.chat[c]=f.chat[c]||{})};
 async function frChatPull(c){try{const d=await fbGet(frTh(c),'winteer_chats');if(d&&Array.isArray(d.m)){const ch=frCh(c);if(String(d.ts)!==String(ch.sg)){ch.th=d.m;ch.thx=d.rx||{};ch.thrd=d.rd||0;ch.thty=d.ty||0;ch.thrc=d.rc||[];ch.sg=String(d.ts);return true}}}catch(e){}return false}
-function frPush(c){const ch=frCh(c);return fbSet(frMy(c),{m:ch.me||[],rx:ch.rx||{},rd:ch.rd||0,ty:ch.ty||0,rc:ch.rc||[],ts:Date.now()},'winteer_chats')}
+/* un documento de Firestore admite hasta 1 MB: si el historial (listas de mods, etc.) se pasa, se suben solo los mensajes más recientes que entran (antes fallaban todos los envíos) */
+function frFit(a){a=a||[];try{let n=JSON.stringify(a).length;while(n>850000&&a.length>10){a=a.slice(Math.ceil(a.length*.1));n=JSON.stringify(a).length}}catch(e){}return a}
+function frPush(c){const ch=frCh(c);return fbSet(frMy(c),{m:frFit(ch.me),rx:ch.rx||{},rd:ch.rd||0,ty:ch.ty||0,rc:ch.rc||[],ts:Date.now()},'winteer_chats')}
 function frMsgs(c){const k=f=>f||[],ch=frCh(c);return [...k(ch.me).map(m=>({...m,me:1})),...k(ch.th)].sort((a,b)=>a.t-b.t)}
 const frFind=(c,t)=>frMsgs(c).find(m=>String(m.t)===String(t));
 const frSnip=m=>!m?'':m.d?'Mensaje eliminado':m.k==='img'?'Foto':m.k==='game'?'Juego: '+m.g:m.k==='mods'?'Lista de mods':m.k==='wld'?'Mundo: '+((m.wt||{}).n||''):m.k==='inv'?'Invitación: '+m.g:m.k==='ans'?'Respuesta a invitación':String(m.x||'').slice(0,60);
