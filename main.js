@@ -1323,6 +1323,13 @@ function dirSize(d, depth) {
   try { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) n += dirSize(p, (depth || 0) + 1); else { try { n += fs.statSync(p).size; } catch (x) {} } } } catch (e) {}
   return n;
 }
+/* igual que dirSize pero sin trabar la ventana: con cientos de mods el cálculo sincrónico congelaba WINTEER (y una llamada en curso) varios segundos */
+async function dirSizeA(d, depth) {
+  let n = 0; if ((depth || 0) > 6) return 0; let ls = [];
+  try { ls = await fs.promises.readdir(d, { withFileTypes: true }); } catch (e) { return 0; }
+  for (const e of ls) { const p = path.join(d, e.name); if (e.isDirectory()) n += await dirSizeA(p, (depth || 0) + 1); else { try { n += (await fs.promises.stat(p)).size; } catch (x) {} } }
+  return n;
+}
 async function wsList(app, steamDir) {
   try {
     app = String(app || ''); if (!/^\d{2,9}$/.test(app)) return { ok: false, items: [] };
@@ -1330,7 +1337,7 @@ async function wsList(app, steamDir) {
     for (const lib of steamLibs(steamDir)) {
       const base = path.join(lib, 'steamapps', 'workshop', 'content', app);
       let ws = []; try { ws = fs.readdirSync(base); } catch (e) { continue; }
-      for (const w of ws) if (/^\d{5,12}$/.test(w) && !seen.has(w)) { seen.add(w); items.push({ wid: w, size: dirSize(path.join(base, w)), t: '', img: '' }); }
+      for (const w of ws) if (/^\d{5,12}$/.test(w) && !seen.has(w)) { seen.add(w); items.push({ wid: w, size: await dirSizeA(path.join(base, w)), t: '', img: '' }); }
     }
     items.sort((a, b) => b.size - a.size);
     const top = items.slice(0, 100);
