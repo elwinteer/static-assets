@@ -7049,7 +7049,7 @@ async function bkRestoreOpen(){
   const cand=[];if(ST.bk&&ST.bk.dir)cand.push(ST.bk.dir);if(X1D.p)cand.push(X1D.p.replace(/[\\/]+$/,'')+(X1D.p.includes('\\')?'\\':'/')+'WINTEER');
   let hit=null,dir='';
   for(const d of cand){let r;try{r=await winteerNative.bkRead(d)}catch(e){continue}if(r&&r.ok){hit=r;dir=d;break}}
-  if(!hit){const d=await winteerNative.pickDir();if(!d)return;let r;try{r=await winteerNative.bkRead(d)}catch(e){}
+  if(!hit){const d=await winteerNative.pickDir();if(!d||typeof d!=="string")return;let r;try{r=await winteerNative.bkRead(d)}catch(e){}
     if(!r||!r.ok){toast(r&&r.err==='bad'?'La copia de esa carpeta está dañada':'No encontré una copia de WINTEER en esa carpeta');return}hit=r;dir=d}
   window._bkR={j:hit.json,dir};
   modal(`<div style="text-align:left"><h3>Restaurar desde mi copia</h3><p>Encontré tu copia en <b>${esc(dir)}</b>, guardada el ${new Date(hit.mtime).toLocaleString('es-AR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false})} hs.${hit.games?` Ahí también están las partidas de ${hit.games} juego${hit.games===1?'':'s'}: después las restaurás desde la pestaña Partidas de cada uno.`:''}</p><p class="hint2">Reemplaza tus datos actuales por los de la copia (horas, logros, perfil, reseñas e imágenes). Antes guardo lo que tenés ahora por si te arrepentís.</p></div><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="hm-go" data-a="bkrestgo">Restaurar</button></div>`,'x8m')}
@@ -7796,7 +7796,7 @@ const A={
   eclrall:()=>{EK.forEach(([k])=>{EP[k]=null});paintEP();toast('Todas las imágenes vuelven a automáticas al guardar')},
   eclr:a=>{EP[a.dataset.id]=null;paintEP()},
   bkauto:a=>{ST.bk=ST.bk||{};ST.bk.on=!ST.bk.on;a.classList.toggle('on',!!ST.bk.on);save();if(ST.bk.on&&!ST.bk.dir)toast('Ahora elegí la carpeta donde guardar las copias')},
-  bkpick:async()=>{const d=await winteerNative.pickDir();if(!d)return;ST.bk=ST.bk||{};ST.bk.dir=d;if(ST.bk.on===undefined)ST.bk.on=true;save();go('settings');toast('Carpeta elegida')},
+  bkpick:async()=>{const d=await winteerNative.pickDir();if(!d||typeof d!=="string")return;ST.bk=ST.bk||{};ST.bk.dir=d;if(ST.bk.on===undefined)ST.bk.on=true;save();go('settings');toast('Carpeta elegida')},
   bkrest:()=>{bkRestoreOpen()},
   bkrestgo:async()=>{const x=window._bkR;if(!x)return;$$('.modal').forEach(m=>m.remove());try{await bkApplyJSON(JSON.parse(x.j),x.dir)}catch(e){toast('No pude restaurar la copia')}},
   bkdrive:()=>{if(!X1D.p)return;const sep=X1D.p.includes('\\')?'\\':'/';ST.bk=ST.bk||{};ST.bk.dir=X1D.p.replace(/[\\/]+$/,'')+sep+'WINTEER';if(ST.bk.on===undefined)ST.bk.on=true;save();go('settings');toast('Las copias van a tu Google Drive')},
@@ -7898,8 +7898,8 @@ const A={
   etruse:async()=>{const k=trk(EG);const pv=document.querySelector('#e-trpv video');if(pv){try{pv.pause();pv.removeAttribute('src');pv.load()}catch(e){}await new Promise(r=>setTimeout(r,250))}const o=await winteerNative.trlUse(k);if(o&&o.url){TRX[k]=o.url;const bx=$('#e-trpv');if(bx)bx.innerHTML='';const i=$('#e-turl');if(i)i.value='';edMedia('e-trs','Trailer cambiado. Ya se ve en el Modo consola','etrdel');toast('Trailer guardado')}else toast('No pude guardar el trailer'+(o&&o.err?': '+o.err:''))},
   etrno:async()=>{try{await winteerNative.trlDiscard(trk(EG))}catch(e){}const bx=$('#e-trpv');if(bx)bx.innerHTML=''},
   etrdel:async()=>{const k=trk(EG);await winteerNative.trlDel(k);TRX[k]='';edMedia('e-trs','','etrdel');toast('Trailer quitado')},
-  epickexe:async()=>{const p=await winteerNative.pickExe();if(p){const i=$('#e-ex');if(i)i.value=p;toast('Ejecutable cambiado. Guardá los cambios para aplicarlo')}},
- pickx:async()=>{const p=await winteerNative.pickExe();if(p){$('#x-p').value=p;if(!$('#x-n').value)$('#x-n').value=p.split(/[\\/]/).pop().replace(/\.(exe|bat|cmd|lnk|url|ps1)$/i,'');try{window.axUpd&&window.axUpd()}catch(e){}}},
+  epickexe:async()=>{const p=await winteerNative.pickExe();if(p&&typeof p==="string"){const i=$('#e-ex');if(i)i.value=p;toast('Ejecutable cambiado. Guardá los cambios para aplicarlo')}},
+ pickx:async()=>{const p=await winteerNative.pickExe();if(p&&typeof p==="string"){$('#x-p').value=p;if(!$('#x-n').value)$('#x-n').value=p.split(/[\\/]/).pop().replace(/\.(exe|bat|cmd|lnk|url|ps1)$/i,'');try{window.axUpd&&window.axUpd()}catch(e){}}},
   tg:a=>{const k=a.dataset.k,d=!!a.dataset.d;ST[k]=!P_(k,d);a.classList.toggle('on',ST[k]);applyPrefs();save()},
   lfs:a=>{S.fs=a.dataset.v;fRef()},lso:a=>{S.so=a.dataset.v;fRef()},
   lfc:a=>{S.fc=S.fc===a.dataset.v?'':a.dataset.v;fRef()},
