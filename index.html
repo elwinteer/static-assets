@@ -6495,7 +6495,9 @@ try{const s=JSON.parse(localStorage.getItem('winteer2')||'null');if(s){Object.as
     toast('No se pudieron leer tus datos. Se guardó una copia; podés restaurar una copia de seguridad desde Ajustes')},3500)}
   else setTimeout(()=>{try{toast('Tus datos se recuperaron desde una copia automática')}catch(x){}},4000);try{setTimeout(()=>{winteerNative.uiErr&&winteerNative.uiErr('datos ilegibles al abrir, recuperados: '+ok)},4000)}catch(x){}}
 /* revisión al abrir: repara datos incompletos o inválidos (de versiones viejas o importaciones que salieron mal) para que nunca rompan una pantalla */
-function dataFix(){let ch=0;try{if(!Array.isArray(G)){G=[];ch=1}const seen=new Set();G=G.filter(g=>{if(!g||typeof g!=='object'||!g.id||seen.has(String(g.id))){ch=1;return false}seen.add(String(g.id));return true});
+function dataFix(){let ch=0;try{if(!Array.isArray(G)){G=[];ch=1}const seen=new Map();G=G.filter(g=>{if(!g||typeof g!=='object'||!g.id){ch=1;return false}const k=String(g.id),o=seen.get(k);if(!o){seen.set(k,g);return true}
+    /* juego repetido: se combinan los dos (horas más altas, última partida más reciente, datos que le falten al primero) */
+    ch=1;const ho=+o.hours||0,hg=+g.hours||0;for(const f in g)if(o[f]==null||o[f]==='')o[f]=g[f];o.hours=Math.max(ho,hg);try{if(lastTs(g)>lastTs(o))o.last=g.last}catch(e){}return false});
   for(const g of G){if(typeof g.id!=='string'){g.id=String(g.id);ch=1}if(typeof g.name!=='string'||!g.name.trim()){g.name='Juego sin nombre';ch=1}
     if(g.hours==null){g.hours=0;ch=1}const hh=Number(g.hours);if(g.hours!=null&&!(Number.isFinite(hh)&&hh>=0&&hh<1e5)){g.hours=Number.isFinite(hh)&&hh>0?Math.min(hh,1e5):0;ch=1}else if(g.hours!=null&&typeof g.hours!=='number'){g.hours=hh;ch=1}
     if(g.last!=null&&typeof g.last!=='string'&&typeof g.last!=='number'){g.last='';ch=1}if(g.tags!=null&&!Array.isArray(g.tags)){delete g.tags;ch=1}}
