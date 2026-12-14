@@ -6472,8 +6472,8 @@ let FGN=0;async function detOwn(force){if(!(window.winteerNative&&winteerNative.
    if(ch){save();try{if(S.view==='games'){renderList();renderDetail(false)}else if(S.view==='home'||S.view==='settings'||S.view==='stats')go(S.view)}catch(e){}}}catch(e){}}
 let XBN=0;function detXboxLater(){[30000,90000,240000].forEach(t=>setTimeout(()=>detXbox(true),t))}
 async function detXbox(force){if(!(window.winteerNative&&winteerNative.scanXbox))return;if(!force&&Date.now()-XBN<90000)return;if(!G.some(isXbG))return;XBN=Date.now();try{const r=await winteerNative.scanXbox();if(!r||!r.found)return;const m={};(r.list||[]).forEach(x=>m[x.id]=x);let ch=0;G.forEach(g=>{if(!isXbG(g))return;const x=m[g.id],v=!!x;if(!!g.inst!==v){g.inst=v||undefined;ch++}if(x){if(x.exe&&g.xdet!==x.exe){g.xdet=x.exe;ch++}if(x.exe&&!g.xexe&&g.exe!==x.exe){g.exe=x.exe;ch++}if(x.shellApp&&g.shellApp!==x.shellApp){g.shellApp=x.shellApp;ch++}if(x.dir&&g.xdir!==x.dir){g.xdir=x.dir;ch++}if(g.uri&&/^ms-windows-store:/.test(g.uri)){delete g.uri;ch++}}else if(!g.uri){g.uri='ms-windows-store://pdp/?PFN='+encodeURIComponent(g.id.slice(3));ch++}});if(ch){save();try{if(S.view==='games'){renderList();renderDetail(false)}}catch(e){}}}catch(e){}}
-function detEpicLater(){[20000,60000,180000].forEach(t=>setTimeout(detEpic,t))}
-async function detEpic(){if(!(window.winteerNative&&winteerNative.scanEpic))return;try{const r=await winteerNative.scanEpic();if(!r||!r.found)return;const m={};(r.list||[]).forEach(x=>m[x.id]=x);let ch=0;G.forEach(g=>{if(!isEpicG(g))return;const x=m[g.id],v=!!x;if(!!g.inst!==v){g.inst=v||undefined;ch++}if(x){if(x.exe&&g.exe!==x.exe){g.exe=x.exe;ch++}if(x.uri&&g.uri!==x.uri){g.uri=x.uri;ch++}}});if(ch){save();try{if(S.view==='games'){renderList();renderDetail(false)}}catch(e){}}}catch(e){}}
+function detEpicLater(){[20000,60000,180000].forEach(t=>setTimeout(()=>detEpic(true),t))}
+var EPN=0;async function detEpic(force){if(!(window.winteerNative&&winteerNative.scanEpic))return;if(!G.some(isEpicG))return;if(!force&&Date.now()-EPN<60000)return;EPN=Date.now();try{const r=await winteerNative.scanEpic();if(!r||!r.found)return;const m={};(r.list||[]).forEach(x=>m[x.id]=x);let ch=0;G.forEach(g=>{if(!isEpicG(g))return;const x=m[g.id],v=!!x;if(!!g.inst!==v){g.inst=v||undefined;ch++}if(x){if(x.exe&&g.exe!==x.exe){g.exe=x.exe;ch++}if(x.uri&&g.uri!==x.uri){g.uri=x.uri;ch++}}});if(ch){save();try{if(S.view==='games'){renderList();renderDetail(false)}}catch(e){}}}catch(e){}}
 /* el juego no llegó a abrirse (se movió de carpeta, falta el archivo): se desmarca al instante, sin sumar tiempo */
 function launchFail(id){try{if(S.playing&&S.playing.id===id&&!S.playing.auto){S.playing=null;try{localStorage.removeItem('winteer_pp')}catch(e){}renderList();renderDetail(false)}toast('No se pudo abrir el juego. Verificá que siga en su carpeta')}catch(e){}}
 function launchGame(g,sw){if(!sw)hcnt('play');
@@ -16943,7 +16943,7 @@ window.addEventListener('blur',ctxClose);
 
 /* ---------- Electron: detección de juego abierto / cerrado ---------- */
 if(window.winteerNative&&winteerNative.cfgGet){winteerNative.cfgGet().then(c=>{BGC=c}).catch(()=>{});winteerNative.onBp(a=>{if(a==='open'){if(!BP)bpOpen()}else bpToggle()})}
-setTimeout(()=>{detInst(true);detEpic();detXbox(true)},1200);setTimeout(()=>detOwn(true),9000);window.addEventListener('focus',()=>{detInst();detEpic();detXbox();detOwn()});
+setTimeout(()=>{detInst(true);detEpic(true);detXbox(true)},1200);setTimeout(()=>detOwn(true),9000);window.addEventListener('focus',()=>{detInst();detEpic();detXbox();detOwn()});
 var WTHID=0,WTRUN=new Set(),WTVID=[];
 function wtSleepSet(){let v=!!(WTHID||document.hidden);try{if(!v&&WTRUN.size&&!document.hasFocus()&&!CL)v=true}catch(e){}
   if(v===!!WTSLEEP)return;WTSLEEP=v?1:0;document.body.classList.toggle('hid',v);
