@@ -6493,7 +6493,12 @@ G.forEach(g=>{if('fam' in g)delete g.fam});
 G.forEach(g=>{if(/^(lossless scaling|wallpaper engine)$/i.test(String(g.name||'').trim())&&!(g.tags||[]).includes('Software'))g.tags=[...(g.tags||[]),'Software']});
 G.forEach(g=>{if(g.tags&&g.tags.includes('Fuera de Steam'))g.tags=g.tags.filter(t=>t!=='Fuera de Steam')});
 try{const _d=s=>atob(s).split('').reverse().join('');if(!ST.igid)ST.igid=_d('ZGE3bjVoa3MwMXppbWVkZmtidXh6NXZleWtrdWsw');if(!ST.igsec)ST.igsec=_d('aHcyNWJvMHp6ZGU3b3JmcHltdmQ3Yno3bXF3cnpq');if(!ST.key)ST.key=_d('OTcwZGQ3OTcyYzEzODlmMGMxMmIyZjk5MjVlZGVmYzY=');if(ST.useSgdb!==false)ST.useSgdb=true;ST.useSgdb=true}catch(e){}
-const save=()=>{XPC_T=0;try{vPurge()}catch(e){}try{checkGA()}catch(e){}try{localStorage.setItem('winteer2',JSON.stringify({ST,G}))}catch(e){}};
+const save=()=>{XPC_T=0;try{vPurge()}catch(e){}try{checkGA()}catch(e){}let js;try{js=JSON.stringify({ST,G})}catch(e){return}try{localStorage.setItem('winteer2',js)}catch(e){saveRescue(js,e)}};
+/* el espacio de datos se llenó: se liberan copias de seguridad viejas y cachés que se pueden volver a bajar, y se reintenta; si no alcanza, se avisa en vez de perder cambios en silencio */
+function saveRescue(js,err){for(const k of ['winteer_prelink','winteer_prerestore','winteer_good','winteer_info']){try{if(localStorage.getItem(k)==null)continue;localStorage.removeItem(k)}catch(x){}
+    try{localStorage.setItem('winteer2',js);try{window.winteerNative&&winteerNative.uiErr&&winteerNative.uiErr('espacio lleno: se liberó '+k)}catch(x){}return true}catch(x){}}
+  try{window.winteerNative&&winteerNative.uiErr&&winteerNative.uiErr('no se pudo guardar: '+((err&&err.name)||err))}catch(x){}
+  if(!window.__svF){window.__svF=1;try{toast('No se pudieron guardar los cambios: el espacio de datos está lleno. Hacé una copia de seguridad desde Ajustes')}catch(x){}}return false}
 const gm=id=>G.find(g=>g.id===id);
 const SWRE=/^(lossless scaling|wallpaper engine)$/i,swOf=g=>!!g&&((g.tags||[]).includes('Software')||SWRE.test(String(g.name||'').trim())),GP=()=>G.filter(g=>!swOf(g));
 const vL=()=>ST.vlt&&Array.isArray(ST.vlt.g)?ST.vlt:null;
