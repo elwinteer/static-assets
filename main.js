@@ -1790,7 +1790,7 @@ function tsIp() { return new Promise((res) => { const ts = TS_EXE(); if (!ts) re
 async function jjSetup(url, file, args) {
   const f = path.join(app.getPath('temp'), file); if (!(await rmDownload(url, f))) return false;
   const ps = await psRun("$p=Start-Process -FilePath '" + f.replace(/'/g, "''") + "' -ArgumentList '" + args + "' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 600000);
-  trkLog('jugar juntos instalador ' + file + ' ' + (ps.err ? (ps.err.code || 'error') : 'ok')); return true;
+  trkLog('jugar juntos instalador ' + file + ' ' + (ps.err ? (ps.err.code || 'error') : 'ok')); try { fs.unlinkSync(f); } catch (e) {} return true;
 }
 async function jjMlInstall() {
   if (ML_EXE()) return true;
@@ -3769,6 +3769,8 @@ app.whenReady().then(() => {
   try { for (const n of ['lb', 'manuals']) { const d = path.join(app.getPath('userData'), n); if (fs.existsSync(d)) fs.rmSync(d, { recursive: true, force: true }); } } catch (e) {}
   setupUpdater();
   CACHE = path.join(app.getPath('userData'), 'imgcache'); loadIdx();
+  /* temporales propios que quedaron a medio camino (WINTEER se cerró en medio de una operación): se borran los de más de un día */
+  setTimeout(() => { try { const T = app.getPath('temp'), now = Date.now(); let n = 0; for (const f of fs.readdirSync(T)) { if (!/^(wt-call-\d+\.webm|wt-film-\d+\.jpg|wt-pack-\d+\.mrpack|wtr?-\w+\.gz|moonlight-setup\.exe|tailscale-setup\.exe)$/i.test(f)) continue; const p = path.join(T, f); try { if (now - fs.statSync(p).mtimeMs > 864e5) { fs.unlinkSync(p); n++; } } catch (e) {} } if (n) trkLog('temporales viejos borrados: ' + n); } catch (e) {} }, 90e3);
   /* caché de imágenes con tope de 1,5 GB (una revisión por día, a los 2 min de abrir): se borran las menos usadas y se vuelven a bajar si hacen falta */
   setTimeout(() => { try { if (Date.now() - (cfg.icPr || 0) < 864e5) return; cfg.icPr = Date.now(); saveCfg(); const L = []; let tot = 0;
     for (const f of fs.readdirSync(CACHE)) { const p = path.join(CACHE, f); try { const s = fs.statSync(p); tot += s.size; L.push({ p, z: s.size, t: Math.max(s.atimeMs, s.mtimeMs) }); } catch (e) {} }
