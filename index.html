@@ -7015,7 +7015,7 @@ function wrapPeriods(){const now=new Date(),cy=now.getFullYear(),m=now.getMonth(
   for(const y of wrapYears()){
     const un=y<cy||(y===cy&&m>=12);if(un)out.push({y,q:0,key:y+':0',label:'Año '+y,un:new Date(y,11,1).getTime()})}
   return out}
-function wrapNew(){const seen=ST.wseen||{},now=Date.now();return wrapPeriods().filter(p=>!seen[p.key]&&now-p.un<60*864e5&&p.y===new Date().getFullYear()).sort((a,b)=>b.un-a.un)}
+function wrapNew(){const seen=ST.wseen||{},now=Date.now();return wrapPeriods().filter(p=>!seen[p.key]&&now-p.un<60*864e5&&p.y===new Date().getFullYear()&&hasPlay(p.y)).sort((a,b)=>b.un-a.un)}
 function wrapPers(d){const t=d.pool[0],pe=d.q?'este trimestre':'este año';
   if(d.done.length>=3)return ['El Terminador',`Cerraste ${d.done.length} juegos ${pe}`];
   if(d.streak>=7)return ['Constante como la nieve',`Racha de ${d.streak} días seguidos`];
@@ -8166,7 +8166,7 @@ function wrapTabBody0(){const ps=wrapPeriods().sort((a,b)=>b.un-a.un),now=Date.n
   <div class="row2 wt-row rise" style="--i:3"><section class="card"><h3>Tus ediciones</h3><div class="wr-row">${ps.map(x=>`<button class="wcard ${x.key===cur.key?'cur':''} ${seen[x.key]?'':'new'}" data-a="hwsel" data-id="${x.key}"><small>${x.q?QN[x.q]:'Año completo'}</small><b>${x.y}</b><span>${seen[x.key]?(x.key===cur.key?'Mostrando':'Elegir'):'¡Nuevo!'}</span></button>`).join('')}${soon}</div></section>
    <section class="card"><h3>Dentro de este Wrapped</h3><div class="wt-k">${[['Horas',d.fb?null:d.tot,'h'],['Juegos',d.played,''],['Completados',d.done.length,'']].map(([l,v,u])=>`<div><b>${v===null?'—':(u?(+v).toFixed(0)+' '+u:v)}</b><small>${l}</small></div>`).join('')}</div><button class="hm-go hm-gh" data-a="wropen" data-id="${cur.key}">Ver detalle completo ›</button></section></div>`}
 function homeBody(){const t=S.ht||'perfil';return t==='rarezas'?rarezasBody():t==='wrapped'?wrapTabBody():perfilBody()}
-function homeBanners(){const wnew=wrapNew()[0],gy=gyYear(),pend=gy&&!GY()[gy];let h='';
+function homeBanners(){const wnew=wrapNew()[0],gy=gyYear(),pend=gy&&!GY()[gy]&&hasPlay(gy);let h='';
   if(wnew)h+=`<section class="pf-wr rise" style="--i:1" data-a="wplay" data-id="${wnew.key}"><i class="sp"></i><div><small>Sorpresa</small><b>${wnew.q?`Tu Wrapped del ${QN[wnew.q]} ya está listo`:`Tu Wrapped de ${wnew.y} ya está listo`}</b><span>Mirá cómo fue ${wnew.q?'este tramo':'todo tu año'} en WINTEER.</span></div><div style="display:flex;gap:10px">${pend&&!wnew.q?`<button class="hm-go hm-gh" data-a="gyopen" data-stop="1">${ic('trophy')} Elegir mi GOTY</button>`:''}<button class="hm-go">${ic('play')} Verlo</button></div></section>`;
   else if(pend)h+=gyBanner(gy);
   return h}
@@ -13334,7 +13334,9 @@ function gyAsk(y){if($('#gyask')||$('#gyx'))return;const m=document.createElemen
 document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('[data-pk]');if(!b||!$('#rwpv'))return;PV[b.dataset.pk]=b.dataset.pvv;rwPv()});
 document.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('[data-pk]');if(!b)return;delete PV[b.dataset.pk];rwPv()});
 document.addEventListener('input',e=>{if(e.target.id==='gyq'){S.gy.q=e.target.value;S.gy.note=($('#gynote')||{}).value||S.gy.note;gyScreen()}});
-function gyBoot(){const y=gyYear();if(y&&!GY()[y]&&!S.gyShown){S.gyShown=1;setTimeout(()=>gyAsk(y),1200)}}
+/* el Juego del año y el Wrapped se ofrecen solo si hubo partidas ese año (un usuario nuevo con la biblioteca vacía no los ve de entrada) */
+function hasPlay(y){try{if(Object.keys(ST.log||{}).some(k=>k.startsWith(y+'-')&&+ST.log[k]>0))return true;return (ST.ses||[]).some(x=>x&&new Date(+x.s).getFullYear()===+y&&+x.h>0)}catch(e){return false}}
+function gyBoot(){const y=gyYear();if(y&&!GY()[y]&&!S.gyShown&&hasPlay(y)){S.gyShown=1;setTimeout(()=>gyAsk(y),1200)}}
 Object.assign(A,{
  rwset:a=>{for(const k in PV)delete PV[k];ST.rw=ST.rw||{};ST.rw[a.dataset.k]=a.dataset.v;rwApply();save();if(a.dataset.k==='snow')initSnow();go('settings')},
  gyopen:a=>{if(a&&a.dataset&&a.dataset.stop){}const y=gyYear();if(!y){toast('El Juego del año se elige desde la semana previa al Wrapped');return}const c=GY()[y];S.gy={y,q:'',pick:c?c.id:null,note:c?c.note:'',rv:''};gyScreen()},
