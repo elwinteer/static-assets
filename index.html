@@ -18025,7 +18025,7 @@ const FRM={};
 let LTB=0;
 async function ltTick(){if(LTB||!fbOn()||!window.winteerNative)return;LTB=1;try{const id=frId(frCode()),f=FR();
   if(Date.now()-(f.ltS||0)>25000||(!f.ltS)){f.ltS=Date.now();await fbSet('LS_'+id,{seen:Date.now(),playing:(S.playing&&gm(S.playing.id)?gm(S.playing.id).name:''),fr:(f.list||[]).filter(x=>f.c[x]&&!f.c[x].gone).slice(0,30).map(x=>({c:frId(x),n:String(f.c[x].name||x).slice(0,40)})),v:2},'winteer_chats')}
-  {const ll=G.map(g=>g.name+'\t'+(g.app||'')).join('\n'),sg=ll.length+'|'+G.length;if(f.ltL!==sg){f.ltL=sg;await fbSet('LL_'+id,{l:ll.slice(0,200000),ts:Date.now()},'winteer_chats')}}
+  {const ll=G.map(g=>g.name+'\t'+(g.app||'')).join('\n'),sg=ll.length+'|'+G.length;if(f.ltL!==sg){f.ltL=sg;const llc=ll.length>200000?ll.slice(0,ll.lastIndexOf('\n',200000)):ll;/* si no entra todo, se corta en un salto de línea (sin nombres a medias) */await fbSet('LL_'+id,{l:llc,ts:Date.now()},'winteer_chats')}}
   const c=await fbGet('LC_'+id,'winteer_chats');
   if(c&&c.ts&&c.ts!==f.ltC&&Date.now()-c.ts<120000){
    /* el celular manda los comandos en cola (qj): se ejecutan todos los que no se habían leído, en orden */
