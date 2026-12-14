@@ -16958,8 +16958,8 @@ function ppRecover(){try{const raw=localStorage.getItem('winteer_pp');if(!raw)re
   if(!g||S.playing||!(ms>=60000&&ms<24*3600000))return;S.playing={id:g.id,t:p.t,end:p.at,auto:true};const o=S.sel;S.sel=g.id;S.forceLost=true;try{A.play()}finally{S.forceLost=false;S.sel=o}
   setTimeout(()=>toast('Se recuperó una sesión de '+g.name+' que no se había guardado ('+Math.max(1,Math.round(ms/6e4))+' min)'),3400)}catch(e){}}
 setTimeout(ppRecover,4000);
-/* copia automática diaria (sin imágenes, liviana); no hace falta configurar nada */
-function autoBkRun(){try{if(!window.winteerNative||!winteerNative.autoBk||window.__dataBad)return;if(Date.now()-(ST.abk||0)<20*36e5)return;winteerNative.autoBk(backupJSON()).then(r=>{if(r&&r.ok){ST.abk=Date.now();save()}}).catch(()=>{})}catch(e){}}
+/* copia automática diaria (sin imágenes, liviana); no hace falta configurar nada. Pasa por el mismo filtro de privacidad que la sincronización con la cuenta: no guarda nada privado */
+function autoBkRun(){try{if(!window.winteerNative||!winteerNative.autoBk||window.__dataBad)return;if(Date.now()-(ST.abk||0)<20*36e5)return;const p=acPack();if(!p||!p.ST)return;winteerNative.autoBk(JSON.stringify({v:2,t:Date.now(),auto:1,winteer2:JSON.stringify({ST:p.ST,G:p.G}),info:JSON.stringify(p.info||{}),good:JSON.stringify(p.good||{})})).then(r=>{if(r&&r.ok){ST.abk=Date.now();save()}}).catch(()=>{})}catch(e){}}
 setTimeout(autoBkRun,120000);
 /* la información descargada de juegos que ya no están en la biblioteca se borra (una vez por día); si el juego vuelve, se descarga de nuevo */
 function infoPrune(){try{if(Date.now()-(ST.ipr||0)<20*36e5)return;const ids=new Set(G.map(g=>g.id));try{const L=vL();if(L)L.g.forEach(g=>ids.add(g.id))}catch(e){}if(ids.size<1)return;let n=0;for(const k of Object.keys(INFO)){if(!ids.has(k)){delete INFO[k];n++}}if(n)saveInfo();ST.ipr=Date.now();save()}catch(e){}}
