@@ -1774,11 +1774,40 @@ const ML_EXE = () => { for (const b of [process.env['ProgramFiles'], process.env
 function jjProg(o) { try { if (win && !win.isDestroyed()) win.webContents.send('jjprog', o); } catch (e) {} trkLog('jugar juntos: ' + JSON.stringify(o)); }
 const jjWait = (ms) => new Promise(q => setTimeout(q, ms));
 function tsIp() { return new Promise((res) => { const ts = TS_EXE(); if (!ts) return res(''); execFile(ts, ['ip', '-4'], { windowsHide: true, timeout: 8000 }, (e, so) => res(((String(so || '').match(/100\.\d+\.\d+\.\d+/) || [])[0]) || '')); }); }
+/* instaladores de respaldo: si winget no está (Windows recortados o viejos), se baja el instalador oficial y se instala en silencio */
+async function jjSetup(url, file, args) {
+  const f = path.join(app.getPath('temp'), file); if (!(await rmDownload(url, f))) return false;
+  const ps = await psRun("$p=Start-Process -FilePath '" + f.replace(/'/g, "''") + "' -ArgumentList '" + args + "' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 600000);
+  trkLog('jugar juntos instalador ' + file + ' ' + (ps.err ? (ps.err.code || 'error') : 'ok')); return true;
+}
+async function jjMlInstall() {
+  if (ML_EXE()) return true;
+  jjProg({ s: 'Instalando', t: 'Instalando el cliente de juego… aceptá el permiso de Windows' });
+  await psRun("winget install -e --id MoonlightGameStreamingProject.Moonlight --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 420000);
+  if (ML_EXE()) return true;
+  try {
+    const api = await net.fetch('https://api.github.com/repos/moonlight-stream/moonlight-qt/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
+    const j = await api.json(); const as = ((j && j.assets) || []).find(x => /^MoonlightSetup-.*\.exe$/i.test(x.name || ''));
+    if (as) { jjProg({ s: 'Instalando', t: 'Descargando el cliente de juego…' }); await jjSetup(as.browser_download_url, 'moonlight-setup.exe', '/quiet /norestart'); }
+  } catch (e) { trkLog('jugar juntos moonlight api ' + (e && e.message)); }
+  return !!ML_EXE();
+}
+async function jjTsInstall() {
+  if (TS_EXE()) return true;
+  jjProg({ s: 'Instalando', t: 'Instalando la conexión segura… aceptá el permiso de Windows' });
+  await psRun("winget install -e --id Tailscale.Tailscale --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 420000);
+  if (TS_EXE()) return true;
+  jjProg({ s: 'Instalando', t: 'Descargando la conexión segura…' });
+  await jjSetup('https://pkgs.tailscale.com/stable/tailscale-setup-latest.exe', 'tailscale-setup.exe', '/quiet /norestart');
+  if (TS_EXE()) { await jjWait(4000); return true; }
+  try { shell.openExternal('https://tailscale.com/download/windows'); } catch (e) {}
+  return false;
+}
 async function tsReady() {
-  if (!TS_EXE()) { jjProg({ t: 'Instalando la conexión segura…' }); const r = await rmTsInstall(); if (!r.ok) return ''; }
+  if (!(await jjTsInstall())) return '';
   let ip = ''; for (let i = 0; i < 4 && !ip; i++) { ip = await tsIp(); if (!ip) await jjWait(1500); }
   if (ip) return ip;
-  jjProg({ t: 'Iniciá sesión en la ventana que se abrió para activar la conexión segura.' }); rmTsLogin();
+  jjProg({ s: 'Iniciando sesión', t: 'Iniciá sesión en la ventana que se abrió para activar la conexión segura.' }); rmTsLogin();
   for (let i = 0; i < 150 && !ip; i++) { await jjWait(2000); ip = await tsIp(); }
   return ip;
 }
@@ -1803,11 +1832,11 @@ async function jjDesk() {
 async function jjHost(o) {
   if (process.platform !== 'win32') return { ok: false, err: 'Disponible solo en Windows.' };
   try {
-    if (!SUN_EXE()) { jjProg({ t: 'Preparando el servidor de juego…' }); const r = await rmInstall(); if (!r || !r.ok) return r || { ok: false }; }
+    if (!SUN_EXE()) { jjProg({ s: 'Preparando', t: 'Preparando el servidor de juego…' }); const r = await rmInstall(); if (!r || !r.ok) return r || { ok: false }; }
     else if (!(await sunReq('GET', '/', null, null))) { try { spawn(SUN_EXE(), [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (e) {} for (let i = 0; i < 20; i++) { if (await sunReq('GET', '/', null, null)) break; await jjWait(1500); } }
     if (!rmCfg().u) { const r = await rmSetup(null); if (!r || !r.ok) return r || { ok: false }; }
-    if (!(await rmPadOk())) { jjProg({ t: 'Instalando el mando virtual… aceptá el permiso de Windows' }); const r = await rmPadInstall(); if (!r || !r.ok) return { ok: false, err: 'No se pudo instalar el mando virtual, necesario para el control de tu amigo.' }; }
-    jjProg({ t: 'Configurando los controles…' }); await jjInput(true, o && o.snk); await jjDesk();
+    if (!(await rmPadOk())) { jjProg({ s: 'Preparando', t: 'Instalando el mando virtual… aceptá el permiso de Windows' }); const r = await rmPadInstall(); if (!r || !r.ok) return { ok: false, err: 'No se pudo instalar el mando virtual, necesario para el control de tu amigo.' }; }
+    jjProg({ s: 'Preparando', t: 'Configurando los controles…' }); await jjInput(true, o && o.snk); await jjDesk();
     const ip = await tsReady(); if (!ip) return { ok: false, err: 'No se pudo activar la conexión segura.' };
     return { ok: true, ip };
   } catch (e) { trkLog('jugar juntos host error ' + (e && e.message)); return { ok: false, err: 'No se pudo preparar la PC.' }; }
@@ -1876,14 +1905,10 @@ async function jjGuest(o) {
   if (!/^100\.\d+\.\d+\.\d+$/.test(host)) return { ok: false, err: 'Los datos de conexión no son válidos.' };
   if (process.platform !== 'win32') return { ok: false, err: 'Disponible solo en Windows.' };
   try {
-    if (!ML_EXE()) {
-      jjProg({ t: 'Instalando el cliente de juego… aceptá el permiso de Windows' });
-      await psRun("winget install -e --id MoonlightGameStreamingProject.Moonlight --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 420000);
-      if (!ML_EXE()) { try { shell.openExternal('https://moonlight-stream.org/'); } catch (e) {} return { ok: false, err: 'No se pudo instalar el cliente de juego. Se abrió la página de descarga.' }; }
-    }
+    if (!(await jjMlInstall())) { try { shell.openExternal('https://moonlight-stream.org/'); } catch (e) {} return { ok: false, err: 'No se pudo instalar el cliente de juego. Se abrió la página de descarga.' }; }
     if (!(await tsReady())) return { ok: false, err: 'No se pudo activar la conexión segura.' };
     if (!(await jjReach(host))) {
-      if (o.inv) { jjProg({ t: 'Aceptá la invitación en la página que se abrió.' }); jjInv(o.inv); } else jjProg({ t: 'Esperando la invitación del anfitrión…' });
+      if (o.inv) { jjProg({ s: 'Aceptando invitación', t: 'Aceptá la invitación en la página que se abrió.' }); jjInv(o.inv); } else jjProg({ s: 'Esperando invitación', t: 'Esperando la invitación del anfitrión…' });
       let ok = false, fw = 0;
       for (let i = 0; i < 300 && !ok; i++) {
         await jjWait(2000); ok = await jjReach(host);
@@ -1897,16 +1922,16 @@ async function jjGuest(o) {
     if (jjQ === 'low') jjProg({ t: 'Conexión indirecta: la calidad se ajusta para evitar demoras.' });
     const pair = async () => {
       const pin = String(1000 + Math.floor(Math.random() * 9000));
-      jjProg({ t: 'Vinculando con la PC del anfitrión…', pin });
+      jjProg({ s: 'Vinculando', t: 'Vinculando con la PC del anfitrión…', pin });
       const code = await new Promise((res) => { try { const p = spawn(ML_EXE(), ['pair', host, '--pin', pin], { windowsHide: true }); const k = setTimeout(() => { try { p.kill(); } catch (e) {} res(-1); }, 120000); p.on('exit', (x) => { clearTimeout(k); res(x); }); p.on('error', () => { clearTimeout(k); res(-1); }); } catch (e) { res(-1); } });
       const pd = rmCfg().jjPaired || {}; if (code === 0) { pd[host] = 1; rmSave({ jjPaired: pd }); } return code === 0;
     };
     const was = !!(rmCfg().jjPaired || {})[host];
     if (!was) await pair(); /* aunque falle, Moonlight puede tenerla vinculada de antes: se intenta igual */
-    jjProg({ t: 'Conectando…' });
+    jjProg({ s: 'Conectando', t: 'Conectando…' });
     let st = await mlStream(host);
     /* vínculo viejo (por ej. el anfitrión reinstaló): se vuelve a vincular una vez */
-    if (!st) { const pd = rmCfg().jjPaired || {}; delete pd[host]; rmSave({ jjPaired: pd }); if (await pair()) { jjProg({ t: 'Conectando…' }); st = await mlStream(host); } }
+    if (!st) { const pd = rmCfg().jjPaired || {}; delete pd[host]; rmSave({ jjPaired: pd }); if (await pair()) { jjProg({ s: 'Conectando', t: 'Conectando…' }); st = await mlStream(host); } }
     if (!st) return { ok: false, err: 'No se pudo iniciar la transmisión.' };
     { const pd = rmCfg().jjPaired || {}; if (!pd[host]) { pd[host] = 1; rmSave({ jjPaired: pd }); } }
     jjProg({ on: 1 });
