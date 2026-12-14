@@ -6389,7 +6389,9 @@ const CDN='https://cdn.cloudflare.steamstatic.com/steam/apps/';
 const SEED=[];
 /* estado automático: sólo "Completado" es manual */
 const STATUS=['Jugando','Pausado','Sin estado','Sin empezar','Completado'];
-function lastTs(g){if(typeof g.last==='number')return g.last;const s=String(g.last||'');let m=s.match(/(\d+)\/(\d+)\/(\d+)/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();
+/* las fechas en texto se convierten una vez y se recuerdan (ordenar una biblioteca grande las pedía miles de veces) */
+const LTSC=new Map();function lastTs(g){if(typeof g.last==='number')return g.last;const s=String(g.last||'');if(!s)return 0;const c=LTSC.get(s);if(c!==undefined)return c;const v=lastTs0(s);if(LTSC.size>20000)LTSC.clear();LTSC.set(s,v);return v}
+function lastTs0(s){let m=s.match(/(\d+)\/(\d+)\/(\d+)/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();
   /* también fechas ISO (2026-11-02) o números guardados como texto, que pueden venir de copias o importaciones */
   m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();if(/^\d{11,13}$/.test(s))return +s;return 0}
 function stOf(g){if(g.status==='Terminado')return 'Completado';let pl=null;try{pl=S.playing}catch(e){}if(pl&&pl.id===g.id)return 'Jugando';if(!(g.hours>0))return 'Sin empezar';
@@ -6493,7 +6495,7 @@ try{const s=JSON.parse(localStorage.getItem('winteer2')||'null');if(s){Object.as
   /* los datos no se pudieron leer: se guarda una copia intacta (para no pisarlos nunca) y se intenta recuperar desde las copias automáticas */
   let ok=0;try{const raw=localStorage.getItem('winteer2');if(raw&&!localStorage.getItem('winteer2_danado'))localStorage.setItem('winteer2_danado',raw)}catch(x){}
   for(const k of ['winteer_prelink','winteer_prerestore']){try{let r=localStorage.getItem(k);if(!r)continue;if(k==='winteer_prerestore')r=JSON.parse(r).w;const s=JSON.parse(r);if(s&&s.ST){Object.assign(ST,s.ST);if(s.G&&s.G.length)G=s.G;ok=1;break}}catch(x){}}
-  if(!ok){window.__dataBad=1;setTimeout(async()=>{try{const r=window.winteerNative&&winteerNative.autoBkLast&&await winteerNative.autoBkLast();if(r&&r.ok){const j=JSON.parse(r.json),s=JSON.parse(j.winteer2);if(s&&s.ST){Object.assign(ST,s.ST);if(s.G&&s.G.length)G=s.G;try{if(j.info)localStorage.setItem('winteer_info',j.info);if(j.good)localStorage.setItem('winteer_good',j.good)}catch(x){}window.__dataBad=0;save();toast('Tus datos se recuperaron desde la copia automática del '+r.day.split('-').reverse().join('/'));setTimeout(()=>location.reload(),2500);return}}}catch(x){}
+  if(!ok){window.__dataBad=1;setTimeout(async()=>{try{const r=window.winteerNative&&winteerNative.autoBkLast&&await winteerNative.autoBkLast();if(r&&r.ok){const j=JSON.parse(r.json),s=JSON.parse(j.winteer2);if(s&&s.ST){Object.assign(ST,s.ST);if(s.G&&s.G.length)G=s.G;try{if(j.info){localStorage.setItem('winteer_info',j.info);try{INFO=JSON.parse(j.info)}catch(x){}}if(j.good)localStorage.setItem('winteer_good',j.good)}catch(x){}window.__dataBad=0;save();toast('Tus datos se recuperaron desde la copia automática del '+r.day.split('-').reverse().join('/'));setTimeout(()=>location.reload(),2500);return}}}catch(x){}
     toast('No se pudieron leer tus datos. Se guardó una copia; podés restaurar una copia de seguridad desde Ajustes')},3500)}
   else setTimeout(()=>{try{toast('Tus datos se recuperaron desde una copia automática')}catch(x){}},4000);try{setTimeout(()=>{winteerNative.uiErr&&winteerNative.uiErr('datos ilegibles al abrir, recuperados: '+ok)},4000)}catch(x){}}
 /* revisión al abrir: repara datos incompletos o inválidos (de versiones viejas o importaciones que salieron mal) para que nunca rompan una pantalla */
@@ -6516,7 +6518,7 @@ G.forEach(g=>{if(g.tags&&g.tags.includes('Fuera de Steam'))g.tags=g.tags.filter(
 try{const _d=s=>atob(s).split('').reverse().join('');if(!ST.igid)ST.igid=_d('ZGE3bjVoa3MwMXppbWVkZmtidXh6NXZleWtrdWsw');if(!ST.igsec)ST.igsec=_d('aHcyNWJvMHp6ZGU3b3JmcHltdmQ3Yno3bXF3cnpq');if(!ST.key)ST.key=_d('OTcwZGQ3OTcyYzEzODlmMGMxMmIyZjk5MjVlZGVmYzY=');if(ST.useSgdb!==false)ST.useSgdb=true;ST.useSgdb=true}catch(e){}
 /* guardado agrupado: varios cambios seguidos se escriben una sola vez (con bibliotecas grandes cada escritura cuesta); antes de cerrar, recargar o copiar los datos se escribe al instante */
 let SVT=0;const save=()=>{if(SVT)clearTimeout(SVT);SVT=setTimeout(saveNow,300)};
-const saveFlush=()=>{if(SVT)saveNow()};
+const saveFlush=()=>{if(SVT)saveNow();try{if(SIT)saveInfoNow()}catch(e){}};
 addEventListener('pagehide',saveFlush);addEventListener('beforeunload',saveFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveFlush()});
 function saveNow(){if(SVT){clearTimeout(SVT);SVT=0}if(window.__svLock)return;XPC_T=0;try{vPurge()}catch(e){}try{checkGA()}catch(e){}let js;try{js=JSON.stringify({ST,G})}catch(e){return}try{localStorage.setItem('winteer2',js)}catch(e){saveRescue(js,e)}}
 /* el espacio de datos se llenó: se liberan copias de seguridad viejas y cachés que se pueden volver a bajar, y se reintenta; si no alcanza, se avisa en vez de perder cambios en silencio */
@@ -6773,7 +6775,9 @@ function renderDetail0(swap=true){
 
 /* ---------- información del juego: IGDB ---------- */
 let INFO={};try{INFO=JSON.parse(localStorage.getItem('winteer_info')||'{}')}catch(e){}
-const saveInfo=()=>{try{localStorage.setItem('winteer_info',JSON.stringify(INFO))}catch(e){}};
+/* agrupado como el guardado principal: con muchas fichas nuevas seguidas se escribía todo el caché cada vez */
+let SIT=0;const saveInfoNow=()=>{if(SIT){clearTimeout(SIT);SIT=0}if(window.__svLock)return;try{localStorage.setItem('winteer_info',JSON.stringify(INFO))}catch(e){}};
+const saveInfo=()=>{if(SIT)clearTimeout(SIT);SIT=setTimeout(saveInfoNow,400)};
 const IPEND={},IFAIL=new Set();
 const WDA='https://www.wikidata.org/w/api.php?format=json&origin=*&';
 const jget=async u=>{const r=await tfetch(u);if(!r.ok)throw r.status;return r.json()};
