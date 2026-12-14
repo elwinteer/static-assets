@@ -1783,6 +1783,23 @@ async function tsReady() {
   return ip;
 }
 function jjReach(host) { return new Promise((res) => { try { const s = require('net').connect({ host, port: 47989 }); const k = setTimeout(() => { s.destroy(); res(false); }, 3000); s.on('connect', () => { clearTimeout(k); s.destroy(); res(true); }); s.on('error', () => { clearTimeout(k); res(false); }); } catch (e) { res(false); } }); }
+/* ping por la red de Tailscale: si el amigo llega directo o por un relevo (más lento), y cuánto tarda */
+function tsPing(host) { return new Promise((res) => { const ts = TS_EXE(); if (!ts) return res(null); execFile(ts, ['ping', '--c', '4', '--timeout', '3s', host], { windowsHide: true, timeout: 20000 }, (e, so, se) => { const s = String(so || '') + String(se || ''); const ms = [...s.matchAll(/in (\d+)ms/g)].map(x => +x[1]); if (!ms.length) return res(null); res({ relay: !/via \d+\.\d+\.\d+\.\d+:\d+/.test(s), ms: Math.min(...ms) }); }); }); }
+/* el firewall de Windows puede frenar la conexión aunque la red segura funcione: se abren los puertos de Sunshine (pide permiso) */
+async function jjFw() {
+  if (process.platform !== 'win32') return false;
+  const r = [['TCP', '47984,47989,47990,48010'], ['UDP', '47998-48000,48002,48010']].map(([p, ports]) => "netsh advfirewall firewall add rule name=\"WINTEER Jugar juntos " + p + "\" dir=in action=allow protocol=" + p + " localport=" + ports + " profile=any").join(' & ');
+  const ps = await psRun("netsh advfirewall firewall delete rule name='WINTEER Jugar juntos TCP' | Out-Null; netsh advfirewall firewall delete rule name='WINTEER Jugar juntos UDP' | Out-Null; $p=Start-Process cmd.exe -ArgumentList '/c " + r.replace(/'/g, "''") + "' -Verb RunAs -WindowStyle Hidden -Wait -PassThru; exit $p.ExitCode", 120000);
+  return !ps.err;
+}
+/* "Desktop" (la pantalla entera) es lo que ve el invitado: si alguien la borró de Sunshine, se vuelve a crear */
+async function jjDesk() {
+  try {
+    const a = await sunAuth(); if (!a) return; const cur = await sunReq('GET', '/api/apps', null, a);
+    const list = (cur && cur.json && Array.isArray(cur.json.apps)) ? cur.json.apps : null; if (!list || list.some(x => x && x.name === 'Desktop')) return;
+    await sunReq('POST', '/api/apps', { index: -1, name: 'Desktop', cmd: '', output: '', 'working-dir': '', elevated: false, 'auto-detach': true, 'wait-all': true, 'exit-timeout': 5, 'image-path': 'desktop.png' }, a);
+  } catch (e) {}
+}
 async function jjHost(o) {
   if (process.platform !== 'win32') return { ok: false, err: 'Disponible solo en Windows.' };
   try {
@@ -1790,7 +1807,7 @@ async function jjHost(o) {
     else if (!(await sunReq('GET', '/', null, null))) { try { spawn(SUN_EXE(), [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (e) {} for (let i = 0; i < 20; i++) { if (await sunReq('GET', '/', null, null)) break; await jjWait(1500); } }
     if (!rmCfg().u) { const r = await rmSetup(null); if (!r || !r.ok) return r || { ok: false }; }
     if (!(await rmPadOk())) { jjProg({ t: 'Instalando el mando virtual… aceptá el permiso de Windows' }); const r = await rmPadInstall(); if (!r || !r.ok) return { ok: false, err: 'No se pudo instalar el mando virtual, necesario para el control de tu amigo.' }; }
-    jjProg({ t: 'Configurando los controles…' }); await jjInput(true, o && o.snk);
+    jjProg({ t: 'Configurando los controles…' }); await jjInput(true, o && o.snk); await jjDesk();
     const ip = await tsReady(); if (!ip) return { ok: false, err: 'No se pudo activar la conexión segura.' };
     return { ok: true, ip };
   } catch (e) { trkLog('jugar juntos host error ' + (e && e.message)); return { ok: false, err: 'No se pudo preparar la PC.' }; }
@@ -1828,7 +1845,8 @@ async function jjInput(lock, snk) {
     for (let i = 0; i < 20; i++) { if (await sunReq('GET', '/', null, null)) break; await jjWait(1500); }
   } catch (e) { trkLog('jugar juntos controles error ' + (e && e.message)); }
 }
-let mlProc = null;
+let mlProc = null, jjQ = 'high';
+const JJ_Q = { high: ['--1080', '--fps', '60', '--bitrate', '15000'], mid: ['--1080', '--fps', '60', '--bitrate', '10000'], low: ['--720', '--fps', '60', '--bitrate', '6000'] };
 function mlStream(host) {
   return new Promise((res) => {
     let done = false; const fin = (v) => { if (!done) { done = true; res(v); } };
@@ -1844,7 +1862,7 @@ function mlStream(host) {
       setTimeout(() => { if (mlProc === p) fin(true); }, 8000);
     };
     /* 60 fps, cada mando como un jugador aparte y el mando sigue andando aunque la ventana pierda el foco */
-    run(['stream', host, 'Desktop', '--1080', '--fps', '60', '--bitrate', '15000', '--multi-controller', '--background-gamepad', '--no-game-optimization', '--keep-awake'], true);
+    run(['stream', host, 'Desktop', ...(JJ_Q[jjQ] || JJ_Q.mid), '--multi-controller', '--background-gamepad', '--no-game-optimization', '--keep-awake'], true);
   });
 }
 async function jjEnd(role) {
@@ -1866,10 +1884,17 @@ async function jjGuest(o) {
     if (!(await tsReady())) return { ok: false, err: 'No se pudo activar la conexión segura.' };
     if (!(await jjReach(host))) {
       if (o.inv) { jjProg({ t: 'Aceptá la invitación en la página que se abrió.' }); jjInv(o.inv); } else jjProg({ t: 'Esperando la invitación del anfitrión…' });
-      let ok = false; for (let i = 0; i < 300 && !ok; i++) { await jjWait(2000); ok = await jjReach(host); }
+      let ok = false, fw = 0;
+      for (let i = 0; i < 300 && !ok; i++) {
+        await jjWait(2000); ok = await jjReach(host);
+        /* la PC del anfitrión ya se ve pero no responde: es su firewall, se le pide que lo abra (una sola vez) */
+        if (!ok && i % 5 === 4 && fw < 1 && (await tsPing(host))) { fw++; jjProg({ fw: 1, t: 'Ajustando la conexión con la PC del anfitrión…' }); }
+      }
       if (!ok) return { ok: false, err: 'No se pudo llegar a la PC del anfitrión.' };
     }
     jjProg({ reach: 1 });
+    const pg = await tsPing(host); jjQ = !pg ? 'mid' : pg.relay ? 'low' : pg.ms <= 40 ? 'high' : 'mid'; trkLog('jugar juntos ping ' + JSON.stringify(pg) + ' -> ' + jjQ);
+    if (jjQ === 'low') jjProg({ t: 'Conexión indirecta: la calidad se ajusta para evitar demoras.' });
     const pair = async () => {
       const pin = String(1000 + Math.floor(Math.random() * 9000));
       jjProg({ t: 'Vinculando con la PC del anfitrión…', pin });
@@ -4542,6 +4567,7 @@ app.whenReady().then(() => {
   ipcMain.handle('jjInv', (_e, u) => jjInv(u));
   ipcMain.handle('jjPin', (_e, p, n) => rmPin(p, n));
   ipcMain.handle('jjEnd', (_e, r) => jjEnd(r));
+  ipcMain.handle('jjFw', () => jjFw());
   /* si WINTEER se cerró en medio de Jugar juntos, devuelve teclado y mouse remotos a como estaban */
   setTimeout(() => { try { if (process.platform === 'win32' && rmCfg().jjBak) jjInput(false); } catch (e) {} }, 15000);
   startApp();

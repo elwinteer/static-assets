@@ -13744,10 +13744,11 @@ function clJjMsg(m){const nm=clJjNm();
   if(m.k==='jjpin'){if(CL.jj&&window.winteerNative&&winteerNative.jjPin)setTimeout(()=>winteerNative.jjPin(m.pin,'WINTEER · '+nm).then(r=>{if(!r||!r.ok)toast('No se pudo vincular con '+nm)}),1500);return}
   if(m.k==='jjon'){toast(nm+' se conectó a tu PC');return}
   if(m.k==='jjx'){CL.jjHostIp=0;CL.jjInv=0;$$('.modal').forEach(x=>{if(x.querySelector('[data-a="cljjok"]'))x.remove()});if(CL.jjG){CL.jjG=0;try{winteerNative.jjEnd&&winteerNative.jjEnd('guest')}catch(e){}clUI()}toast(nm+' terminó Jugar juntos');return}
+  if(m.k==='jjfw'){if(CL.jj&&!CL.jjFw&&window.winteerNative&&winteerNative.jjFw){CL.jjFw=1;toast('Aceptá el permiso de Windows para permitir la conexión de '+nm);winteerNative.jjFw()}return}
   if(m.k==='jjoff'){toast(nm+' salió de Jugar juntos');return}}
 function clJjGuest(){if(!CL||!CL.jjHostIp||!window.winteerNative||!winteerNative.jjGuest)return;const me=CL;if(CL.jj){CL.jj=0;try{winteerNative.jjEnd('host')}catch(e){}}CL.jjG=1;clUI();
   winteerNative.jjGuest({ip:CL.jjHostIp,inv:CL.jjInv}).then(r=>{if(CL!==me)return;if(!r||!r.ok){CL.jjG=0;clUI();toast((r&&r.err)||'No se pudo conectar')}})}
-function clJjProg(o){if(!CL||!o)return;if(o.t&&o.t===CL.jjLt)o.t='';else if(o.t)CL.jjLt=o.t;if(o.ended){if(CL.jjG){CL.jjG=0;clSend({k:'jjoff'});clUI()}return}if(o.t)toast(o.t);if(o.pin)clSend({k:'jjpin',pin:o.pin});if(o.reach)clSend({k:'jjok'});if(o.on)clSend({k:'jjon'})}
+function clJjProg(o){if(!CL||!o)return;if(o.t&&o.t===CL.jjLt)o.t='';else if(o.t)CL.jjLt=o.t;if(o.ended){if(CL.jjG){CL.jjG=0;clSend({k:'jjoff'});clUI()}return}if(o.t)toast(o.t);if(o.pin)clSend({k:'jjpin',pin:o.pin});if(o.reach)clSend({k:'jjok'});if(o.fw)clSend({k:'jjfw'});if(o.on)clSend({k:'jjon'})}
 try{window.winteerNative&&winteerNative.onJjProg&&winteerNative.onJjProg(clJjProg)}catch(e){}
 function clRcRender(){let e=$('#clrc');const p=$('#clp');if(!CL||!p){if(e)e.remove();return}
   const d=FR().c[CL.c]||{},nm=esc(d.name||'Tu amigo');let h='';
