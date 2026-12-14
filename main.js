@@ -1125,6 +1125,8 @@ async function takeShot() {
     send({ type: 'shot', id: cur.id, file: pathToFileURL(file).href, thumb: pathToFileURL(tfile).href });
   } catch (e) { shotToast(null, 'No se pudo guardar la captura', 'err'); } finally { shotBusy = false; }
 }
+/* tamaño de un archivo sin cortar el recorrido si justo se borró o está bloqueado */
+function szOf(p, d) { try { return fs.statSync(p).size; } catch (e) { return d === undefined ? 0 : d; } }
 function listShots(id) {
   const dir = path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')), out = [];
   /* se lee la carpeta una vez y cada archivo por separado: si uno se borra o está bloqueado en ese momento, el resto se sigue mostrando */
@@ -4077,8 +4079,8 @@ app.whenReady().then(() => {
   const FVID = /\.(mp4|webm|mkv|mov)$/i;
   function fondosAll() {
     const out = [], sizes = new Set();
-    try { for (const f of fs.readdirSync(FOFI()).filter(x => FVID.test(x)).sort()) { const p = path.join(FOFI(), f); sizes.add(fs.statSync(p).size); const pj = p.replace(/\.[^.]+$/, '.jpg'); out.push({ n: f.replace(/\.[^.]+$/, ''), f, k: 'o:' + f, o: 1, u: pathToFileURL(p).href, p: fs.existsSync(pj) ? pathToFileURL(pj).href : '' }); } } catch (e) {}
-    try { for (const f of fs.readdirSync(FONDOS()).filter(x => FVID.test(x)).sort()) { const p = path.join(FONDOS(), f); if (sizes.has(fs.statSync(p).size)) continue; out.push({ n: f.replace(/\.[^.]+$/, ''), f, k: 'u:' + f, o: 0, u: pathToFileURL(p).href }); } } catch (e) {}
+    try { for (const f of fs.readdirSync(FOFI()).filter(x => FVID.test(x)).sort()) { const p = path.join(FOFI(), f); const sz = szOf(p, -1); if (sz < 0) continue; sizes.add(sz); const pj = p.replace(/\.[^.]+$/, '.jpg'); out.push({ n: f.replace(/\.[^.]+$/, ''), f, k: 'o:' + f, o: 1, u: pathToFileURL(p).href, p: fs.existsSync(pj) ? pathToFileURL(pj).href : '' }); } } catch (e) {}
+    try { for (const f of fs.readdirSync(FONDOS()).filter(x => FVID.test(x)).sort()) { const p = path.join(FONDOS(), f); const sz = szOf(p, -1); if (sz < 0 || sizes.has(sz)) continue; out.push({ n: f.replace(/\.[^.]+$/, ''), f, k: 'u:' + f, o: 0, u: pathToFileURL(p).href }); } } catch (e) {}
     return out;
   }
   ipcMain.handle('setZoom', (_e, z) => { try { z = Math.min(1.5, Math.max(0.5, +z || 1)); if (win && !win.isDestroyed()) win.webContents.setZoomFactor(z); } catch (e) {} return true; });
@@ -4180,7 +4182,7 @@ app.whenReady().then(() => {
     const r = await dialog.showOpenDialog(win, { title: 'Elegí el juego', properties: ['openFile'], filters: [{ name: 'Juegos y accesos', extensions: ['exe', 'bat', 'cmd', 'lnk', 'url', 'ps1'] }, { name: 'Todos los archivos', extensions: ['*'] }] });
     return r.canceled ? '' : r.filePaths[0];
   });
-  ipcMain.handle('cacheInfo', () => { let n = 0, b = 0; try { for (const f of fs.readdirSync(CACHE)) { n++; b += fs.statSync(path.join(CACHE, f)).size; } } catch (e) {} let tn = 0, tb = 0; try { const td = path.join(app.getPath('userData'), 'trailers'); for (const f of fs.readdirSync(td)) { if (!/\.(mp4|webm)$/.test(f)) continue; tn++; tb += fs.statSync(path.join(td, f)).size; } } catch (e) {} let mn = 0, mb = 0; try { const td = path.join(app.getPath('userData'), 'trailers'); for (const f of fs.readdirSync(td)) { if (!/\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/.test(f)) continue; mn++; mb += fs.statSync(path.join(td, f)).size; } } catch (e) {} return { n, mb: Math.round(b / 1048576), dir: CACHE, tn, tmb: Math.round(tb / 1048576), mn, mmb: Math.round(mb / 1048576) }; });
+  ipcMain.handle('cacheInfo', () => { let n = 0, b = 0; try { for (const f of fs.readdirSync(CACHE)) { n++; b += szOf(path.join(CACHE, f)); } } catch (e) {} let tn = 0, tb = 0; try { const td = path.join(app.getPath('userData'), 'trailers'); for (const f of fs.readdirSync(td)) { if (!/\.(mp4|webm)$/.test(f)) continue; tn++; tb += szOf(path.join(td, f)); } } catch (e) {} let mn = 0, mb = 0; try { const td = path.join(app.getPath('userData'), 'trailers'); for (const f of fs.readdirSync(td)) { if (!/\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/.test(f)) continue; mn++; mb += szOf(path.join(td, f)); } } catch (e) {} return { n, mb: Math.round(b / 1048576), dir: CACHE, tn, tmb: Math.round(tb / 1048576), mn, mmb: Math.round(mb / 1048576) }; });
   ipcMain.handle('clearCache', () => { try { for (const f of fs.readdirSync(CACHE)) fs.unlinkSync(path.join(CACHE, f)); } catch (e) {} loadIdx(); bad.clear(); return true; });
   ipcMain.handle('scanEpic', async () => { try { return scanEpic(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('epicImport', async (_e, o) => { try { return await epicImport(o); } catch (e) { return { ok: false, err: 'Error inesperado con Epic', diag: String(e && e.message || e) }; } });
