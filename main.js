@@ -26,6 +26,8 @@ let cfg = { bg: false, auto: false, pad: true, shots: true, shotKey: 'F12', clip
 /* consultas a internet con tiempo límite: si el sitio no empieza a responder en 30 s se cancela, en vez de dejar la función colgada (las descargas largas no se cortan: el límite es solo hasta que el sitio responde) */
 function nfetch(u, o) { o = o || {}; if (o.signal) return net.fetch(u, o); const ac = new AbortController(), t = setTimeout(() => ac.abort(), o.timeout || 30000); const q = Object.assign({}, o, { signal: ac.signal }); delete q.timeout; return net.fetch(u, q).then((r) => { clearTimeout(t); return r; }, (e) => { clearTimeout(t); throw e; }); }
 /* guardado seguro: se escribe a un archivo aparte y recién después reemplaza al original, así un corte de luz nunca deja la configuración rota */
+/* dos capturas o clips en el mismo segundo: el segundo se guarda como …-2 en vez de pisar al primero */
+function uniqStamp(dir, base, ext) { let s = base, i = 2; try { while (fs.existsSync(path.join(dir, s + ext))) s = base + '-' + (i++); } catch (e) {} return s; }
 function wSafe(f, s) { const t = f + '.tmp'; try { fs.writeFileSync(t, s); fs.renameSync(t, f); } catch (e) { fs.writeFileSync(f, s); } }
 function rSafe(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { try { return JSON.parse(fs.readFileSync(f + '.tmp', 'utf8')); } catch (e2) { return null; } } }
 try { cfg = Object.assign(cfg, rSafe(CFGF) || {}); } catch (e) {}
@@ -504,7 +506,7 @@ async function obsStopRec() {
   for (let i = 0; i < 20; i++) { try { const a = fs.statSync(src).size; await new Promise(q => setTimeout(q, 400)); if (fs.statSync(src).size === a && a > 0) break; } catch (e) { await new Promise(q => setTimeout(q, 400)); } }
   try {
     const dir = path.join(SHOTS, String(rec.id).replace(/[^\w.-]/g, '_')); fs.mkdirSync(dir, { recursive: true });
-    const stamp = 'c' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19), file = path.join(dir, stamp + '.mp4');
+    const stamp = uniqStamp(dir, 'c' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19), '.mp4'), file = path.join(dir, stamp + '.mp4');
     try { fs.renameSync(src, file); } catch (e) { fs.copyFileSync(src, file); try { fs.unlinkSync(src); } catch (e2) {} }
     if (!th) { try { const d = screen.getPrimaryDisplay(), ss = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 640, height: 360 } }); const x = ss.find(q => String(q.display_id) === String(d.id)) || ss[0]; if (x) th = x.thumbnail.toJPEG(82); } catch (e) {} }
     try { const au = await pAud; if (au && au.buf) await clipMuxCall(file, au, rec); } catch (e) { trkLog('mux llamada error ' + (e && e.message)); }
@@ -1114,7 +1116,7 @@ async function takeShot() {
     const s = srcs.find(x => String(x.display_id) === String(d.id)) || srcs[0];
     if (!s || s.thumbnail.isEmpty()) { shotToast(null, 'No se pudo capturar la pantalla', 'err'); return; }
     const dir = path.join(SHOTS, String(cur.id).replace(/[^\w.-]/g, '_')); fs.mkdirSync(dir, { recursive: true });
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19), file = path.join(dir, stamp + '.png'), tfile = path.join(dir, stamp + '.t.jpg');
+    const stamp = uniqStamp(dir, new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19), '.png'), file = path.join(dir, stamp + '.png'), tfile = path.join(dir, stamp + '.t.jpg');
     const th = s.thumbnail.resize({ width: 640, quality: 'good' }).toJPEG(80);
     shotToast(th, 'Captura guardada', 'shot');
     await Promise.all([fs.promises.writeFile(tfile, th), fs.promises.writeFile(file, s.thumbnail.toPNG())]);
