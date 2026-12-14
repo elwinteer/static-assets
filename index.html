@@ -6998,7 +6998,9 @@ function wrapData(y,q){q=q||0;const inQ=m=>!q||(m>=(q-1)*3+1&&m<=q*3),inP=t=>t&&
   const aDays=new Set(),aG={};let ach=0;G.forEach(g=>{const o=ACHT[g.app];if(!o)return;for(const k in o)if(+k.slice(0,4)===y&&inQ(+k.slice(5,7))){aDays.add(k);aG[g.id]=(aG[g.id]||0)+o[k];ach+=o[k]}});
   const inY=GP().filter(g=>inP(lastTs(g))||aG[g.id]);
   if(!pool.length){fb=true;pool=inY.filter(g=>g.hours>0).sort((a,b)=>(aG[b.id]||0)-(aG[a.id]||0)||b.hours-a.hours).slice(0,5).map(g=>[g,g.hours]).sort((a,b)=>b[1]-a[1])}
-  const FX=q?null:WFIX[y];let fixed=false;
+  /* el top fijo de 2025/2026 vale solo si la biblioteca tiene esos juegos (en otra instalación se usa el cálculo normal) */
+  const fxHas=grp=>grp.some(a=>G.some(g=>g.app===a||g.id===a||(a==='xfifa16'&&g.wpt==='FIFA 16')));
+  const FX0=q?null:WFIX[y],FX=FX0&&FX0.filter(fxHas).length>=3?FX0:null;let fixed=false;
   if(FX){fixed=true;fb=true;ST.wsnap=ST.wsnap||{};const cy=new Date().getFullYear();pool=[];
     FX.forEach(grp=>{const gs=grp.map(a=>G.find(g=>g.app===a||g.id===a||(a==='xfifa16'&&g.wpt==='FIFA 16'))).filter(Boolean);if(!gs.length)return;
       const key=y+':'+grp.join(',');let h=gs.reduce((t,g)=>t+(g.hours||0),0);
