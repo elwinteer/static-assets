@@ -937,6 +937,8 @@ function steamripConsole() {
 // FitGirl Repacks: portada con pestañas y páginas numeradas, y página de repack estilo consola (tamaño, idiomas, descargas).
 function fitgirlConsole() {
   if (window.__wtF) return; window.__wtF = 1;
+  /* pedidos con límite de 25 s: con la página lenta no queda cargando para siempre */
+  const fetch = (u, o) => { o = Object.assign({}, o); if (o.signal || typeof AbortController === 'undefined') return window.fetch(u, o); const c = new AbortController(), t = setTimeout(() => c.abort(), 25000); o.signal = c.signal; return window.fetch(u, o).finally(() => clearTimeout(t)); };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const T = (n) => (n && n.textContent || '').replace(/\s+/g, ' ').trim();
   const FONT = '"Segoe UI",system-ui,sans-serif';
