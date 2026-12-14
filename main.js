@@ -3767,6 +3767,8 @@ app.whenReady().then(() => {
   ipcMain.handle('launch', async (_e, o) => {
     const flN = String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''); if (flIs(flN)) flFix();
     const isScr = !!(o.exe && /\.(bat|cmd|lnk|url|ps1)$/i.test(String(o.exe)));
+    /* el archivo del juego ya no está (se movió o se borró): se avisa al instante en vez de quedar "jugando" sin abrir nada */
+    try { if (o.exe && /^[a-z]:[\\/]|^\\\\/i.test(String(o.exe)) && !fs.existsSync(String(o.exe))) { trkLog('no existe el archivo del juego: ' + o.exe); return { ok: false, fail: 1, err: 'missing' }; } } catch (e) {}
     /* ports que abren con .bat/.cmd/acceso directo: sigo los programas que corren desde la carpeta del juego para contar las horas */
     let tracking = false;
     if (!o.sw) {
