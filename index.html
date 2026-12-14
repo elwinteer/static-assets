@@ -6688,8 +6688,12 @@ function fPanel(){const tot=new Set();G.forEach(g=>tagsOf(g).forEach(t=>tot.add(
   <div class="fgs" id="fcats">${fCats()}</div>${!S.fq&&tot.size>10?`<button class="fmore" data-a="fmore">${S.fmore?'Ver menos':'Ver las '+tot.size+' categorías'}</button>`:''}
   <div class="ff"><button class="fok" data-a="fopen">Ver <b id="fn"></b> juegos</button></div>`}
 function fRef(){const l=$('#flab');if(l)l.textContent=fLabel();const b=$('#fbtn');if(b)b.classList.toggle('act',!!(S.fs||S.fc||(S.so&&S.so!=='az')));const p=$('#fpan');if(p&&!p.hidden){p.innerHTML=fPanel();renderList();const n=$('#fn');if(n)n.textContent=$('#list').querySelectorAll('.it').length}else renderList()}
+/* búsqueda tolerante: sin acentos ni símbolos (™ ® ' - :), con o sin espacios, y por iniciales (gta → Grand Theft Auto) */
+const NCOL=new Intl.Collator('es',{numeric:true,sensitivity:'base'}),SRN=new Map();
+function srNorm(s){s=String(s||'');let v=SRN.get(s);if(v)return v;const n=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[™®©]/g,'').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();v={n,c:n.replace(/ /g,''),i:n.split(' ').map(w=>/^\d+$/.test(w)?w:w[0]||'').join('')};if(SRN.size>5000)SRN.clear();SRN.set(s,v);return v}
+function srMatcher(q){const Q=srNorm(q);if(!Q.n)return()=>true;return name=>{const N=srNorm(name);return N.n.includes(Q.n)||N.c.includes(Q.c)||(Q.c.length>=2&&!/ /.test(Q.n)&&N.i.startsWith(Q.c))}}
 function listHTML(){THN=0;
-  const q=S.q.toLowerCase(),arr=G.filter(g=>g.name.toLowerCase().includes(q)&&fsOk(g)&&(!S.fc||tagsOf(g).includes(S.fc))).sort((a,b)=>S.so==='hrs'?(b.hours||0)-(a.hours||0):S.so==='rec'?String(b.last||'').localeCompare(String(a.last||''))||a.name.localeCompare(b.name):a.name.localeCompare(b.name));
+  const qm=srMatcher(S.q),arr=G.filter(g=>qm(g.name)&&fsOk(g)&&(!S.fc||tagsOf(g).includes(S.fc))).sort((a,b)=>S.so==='hrs'?(b.hours||0)-(a.hours||0):S.so==='rec'?(lastTs(b)-lastTs(a))||NCOL.compare(a.name,b.name):NCOL.compare(a.name,b.name));
   if(!arr.length)return '<p style="color:var(--muted);padding:14px;font-size:13px">Sin resultados</p>';
   return arr.map(g=>{const run=S.playing&&S.playing.id===g.id;
     return `<div class="it ${g.id===S.sel?'sel':''} ${stOf(g)==='Completado'?'done':''}" data-a="sel" data-id="${g.id}">${thumb(g)}<div style="min-width:0;flex:1"><b>${g.fav?'<em class="fv">★</em> ':''}${esc(g.name)}${g.isNew&&Date.now()-g.isNew<7*864e5?' <u class="nwl">Nuevo</u>':''}</b></div>${(()=>{const t=run?'Jugando':stOf(g);return t==='Jugando'?'<i class="sdt g" title="Jugando"></i>':t==='Pausado'?'<i class="sdt b" title="Pausado"></i>':''})()}</div>`}).join('')}
