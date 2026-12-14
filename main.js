@@ -806,18 +806,20 @@ function ovOpen(data) {
     ovWin.once('ready-to-show', () => { try { ovWin.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height }); ovWin.show(); ovWin.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height }); ovWin.focus(); ovGrab(); setTimeout(() => { try { if (ovWin && !ovWin.isDestroyed()) ovWin.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height }); } catch (e) {} }, 120); } catch (e) {} });
     ovWin.on('closed', () => { ovWin = null; clearInterval(ovGrabT); ovResume(); });
     ovWin.on('blur', () => { setTimeout(ovGrab, 60); });
-    clearInterval(ovGrabT); ovGrabT = setInterval(ovGrab, 700);
+    clearInterval(ovGrabT); ovGrabN = 0; ovGrabT = setInterval(ovGrab, 700);
     ovStartPerf();
   } catch (e) {}
 }
 /* Toma el foco de verdad (Windows no deja a una app quitarle el primer plano a un juego): así el juego deja de recibir el mando/teclado */
-let ovGrabT = null, ovGrabBusy = false, ovGrabOff = 0;
+let ovGrabT = null, ovGrabBusy = false, ovGrabOff = 0, ovGrabN = 0, ovGrabLast = 0;
 function ovGrab() {
   try {
     if (!ovWin || ovWin.isDestroyed() || ovBye || Date.now() < ovGrabOff) return;
-    if (ovWin.isFocused()) return;
+    if (ovWin.isFocused()) { ovGrabN = 0; return; }
     ovWin.setAlwaysOnTop(true, 'screen-saver'); ovWin.show(); ovWin.focus();
     if (process.platform !== 'win32' || ovGrabBusy || ovWin.isFocused()) return;
+    /* si el juego no suelta el foco, después de 5 intentos se reintenta cada 3 s (cada intento abre un proceso de PowerShell) */
+    if (ovGrabN >= 5 && Date.now() - ovGrabLast < 3000) return; ovGrabN++; ovGrabLast = Date.now();
     const hb = ovWin.getNativeWindowHandle(), h = hb.length >= 8 ? Number(hb.readBigUInt64LE(0)) : hb.readUInt32LE(0);
     ovGrabBusy = true;
     const ps = "Add-Type 'using System;using System.Runtime.InteropServices;public class FG{[DllImport(\"user32.dll\")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport(\"user32.dll\")]public static extern IntPtr GetForegroundWindow();[DllImport(\"user32.dll\")]public static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);[DllImport(\"user32.dll\")]public static extern bool AttachThreadInput(uint a,uint b,bool f);[DllImport(\"kernel32.dll\")]public static extern uint GetCurrentThreadId();}';$h=[IntPtr]" + h + ";$f=[FG]::GetForegroundWindow();$p=0;$t=[FG]::GetWindowThreadProcessId($f,[ref]$p);$c=[FG]::GetCurrentThreadId();[void][FG]::AttachThreadInput($c,$t,$true);[void][FG]::SetForegroundWindow($h);[void][FG]::AttachThreadInput($c,$t,$false)";
