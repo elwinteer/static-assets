@@ -196,6 +196,8 @@ contextBridge.exposeInMainWorld('winteerNative', {
   jjFw: () => ipcRenderer.invoke('jjFw'),
   clAwake: (on) => ipcRenderer.invoke('clAwake', !!on),
   uiErr: (s) => ipcRenderer.send('uiErr', s),
+  /* libera las imágenes y recursos en caché de la ventana (se vuelven a cargar solos al volver) */
+  ramTrim: () => { try { require('electron').webFrame.clearCache(); return true; } catch (e) { return false; } },
   autoBk: (j) => ipcRenderer.invoke('autoBk', j),
   autoBkLast: () => ipcRenderer.invoke('autoBkLast'),
   onPreQuit: (f) => { ipcRenderer.on('prequit', () => { try { f() } catch (e) { ipcRenderer.send('preQuitDone') } }) },
