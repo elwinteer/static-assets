@@ -7799,7 +7799,7 @@ const A={
       if(!app||G.some(g=>g.app===app))return;G.push({id:'g'+app,app,name:p[1]||'Juego '+app,hours:parseFloat(p[2])||0,status:'',last:'',notes:''});n++});
     save();a.closest('.modal').remove();toast(n?`${n} juego${n>1?'s':''} agregado${n>1?'s':''}`:'No se agregó ninguno (¿AppID repetido o inválido?)');go(S.view==='settings'?'games':S.view)},
   delm:()=>{const g=gm(S.sel);modal(`<h3>¿Quitar ${esc(g.name)}?</h3><p>Se borra de WINTEER junto con sus horas y notas. No se desinstala de Steam.</p><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="dodel">Quitar</button></div>`)},
-  dodel:a=>{const g=gm(S.sel);if(S.playing&&S.playing.id===g.id)S.playing=null;(ST.gdel=ST.gdel||{})[g.id]=Date.now();G=G.filter(x=>x!==g);S.sel=G[0]&&G[0].id;save();a.closest('.modal').remove();go('games')},
+  dodel:a=>{const g=gm(S.sel);if(S.playing&&S.playing.id===g.id)S.playing=null;(ST.gdel=ST.gdel||{})[g.id]=Date.now();G=G.filter(x=>x!==g);artPurge(g.id);S.sel=G[0]&&G[0].id;save();a.closest('.modal').remove();go('games')},
   reset:()=>modal(`<h3>¿Restablecer biblioteca?</h3><p>Vuelve a la lista inicial y borra horas, estados y notas.</p><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="doreset">Restablecer</button></div>`),
   doreset:a=>{G=SEED.map(g=>({...g}));ST.pre=0;mergePre();ST.log={};S.playing=null;S.sel=G[0]&&G[0].id;save();a.closest('.modal').remove();toast('Biblioteca restablecida');go('settings')},
   logout:()=>modal(`<svg class="i" viewBox="0 0 24 24" style="font-size:44px;color:var(--ice);margin-bottom:12px;stroke-width:1.5">${P.flake}</svg><h3>¿Cerrar sesión?</h3><p>Tu progreso queda guardado. ¡Hasta la próxima, ${esc(UN())}!</p><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="bye">Salir</button></div>`),
@@ -16743,6 +16743,8 @@ const idb=()=>_idb||(_idb=new Promise((res,rej)=>{const r=indexedDB.open('wintee
   r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('h'))d.createObjectStore('h');if(!d.objectStoreNames.contains('art'))d.createObjectStore('art')};
   r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej('blocked')}));
 async function artPut(k,b){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('art','readwrite');t.objectStore('art').put(b,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+/* al quitar un juego se borran también sus imágenes personalizadas (portada, fondo, ícono), que si no quedaban ocupando disco */
+function artPurge(id){try{const p='c:'+id+':';Object.keys(ART).filter(k=>k.startsWith(p)).forEach(k=>{try{URL.revokeObjectURL(ART[k])}catch(e){}delete ART[k];artDel(k).catch(()=>{})})}catch(e){}}
 async function artDel(k){const d=await idb();return new Promise(res=>{const t=d.transaction('art','readwrite');t.objectStore('art').delete(k);t.oncomplete=res;t.onerror=res})}
 async function loadArt(){try{const d=await idb();await new Promise(res=>{const st=d.transaction('art').objectStore('art'),rq=st.openCursor();
   rq.onsuccess=()=>{const c=rq.result;if(c){ART[c.key]=URL.createObjectURL(c.value);c.continue()}else res()};rq.onerror=()=>res()})}catch(e){}}
