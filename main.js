@@ -23,8 +23,11 @@ if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 let webFetchCancel = null, dlEng = null, srcEng = null, win = null, tray = null, quitting = false, fromBg = false, padProc = null;
 const CFGF = path.join(app.getPath('userData'), 'winteer-cfg.json');
 let cfg = { bg: false, auto: false, pad: true, shots: true, shotKey: 'F12', clipKey: 'F9', ovKey: 'Shift+Tab' };
-try { cfg = Object.assign(cfg, JSON.parse(fs.readFileSync(CFGF, 'utf8'))); } catch (e) {}
-const saveCfg = () => { try { fs.writeFileSync(CFGF, JSON.stringify(cfg)); } catch (e) {} };
+/* guardado seguro: se escribe a un archivo aparte y recién después reemplaza al original, así un corte de luz nunca deja la configuración rota */
+function wSafe(f, s) { const t = f + '.tmp'; try { fs.writeFileSync(t, s); fs.renameSync(t, f); } catch (e) { fs.writeFileSync(f, s); } }
+function rSafe(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { try { return JSON.parse(fs.readFileSync(f + '.tmp', 'utf8')); } catch (e2) { return null; } } }
+try { cfg = Object.assign(cfg, rSafe(CFGF) || {}); } catch (e) {}
+const saveCfg = () => { try { wSafe(CFGF, JSON.stringify(cfg)); } catch (e) {} };
 const startHidden = process.argv.includes('--hidden');
 function applyLogin() { try { app.setLoginItemSettings({ openAtLogin: !!cfg.auto, args: ['--hidden'] }); } catch (e) {} }
 function hideWin() { if (!win) return; win.setFullScreen(false); win.hide(); try { win.webContents.setBackgroundThrottling(true); } catch (e) {} }
@@ -1590,8 +1593,8 @@ function nxmFlush() { if (win && !win.isDestroyed() && nxmPending.length && win.
 
 /* ---------- Modo remoto: jugar desde el celular con Sunshine (en la PC) + Moonlight (en el celular) ---------- */
 const RM_F = () => path.join(app.getPath('userData'), 'remote.json');
-const rmCfg = () => { try { return JSON.parse(fs.readFileSync(RM_F(), 'utf8')) || {}; } catch (e) { return {}; } };
-const rmSave = (o) => { try { fs.writeFileSync(RM_F(), JSON.stringify(Object.assign(rmCfg(), o))); } catch (e) {} };
+const rmCfg = () => rSafe(RM_F()) || {};
+const rmSave = (o) => { try { wSafe(RM_F(), JSON.stringify(Object.assign(rmCfg(), o))); } catch (e) {} };
 const SUN_EXE = () => { for (const b of [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], 'C:\\Program Files']) { if (!b) continue; const p = path.join(b, 'Sunshine', 'sunshine.exe'); if (fs.existsSync(p)) return p; } return ''; };
 const TS_EXE = () => { for (const b of [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], 'C:\\Program Files']) { if (!b) continue; const p = path.join(b, 'Tailscale', 'tailscale.exe'); if (fs.existsSync(p)) return p; } return ''; };
 function rmProg(t) { try { if (win && !win.isDestroyed()) win.webContents.send('rmprog', t); } catch (e) {} trkLog('remoto: ' + t); }
