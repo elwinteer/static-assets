@@ -1832,9 +1832,9 @@ async function jjDesk() {
 async function jjHost(o) {
   if (process.platform !== 'win32') return { ok: false, err: 'Disponible solo en Windows.' };
   try {
-    if (!SUN_EXE()) { jjProg({ s: 'Preparando', t: 'Preparando el servidor de juego…' }); const r = await rmInstall(); if (!r || !r.ok) return r || { ok: false }; }
+    if (!SUN_EXE()) { jjProg({ s: 'Preparando', t: 'Preparando el servidor de juego…' }); const r = await rmInstall(); if (!r || !r.ok) return { ok: false, err: 'No se pudo preparar el servidor de juego. Revisá la conexión e intentá de nuevo.' }; }
     else if (!(await sunReq('GET', '/', null, null))) { try { spawn(SUN_EXE(), [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (e) {} for (let i = 0; i < 20; i++) { if (await sunReq('GET', '/', null, null)) break; await jjWait(1500); } }
-    if (!rmCfg().u) { const r = await rmSetup(null); if (!r || !r.ok) return r || { ok: false }; }
+    if (!rmCfg().u) { const r = await rmSetup(null); if (!r || !r.ok) return { ok: false, err: 'No se pudo configurar el servidor de juego.' }; }
     if (!(await rmPadOk())) { jjProg({ s: 'Preparando', t: 'Instalando el mando virtual… aceptá el permiso de Windows' }); const r = await rmPadInstall(); if (!r || !r.ok) return { ok: false, err: 'No se pudo instalar el mando virtual, necesario para el control de tu amigo.' }; }
     jjProg({ s: 'Preparando', t: 'Configurando los controles…' }); await jjInput(true, o && o.snk); await jjDesk();
     const ip = await tsReady(); if (!ip) return { ok: false, err: 'No se pudo activar la conexión segura.' };
