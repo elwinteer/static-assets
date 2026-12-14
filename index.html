@@ -6389,7 +6389,7 @@ const CDN='https://cdn.cloudflare.steamstatic.com/steam/apps/';
 const SEED=[];
 /* estado automático: sólo "Completado" es manual */
 const STATUS=['Jugando','Pausado','Sin estado','Sin empezar','Completado'];
-function lastTs(g){const m=(g.last||'').match(/(\d+)\/(\d+)\/(\d+)/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}
+function lastTs(g){if(typeof g.last==='number')return g.last;const m=String(g.last||'').match(/(\d+)\/(\d+)\/(\d+)/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}
 function stOf(g){if(g.status==='Terminado')return 'Completado';let pl=null;try{pl=S.playing}catch(e){}if(pl&&pl.id===g.id)return 'Jugando';if(!(g.hours>0))return 'Sin empezar';
   const t=lastTs(g);if(!t)return 'Sin estado';const d=(Date.now()-t)/864e5;if(d<=30)return 'Jugando';const m=parseFloat(g.hl&&g.hl.m);return (d<=70&&!(m>0&&g.hours>=m/2))?'Pausado':'Sin estado'}
 const slug=t=>t.replace(/ /g,'');
@@ -13240,7 +13240,7 @@ Object.assign(A,{
  avcol:a=>{avPush();ST.avc=avCur();ST.avc[a.dataset.k]=a.dataset.v===''?null:+a.dataset.v;S.avp=null;avSync();avRef()},
  avwheel:a=>{S.avw=S.avw===a.dataset.k?null:a.dataset.k;avRef()},
  avnp:()=>{S.avp=null;avRef()},
- avrand:()=>{if(S.avBusy)return;S.avBusy=1;avPush();const rnd=()=>{const n={};for(const c of AVCATS){const l=avList(c).filter(avOk);n[c]=l[Math.floor(Math.random()*l.length)][0]}n.g=avCur().g;n.topc=Math.floor(Math.random()*AVCL.length);n.botc=Math.floor(Math.random()*AVCL.length);return n},st=$('#avst'),fin=rnd(),D=[90,90,100,110,130,160,200,260];if(st)st.classList.add('av-shuf');const b=$('[data-a=avrand]');if(b)b.classList.add('busy');
+ avrand:()=>{if(S.avBusy)return;S.avBusy=1;avPush();const rnd=()=>{const n={};for(const c of AVCATS){const l=avList(c).filter(avOk);n[c]=l.length?l[Math.floor(Math.random()*l.length)][0]:(avCur()||{})[c]}n.g=avCur().g;n.topc=Math.floor(Math.random()*AVCL.length);n.botc=Math.floor(Math.random()*AVCL.length);return n},st=$('#avst'),fin=rnd(),D=[90,90,100,110,130,160,200,260];if(st)st.classList.add('av-shuf');const b=$('[data-a=avrand]');if(b)b.classList.add('busy');
   const step=i=>{if(i>=D.length){ST.avc=fin;S.avp=null;avSync();S.avBusy=0;if(b)b.classList.remove('busy');const s2=$('#avst');if(s2){s2.classList.remove('av-shuf');s2.classList.remove('av-pop');void s2.offsetWidth;s2.classList.add('av-pop');setTimeout(()=>s2.classList.remove('av-pop'),1300)}avRef();return}
    ST.avc=rnd();const s2=$('#avst');if(s2)s2.innerHTML=avStage();setTimeout(()=>step(i+1),D[i])};step(0)},
  avundo:()=>{if(S.avBusy)return;const H=S.avH||[];if(!H.length){toast('No hay cambios para restaurar');return}ST.avc=JSON.parse(H.pop());S.avp=null;avSync();avRef();avUndoBtn();const st=$('#avst');if(st){st.classList.remove('av-pop');void st.offsetWidth;st.classList.add('av-pop');setTimeout(()=>st.classList.remove('av-pop'),1300)}toast('Cambio restaurado')},
@@ -16473,7 +16473,7 @@ function wmEvo(){const B=wmGenBase();if(!B){return}const {nr,root,el,J,H}=B,ii=W
   const nb=root.querySelector('.wm-bn .wm-n'),lv=Math.max(1,nb?+nb.dataset.lv||1:1),sl=root.querySelector('.wm-s'),pp=root.querySelector('.wm-s .wm-p');
   const real=avCur(),CX=W/2,CY=H/2;
   const swap=cfg=>{try{const h=document.createElement('div');h.innerHTML=avSVG(cfg,{floor:false,cls:'wm-win',rig:true});const n=h.firstElementChild,o=nr.querySelector('.wm-win');if(!n||!o)return null;o.replaceWith(n);if(WM&&WM.rig)WM.rig.alive=false;WM.rig=wrNew(n);return n}catch(e){return null}};
-  const rnd=()=>{const n={};for(const c of AVCATS){const l=avList(c).filter(avOk);n[c]=l[Math.floor(Math.random()*l.length)][0]}n.g=real.g;n.topc=Math.floor(Math.random()*AVCL.length);n.botc=Math.floor(Math.random()*AVCL.length);return n};
+  const rnd=()=>{const n={};for(const c of AVCATS){const l=avList(c).filter(avOk);n[c]=l.length?l[Math.floor(Math.random()*l.length)][0]:(avCur()||{})[c]}n.g=real.g;n.topc=Math.floor(Math.random()*AVCL.length);n.botc=Math.floor(Math.random()*AVCL.length);return n};
   /* capas de fondo: dorado, luz giratoria y resplandor que pulsa detrás de Winter */
   const mk=css=>{const d=document.createElement('div');d.style.cssText='position:absolute;z-index:1;pointer-events:none;'+css;root.appendChild(d);return d};
   const gold=mk('inset:0;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at 50% 55%,#fde68a 0%,#f59e0b 38%,#b45309 78%,#78350f 100%)');
