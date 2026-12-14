@@ -4258,6 +4258,8 @@ app.whenReady().then(() => {
     const dlSend = (ch, d) => { try { if (win && !win.isDestroyed()) win.webContents.send('dl:ev', { t: ch, d }); } catch (e) {} };
     for (const ev of ['update', 'installed', 'uninstalled', 'removed', 'downloaded']) dlEng.on(ev, (d) => dlSend(ev, d));
     dlEng.start();
+    /* mientras se descarga o instala algo, Windows no suspende la PC (la pantalla sí se puede apagar); al terminar se libera */
+    let dlAwake = -1; setInterval(() => { try { const on = [...dlEng.items.values()].some((it) => it && ['downloading', 'verifying', 'extracting', 'installing'].includes(it.status)); if (on && dlAwake < 0) dlAwake = powerSaveBlocker.start('prevent-app-suspension'); else if (!on && dlAwake >= 0) { powerSaveBlocker.stop(dlAwake); dlAwake = -1; } } catch (e) {} }, 15000);
     const dlWrap = (f) => async (_e, a) => { try { return { ok: true, r: await f(a || {}) }; } catch (e) { return { ok: false, code: e.code || 'error', err: String(e.message || e) }; } };
     ipcMain.handle('dlAdd', dlWrap((a) => dlEng.add(a)));
     ipcMain.handle('dlList', dlWrap(() => dlEng.list()));
