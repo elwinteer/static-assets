@@ -1127,8 +1127,14 @@ async function takeShot() {
 }
 function listShots(id) {
   const dir = path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')), out = [];
-  try { for (const f of fs.readdirSync(dir)) if (/^c[\d-T]+\.(webm|mp4)$/.test(f)) out.push({ n: f, clip: true, file: pathToFileURL(path.join(dir, f)).href, thumb: pathToFileURL(path.join(dir, f.replace(/\.(webm|mp4)$/, '.t.jpg'))).href, t: fs.statSync(path.join(dir, f)).mtimeMs }); } catch (e) {}
-  try { for (const f of fs.readdirSync(dir)) if (/^[\d-T]+\.(jpg|png)$/.test(f)) out.push({ n: f, file: pathToFileURL(path.join(dir, f)).href, thumb: pathToFileURL(path.join(dir, f.replace(/\.(jpg|png)$/, '.t.jpg'))).href, t: fs.statSync(path.join(dir, f)).mtimeMs }); } catch (e) {}
+  /* se lee la carpeta una vez y cada archivo por separado: si uno se borra o está bloqueado en ese momento, el resto se sigue mostrando */
+  let ls = []; try { ls = fs.readdirSync(dir); } catch (e) { return out; }
+  for (const f of ls) {
+    const clip = /^c[\d-T]+\.(webm|mp4)$/.test(f); if (!clip && !/^[\d-T]+\.(jpg|png)$/.test(f)) continue;
+    let t = 0; try { t = fs.statSync(path.join(dir, f)).mtimeMs; } catch (e) { continue; }
+    const o = { n: f, file: pathToFileURL(path.join(dir, f)).href, thumb: pathToFileURL(path.join(dir, f.replace(/\.(webm|mp4|jpg|png)$/, '.t.jpg'))).href, t };
+    if (clip) o.clip = true; out.push(o);
+  }
   return out.sort((a, b) => b.t - a.t);
 }
 
