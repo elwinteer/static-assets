@@ -4609,6 +4609,7 @@ app.whenReady().then(() => {
   ipcMain.handle('jjPin', (_e, p, n) => rmPin(p, n));
   ipcMain.handle('jjEnd', (_e, r) => jjEnd(r));
   ipcMain.handle('jjFw', () => jjFw());
+  ipcMain.on('uiErr', (_e, s) => { try { trkLog('error interfaz: ' + String(s || '').slice(0, 500)); } catch (e) {} });
   /* si WINTEER se cerró en medio de Jugar juntos, devuelve teclado y mouse remotos a como estaban */
   setTimeout(() => { try { if (process.platform === 'win32' && rmCfg().jjBak) jjInput(false); } catch (e) {} }, 15000);
   startApp();

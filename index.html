@@ -6599,6 +6599,10 @@ const art={
  wide:(g,nc)=>pick(g,'wide',nc)};
 document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG')return;t.classList.add('ld');if(t._o){const c=t.getAttribute('src');GOOD[t._o]=c;ORIG[c]=t._o;t._o=null;gSave()}},true);
 const KB0=performance.now(),kbd=()=>`animation-delay:-${((performance.now()-KB0)/1000%88).toFixed(1)}s`;
+/* errores de la interfaz: quedan en el registro de WINTEER (sin repetidos, máx. 30 por sesión) para poder encontrarlos después */
+(function(){const seen=new Set();let n=0;const rep=(s)=>{try{s=String(s||'').slice(0,500);const k=s.slice(0,140);if(!s||seen.has(k)||n>=30)return;seen.add(k);n++;window.winteerNative&&winteerNative.uiErr&&winteerNative.uiErr(s)}catch(e){}};
+  window.addEventListener('error',e=>{if(e&&e.error)rep((e.error.stack||e.message||'').split('\n').slice(0,3).join(' | '))});
+  window.addEventListener('unhandledrejection',e=>{const r=e&&e.reason;if(r&&(r.stack||r.message))rep('promesa: '+(r.stack||r.message).split('\n').slice(0,3).join(' | '))})})();
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;
   const cur=t.getAttribute('src');if(ORIG[cur]){const o=ORIG[cur];delete GOOD[o];delete ORIG[cur];t._o=o;t.src=o;return}
   const nx=NEXT[cur];if(nx){t._o=t._o||cur;t.src=nx;return}
