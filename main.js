@@ -1907,7 +1907,7 @@ async function jjInput(lock, snk) {
     for (let i = 0; i < 20; i++) { if (await sunReq('GET', '/', null, null)) break; await jjWait(1500); }
   } catch (e) { trkLog('jugar juntos controles error ' + (e && e.message)); }
 }
-let mlProc = null, jjQ = 'high';
+let mlProc = null, jjQ = 'high', jjQuitDone = false;
 const JJ_Q = { high: ['--1080', '--fps', '60', '--bitrate', '15000'], mid: ['--1080', '--fps', '60', '--bitrate', '10000'], low: ['--720', '--fps', '60', '--bitrate', '6000'] };
 function mlStream(host) {
   return new Promise((res) => {
@@ -4691,6 +4691,8 @@ app.on('second-instance', (_e, argv) => { if (!argv.some(a => /^--remote-play=/.
 /* al salir de verdad (no al minimizar a la bandeja) se avisa a los amigos que te desconectaste; espera como máximo 1,5 s y no interfiere con la instalación de una actualización */
 let preQuitDone = false, updatingNow = false;
 app.on('before-quit', (e) => {
+  /* si se cierra WINTEER con "Jugar juntos" activo, se le devuelven a Sunshine el teclado y el mouse (antes quedaban bloqueados hasta volver a abrir WINTEER, y el Modo remoto desde el celular no tenía teclado) */
+  try { if (!jjQuitDone && process.platform === 'win32' && rmCfg().jjBak) { jjQuitDone = true; jjInput(false).catch(() => {}); } } catch (x) {}
   if (!preQuitDone && !updatingNow && win && !win.isDestroyed()) { e.preventDefault(); preQuitDone = true; let done = false; const fin = () => { if (done) return; done = true; app.quit(); }; ipcMain.once('preQuitDone', fin); setTimeout(fin, 1500); try { win.webContents.send('prequit'); } catch (x) { fin(); } return; }
   quitting = true; try { ovResume(); } catch (e) {} try { whStop(); } catch (e) {} try { dlEng && dlEng.shutdown(); } catch (e) {} stopPad(); try { globalShortcut.unregisterAll(); } catch (e) {} });
 app.on('window-all-closed', () => { if (!cfg.bg || quitting) app.quit(); });
