@@ -16964,7 +16964,10 @@ setTimeout(ppRecover,4000);
 function autoBkRun(){try{if(!window.winteerNative||!winteerNative.autoBk||window.__dataBad)return;if(Date.now()-(ST.abk||0)<20*36e5)return;const p=acPack();if(!p||!p.ST)return;winteerNative.autoBk(JSON.stringify({v:2,t:Date.now(),auto:1,winteer2:JSON.stringify({ST:p.ST,G:p.G}),info:JSON.stringify(p.info||{}),good:JSON.stringify(p.good||{})})).then(r=>{if(r&&r.ok){ST.abk=Date.now();save()}}).catch(()=>{})}catch(e){}}
 setTimeout(autoBkRun,120000);
 /* la información descargada de juegos que ya no están en la biblioteca se borra (una vez por día); si el juego vuelve, se descarga de nuevo */
-function infoPrune(){try{if(Date.now()-(ST.ipr||0)<20*36e5)return;const ids=new Set(G.map(g=>g.id));try{const L=vL();if(L)L.g.forEach(g=>ids.add(g.id))}catch(e){}if(ids.size<1)return;let n=0;for(const k of Object.keys(INFO)){if(!ids.has(k)){delete INFO[k];n++}}if(n)saveInfo();ST.ipr=Date.now();save()}catch(e){}}
+function infoPrune(){try{if(Date.now()-(ST.ipr||0)<20*36e5)return;
+  /* copias completas de antes de restaurar o vincular: se guardan 30 días (las copias automáticas diarias cubren después) */
+  try{const M=30*864e5,n=Date.now();const pr=localStorage.getItem('winteer_prerestore');if(pr){let t=0;try{t=JSON.parse(pr).t||0}catch(e){}if(!t||n-t>M)localStorage.removeItem('winteer_prerestore')}
+    if(localStorage.getItem('winteer_prelink')!=null){const t=+localStorage.getItem('winteer_prelink_t')||0;if(!t)localStorage.setItem('winteer_prelink_t',String(n));else if(n-t>M){localStorage.removeItem('winteer_prelink');localStorage.removeItem('winteer_prelink_t')}}}catch(e){}const ids=new Set(G.map(g=>g.id));try{const L=vL();if(L)L.g.forEach(g=>ids.add(g.id))}catch(e){}if(ids.size<1)return;let n=0;for(const k of Object.keys(INFO)){if(!ids.has(k)){delete INFO[k];n++}}if(n)saveInfo();ST.ipr=Date.now();save()}catch(e){}}
 setTimeout(infoPrune,150000);
 /* imágenes personalizadas de juegos que se quitaron antes (quedaban en disco): limpieza semanal; nunca toca juegos de la biblioteca ni privados */
 async function artOrphans(){try{if(Date.now()-(ST.aor||0)<7*864e5)return;const ids=new Set(G.map(g=>g.id));try{const L=vL();if(L)L.g.forEach(g=>ids.add(g.id))}catch(e){}if(!ids.size)return;
@@ -18627,7 +18630,7 @@ function lkRemap(s,d){
 async function lkMerge(srcId,dstId){
   const s=gS(srcId),d=gS(dstId);if(!s||!d||s===d)return false;
   if(S.playing&&(String(S.playing.id)===String(s.id)||String(S.playing.id)===String(d.id))){toast('Cerrá el juego antes de vincular');return false}
-  try{localStorage.setItem('winteer_prelink',localStorage.getItem('winteer2')||'')}catch(e){}
+  try{localStorage.setItem('winteer_prelink',localStorage.getItem('winteer2')||'');localStorage.setItem('winteer_prelink_t',String(Date.now()))}catch(e){}
   const hs=+s.hours||0;
   d.hours=(+d.hours||0)+hs;
   if(lastTs(s)>lastTs(d))d.last=s.last;
