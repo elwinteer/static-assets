@@ -7764,7 +7764,7 @@ const A={
     const g=gm(S.sel);
     if(g&&lostG(g)&&!S.forceLost&&!(S.playing&&S.playing.id===g.id)){modal(`<div class="lmi">${ic('folder')}</div><h3>${esc(g.name)}</h3><p class="lms">No está instalado en tu PC</p><button class="lmo pri" data-a="lostcat" data-id="${g.id}"><i>${ic('search')}</i><span><b>Buscarlo en el Catálogo</b><small>Encontralo y descargalo desde el Catálogo</small></span><em>›</em></button><button class="lmo" data-a="lostexe" data-id="${g.id}"><i>${ic('folder')}</i><span><b>Ya lo tengo</b><small>Indicá dónde está el archivo para jugarlo</small></span><em>›</em></button><button class="lmo" data-a="lostgo" data-id="${g.id}"><i>${ic('play')}</i><span><b>Intentar abrirlo igual</b><small>Probar abrirlo con la ruta guardada</small></span><em>›</em></button><button class="lmc" data-a="mclose">Cancelar</button>`,'lm');return}
     if(swOf(g)&&canPlay(g)&&!(S.playing&&S.playing.id===g.id)){toast('Abriendo '+g.name+'…');launchGame(g,1);return}
-    if(S.playing&&S.playing.id===g.id){const h=((S.playing.end||Date.now())-S.playing.t)/3600000,d=new Date();
+    if(S.playing&&S.playing.id===g.id){const h=Math.max(0,((S.playing.end||Date.now())-S.playing.t)/3600000),d=new Date();
       g.hours+=h;try{autoDone(g,1)}catch(e){}const dsp=daySplit(S.playing.t,S.playing.end||Date.now(),h);dsp.forEach(([k,x])=>{ST.log[k]=(ST.log[k]||0)+x});try{(ST.ses=ST.ses||[]).push({g:g.id,s:S.playing.t,h:+h.toFixed(3)});if(ST.ses.length>1500)ST.ses=ST.ses.slice(-1500)}catch(e){}{ST.gl=ST.gl||{};dsp.forEach(([tk,x])=>{ST.gl[tk]=ST.gl[tk]||{};ST.gl[tk][g.id]=(ST.gl[tk][g.id]||0)+x})}g.last=d.toLocaleDateString('es-AR');S.playing=null;save();try{localStorage.removeItem('winteer_pp')}catch(e){}
       toast(`Sesión guardada: ${Math.max(1,Math.round(h*60))} min`)}
     else if(S.playing){toast('Ya hay un juego en curso: detenelo primero')}
@@ -10509,7 +10509,7 @@ function ggStart(id){const g=gm(id)||vG(id);if(!ggOwn(g))return;const s=ggS(g),n
   ggClear();const u=ggU(g),h0=g.hours||0;
   [[1,'h1'],[5,'h5'],[10,'h10'],[25,'h25'],[50,'h50']].forEach(([T,k])=>{if(!u[k]&&T>h0){const ms=(T-h0)*3600000;if(ms<16*3600000)GGT.push(setTimeout(()=>{const q=gm(id)||vG(id);if(q&&((S.playing&&S.playing.id===id)||(S.vplay&&S.vplay.id===id)))ggCheck(q)},ms+1500))}});
   if(!u.mar)GGT.push(setTimeout(()=>{const q=gm(id)||vG(id);if(q&&((S.playing&&S.playing.id===id)||(S.vplay&&S.vplay.id===id)))ggCheck(q)},3*3600000+1500))}
-function ggStop(sp){ggClear();const g=gm(sp.id);if(!ggOwn(g))return;const s=ggS(g),h=((sp.end||Date.now())-sp.t)/3600000;if(h>s.max)s.max=+h.toFixed(3);save();ggCheck(g)}
+function ggStop(sp){ggClear();const g=gm(sp.id);if(!ggOwn(g))return;const s=ggS(g),h=Math.max(0,((sp.end||Date.now())-sp.t)/3600000);if(h>s.max)s.max=+h.toFixed(3);save();ggCheck(g)}
 (()=>{const p=A.play;A.play=function(){const sp=S.playing&&gm(S.playing.id)?{id:S.playing.id,t:S.playing.t,end:S.playing.end}:null;const r=p.apply(this,arguments);try{if(sp&&!S.playing)ggStop(sp);else if(!sp&&S.playing)ggStart(S.playing.id)}catch(e){}return r}})();
 function ggHTML(g){if(!ggOwn(g))return '';const u=ggU(g),n=GGL.filter(d=>u[d[0]]).length,xp=GGL.reduce((a,d)=>a+(u[d[0]]>0?GGX[d[4]]:0),0);
   return `<div class="inf-c gg"><div class="gg-h"><div><b>Logros de este juego</b><small>Se desbloquean solos mientras jugás desde WINTEER. Suman un poco de XP.</small></div><span class="gg-n">${n}/${GGL.length}</span></div><div class="gg-pb"><i style="width:${n/GGL.length*100}%"></i></div>
