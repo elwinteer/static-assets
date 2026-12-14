@@ -6514,7 +6514,11 @@ G.forEach(g=>{if('fam' in g)delete g.fam});
 G.forEach(g=>{if(/^(lossless scaling|wallpaper engine)$/i.test(String(g.name||'').trim())&&!(g.tags||[]).includes('Software'))g.tags=[...(g.tags||[]),'Software']});
 G.forEach(g=>{if(g.tags&&g.tags.includes('Fuera de Steam'))g.tags=g.tags.filter(t=>t!=='Fuera de Steam')});
 try{const _d=s=>atob(s).split('').reverse().join('');if(!ST.igid)ST.igid=_d('ZGE3bjVoa3MwMXppbWVkZmtidXh6NXZleWtrdWsw');if(!ST.igsec)ST.igsec=_d('aHcyNWJvMHp6ZGU3b3JmcHltdmQ3Yno3bXF3cnpq');if(!ST.key)ST.key=_d('OTcwZGQ3OTcyYzEzODlmMGMxMmIyZjk5MjVlZGVmYzY=');if(ST.useSgdb!==false)ST.useSgdb=true;ST.useSgdb=true}catch(e){}
-const save=()=>{XPC_T=0;try{vPurge()}catch(e){}try{checkGA()}catch(e){}let js;try{js=JSON.stringify({ST,G})}catch(e){return}try{localStorage.setItem('winteer2',js)}catch(e){saveRescue(js,e)}};
+/* guardado agrupado: varios cambios seguidos se escriben una sola vez (con bibliotecas grandes cada escritura cuesta); antes de cerrar, recargar o copiar los datos se escribe al instante */
+let SVT=0;const save=()=>{if(SVT)clearTimeout(SVT);SVT=setTimeout(saveNow,300)};
+const saveFlush=()=>{if(SVT)saveNow()};
+addEventListener('pagehide',saveFlush);addEventListener('beforeunload',saveFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveFlush()});
+function saveNow(){if(SVT){clearTimeout(SVT);SVT=0}if(window.__svLock)return;XPC_T=0;try{vPurge()}catch(e){}try{checkGA()}catch(e){}let js;try{js=JSON.stringify({ST,G})}catch(e){return}try{localStorage.setItem('winteer2',js)}catch(e){saveRescue(js,e)}}
 /* el espacio de datos se llenó: se liberan copias de seguridad viejas y cachés que se pueden volver a bajar, y se reintenta; si no alcanza, se avisa en vez de perder cambios en silencio */
 function saveRescue(js,err){for(const k of ['winteer_prelink','winteer_prerestore','winteer_good','winteer_info']){try{if(localStorage.getItem(k)==null)continue;localStorage.removeItem(k)}catch(x){}
     try{localStorage.setItem('winteer2',js);try{window.winteerNative&&winteerNative.uiErr&&winteerNative.uiErr('espacio lleno: se liberó '+k)}catch(x){}return true}catch(x){}}
@@ -7079,10 +7083,10 @@ V.wrapped=()=>S.wdet?wrapDetail():wrapGallery();
 
 async function bkApplyJSON(j,dir){
   if(!j||!j.winteer2)throw 0;
-  try{localStorage.setItem('winteer_prerestore',JSON.stringify({t:Date.now(),w:localStorage.getItem('winteer2')}))}catch(e){}
+  saveFlush();try{localStorage.setItem('winteer_prerestore',JSON.stringify({t:Date.now(),w:localStorage.getItem('winteer2')}))}catch(e){}
   let w=j.winteer2;
   if(dir){try{const o=JSON.parse(w);o.ST=o.ST||{};o.ST.bk=Object.assign({},o.ST.bk,{dir,on:true,err:''});w=JSON.stringify(o)}catch(e){}}
-  localStorage.setItem('winteer2',w);if(j.info)localStorage.setItem('winteer_info',j.info);if(j.good)localStorage.setItem('winteer_good',j.good);
+  window.__svLock=1;if(SVT){clearTimeout(SVT);SVT=0}localStorage.setItem('winteer2',w);if(j.info)localStorage.setItem('winteer_info',j.info);if(j.good)localStorage.setItem('winteer_good',j.good);
   let n=0;for(const k in (j.imgs||{})){try{await artPut(k,await (await fetch(j.imgs[k])).blob());n++}catch(e){}}
   toast('Copia restaurada'+(n?` con ${n} imágenes`:'')+'. Recargando…');setTimeout(()=>location.reload(),900)}
 async function bkRestoreOpen(){
@@ -17028,7 +17032,7 @@ function warmAll(){const q=[...G].sort((a,b)=>NCOL.compare(a.name,b.name));let i
   const w=async()=>{while(i<q.length){const g=q[i++];await(WN?warmThumb(g):warm(g))}};for(let k=0;k<6;k++)w();
   if(WN){autoBackup();setTimeout(clnBoot,20000);plHltb().catch(()=>{});setTimeout(autoSg,1500);w2=setTimeout(autoInfo,3000);trlLoad();setTimeout(autoTrl,12000);setTimeout(autoSc,45000);try{winteerNative.flInfo&&winteerNative.flInfo().then(r=>{window._flF=!!(r&&r.found)}).catch(()=>{})}catch(e){}}}
 let w2=0,AIN=0,ASG=0;
-const backupJSON=()=>JSON.stringify({v:2,t:Date.now(),winteer2:localStorage.getItem('winteer2'),info:localStorage.getItem('winteer_info'),good:localStorage.getItem('winteer_good')});
+const backupJSON=()=>(saveFlush(),JSON.stringify({v:2,t:Date.now(),winteer2:localStorage.getItem('winteer2'),info:localStorage.getItem('winteer_info'),good:localStorage.getItem('winteer_good')}));
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)});
 
 /* ===== Mantenimiento de la biblioteca: duplicados y limpieza ===== */
@@ -17050,7 +17054,7 @@ function clnOpen(){const l=clnList();if(!l.length){toast('No tenés juegos insta
 function clnBoot(){try{ST.cln=ST.cln||{};if(Date.now()-(ST.cln.t||0)<7*864e5)return;const l=clnList();if(!l.length)return;ST.cln.t=Date.now();save();const tot=l.reduce((s,g)=>s+gbOf(g),0);toast(`Tenés ${l.length} juegos instalados sin jugar hace más de un mes${tot?` (unos ${tot.toFixed(0)} GB)`:''}. Revisalos en Ajustes, Biblioteca`)}catch(e){}}
 const mntRows=()=>{const d=dupGroups().length,c=clnList().length;return [`<div class="row"><div>Juegos duplicados<small>${d?d+' juegos están repetidos entre tiendas. Elegí con cuál quedarte y el otro sale de la biblioteca.':'No hay juegos repetidos.'}</small></div><button class="b2" data-a="dupopen" ${d?'':'disabled'}>Revisar</button></div>`,`<div class="row"><div>Limpieza de juegos<small>${c?c+' instalados sin jugar hace más de un mes. Te sugiero desinstalarlos para liberar espacio.':'No hay juegos instalados sin jugar hace más de un mes.'}</small></div><button class="b2" data-a="clnopen" ${c?'':'disabled'}>Ver</button></div>`,...x8Rows()]};
 async function backupJSONA(){const imgs={};const vk=new Set();try{(vL()?vL().rv:[]).forEach(r=>rvKeys(r).forEach(k=>vk.add(k)))}catch(e){}for(const k of Object.keys(ART)){if(!(k.startsWith('rv:')||k.startsWith('c:')||k.startsWith('p:'))||vk.has(k))continue;try{const d=await b64(await (await fetch(ART[k])).blob());if(d)imgs[k]=d}catch(e){}}
-  return JSON.stringify({v:3,t:Date.now(),winteer2:localStorage.getItem('winteer2'),info:localStorage.getItem('winteer_info'),good:localStorage.getItem('winteer_good'),imgs})}
+  saveFlush();return JSON.stringify({v:3,t:Date.now(),winteer2:localStorage.getItem('winteer2'),info:localStorage.getItem('winteer_info'),good:localStorage.getItem('winteer_good'),imgs})}
 async function doBackup(){if(!WN||!ST.bk||!ST.bk.dir)return false;let er='';try{const r=await winteerNative.writeBackup({dir:ST.bk.dir,json:await backupJSONA(),keep:8});if(r&&r.ok){ST.bk.last=Date.now();ST.bk.err='';save();return true}er=String((r&&r.err)||'')}catch(e){er=String((e&&e.message)||e)}
   ST.bk.err=/ENOSPC/.test(er)?'El disco de las copias está lleno':/EPERM|EACCES/.test(er)?'No hay permiso para escribir en la carpeta de copias':/ENOENT|ENOTDIR/.test(er)?'La carpeta de copias no existe (¿se desconectó el disco?)':'No se pudo guardar la copia'+(er?' ('+er.slice(0,60)+')':'');save();try{const e=$('#x8bkh');if(e)e.outerHTML=bkRowHTML()}catch(e2){}return false}
 function autoBackup(){if(WN&&ST.bk&&ST.bk.on&&ST.bk.dir&&Date.now()-(ST.bk.last||0)>=7*864e5)doBackup()}
@@ -18062,7 +18066,7 @@ setInterval(frPendFlush,20000);window.addEventListener('online',()=>{try{IFAIL.c
 /* pasó la medianoche con WINTEER abierto: las vistas que muestran "hoy" se actualizan solas */
 let DAYK=today();setInterval(()=>{try{const k=today();if(k===DAYK)return;DAYK=k;if(['home','stats','hitos','profile','wrapped'].includes(S.view)&&!document.querySelector('.modal')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))go(S.view)}catch(e){}},60000);
 /* al cerrar WINTEER: se publica "desconectado" para que los amigos lo vean al instante (no hace falta esperar 6 min) */
-try{window.winteerNative&&winteerNative.onPreQuit&&winteerNative.onPreQuit(()=>{const fin=()=>{try{winteerNative.preQuitDone()}catch(e){}};try{const f=FR();if(!f.on||!fbOn())return fin();Promise.race([fbSet(frId(frCode()),Object.assign(frSnap(),{off:1})),new Promise(r=>setTimeout(r,1200))]).then(fin,fin)}catch(e){fin()}})}catch(e){}window.addEventListener('online',()=>setTimeout(frPendFlush,1500));
+try{window.winteerNative&&winteerNative.onPreQuit&&winteerNative.onPreQuit(()=>{try{saveFlush()}catch(e){}const fin=()=>{try{winteerNative.preQuitDone()}catch(e){}};try{const f=FR();if(!f.on||!fbOn())return fin();Promise.race([fbSet(frId(frCode()),Object.assign(frSnap(),{off:1})),new Promise(r=>setTimeout(r,1200))]).then(fin,fin)}catch(e){fin()}})}catch(e){}window.addEventListener('online',()=>setTimeout(frPendFlush,1500));
 function frBot(c,m){setTimeout(()=>{const ch=frCh(c);ch.thty=Date.now();if(frOn()&&S.frSel===c&&S.frTab==='chat')frChatDraw(c,true)},500);
   setTimeout(async()=>{const ch=frCh(c),th=(ch.th||[]).slice(),rs=['¡Hola! Soy el amigo de prueba 👋 Todo funciona.','Te leo perfecto. El chat anda.','Jaja dale, mandame otro mensaje.'];
     if(m.k==='inv')th.push({t:Date.now(),k:'ans',q:m.t,a:1,g:m.g,x:''});else th.push({t:Date.now(),x:m.k==='img'?'Buena captura 📸':m.k==='game'?'Uh, ese lo quiero jugar 👀':rs[th.length%rs.length]});
@@ -18660,7 +18664,7 @@ function lkRemap(s,d){
 async function lkMerge(srcId,dstId){
   const s=gS(srcId),d=gS(dstId);if(!s||!d||s===d)return false;
   if(S.playing&&(String(S.playing.id)===String(s.id)||String(S.playing.id)===String(d.id))){toast('Cerrá el juego antes de vincular');return false}
-  try{localStorage.setItem('winteer_prelink',localStorage.getItem('winteer2')||'');localStorage.setItem('winteer_prelink_t',String(Date.now()))}catch(e){}
+  saveFlush();try{localStorage.setItem('winteer_prelink',localStorage.getItem('winteer2')||'');localStorage.setItem('winteer_prelink_t',String(Date.now()))}catch(e){}
   const hs=+s.hours||0;
   d.hours=(+d.hours||0)+hs;
   if(lastTs(s)>lastTs(d))d.last=s.last;
