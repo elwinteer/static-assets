@@ -8,6 +8,9 @@ app.commandLine.appendSwitch('force-fieldtrials','WtPar/On');
 app.commandLine.appendSwitch('force-fieldtrial-params','WtPar.On:parallel_download_request_count/5/min_slice_size/524288');
 app.commandLine.appendSwitch('enable-features','ParallelDownloading<WtPar');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows','true');
+/* un error inesperado del proceso principal queda en el registro en vez de mostrar la ventana de error de Windows y dejar WINTEER a medias */
+process.on('uncaughtException', (e) => { try { trkLog('error principal: ' + ((e && e.stack) || e).toString().slice(0, 600)); } catch (x) {} });
+process.on('unhandledRejection', (e) => { try { trkLog('promesa sin manejar: ' + ((e && e.stack) || e).toString().slice(0, 400)); } catch (x) {} });
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.setAppUserModelId('com.winteer.launcher');
@@ -2920,6 +2923,16 @@ function createWindow() {
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, webviewTag: true },
   });
+  /* si la interfaz se cae (falta de memoria de la placa, un error del motor gráfico), se recarga sola en vez de quedar la ventana en blanco */
+  let rgN = 0, rgT = 0;
+  win.webContents.on('render-process-gone', (_e, d) => {
+    trkLog('interfaz caída: ' + (d && d.reason) + ' ' + (d && d.exitCode));
+    if (!d || d.reason === 'clean-exit' || quitting) return;
+    const n = Date.now(); if (n - rgT > 120000) rgN = 0; rgT = n; if (++rgN > 3) return; /* si se cae una y otra vez no entra en bucle */
+    setTimeout(() => { try { if (win && !win.isDestroyed()) win.webContents.reload(); } catch (e) {} }, 1200);
+  });
+  win.webContents.on('unresponsive', () => trkLog('interfaz sin responder'));
+  win.webContents.on('responsive', () => trkLog('interfaz respondió de nuevo'));
   win.webContents.on('will-attach-webview', (_e, wp, params) => { delete wp.preload; delete wp.preloadURL; wp.nodeIntegration = false; wp.contextIsolation = true; wp.sandbox = true; params.partition = params.partition === 'persist:wt-vault' ? 'persist:wt-vault' : WEB_PART; });
   win.webContents.on('did-attach-webview', (_e, wc) => {
     try {
