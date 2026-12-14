@@ -3769,6 +3769,11 @@ app.whenReady().then(() => {
   try { for (const n of ['lb', 'manuals']) { const d = path.join(app.getPath('userData'), n); if (fs.existsSync(d)) fs.rmSync(d, { recursive: true, force: true }); } } catch (e) {}
   setupUpdater();
   CACHE = path.join(app.getPath('userData'), 'imgcache'); loadIdx();
+  /* caché de imágenes con tope de 1,5 GB (una revisión por día, a los 2 min de abrir): se borran las menos usadas y se vuelven a bajar si hacen falta */
+  setTimeout(() => { try { if (Date.now() - (cfg.icPr || 0) < 864e5) return; cfg.icPr = Date.now(); saveCfg(); const L = []; let tot = 0;
+    for (const f of fs.readdirSync(CACHE)) { const p = path.join(CACHE, f); try { const s = fs.statSync(p); tot += s.size; L.push({ p, z: s.size, t: Math.max(s.atimeMs, s.mtimeMs) }); } catch (e) {} }
+    if (tot <= 1.5e9) return; L.sort((a, b) => a.t - b.t); let n = 0; for (const x of L) { if (tot <= 1.2e9) break; try { fs.unlinkSync(x.p); tot -= x.z; n++; } catch (e) {} }
+    loadIdx(); trkLog('caché de imágenes: se liberaron ' + n + ' archivos'); } catch (e) {} }, 120e3);
   protocol.handle('wimg', imgHandler);
   ipcMain.handle('launch', async (_e, o) => {
     const flN = String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''); if (flIs(flN)) flFix();
