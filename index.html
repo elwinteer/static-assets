@@ -19401,6 +19401,8 @@ function wbEnter(){clearTimeout(WBR.disc);const root=$('#wbroot');if(!root)retur
   if(!WBR.ads){WBR.ads=Promise.resolve().then(()=>winteerNative.webDl('ads',{on:c.ads!==false})).catch(()=>0);Promise.race([WBR.ads,new Promise(z=>setTimeout(z,6000))]).then(()=>{if(S.view==='web')wbEnsureWv()});return}
   wbEnsureWv();try{WBR.wv&&WBR.wv.setAudioMuted(false)}catch(e){}}
 /* al empezar un juego se libera la RAM de las páginas web abiertas adentro de WINTEER (se vuelven a cargar al volver) */
+/* WINTEER oculto en la bandeja más de 5 min: se vacía el caché de imágenes y se cierran las páginas web abiertas por dentro (salvo si estaba en el Catálogo) */
+let HIDT=0;document.addEventListener('visibilitychange',()=>{clearTimeout(HIDT);if(!document.hidden)return;HIDT=setTimeout(()=>{if(!document.hidden)return;try{window.winteerNative&&winteerNative.ramTrim&&winteerNative.ramTrim()}catch(e){}try{if(WBR&&S.view!=='web'&&(WBR.wv||WBR.pool.size)){clearTimeout(WBR.disc);wbKill()}}catch(e){}},5*60e3)});
 function gameRamFree(){clearTimeout(gameRamFree.t);gameRamFree.t=setTimeout(()=>{try{if(WTRUN.size&&window.winteerNative&&winteerNative.ramTrim)winteerNative.ramTrim()}catch(e){}},15000);/* a los 15 s de empezar el juego se vacía el caché de imágenes de la ventana */
   try{if(!WBR||(!WBR.wv&&!WBR.pool.size)||S.view==='web')return;clearTimeout(WBR.disc);wbKill()}catch(e){}}
 function wbLeave(){const wv=WBR.wv;try{wv&&wv.setAudioMuted(true)}catch(e){}clearTimeout(WBR.disc);WBR.disc=setTimeout(()=>{if(S.view!=='web')wbKill()},5*60e3)}
