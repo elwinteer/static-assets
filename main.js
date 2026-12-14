@@ -23,6 +23,8 @@ if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 let webFetchCancel = null, dlEng = null, srcEng = null, win = null, tray = null, quitting = false, fromBg = false, padProc = null;
 const CFGF = path.join(app.getPath('userData'), 'winteer-cfg.json');
 let cfg = { bg: false, auto: false, pad: true, shots: true, shotKey: 'F12', clipKey: 'F9', ovKey: 'Shift+Tab' };
+/* consultas a internet con tiempo límite: si el sitio no empieza a responder en 30 s se cancela, en vez de dejar la función colgada (las descargas largas no se cortan: el límite es solo hasta que el sitio responde) */
+function nfetch(u, o) { o = o || {}; if (o.signal) return net.fetch(u, o); const ac = new AbortController(), t = setTimeout(() => ac.abort(), o.timeout || 30000); const q = Object.assign({}, o, { signal: ac.signal }); delete q.timeout; return net.fetch(u, q).then((r) => { clearTimeout(t); return r; }, (e) => { clearTimeout(t); throw e; }); }
 /* guardado seguro: se escribe a un archivo aparte y recién después reemplaza al original, así un corte de luz nunca deja la configuración rota */
 function wSafe(f, s) { const t = f + '.tmp'; try { fs.writeFileSync(t, s); fs.renameSync(t, f); } catch (e) { fs.writeFileSync(f, s); } }
 function rSafe(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { try { return JSON.parse(fs.readFileSync(f + '.tmp', 'utf8')); } catch (e2) { return null; } } }
@@ -122,7 +124,7 @@ async function srcBuffer(u) {
   if (/^file:/i.test(u)) { return fs.promises.readFile(fileURLToPath(u)); }
   const h = crypto.createHash('sha1').update(u).digest('hex'), ext = idx.get(h);
   if (ext) { try { return await fs.promises.readFile(path.join(CACHE, h + '.' + ext)); } catch (e) { idx.delete(h); } }
-  const r = await net.fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 WINTEER' } });
+  const r = await nfetch(u, { headers: { 'user-agent': 'Mozilla/5.0 WINTEER' } });
   if (!r.ok) throw 0;
   const buf = Buffer.from(await r.arrayBuffer()), e = sniff(buf);
   if (!e || buf.length < 300) throw 0;
@@ -137,7 +139,7 @@ async function imgHandler(req) {
   const sp = new URL(req.url).searchParams, u = sp.get('u') || '', w = parseInt(sp.get('w') || '0', 10) || 0;
   if (!/^(https?|file):/i.test(u)) return new Response('', { status: 400 });
   const key = crypto.createHash('sha1').update(w ? u + '|w' + w : u).digest('hex');
-  const serve = (p) => net.fetch(pathToFileURL(p).toString());
+  const serve = (p) => nfetch(pathToFileURL(p).toString());
   let ext = idx.get(key);
   if (ext) { try { return await serve(path.join(CACHE, key + '.' + ext)); } catch (e) { idx.delete(key); } }
   if (bad.has(u) && Date.now() - bad.get(u) < 10 * 60 * 1000) return new Response('', { status: 404 });
@@ -525,13 +527,13 @@ async function obsSetup() {
   try {
     if (!obsDir()) {
       send(0, 'Buscando OBS');
-      const api = await net.fetch('https://api.github.com/repos/obsproject/obs-studio/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
+      const api = await nfetch('https://api.github.com/repos/obsproject/obs-studio/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
       if (!api.ok) return { ok: false, err: 'net', d: 'api ' + api.status };
       const rel = await api.json(), assets = (rel.assets || []).filter(a => /windows.*installer\.exe$/i.test(a.name || ''));
       const a = assets.find(x => /x64/i.test(x.name)) || assets[0]; if (!a) return { ok: false, err: 'net', d: 'sin instalador' };
       let host = ''; try { host = new URL(a.browser_download_url).hostname; } catch (e) {} if (!OBS_HOSTS.test(host)) return { ok: false, err: 'net', d: host };
       const dir = path.join(app.getPath('userData'), 'obs'), setup = path.join(dir, 'OBS-Installer.exe'); fs.mkdirSync(dir, { recursive: true });
-      const r = await net.fetch(a.browser_download_url, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
+      const r = await nfetch(a.browser_download_url, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
       let h2 = ''; try { h2 = new URL(r.url || a.browser_download_url).hostname; } catch (e) {}
       if (!r.ok || !r.body || !OBS_HOSTS.test(h2)) return { ok: false, err: 'net', d: 'http ' + r.status + ' ' + h2 };
       const tot = Number(r.headers.get('content-length')) || a.size || 0; if (tot > 600 * 1024 * 1024) return { ok: false, err: 'big' };
@@ -575,12 +577,12 @@ function ffInstall(prog) {
   ffInstP = (async () => {
     try {
       prog(0, 'Preparando el editor');
-      const api = await net.fetch('https://api.github.com/repos/GyanD/codexffmpeg/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
+      const api = await nfetch('https://api.github.com/repos/GyanD/codexffmpeg/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
       if (!api.ok) return false;
       const rel = await api.json(), a = (rel.assets || []).find(x => /essentials_build\.zip$/i.test(x.name || '')); if (!a) return false;
       let host = ''; try { host = new URL(a.browser_download_url).hostname; } catch (e) {} if (!OBS_HOSTS.test(host)) return false;
       fs.mkdirSync(FFD(), { recursive: true }); const zip = path.join(FFD(), 'ff.zip');
-      const r = await net.fetch(a.browser_download_url, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
+      const r = await nfetch(a.browser_download_url, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
       let h2 = ''; try { h2 = new URL(r.url || a.browser_download_url).hostname; } catch (e) {}
       if (!r.ok || !r.body || !OBS_HOSTS.test(h2)) return false;
       const tot = Number(r.headers.get('content-length')) || a.size || 0; if (tot > 400 * 1024 * 1024) return false;
@@ -1331,7 +1333,7 @@ async function wsList(app, steamDir) {
     if (top.length) {
       try {
         const body = new URLSearchParams({ itemcount: String(top.length) }); top.forEach((x, i) => body.set('publishedfileids[' + i + ']', x.wid));
-        const r = await net.fetch('https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+        const r = await nfetch('https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
         const j = await r.json().catch(() => null), det = (j && j.response && j.response.publishedfiledetails) || [];
         const by = new Map(det.map((x) => [String(x.publishedfileid), x]));
         for (const x of top) { const d = by.get(x.wid); if (d) { x.t = String(d.title || '').slice(0, 120); x.img = /^https:\/\//.test(d.preview_url || '') ? d.preview_url : ''; } }
@@ -1346,7 +1348,7 @@ async function pzDeps(wid) {
     const seen = new Set([String(wid)]), out = []; let level = [String(wid)];
     for (let d = 0; d < 3 && level.length; d++) {
       const body = new URLSearchParams({ itemcount: String(level.length) }); level.forEach((id, i) => body.set('publishedfileids[' + i + ']', id));
-      const r = await net.fetch('https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+      const r = await nfetch('https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
       const j = await r.json().catch(() => null); const det = (j && j.response && j.response.publishedfiledetails) || [];
       const next = [];
       for (const x of det) for (const c of (x.children || [])) { const id = String(c.publishedfileid || ''); if (/^\d{5,12}$/.test(id) && !seen.has(id)) { seen.add(id); out.push(id); next.push(id); } }
@@ -1364,7 +1366,7 @@ async function mioReq(o) {
     const q = new URLSearchParams(o.q || {}); const h = { Accept: 'application/json' };
     if (o.auth) { if (!cfg.mioTok) return { ok: false, err: 'auth' }; h.Authorization = 'Bearer ' + cfg.mioTok; } else q.set('api_key', cfg.mioKey);
     let body; if (o.f) { h['Content-Type'] = 'application/x-www-form-urlencoded'; body = new URLSearchParams(o.f).toString(); }
-    const r = await net.fetch('https://api.mod.io/v1' + p + (q.toString() ? '?' + q : ''), { method: o.m || 'GET', headers: h, body });
+    const r = await nfetch('https://api.mod.io/v1' + p + (q.toString() ? '?' + q : ''), { method: o.m || 'GET', headers: h, body });
     let j = null; try { j = await r.json(); } catch (e) {}
     if (r.status === 401 && o.auth) { cfg.mioTok = ''; saveCfg(); return { ok: false, st: 401, err: 'auth' }; }
     return { ok: r.ok, st: r.status, d: j };
@@ -1402,7 +1404,7 @@ async function mcReq(o) {
     const q = new URLSearchParams(o.q || {}); let base, h = { Accept: 'application/json', 'User-Agent': 'WINTEER/' + app.getVersion() };
     if (o.src === 'cf') { if (!cfg.cfKey) return { ok: false, err: 'key' }; base = 'https://api.curseforge.com/v1'; h['x-api-key'] = cfg.cfKey; }
     else base = 'https://api.modrinth.com/v2';
-    const r = await net.fetch(base + p + (q.toString() ? '?' + q : ''), { headers: h });
+    const r = await nfetch(base + p + (q.toString() ? '?' + q : ''), { headers: h });
     let j = null; try { j = await r.json(); } catch (e) {}
     if (r.status === 403 && o.src === 'cf') return { ok: false, st: 403, err: 'key' };
     return { ok: r.ok, st: r.status, d: j };
@@ -1414,7 +1416,7 @@ async function mcGet(o) {
     o = o || {}; const dir = mcDirOf(o.root, o.kind); if (!dir) return { ok: false, err: 'kind' };
     const u = new URL(String(o.url || '')); if (u.protocol !== 'https:' || !MC_HOSTS.test(u.hostname)) return { ok: false, err: 'host' };
     const name = path.basename(String(o.name || '')).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_'); if (!/\.(jar|zip)$/i.test(name)) return { ok: false, err: 'name' };
-    const r = await net.fetch(u.href, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
+    const r = await nfetch(u.href, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
     if (!r.ok) return { ok: false, err: 'http', st: r.status };
     const buf = Buffer.from(await r.arrayBuffer()); if (!buf.length || buf.length > 400 * 1024 * 1024) return { ok: false, err: 'size' };
     if (o.sha1 && crypto.createHash('sha1').update(buf).digest('hex') !== String(o.sha1).toLowerCase()) return { ok: false, err: 'hash' };
@@ -1450,8 +1452,8 @@ async function nxReq(o) {
     o = o || {}; if (!cfg.nxKey) return { ok: false, err: 'key' };
     const p = String(o.p || ''); const h = { Accept: 'application/json', apikey: cfg.nxKey, 'Application-Name': 'WINTEER', 'Application-Version': app.getVersion(), 'User-Agent': 'WINTEER/' + app.getVersion() };
     let r;
-    if (o.gql) { h['Content-Type'] = 'application/json'; r = await net.fetch('https://api.nexusmods.com/v2/graphql', { method: 'POST', headers: h, body: JSON.stringify({ query: String(o.gql), variables: o.vars || {} }) }); }
-    else { if (!/^\/(games|users)(\/|\.|$)/.test(p) || p.includes('..')) return { ok: false, err: 'path' }; r = await net.fetch('https://api.nexusmods.com/v1' + p, { headers: h }); }
+    if (o.gql) { h['Content-Type'] = 'application/json'; r = await nfetch('https://api.nexusmods.com/v2/graphql', { method: 'POST', headers: h, body: JSON.stringify({ query: String(o.gql), variables: o.vars || {} }) }); }
+    else { if (!/^\/(games|users)(\/|\.|$)/.test(p) || p.includes('..')) return { ok: false, err: 'path' }; r = await nfetch('https://api.nexusmods.com/v1' + p, { headers: h }); }
     let j = null; try { j = await r.json(); } catch (e) {}
     if (r.status === 401 || r.status === 403) return { ok: false, st: r.status, err: 'key' };
     return { ok: r.ok, st: r.status, d: j };
@@ -1467,7 +1469,7 @@ async function nxGet(o) {
     const base = o.dest && path.isAbsolute(String(o.dest)) ? String(o.dest) : path.join(app.getPath('downloads'), 'WINTEER Mods', dom);
     fs.mkdirSync(base, { recursive: true });
     const name = path.basename(String(o.name || '')).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || ('mod-' + mid + '.zip');
-    const r = await net.fetch(u.href, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() } }); if (!r.ok) return { ok: false, err: 'http', st: r.status };
+    const r = await nfetch(u.href, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() } }); if (!r.ok) return { ok: false, err: 'http', st: r.status };
     const buf = Buffer.from(await r.arrayBuffer()); if (!buf.length || buf.length > 3 * 1024 * 1024 * 1024) return { ok: false, err: 'size' };
     const fp = path.join(base, name); fs.writeFileSync(fp, buf);
     let ext = '';
@@ -1538,7 +1540,7 @@ async function mcPackInstall(o) {
   try {
     const u = new URL(String(o.url || '')); if (u.protocol !== 'https:' || u.hostname !== 'cdn.modrinth.com') return { ok: false, err: 'host' };
     mcSend('Bajando el pack…');
-    const r = await net.fetch(u.href, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() } }); if (!r.ok) return { ok: false, err: 'http' };
+    const r = await nfetch(u.href, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() } }); if (!r.ok) return { ok: false, err: 'http' };
     const buf = Buffer.from(await r.arrayBuffer());
     if (o.sha512 && crypto.createHash('sha512').update(buf).digest('hex') !== String(o.sha512).toLowerCase()) return { ok: false, err: 'hash' };
     fs.writeFileSync(tmp, buf);
@@ -1558,7 +1560,7 @@ async function mcPackInstall(o) {
         if (dest) for (const url of (f.downloads || [])) {
           try {
             const uu = new URL(url); if (uu.protocol !== 'https:' || !MP_HOSTS.test(uu.hostname)) continue;
-            const rr = await net.fetch(uu.href, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() } }); if (!rr.ok) continue;
+            const rr = await nfetch(uu.href, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() } }); if (!rr.ok) continue;
             const b = Buffer.from(await rr.arrayBuffer());
             if (f.hashes && f.hashes.sha512 && crypto.createHash('sha512').update(b).digest('hex') !== f.hashes.sha512.toLowerCase()) continue;
             fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, b); ok = true; break;
@@ -1671,7 +1673,7 @@ async function rmInstall() {
       const base = 'https://github.com/LizardByte/Sunshine/releases/latest/download/';
       const urls = [];
       try {
-        const api = await net.fetch('https://api.github.com/repos/LizardByte/Sunshine/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
+        const api = await nfetch('https://api.github.com/repos/LizardByte/Sunshine/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
         const rel = await api.json(); const as = (rel.assets || []).find(a => /windows.*amd64.*installer\.msi$/i.test(a.name || '')) || (rel.assets || []).find(a => /windows.*amd64.*installer\.exe$/i.test(a.name || ''));
         if (as && as.browser_download_url) urls.push(as.browser_download_url);
       } catch (e) {}
@@ -1792,7 +1794,7 @@ async function jjMlInstall() {
   await psRun("winget install -e --id MoonlightGameStreamingProject.Moonlight --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 420000);
   if (ML_EXE()) return true;
   try {
-    const api = await net.fetch('https://api.github.com/repos/moonlight-stream/moonlight-qt/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
+    const api = await nfetch('https://api.github.com/repos/moonlight-stream/moonlight-qt/releases/latest', { headers: { 'User-Agent': 'WINTEER/' + app.getVersion(), Accept: 'application/vnd.github+json' } });
     const j = await api.json(); const as = ((j && j.assets) || []).find(x => /^MoonlightSetup-.*\.exe$/i.test(x.name || ''));
     if (as) { jjProg({ s: 'Instalando', t: 'Descargando el cliente de juego…' }); await jjSetup(as.browser_download_url, 'moonlight-setup.exe', '/quiet /norestart'); }
   } catch (e) { trkLog('jugar juntos moonlight api ' + (e && e.message)); }
@@ -2121,10 +2123,10 @@ function watch(o) {
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 async function hltb({ name, app }) {
   const H = { 'user-agent': UA, referer: 'https://howlongtobeat.com/', origin: 'https://howlongtobeat.com' };
-  const ini = await (await net.fetch('https://howlongtobeat.com/api/search/site/init?t=' + Date.now(), { headers: H })).json();
+  const ini = await (await nfetch('https://howlongtobeat.com/api/search/site/init?t=' + Date.now(), { headers: H })).json();
   const inc = { mode: 'include', values: [] };
   const body = JSON.stringify({ searchType: 'games', searchTerms: name.replace(/[™®©:]/g, ' ').split(/\s+/).filter(Boolean), searchPage: 1, size: 20, searchOptions: { games: { userId: 0, platform: inc, sortCategory: 'popular', rangeCategory: 'main', rangeTime: { min: null, max: null }, gameplay: { perspective: inc, flow: inc, genre: inc }, year: inc, modifier: '' }, users: { sortCategory: 'postcount' }, lists: { sortCategory: 'follows' }, filter: '', sort: 0, randomizer: 0 }, useCache: true });
-  const r = await net.fetch('https://howlongtobeat.com/api/search/site', { method: 'POST', headers: { ...H, 'content-type': 'application/json', 'x-auth-token': ini.token || '' }, body });
+  const r = await nfetch('https://howlongtobeat.com/api/search/site', { method: 'POST', headers: { ...H, 'content-type': 'application/json', 'x-auth-token': ini.token || '' }, body });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json(), list = j.data || [];
   const nrm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -2196,7 +2198,7 @@ function loginWin(url, check, title) {
   });
 }
 async function jreq(u, o) {
-  const r = await net.fetch(u, o); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
+  const r = await nfetch(u, o); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
   return { status: r.status, ok: r.ok, json: j, text: t.slice(0, 300) };
 }
 const EP_ID = '34a02cf8f4414e29b15921876da36f9a', EP_SEC = 'daafbccc737745039dffe53d94fc76cf';
@@ -2436,7 +2438,7 @@ let igTok = { tok: '', exp: 0, key: '' }, igChain = Promise.resolve();
 async function igToken(id, secret) {
   const key = id + ':' + secret;
   if (igTok.key === key && Date.now() < igTok.exp) return igTok.tok;
-  const r = await net.fetch('https://id.twitch.tv/oauth2/token?client_id=' + encodeURIComponent(id) + '&client_secret=' + encodeURIComponent(secret) + '&grant_type=client_credentials', { method: 'POST' });
+  const r = await nfetch('https://id.twitch.tv/oauth2/token?client_id=' + encodeURIComponent(id) + '&client_secret=' + encodeURIComponent(secret) + '&grant_type=client_credentials', { method: 'POST' });
   if (!r.ok) throw new Error('auth');
   const j = await r.json();
   igTok = { tok: j.access_token, exp: Date.now() + Math.max(60, j.expires_in - 3600) * 1000, key };
@@ -2445,7 +2447,7 @@ async function igToken(id, secret) {
 function igq(id, secret, endpoint, body) {
   const run = async () => {
     const tok = await igToken(id, secret);
-    const r = await net.fetch('https://api.igdb.com/v4/' + endpoint, { method: 'POST', headers: { 'Client-ID': id, Authorization: 'Bearer ' + tok, 'content-type': 'text/plain', accept: 'application/json' }, body });
+    const r = await nfetch('https://api.igdb.com/v4/' + endpoint, { method: 'POST', headers: { 'Client-ID': id, Authorization: 'Bearer ' + tok, 'content-type': 'text/plain', accept: 'application/json' }, body });
     if (r.status === 401) { igTok.exp = 0; throw new Error('auth'); }
     if (!r.ok) throw new Error('igdb ' + r.status);
     return r.json();
@@ -2723,7 +2725,7 @@ async function adLoad() {
   const f = path.join(app.getPath('userData'), 'adhosts.txt');
   try { const st = fs.statSync(f); if (Date.now() - st.mtimeMs < 7 * 864e5) { adParse(fs.readFileSync(f, 'utf8')); return; } } catch (e) {}
   let all = '';
-  for (const u of AD_URLS) { try { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000); const r = await net.fetch(u, { signal: ac.signal }); clearTimeout(t); if (r.ok) all += '\n' + await r.text(); } catch (e) {} }
+  for (const u of AD_URLS) { try { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000); const r = await nfetch(u, { signal: ac.signal }); clearTimeout(t); if (r.ok) all += '\n' + await r.text(); } catch (e) {} }
   if (all.length > 5000) { adParse(all); try { fs.writeFileSync(f, all); } catch (e) {} }
   else { try { adParse(fs.readFileSync(f, 'utf8')); } catch (e) {} }
 }
@@ -3175,7 +3177,7 @@ async function tmFind(o) {
   try {
     const mf = path.join(app.getPath('userData'), 'ludusavi.yaml'); let st = null; try { st = fs.statSync(mf); } catch (e) {}
     if (o.online && (!st || Date.now() - st.mtimeMs > 30 * 864e5)) {
-      try { const r = await net.fetch('https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml', { headers: { 'user-agent': UA } }); if (r.ok) { fs.writeFileSync(mf, await r.text()); st = fs.statSync(mf); } } catch (e) {}
+      try { const r = await nfetch('https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml', { headers: { 'user-agent': UA } }); if (r.ok) { fs.writeFileSync(mf, await r.text()); st = fs.statSync(mf); } } catch (e) {}
     }
     if (st) {
       const g = lsParse(fs.readFileSync(mf, 'utf8'), new Set([tmNorm(o.name)]), ['epic', 'microsoft', 'other']);
@@ -3373,12 +3375,12 @@ async function emInstall(id) {
     prog(0, 'Buscando la última versión');
     let url = '';
     if (S.gh) {
-      const r = await net.fetch('https://api.github.com/repos/' + S.gh + '/releases/latest', { headers: H }); if (!r.ok) return { ok: false, err: 'net' };
+      const r = await nfetch('https://api.github.com/repos/' + S.gh + '/releases/latest', { headers: H }); if (!r.ok) return { ok: false, err: 'net' };
       const j = await r.json(); const as = (j.assets || []).filter(a => S.a.test(a.name) && !(S.bad && S.bad.test(a.name)));
       as.sort((a, b) => (/\.zip$/i.test(a.name) ? 0 : 1) - (/\.zip$/i.test(b.name) ? 0 : 1));
       url = as[0] && as[0].browser_download_url;
     } else {
-      const r = await net.fetch(S.page, { headers: { 'User-Agent': 'Mozilla/5.0 WINTEER' } }); if (!r.ok) return { ok: false, err: 'net' };
+      const r = await nfetch(S.page, { headers: { 'User-Agent': 'Mozilla/5.0 WINTEER' } }); if (!r.ok) return { ok: false, err: 'net' };
       const t = await r.text(); const ms = t.match(S.re) || []; let u = ms.find(x => /releases/.test(x)) || ms[0];
       if (u && u.startsWith('/')) u = new URL(S.page).origin + u; url = u;
     }
@@ -3386,7 +3388,7 @@ async function emInstall(id) {
     const ext = /\.7z($|\?)/i.test(url) ? '7z' : 'zip';
     const base = path.join(app.getPath('userData'), 'emulators'), dir = path.join(base, id), tmpf = path.join(base, id + '.' + ext);
     fs.mkdirSync(base, { recursive: true });
-    const r = await net.fetch(url, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
+    const r = await nfetch(url, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
     if (!r.ok || !r.body) return { ok: false, err: 'net' };
     const tot = Number(r.headers.get('content-length')) || 0; if (tot > 700 * 1024 * 1024) return { ok: false, err: 'big' };
     const ws = fs.createWriteStream(tmpf); let got = 0, last = 0; const rd = r.body.getReader();
@@ -3494,7 +3496,7 @@ const RAC = { list: {}, game: {} };
 async function raApi(ep, q) {
   const u = cfg.raUser, k = cfg.raKey; if (!u || !k) return { err: 'nocred' };
   const url = 'https://retroachievements.org/API/' + ep + '.php?' + new URLSearchParams(Object.assign({ z: u, y: k }, q)).toString();
-  try { const r = await net.fetch(url, { headers: { 'user-agent': UA } }); if (r.status === 401 || r.status === 403) return { err: 'auth' }; if (!r.ok) return { err: 'http' }; return { data: await r.json() }; } catch (e) { return { err: 'net' }; }
+  try { const r = await nfetch(url, { headers: { 'user-agent': UA } }); if (r.status === 401 || r.status === 403) return { err: 'auth' }; if (!r.ok) return { err: 'http' }; return { data: await r.json() }; } catch (e) { return { err: 'net' }; }
 }
 const raNorm = s => String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/~.*?~/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/[^a-z0-9]/g, '');
 async function raGame(o) {
@@ -3618,7 +3620,7 @@ async function aiSetup(model, force) {
         let r = null, why = '';
         for (const u of ['https://ollama.com/download/OllamaSetup.exe', 'https://github.com/ollama/ollama/releases/latest/download/OllamaSetup.exe']) {
           try {
-            const x = await net.fetch(u, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
+            const x = await nfetch(u, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
             let host = ''; try { host = new URL(x.url || u).hostname; } catch (e) {}
             if (x.ok && x.body && OLL_HOSTS.test(host)) { r = x; break; }
             why = 'http ' + x.status + ' ' + host;
@@ -3686,7 +3688,7 @@ function acctWrite(o) {
   fs.writeFileSync(ACCT_F(), JSON.stringify({ rt, enc, uid: o.uid || '', email: o.email || '', name: o.name || '', last: o.last || 0 }));
 }
 async function acctJson(url, opt) {
-  const r = await net.fetch(url, opt); let j = null; try { j = await r.json(); } catch (e) {}
+  const r = await nfetch(url, opt); let j = null; try { j = await r.json(); } catch (e) {}
   return { status: r.status, j };
 }
 async function acctToken(fbk) {
@@ -3784,7 +3786,7 @@ app.whenReady().then(() => {
     try {
       const u = new URL(u0);
       if (!/(^|\.)steamgriddb\.com$/.test(u.hostname)) return null;
-      const r = await net.fetch(u0, { headers: { 'user-agent': UA } });
+      const r = await nfetch(u0, { headers: { 'user-agent': UA } });
       if (!r.ok) return null;
       const buf = Buffer.from(await r.arrayBuffer());
       return { mime: r.headers.get('content-type') || 'image/png', b64: buf.toString('base64') };
@@ -3794,7 +3796,7 @@ app.whenReady().then(() => {
     try {
       const V = '11.0.0', d = path.join(app.getPath('userData'), 'fbsdk', V); fs.mkdirSync(d, { recursive: true });
       const get = async (n) => { const f = path.join(d, n); try { const t = fs.readFileSync(f, 'utf8'); if (t.length > 1000) return t; } catch (e) {}
-        const r = await net.fetch('https://www.gstatic.com/firebasejs/' + V + '/' + n, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() } }); if (!r.ok) return '';
+        const r = await nfetch('https://www.gstatic.com/firebasejs/' + V + '/' + n, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() } }); if (!r.ok) return '';
         const t = await r.text(); if (t.length < 1000 || t.length > 3e6) return ''; fs.writeFileSync(f, t); return t; };
       const a = await get('firebase-app.js'), s = await get('firebase-firestore.js'); if (!a || !s) return null;
       const sp = (t) => [...t.matchAll(/(?:from|import)\s*["']([^"']+)["']/g)].map(m => m[1]).filter(x => /^(\.|https?:)/.test(x));
@@ -3806,7 +3808,7 @@ app.whenReady().then(() => {
     try {
       const u = new URL(o.url);
       if (!/(^|\.)(steamgriddb\.com|howlongtobeat\.com|translate\.googleapis\.com|firestore\.googleapis\.com|api\.steampowered\.com|store\.steampowered\.com|www\.reddit\.com|www\.eurogamer\.net|www\.pcgamer\.com|www\.rockpapershotgun\.com|www\.gamespot\.com|store-site-backend-static\.ak\.epicgames\.com|catalog\.gog\.com)$/.test(u.hostname)) return { status: 0, text: '' };
-      const r = await net.fetch(o.url, { method: o.method || 'GET', headers: { 'user-agent': UA, ...(o.headers || {}) }, body: o.body });
+      const r = await nfetch(o.url, { method: o.method || 'GET', headers: { 'user-agent': UA, ...(o.headers || {}) }, body: o.body });
       return { status: r.status, text: await r.text() };
     } catch (e) { return { status: 0, text: '' }; }
   });
@@ -3904,7 +3906,7 @@ app.whenReady().then(() => {
   ipcMain.handle('hltb', async (_e, o) => { try { return await hltb(o); } catch (e) { return { error: String(e.message || e) }; } });
   ipcMain.handle('trailer', async (_e, appid) => {
     try {
-      const r = await net.fetch('https://store.steampowered.com/api/appdetails?appids=' + encodeURIComponent(appid) + '&filters=movies,basic&l=spanish');
+      const r = await nfetch('https://store.steampowered.com/api/appdetails?appids=' + encodeURIComponent(appid) + '&filters=movies,basic&l=spanish');
       const j = await r.json(), d = j && j[appid] && j[appid].data;
       const mv = d && d.movies && d.movies[0];
       const u = mv ? ((mv.mp4 && (mv.mp4.max || mv.mp4['480'])) || (mv.webm && (mv.webm.max || mv.webm['480'])) || '') : '';
@@ -3921,7 +3923,7 @@ app.whenReady().then(() => {
     let age = Infinity; try { age = Date.now() - fs.statSync(YTX).mtimeMs; } catch (e) {}
     if (age < 7 * 864e5) return;
     if (age !== Infinity) { try { await new Promise((res) => require('child_process').execFile(YTX, ['-U'], { timeout: 60000, windowsHide: true }, () => res())); const t = new Date(); fs.utimesSync(YTX, t, t); if (Date.now() - fs.statSync(YTX).mtimeMs < 7 * 864e5) return; } catch (e) {} }
-    const r = await net.fetch('https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe'); if (!r.ok) throw new Error('descarga yt-dlp http' + r.status);
+    const r = await nfetch('https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe'); if (!r.ok) throw new Error('descarga yt-dlp http' + r.status);
     const buf = Buffer.from(await r.arrayBuffer()); if (buf.length < 5e6) throw new Error('yt-dlp incompleto');
     fs.writeFileSync(YTX + '.part', buf); fs.renameSync(YTX + '.part', YTX);
   })().catch((e) => { ytReady = null; throw e; }));
@@ -3945,7 +3947,7 @@ app.whenReady().then(() => {
       /* 1) Steam: mp4/webm directo si lo ofrece */
       if (appid) {
         try {
-          const r = await net.fetch('https://store.steampowered.com/api/appdetails?appids=' + appid + '&filters=movies&l=english');
+          const r = await nfetch('https://store.steampowered.com/api/appdetails?appids=' + appid + '&filters=movies&l=english');
           const j = await r.json(), d = j && j[appid] && j[appid].data, mv = d && d.movies;
           if (mv && mv[0] && !o.probed) { o.probed = 1; tlog('steam movie keys ' + Object.keys(mv[0]).join(',')); }
           const pick = (mv || []).map(m => ({ u: (m.mp4 && (m.mp4.max || m.mp4['480'])) || (m.webm && (m.webm.max || m.webm['480'])) || '' })).find(x => x.u);
@@ -3953,7 +3955,7 @@ app.whenReady().then(() => {
             const u = new URL(pick.u);
             if (/(^|\.)steamstatic\.com$|(^|\.)akamaihd\.net$|(^|\.)steamcontent\.com$/.test(u.hostname)) {
               const ext = /\.webm/i.test(u.pathname) ? 'webm' : 'mp4', fin = path.join(TRL, key + '.' + ext), tmp = fin + '.part';
-              const rr = await net.fetch(pick.u);
+              const rr = await nfetch(pick.u);
               if (rr.ok) { fs.writeFileSync(tmp, Buffer.from(await rr.arrayBuffer())); fs.renameSync(tmp, fin); return { url: pathToFileURL(fin).href }; }
             }
           }
@@ -4086,11 +4088,11 @@ app.whenReady().then(() => {
   ipcMain.handle('scoreGet', async (_e, o) => {
     try {
       const app_ = String((o && o.app) || '').replace(/\D/g, ''); if (!app_) return { none: 1 };
-      const r = await net.fetch('https://store.steampowered.com/api/appdetails?appids=' + app_ + '&filters=metacritic');
+      const r = await nfetch('https://store.steampowered.com/api/appdetails?appids=' + app_ + '&filters=metacritic');
       if (!r.ok) { scLog(app_, 'appdetails ' + r.status); return { err: 'http' + r.status }; }
       const j = await r.json(), d = j && j[app_] && j[app_].data, ms = d && d.metacritic && Number(d.metacritic.score);
       if (ms > 0) return { s: Math.round(ms), src: 'm' };
-      const r2 = await net.fetch('https://store.steampowered.com/appreviews/' + app_ + '?json=1&language=all&purchase_type=all&num_per_page=0');
+      const r2 = await nfetch('https://store.steampowered.com/appreviews/' + app_ + '?json=1&language=all&purchase_type=all&num_per_page=0');
       if (!r2.ok) { scLog(app_, 'appreviews ' + r2.status); return { err: 'http' + r2.status }; }
       const j2 = await r2.json(), q = j2 && j2.query_summary, tp = q ? q.total_positive : 0, tn = q ? q.total_negative : 0;
       if (tp + tn >= 25) return { s: Math.round(tp / (tp + tn) * 100), src: 'u' };
@@ -4365,8 +4367,8 @@ app.whenReady().then(() => {
   ipcMain.handle('mioLogin', async (_e, o) => {
     try {
       o = o || {}; if (!cfg.mioKey) return { ok: false, err: 'key' };
-      if (o.step === 1) { const r = await net.fetch('https://api.mod.io/v1/oauth/emailrequest?api_key=' + cfg.mioKey, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new URLSearchParams({ email: String(o.email || '').slice(0, 120) }).toString() }); return { ok: r.ok }; }
-      if (o.step === 2) { const r = await net.fetch('https://api.mod.io/v1/oauth/emailexchange?api_key=' + cfg.mioKey, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new URLSearchParams({ security_code: String(o.code || '').trim().slice(0, 10) }).toString() }); const j = await r.json().catch(() => null); if (r.ok && j && j.access_token) { cfg.mioTok = String(j.access_token); saveCfg(); return { ok: true }; } return { ok: false }; }
+      if (o.step === 1) { const r = await nfetch('https://api.mod.io/v1/oauth/emailrequest?api_key=' + cfg.mioKey, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new URLSearchParams({ email: String(o.email || '').slice(0, 120) }).toString() }); return { ok: r.ok }; }
+      if (o.step === 2) { const r = await nfetch('https://api.mod.io/v1/oauth/emailexchange?api_key=' + cfg.mioKey, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new URLSearchParams({ security_code: String(o.code || '').trim().slice(0, 10) }).toString() }); const j = await r.json().catch(() => null); if (r.ok && j && j.access_token) { cfg.mioTok = String(j.access_token); saveCfg(); return { ok: true }; } return { ok: false }; }
     } catch (e) {}
     return { ok: false };
   });
