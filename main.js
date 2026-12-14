@@ -1725,7 +1725,7 @@ async function rmApps(games) {
   }
   rmSave({ apps: n }); return n;
 }
-async function rmPin(pin) {
+async function rmPin(pin, nm) {
   const a = await sunAuth(); if (!a) return { ok: false, err: 'Primero preparalo.' };
   pin = String(pin || '').replace(/\D/g, '').slice(0, 4); if (pin.length !== 4) return { ok: false, err: 'El código tiene 4 números.' };
   /* Sunshine 2026.9+: cada celular que espera tiene un pairing_id; hay que listarlo (GET /api/pin) y mandarlo junto al PIN */
@@ -1741,13 +1741,13 @@ async function rmPin(pin) {
   let last = null;
   if (ids.length) {
     for (const id of ids.slice(0, 3)) {
-      const r = await sunReq('POST', '/api/pin', { pairing_id: id, pin, name: 'Celular' }, a, 70000);
+      const r = await sunReq('POST', '/api/pin', { pairing_id: id, pin, name: nm || 'Celular' }, a, 70000);
       last = r; trkLog('remoto pin envío ' + id.slice(0, 6) + ' -> ' + (r ? (r.status + ' ' + String(r.text || '').slice(0, 120)) : 'sin respuesta'));
       if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
     }
     return { ok: false, err: 'El código no coincide o Moonlight se cansó de esperar. Tocá tu PC en Moonlight otra vez y escribí el nuevo código.' };
   }
-  const r = await sunReq('POST', '/api/pin', { pin, name: 'Celular' }, a, 20000);
+  const r = await sunReq('POST', '/api/pin', { pin, name: nm || 'Celular' }, a, 20000);
   trkLog('remoto pin sin id -> ' + (r ? (r.status + ' ' + String(r.text || '').slice(0, 120)) : 'sin respuesta'));
   if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
   return { ok: false, err: 'Sunshine no ve ningún celular esperando. En Moonlight tocá tu PC (te muestra el código) y recién ahí escribilo y tocá Vincular.' };
@@ -1768,6 +1768,74 @@ function rmTsLogin() {
     p.stdout.on('data', on); p.stderr.on('data', on); setTimeout(() => { try { p.kill(); } catch (e) {} }, 300000);
     return { ok: true };
   } catch (e) { return { ok: false, err: 'No pude abrir el inicio de sesión.' }; }
+}
+/* ---------- Jugar juntos: un amigo juega en esta PC con su mando (Sunshine acá, Moonlight allá, Tailscale entre los dos) ---------- */
+const ML_EXE = () => { for (const b of [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], 'C:\\Program Files']) { if (!b) continue; const p = path.join(b, 'Moonlight Game Streaming', 'Moonlight.exe'); if (fs.existsSync(p)) return p; } return ''; };
+function jjProg(o) { try { if (win && !win.isDestroyed()) win.webContents.send('jjprog', o); } catch (e) {} trkLog('jugar juntos: ' + JSON.stringify(o)); }
+const jjWait = (ms) => new Promise(q => setTimeout(q, ms));
+function tsIp() { return new Promise((res) => { const ts = TS_EXE(); if (!ts) return res(''); execFile(ts, ['ip', '-4'], { windowsHide: true, timeout: 8000 }, (e, so) => res(((String(so || '').match(/100\.\d+\.\d+\.\d+/) || [])[0]) || '')); }); }
+async function tsReady() {
+  if (!TS_EXE()) { jjProg({ t: 'Instalando la conexión segura…' }); const r = await rmTsInstall(); if (!r.ok) return ''; }
+  let ip = ''; for (let i = 0; i < 4 && !ip; i++) { ip = await tsIp(); if (!ip) await jjWait(1500); }
+  if (ip) return ip;
+  jjProg({ t: 'Iniciá sesión en la ventana que se abrió para activar la conexión segura.' }); rmTsLogin();
+  for (let i = 0; i < 150 && !ip; i++) { await jjWait(2000); ip = await tsIp(); }
+  return ip;
+}
+function jjReach(host) { return new Promise((res) => { try { const s = require('net').connect({ host, port: 47989 }); const k = setTimeout(() => { s.destroy(); res(false); }, 3000); s.on('connect', () => { clearTimeout(k); s.destroy(); res(true); }); s.on('error', () => { clearTimeout(k); res(false); }); } catch (e) { res(false); } }); }
+async function jjHost() {
+  if (process.platform !== 'win32') return { ok: false, err: 'Disponible solo en Windows.' };
+  try {
+    if (!SUN_EXE()) { jjProg({ t: 'Preparando el servidor de juego…' }); const r = await rmInstall(); if (!r || !r.ok) return r || { ok: false }; }
+    else if (!(await sunReq('GET', '/', null, null))) { try { spawn(SUN_EXE(), [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (e) {} for (let i = 0; i < 20; i++) { if (await sunReq('GET', '/', null, null)) break; await jjWait(1500); } }
+    if (!rmCfg().u) { const r = await rmSetup(null); if (!r || !r.ok) return r || { ok: false }; } else { try { await rmPadInstall(); } catch (e) {} }
+    const ip = await tsReady(); if (!ip) return { ok: false, err: 'No se pudo activar la conexión segura.' };
+    return { ok: true, ip };
+  } catch (e) { trkLog('jugar juntos host error ' + (e && e.message)); return { ok: false, err: 'No se pudo preparar la PC.' }; }
+}
+let jjClipT = null;
+function jjShare() {
+  try { shell.openExternal('https://login.tailscale.com/admin/machines'); } catch (e) {}
+  return new Promise((res) => {
+    const t0 = Date.now(); let start = ''; try { start = clipboard.readText(); } catch (e) {} clearInterval(jjClipT);
+    jjClipT = setInterval(() => {
+      let s = ''; try { s = clipboard.readText(); } catch (e) {}
+      const m = /https:\/\/login\.tailscale\.com\/\S*invite\S*/.exec(s || '');
+      if (m && s !== start) { clearInterval(jjClipT); res({ ok: true, url: m[0] }); } else if (Date.now() - t0 > 600000) { clearInterval(jjClipT); res({ ok: false }); }
+    }, 1000);
+  });
+}
+function jjInv(u) { u = String(u || ''); if (/^https:\/\/login\.tailscale\.com\//.test(u)) { try { shell.openExternal(u); } catch (e) {} return true; } return false; }
+async function jjGuest(o) {
+  o = o || {}; const host = String(o.ip || '');
+  if (!/^100\.\d+\.\d+\.\d+$/.test(host)) return { ok: false, err: 'Los datos de conexión no son válidos.' };
+  if (process.platform !== 'win32') return { ok: false, err: 'Disponible solo en Windows.' };
+  try {
+    if (!ML_EXE()) {
+      jjProg({ t: 'Instalando el cliente de juego… aceptá el permiso de Windows' });
+      await psRun("winget install -e --id MoonlightGameStreamingProject.Moonlight --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 420000);
+      if (!ML_EXE()) { try { shell.openExternal('https://moonlight-stream.org/'); } catch (e) {} return { ok: false, err: 'No se pudo instalar el cliente de juego. Se abrió la página de descarga.' }; }
+    }
+    if (!(await tsReady())) return { ok: false, err: 'No se pudo activar la conexión segura.' };
+    if (!(await jjReach(host))) {
+      if (o.inv) { jjProg({ t: 'Aceptá la invitación en la página que se abrió.' }); jjInv(o.inv); } else jjProg({ t: 'Esperando la invitación del anfitrión…' });
+      let ok = false; for (let i = 0; i < 300 && !ok; i++) { await jjWait(2000); ok = await jjReach(host); }
+      if (!ok) return { ok: false, err: 'No se pudo llegar a la PC del anfitrión.' };
+    }
+    jjProg({ reach: 1 });
+    const pd = rmCfg().jjPaired || {};
+    if (!pd[host]) {
+      const pin = String(1000 + Math.floor(Math.random() * 9000));
+      jjProg({ t: 'Vinculando con la PC del anfitrión…', pin });
+      const code = await new Promise((res) => { try { const p = spawn(ML_EXE(), ['pair', host, '--pin', pin], { windowsHide: true }); const k = setTimeout(() => { try { p.kill(); } catch (e) {} res(-1); }, 120000); p.on('exit', (x) => { clearTimeout(k); res(x); }); p.on('error', () => { clearTimeout(k); res(-1); }); } catch (e) { res(-1); } });
+      if (code !== 0) return { ok: false, err: 'No se pudo vincular con la PC del anfitrión.' };
+      pd[host] = 1; rmSave({ jjPaired: pd });
+    }
+    jjProg({ t: 'Conectando…' });
+    spawn(ML_EXE(), ['stream', host, 'Desktop'], { detached: true, stdio: 'ignore' }).unref();
+    jjProg({ on: 1 });
+    return { ok: true };
+  } catch (e) { trkLog('jugar juntos invitado error ' + (e && e.message)); return { ok: false, err: 'No se pudo conectar.' }; }
 }
 let rpPending = [], rpTries = 0;
 function rpFlush() {
@@ -4417,6 +4485,11 @@ app.whenReady().then(() => {
   ipcMain.handle('acctMark', () => { const a = acctRead(); a.last = Date.now(); try { acctWrite(a); } catch (e) {} return a.last; });
   ipcMain.handle('acctOpen', (e, u) => { if (/^https:\/\/(console\.firebase\.google\.com|console\.cloud\.google\.com)\//.test(String(u))) shell.openExternal(String(u)); return true; });
   ipcMain.handle('rmTsLogin', () => rmTsLogin());
+  ipcMain.handle('jjHost', () => jjHost());
+  ipcMain.handle('jjShare', () => jjShare());
+  ipcMain.handle('jjGuest', (_e, o) => jjGuest(o));
+  ipcMain.handle('jjInv', (_e, u) => jjInv(u));
+  ipcMain.handle('jjPin', (_e, p, n) => rmPin(p, n));
   startApp();
   try { if (cfg.nxm) app.setAsDefaultProtocolClient('nxm'); } catch (e) {}
   nxmArgv(process.argv); rpArgv(process.argv);

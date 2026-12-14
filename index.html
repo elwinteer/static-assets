@@ -2170,7 +2170,7 @@ body.hid .st3 *{animation-play-state:paused!important}
 @keyframes snbreath{50%{filter:drop-shadow(0 0 7px rgba(var(--icergb),.85))}}
 #tbar .tb-l svg{width:17px;height:17px}
 /* ===== llamadas ===== */
-#clp{position:fixed;right:18px;bottom:18px;z-index:9000;width:320px;border-radius:22px;background:rgba(var(--pnrgb),.96);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 60px rgba(0,0,0,.55);overflow:hidden;animation:h2up .4s var(--ease) both;transition:width .35s var(--ease)}
+#clp{position:fixed;right:18px;bottom:18px;z-index:9000;width:368px;border-radius:22px;background:rgba(var(--pnrgb),.96);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 60px rgba(0,0,0,.55);overflow:hidden;animation:h2up .4s var(--ease) both;transition:width .35s var(--ease)}
 #clp .clh{display:flex;align-items:center;gap:11px;padding:12px 14px}#clp .clav{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none}#clp .clw{flex:1;min-width:0}#clp .clw b{display:block;font-size:14px}#clp .clw small{color:var(--muted);font-size:12px}
 #clp.live .clw small{color:#4ade80}#clp .cl-ib{width:32px;height:32px;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:var(--text);cursor:pointer;display:grid;place-items:center}#clp .cl-ib svg{width:15px;height:15px}
 #clp .clv{display:none;position:relative;background:#000;aspect-ratio:16/9}#clp.has .clv{display:block}#clp .clv video{display:none;width:100%;height:100%;object-fit:contain;background:#000}
@@ -6362,6 +6362,7 @@ img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" 
 scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="3" y1="12" x2="21" y2="12"/>'
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
+P.cljj='<path d="M7 6.5h10a4 4 0 0 1 3.9 3.2l.9 4.6a2.8 2.8 0 0 1-4.9 2.2L15.4 14H8.6l-1.5 2.5a2.8 2.8 0 0 1-4.9-2.2l.9-4.6A4 4 0 0 1 7 6.5z"/><path d="M8 9.2v3M6.5 10.7h3"/><circle cx="15.2" cy="10" r=".9" fill="currentColor"/><circle cx="17.6" cy="11.9" r=".9" fill="currentColor"/>';
 P.clmic='<rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5M8.5 21.5h7"/>';
 P.clmicoff='<path d="M9 9V5.5a3 3 0 0 1 5.6-1.5"/><path d="M15 9.5V11a3 3 0 0 1-4.6 2.5"/><path d="M5.5 11.5a6.5 6.5 0 0 0 10.6 5M18.5 11.5c0 .9-.2 1.7-.5 2.5"/><path d="M12 18v3.5M8.5 21.5h7"/><path d="M3.5 3.5l17 17"/>';
 P.clcam='<rect x="2" y="5.5" width="14.5" height="13" rx="3.6" fill="currentColor"/><path d="M17.8 10.4 21.2 8a.9.9 0 0 1 1.4.7v6.6a.9.9 0 0 1-1.4.7l-3.4-2.4z" fill="currentColor"/>';
@@ -13416,6 +13417,7 @@ function clDc(dc){dc.onmessage=e=>{if(!CL)return;let m;try{m=JSON.parse(e.data)}
   if(m.k==='bye'){clEnd('Terminó la llamada');return}
   if(m.k==='ri'){if(CL.rcHost&&window.winteerNative&&winteerNative.rcIn)winteerNative.rcIn(m);return}
   if(m.k==='rcq'){if(CL.scr&&CL.rcCap&&!CL.rcHost){CL.rcAsk=1;clearTimeout(CL.rcAt);CL.rcAt=setTimeout(()=>{if(CL&&CL.rcAsk)clRcDeny()},60000);clBeep([[660,.1],[880,.12]],.14);try{frToast(CL.c,'call','Quiere controlar tu pantalla')}catch(e){}clUI();clRcRender()}else clSend({k:'rca',ok:0});return}
+  if(/^jj/.test(m.k)){clJjMsg(m);return}
   if(m.k==='rca'){CL.rcWait=0;clearTimeout(CL.rcWt);if(m.ok){CL.rcView=1;toast('Ya podés controlar su pantalla')}else toast('No te dio el control');clRcRender();return}
   if(m.k==='rcx'){if(m.v){if(CL.rcHost){CL.rcHost=0;try{winteerNative.rcEnd()}catch(e){}CLKS='';clKeysSync();toast('Soltó el control')}CL.rcAsk=0}else if(CL.rcView){CL.rcView=0;toast('Te quitó el control')}clRcRender();return}
   if(m.k==='cam'){CL.rcam=m.on?1:0;}else if(m.k==='scr'){CL.rscr=m.on?1:0;CL.rrc=m.on&&m.rc?1:0;if(!m.on&&CL.rcView){CL.rcView=0}}else if(m.k==='mu')CL.rmu=m.on?1:0;clUI();clRcRender()};
@@ -13548,7 +13550,7 @@ function clUI(full){let p=$('#clp'),i=$('#cli');
   const lc=$('#cl-lcam');if(lc&&CL.cs&&lc.srcObject!==CL.cs)lc.srcObject=CL.cs;{const ls=$('#cl-lscr');if(ls){const ss=CL.ss||null;if(ls.srcObject!==ss)ls.srcObject=ss}}
   p.classList.toggle('has',!!(CL.rcam||CL.rscr||CL.cam||CL.scr));p.classList.toggle('crs',!!CL.rscr);p.classList.toggle('rc',!!CL.rcam);p.classList.toggle('lc',!!CL.cam);p.classList.toggle('big',!!CL.big&&!CL.full);p.classList.toggle('full',!!CL.full);p.classList.toggle('swp',!!CL.swap);p.classList.toggle('sh',!!CL.scr);p.classList.toggle('lsc',!!(CL.scr&&CL.ss));{const fb=$('#clfb');if(fb){fb.title=CL.full?'Salir de pantalla completa':'Pantalla completa';fb.innerHTML=ic(CL.full?'clmin':'clfull')}}if(!p.__fx){p.__fx=1;p.addEventListener('dblclick',e=>{if(e.target.closest('.clv')&&!clPip(e.target))A.clfull()});p.addEventListener('click',e=>{if(clPip(e.target)){CL.swap=!CL.swap;clUI()}});p.addEventListener('mousemove',clFullWake)}p.classList.toggle('live',!!CL.t0);
   const c=$('#clc');if(c){const CH='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',op=k=>CL.ctx&&CL.ctx.bar&&CL.ctx.k===k?'on':'';
-    c.innerHTML=`<div class="clsp"><button class="${CL.muted?'off':''}" data-a="clmute" title="${CL.muted?'Activar micrófono (M)':'Silenciar (M)'}">${ic(CL.muted?'clmicoff':'clmic')}</button><button class="clch ${op('l')}" data-a="clpop" data-k="l" title="Ajustes del micrófono">${CH}</button></div><div class="clsp"><button data-a="clvol" id="clvb" title="Silenciar sonido">${clVolIc(Math.min(1,CL.vol==null?1:CL.vol))}</button><button class="clch ${op('r')}" data-a="clpop" data-k="r" title="Ajustes de sonido">${CH}</button></div><button class="${CL.cam?'on':''}" data-a="clcam" title="Cámara (V)">${ic(CL.cam?'clcam':'clcamoff')}</button>${CL.scr?`<div class="clsp on"><button class="on" data-a="clscr" title="Dejar de compartir (S)">${ic('clscroff')}</button><button class="clch ${op('ms')}" data-a="clpop" data-k="ms" title="Ajustes de la pantalla">${CH}</button></div>`:`<button data-a="clscr" title="Compartir pantalla (S)">${ic('clscr')}</button>`}<button class="end" data-a="clend" title="Colgar">${ic('clend')}</button>`}
+    c.innerHTML=`<div class="clsp"><button class="${CL.muted?'off':''}" data-a="clmute" title="${CL.muted?'Activar micrófono (M)':'Silenciar (M)'}">${ic(CL.muted?'clmicoff':'clmic')}</button><button class="clch ${op('l')}" data-a="clpop" data-k="l" title="Ajustes del micrófono">${CH}</button></div><div class="clsp"><button data-a="clvol" id="clvb" title="Silenciar sonido">${clVolIc(Math.min(1,CL.vol==null?1:CL.vol))}</button><button class="clch ${op('r')}" data-a="clpop" data-k="r" title="Ajustes de sonido">${CH}</button></div><button class="${CL.cam?'on':''}" data-a="clcam" title="Cámara (V)">${ic(CL.cam?'clcam':'clcamoff')}</button>${CL.scr?`<div class="clsp on"><button class="on" data-a="clscr" title="Dejar de compartir (S)">${ic('clscroff')}</button><button class="clch ${op('ms')}" data-a="clpop" data-k="ms" title="Ajustes de la pantalla">${CH}</button></div>`:`<button data-a="clscr" title="Compartir pantalla (S)">${ic('clscr')}</button>`}<button class="${CL.jj||CL.jjG?'on':''}" data-a="cljj" title="${CL.jj?'Terminar Jugar juntos':'Jugar juntos en tu PC'}">${ic('cljj')}</button><button class="end" data-a="clend" title="Colgar">${ic('clend')}</button>`}
 
   clRig(p);clCtxRender();clTick();clKeysSync();clRcRender()}
 async function clIdle(){const f=FR();if(CL||CLIN||CLIB||!fbOn()||f.inv)return;CLIB=1;try{for(const c of f.list){const d=f.c[c];if(!d||d.gone||!frOnl(d))continue;let x;try{x=await fbGet(clDoc(c,0),'winteer_chats')}catch(e){continue}
@@ -13556,7 +13558,10 @@ async function clIdle(){const f=FR();if(CL||CLIN||CLIB||!fbOn()||f.inv)return;CL
 let CLIT=0;setInterval(()=>{const n=Date.now();if(n-CLIT<(document.hasFocus()?3800:9800))return;CLIT=n;try{clIdle()}catch(e){}},2000);
 Object.assign(A,{frcall:()=>{if(S.frSel)clCall(S.frSel)},frcl:()=>{if(!S.frSel)return;if(typeof BP!=='undefined'&&BP){S.frCl=S.frCl===S.frSel?null:S.frSel;frRender();return}S.fpT='cal';S.pvSel=S.frSel;go('profiles')},clacc:()=>clAccept(),clrej:()=>clReject(),clend:()=>clEnd('Terminó la llamada'),
  clmute:()=>{if(!CL||!CL.ms)return;CL.muted=CL.muted?0:1;CL.ms.getAudioTracks().forEach(t=>{t.enabled=!CL.muted});clSend({k:'mu',on:CL.muted});clUI()},
- clcam:()=>{if(CL)clCam(!CL.cam)},clscr:()=>{if(!CL)return;if(CL.scr)clScrStop();else clScrOpen()},
+ clcam:()=>{if(CL)clCam(!CL.cam)},
+ cljj:()=>{if(!CL)return;if(CL.jj||CL.jjG)clJjStop();else clJjHost()},
+ cljjsh:a=>{const mm=a.closest('.modal');if(mm)mm.remove();if(!CL||!winteerNative.jjShare)return;const me=CL;toast('Copiá el enlace de invitación; WINTEER lo envía solo');winteerNative.jjShare().then(r=>{if(CL!==me)return;if(r&&r.ok){clSend({k:'jjinv',url:r.url});toast('Invitación enviada a '+clJjNm())}})},
+ cljjok:a=>{const mm=a.closest('.modal');if(mm)mm.remove();clJjGuest()},clscr:()=>{if(!CL)return;if(CL.scr)clScrStop();else clScrOpen()},
  clscrpick:a=>{const au=$('#cl-sa'),sa=au&&au.checked;$$('.modal').forEach(m=>m.remove());clScrStart(a.dataset.id,sa)},
  clbig:()=>{if(CL){CL.big=!CL.big;clUI()}},
  clstab:b=>{const m=b.closest('.modal');m.querySelectorAll('.cl-tabs [data-a="clstab"]').forEach(x=>x.classList.toggle('on',x===b));m.querySelector('.cl-tabs .seg2').style.setProperty('--i',b.dataset.k);m.querySelectorAll('.cl-src').forEach(g=>g.classList.toggle('on',g.dataset.g===b.dataset.k))},
@@ -13723,6 +13728,25 @@ function clRcDeny(){if(!CL)return;CL.rcAsk=0;clearTimeout(CL.rcAt);clSend({k:'rc
 function clRcRevoke(byKey){if(!CL)return;if(CL.rcHost){CL.rcHost=0;try{winteerNative.rcEnd()}catch(e){}clSend({k:'rcx'});CLKS='';clKeysSync();if(byKey)toast('Control remoto desactivado');clBeep([[440,.08],[330,.12]],.12)}
   if(CL.rcView){CL.rcView=0;clSend({k:'rcx',v:1});clRcSend({t:'x'})}clRcRender()}
 function clRcClean(me){try{if(me.rcHost)winteerNative.rcEnd()}catch(e){}}
+const clJjNm=()=>{try{return ((FR().c||{})[CL.c]||{}).name||'Tu amigo'}catch(e){return 'Tu amigo'}};
+async function clJjHost(){if(!CL||!window.winteerNative||!winteerNative.jjHost)return;const me=CL;CL.jj=1;clUI();toast('Preparando tu PC para jugar juntos…');
+  const r=await winteerNative.jjHost();if(CL!==me||!CL.jj)return;if(!r||!r.ok){CL.jj=0;clUI();toast((r&&r.err)||'No se pudo preparar la PC');return}
+  CL.jjIp=r.ip;clSend({k:'jj',ip:r.ip});ST.jjs=ST.jjs||{};
+  if(!ST.jjs[CL.c])modal(`<h3>Compartir tu PC con ${esc(clJjNm())}</h3><p class="hint2">Se hace una sola vez por amigo. En la página que se abre, tocá los tres puntos junto a tu PC, elegí <b>Share…</b> y copiá el enlace. WINTEER lo envía automáticamente.</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="b2 g" data-a="mclose">Cancelar</button><button class="b2" data-a="cljjsh">Abrir página</button></div>`);
+  else toast('Invitación enviada a '+clJjNm())}
+function clJjStop(){if(!CL)return;if(CL.jj)clSend({k:'jjx'});CL.jj=0;CL.jjG=0;clUI()}
+function clJjMsg(m){const nm=clJjNm();
+  if(m.k==='jj'){CL.jjHostIp=m.ip;clBeep([[660,.1],[880,.12]],.14);try{frToast(CL.c,'call','Te invita a jugar en su PC')}catch(e){}
+    modal(`<h3>Jugar juntos</h3><p class="hint2">${esc(nm)} te invita a jugar en su PC con tu mando. WINTEER instala y configura todo automáticamente; Windows puede pedir un permiso.</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="b2 g" data-a="mclose">Ahora no</button><button class="b2" data-a="cljjok">Aceptar</button></div>`);return}
+  if(m.k==='jjinv'){CL.jjInv=m.url;if(CL.jjG&&window.winteerNative&&winteerNative.jjInv)winteerNative.jjInv(m.url);return}
+  if(m.k==='jjok'){ST.jjs=ST.jjs||{};ST.jjs[CL.c]=1;try{save()}catch(e){}$$('.modal').forEach(x=>{if(x.querySelector('[data-a="cljjsh"]'))x.remove()});return}
+  if(m.k==='jjpin'){if(CL.jj&&window.winteerNative&&winteerNative.jjPin)setTimeout(()=>winteerNative.jjPin(m.pin,'WINTEER · '+nm).then(r=>{if(!r||!r.ok)toast('No se pudo vincular con '+nm)}),1500);return}
+  if(m.k==='jjon'){toast(nm+' se conectó a tu PC');return}
+  if(m.k==='jjx'){if(CL.jjG){CL.jjG=0;clUI()}toast(nm+' terminó Jugar juntos');return}}
+function clJjGuest(){if(!CL||!CL.jjHostIp||!window.winteerNative||!winteerNative.jjGuest)return;const me=CL;CL.jjG=1;clUI();
+  winteerNative.jjGuest({ip:CL.jjHostIp,inv:CL.jjInv}).then(r=>{if(CL!==me)return;if(!r||!r.ok){CL.jjG=0;clUI();toast((r&&r.err)||'No se pudo conectar')}})}
+function clJjProg(o){if(!CL||!o)return;if(o.t)toast(o.t);if(o.pin)clSend({k:'jjpin',pin:o.pin});if(o.reach)clSend({k:'jjok'});if(o.on)clSend({k:'jjon'})}
+try{window.winteerNative&&winteerNative.onJjProg&&winteerNative.onJjProg(clJjProg)}catch(e){}
 function clRcRender(){let e=$('#clrc');const p=$('#clp');if(!CL||!p){if(e)e.remove();return}
   const d=FR().c[CL.c]||{},nm=esc(d.name||'Tu amigo');let h='';
   if(CL.rcAsk)h=`<div class="rc-c ask"><u>${ic('clscr')}</u><div><b>${nm} quiere controlar tu pantalla</b><small>Va a poder mover el mouse y usar el teclado</small></div><button class="rc-y" data-a="clrcok">Permitir</button><button class="rc-n" data-a="clrcno">Rechazar</button></div>`;
