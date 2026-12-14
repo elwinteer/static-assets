@@ -1788,7 +1788,9 @@ async function jjHost() {
   try {
     if (!SUN_EXE()) { jjProg({ t: 'Preparando el servidor de juego…' }); const r = await rmInstall(); if (!r || !r.ok) return r || { ok: false }; }
     else if (!(await sunReq('GET', '/', null, null))) { try { spawn(SUN_EXE(), [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (e) {} for (let i = 0; i < 20; i++) { if (await sunReq('GET', '/', null, null)) break; await jjWait(1500); } }
-    if (!rmCfg().u) { const r = await rmSetup(null); if (!r || !r.ok) return r || { ok: false }; } else { try { await rmPadInstall(); } catch (e) {} }
+    if (!rmCfg().u) { const r = await rmSetup(null); if (!r || !r.ok) return r || { ok: false }; }
+    if (!(await rmPadOk())) { jjProg({ t: 'Instalando el mando virtual… aceptá el permiso de Windows' }); const r = await rmPadInstall(); if (!r || !r.ok) return { ok: false, err: 'No se pudo instalar el mando virtual, necesario para el control de tu amigo.' }; }
+    jjProg({ t: 'Configurando los controles…' }); await jjInput(true);
     const ip = await tsReady(); if (!ip) return { ok: false, err: 'No se pudo activar la conexión segura.' };
     return { ok: true, ip };
   } catch (e) { trkLog('jugar juntos host error ' + (e && e.message)); return { ok: false, err: 'No se pudo preparar la PC.' }; }
@@ -1804,6 +1806,43 @@ function jjShare() {
       if (m && s !== start) { clearInterval(jjClipT); res({ ok: true, url: m[0] }); } else if (Date.now() - t0 > 600000) { clearInterval(jjClipT); res({ ok: false }); }
     }, 1000);
   });
+}
+/* durante Jugar juntos el invitado solo usa su mando: teclado y mouse remotos desactivados (se restauran al terminar) */
+async function jjInput(lock) {
+  try {
+    const a = await sunAuth(); if (!a) return;
+    const c = rmCfg(); if (!lock && !c.jjBak) return;
+    const g = await sunReq('GET', '/api/config', null, a); if (!g || g.status >= 400 || !g.json || typeof g.json !== 'object' || Array.isArray(g.json)) return;
+    const cfg = {}; for (const [k, v] of Object.entries(g.json)) if (v != null && typeof v !== 'object' && !['status', 'platform', 'version', 'restart_supported', 'vdisplayStatus'].includes(k)) cfg[k] = v;
+    if (lock) {
+      if (cfg.keyboard === 'disabled' && cfg.mouse === 'disabled' && cfg.controller !== 'disabled') return;
+      if (!c.jjBak) rmSave({ jjBak: { keyboard: cfg.keyboard || 'enabled', mouse: cfg.mouse || 'enabled', controller: cfg.controller || 'enabled' } });
+      cfg.keyboard = 'disabled'; cfg.mouse = 'disabled'; cfg.controller = 'enabled';
+    } else { Object.assign(cfg, c.jjBak); }
+    const r = await sunReq('POST', '/api/config', cfg, a); if (!r || r.status >= 400) return;
+    if (!lock) rmSave({ jjBak: null });
+    await sunReq('POST', '/api/restart', null, a, 4000); await jjWait(2500);
+    for (let i = 0; i < 20; i++) { if (await sunReq('GET', '/', null, null)) break; await jjWait(1500); }
+  } catch (e) { trkLog('jugar juntos controles error ' + (e && e.message)); }
+}
+let mlProc = null;
+function mlStream(host) {
+  return new Promise((res) => {
+    const run = (args, fb) => {
+      let p; try { p = spawn(ML_EXE(), args, { windowsHide: false }); } catch (e) { return res(false); }
+      mlProc = p; const t0 = Date.now();
+      p.on('error', () => {});
+      p.on('exit', (x) => { if (mlProc === p) mlProc = null; if (fb && x !== 0 && Date.now() - t0 < 6000) run(['stream', host, 'Desktop'], false); else jjProg({ ended: 1 }); });
+      setTimeout(() => res(true), 6000);
+    };
+    /* 60 fps, cada mando como un jugador aparte y el mando sigue andando aunque la ventana pierda el foco */
+    run(['stream', host, 'Desktop', '--fps', '60', '--multi-controller', '--background-gamepad', '--no-game-optimization', '--keep-awake'], true);
+  });
+}
+async function jjEnd(role) {
+  if (role === 'guest') { try { mlProc && mlProc.kill(); } catch (e) {} mlProc = null; return true; }
+  try { const a = await sunAuth(); if (a) await sunReq('POST', '/api/apps/close', null, a); } catch (e) {}
+  await jjInput(false); return true;
 }
 function jjInv(u) { u = String(u || ''); if (/^https:\/\/login\.tailscale\.com\//.test(u)) { try { shell.openExternal(u); } catch (e) {} return true; } return false; }
 async function jjGuest(o) {
@@ -1832,7 +1871,7 @@ async function jjGuest(o) {
       pd[host] = 1; rmSave({ jjPaired: pd });
     }
     jjProg({ t: 'Conectando…' });
-    spawn(ML_EXE(), ['stream', host, 'Desktop'], { detached: true, stdio: 'ignore' }).unref();
+    if (!(await mlStream(host))) return { ok: false, err: 'No se pudo iniciar la transmisión.' };
     jjProg({ on: 1 });
     return { ok: true };
   } catch (e) { trkLog('jugar juntos invitado error ' + (e && e.message)); return { ok: false, err: 'No se pudo conectar.' }; }
@@ -4490,6 +4529,9 @@ app.whenReady().then(() => {
   ipcMain.handle('jjGuest', (_e, o) => jjGuest(o));
   ipcMain.handle('jjInv', (_e, u) => jjInv(u));
   ipcMain.handle('jjPin', (_e, p, n) => rmPin(p, n));
+  ipcMain.handle('jjEnd', (_e, r) => jjEnd(r));
+  /* si WINTEER se cerró en medio de Jugar juntos, devuelve teclado y mouse remotos a como estaban */
+  setTimeout(() => { try { if (process.platform === 'win32' && rmCfg().jjBak) jjInput(false); } catch (e) {} }, 15000);
   startApp();
   try { if (cfg.nxm) app.setAsDefaultProtocolClient('nxm'); } catch (e) {}
   nxmArgv(process.argv); rpArgv(process.argv);

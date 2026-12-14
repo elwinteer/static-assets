@@ -13465,7 +13465,7 @@ function clRecOn(){try{if(!CL||CL.st!=='live'||CLREC)return;const AC=window.Audi
   const mr=new MediaRecorder(d.stream,{mimeType:'audio/webm;codecs=opus'}),ch=[],o={mr,ch,srcs,t0:0};mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstart=()=>{o.t0=Date.now()};mr.start(1000);CLREC=o}catch(e){CLREC=null}}
 async function clRecOff(){const o=CLREC;CLREC=null;if(!o){try{winteerNative.clAud(null)}catch(e){}return}
   try{await new Promise(r=>{o.mr.onstop=r;try{o.mr.stop()}catch(e){r()}});o.srcs.forEach(s=>{try{s.disconnect()}catch(e){}});const b=new Blob(o.ch,{type:'audio/webm'});await winteerNative.clAud({buf:await b.arrayBuffer(),t0:o.t0})}catch(e){try{winteerNative.clAud(null)}catch(e2){}}}
-function clEnd(msg){const me=CL;if(!me)return;CL=null;clRing(false);try{if(me.rcHost||me.rcView||me.rcAsk)clRcClean(me)}catch(e){}try{if(me.dkOn)winteerNative.clDuck({on:0});winteerNative.clDuckEnd&&winteerNative.clDuckEnd()}catch(e){}[me.pi,me.tm,me.rt,me.dt,me.ct,me.sp,me.lh,me.qt,me.ngt,me.rto,me.rrt].forEach(t=>{clearInterval(t);clearTimeout(t)});try{me.ac&&me.ac.close()}catch(e){}
+function clEnd(msg){const me=CL;if(!me)return;if(me.jj||me.jjG){try{winteerNative.jjEnd&&winteerNative.jjEnd(me.jj?'host':'guest')}catch(e){}}CL=null;clRing(false);try{if(me.rcHost||me.rcView||me.rcAsk)clRcClean(me)}catch(e){}try{if(me.dkOn)winteerNative.clDuck({on:0});winteerNative.clDuckEnd&&winteerNative.clDuckEnd()}catch(e){}[me.pi,me.tm,me.rt,me.dt,me.ct,me.sp,me.lh,me.qt,me.ngt,me.rto,me.rrt].forEach(t=>{clearInterval(t);clearTimeout(t)});try{me.ac&&me.ac.close()}catch(e){}
   if(me.t0){const dd=Math.round((Date.now()-me.t0)/1000);if(dd>=10){ST.calls=ST.calls||[];ST.calls.push({t:me.t0,d:dd,c:me.c||'',g:me.gm||''});clMergeDay();try{setTimeout(()=>clSumShow({c:me.c,d:dd,g:me.gm||''}),400)}catch(e){}if(ST.calls.length>3000)ST.calls.splice(0,ST.calls.length-3000);try{save()}catch(e){}}}
   [me.ms,me.cs,me.ss].forEach(s=>{try{s&&s.getTracks().forEach(t=>t.stop())}catch(e){}});try{if(me.dc&&me.dc.readyState==='open')me.dc.send('{"k":"bye"}')}catch(e){}setTimeout(()=>{try{me.dc&&me.dc.close()}catch(e){}try{me.pc.close()}catch(e){}},300);try{me.au.remove();me.au2.remove()}catch(e){}
   if(me.cid&&me.st)clWrite(me.c,me.cid,'end');try{if(me.c&&S.frSel===me.c&&$('#fr-msgs'))frChatDraw(me.c,true)}catch(e){}clTone('en');if(msg)toast(msg);if(me.t0)try{frPub(true)}catch(e){}clUI()}
@@ -13734,18 +13734,19 @@ async function clJjHost(){if(!CL||!window.winteerNative||!winteerNative.jjHost)r
   CL.jjIp=r.ip;clSend({k:'jj',ip:r.ip});ST.jjs=ST.jjs||{};
   if(!ST.jjs[CL.c])modal(`<h3>Compartir tu PC con ${esc(clJjNm())}</h3><p class="hint2">Se hace una sola vez por amigo. En la página que se abre, tocá los tres puntos junto a tu PC, elegí <b>Share…</b> y copiá el enlace. WINTEER lo envía automáticamente.</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="b2 g" data-a="mclose">Cancelar</button><button class="b2" data-a="cljjsh">Abrir página</button></div>`);
   else toast('Invitación enviada a '+clJjNm())}
-function clJjStop(){if(!CL)return;if(CL.jj)clSend({k:'jjx'});CL.jj=0;CL.jjG=0;clUI()}
+function clJjStop(){if(!CL)return;if(CL.jj)clSend({k:'jjx'});else if(CL.jjG)clSend({k:'jjoff'});try{winteerNative.jjEnd&&winteerNative.jjEnd(CL.jj?'host':'guest')}catch(e){}CL.jj=0;CL.jjG=0;clUI()}
 function clJjMsg(m){const nm=clJjNm();
   if(m.k==='jj'){CL.jjHostIp=m.ip;clBeep([[660,.1],[880,.12]],.14);try{frToast(CL.c,'call','Te invita a jugar en su PC')}catch(e){}
-    modal(`<h3>Jugar juntos</h3><p class="hint2">${esc(nm)} te invita a jugar en su PC con tu mando. WINTEER instala y configura todo automáticamente; Windows puede pedir un permiso.</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="b2 g" data-a="mclose">Ahora no</button><button class="b2" data-a="cljjok">Aceptar</button></div>`);return}
+    modal(`<h3>Jugar juntos</h3><p class="hint2">${esc(nm)} te invita a jugar en su PC con tu mando. WINTEER instala y configura todo automáticamente; Windows puede pedir un permiso. Conectá tu mando antes de aceptar.</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="b2 g" data-a="mclose">Ahora no</button><button class="b2" data-a="cljjok">Aceptar</button></div>`);return}
   if(m.k==='jjinv'){CL.jjInv=m.url;if(CL.jjG&&window.winteerNative&&winteerNative.jjInv)winteerNative.jjInv(m.url);return}
   if(m.k==='jjok'){ST.jjs=ST.jjs||{};ST.jjs[CL.c]=1;try{save()}catch(e){}$$('.modal').forEach(x=>{if(x.querySelector('[data-a="cljjsh"]'))x.remove()});return}
   if(m.k==='jjpin'){if(CL.jj&&window.winteerNative&&winteerNative.jjPin)setTimeout(()=>winteerNative.jjPin(m.pin,'WINTEER · '+nm).then(r=>{if(!r||!r.ok)toast('No se pudo vincular con '+nm)}),1500);return}
   if(m.k==='jjon'){toast(nm+' se conectó a tu PC');return}
-  if(m.k==='jjx'){if(CL.jjG){CL.jjG=0;clUI()}toast(nm+' terminó Jugar juntos');return}}
+  if(m.k==='jjx'){if(CL.jjG){CL.jjG=0;try{winteerNative.jjEnd&&winteerNative.jjEnd('guest')}catch(e){}clUI()}toast(nm+' terminó Jugar juntos');return}
+  if(m.k==='jjoff'){toast(nm+' salió de Jugar juntos');return}}
 function clJjGuest(){if(!CL||!CL.jjHostIp||!window.winteerNative||!winteerNative.jjGuest)return;const me=CL;CL.jjG=1;clUI();
   winteerNative.jjGuest({ip:CL.jjHostIp,inv:CL.jjInv}).then(r=>{if(CL!==me)return;if(!r||!r.ok){CL.jjG=0;clUI();toast((r&&r.err)||'No se pudo conectar')}})}
-function clJjProg(o){if(!CL||!o)return;if(o.t)toast(o.t);if(o.pin)clSend({k:'jjpin',pin:o.pin});if(o.reach)clSend({k:'jjok'});if(o.on)clSend({k:'jjon'})}
+function clJjProg(o){if(!CL||!o)return;if(o.ended){if(CL.jjG){CL.jjG=0;clSend({k:'jjoff'});clUI()}return}if(o.t)toast(o.t);if(o.pin)clSend({k:'jjpin',pin:o.pin});if(o.reach)clSend({k:'jjok'});if(o.on)clSend({k:'jjon'})}
 try{window.winteerNative&&winteerNative.onJjProg&&winteerNative.onJjProg(clJjProg)}catch(e){}
 function clRcRender(){let e=$('#clrc');const p=$('#clp');if(!CL||!p){if(e)e.remove();return}
   const d=FR().c[CL.c]||{},nm=esc(d.name||'Tu amigo');let h='';
