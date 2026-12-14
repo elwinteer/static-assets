@@ -13481,14 +13481,54 @@ async function clCam(on){if(!CL||!CL.tx)return;
 async function clScrQ(q){if(!CL||!CL.ss||!CL.tx||!CL.tx.scr)return;const v=CL.ss.getVideoTracks()[0];if(!v)return;const m=q==='m';CL.scrq=q;
   try{v.contentHint=m?'motion':'detail'}catch(e){}try{await v.applyConstraints({frameRate:m?60:30})}catch(e){}
   try{const sn=CL.tx.scr.sender,pr=sn.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=CL.relay?(m?2500000:1800000):m?9000000:6000000;pr.encodings[0].maxFramerate=m?60:30;pr.degradationPreference=m?'maintain-framerate':'maintain-resolution';await sn.setParameters(pr)}catch(e){}}
+const CL_AEC_SRC=`class WtAEC extends AudioWorkletProcessor{
+constructor(){super();this.RM=32767;this.rb=new Float32Array(32768);this.cb=new Float32Array(8192);this.CM=8191;this.t=0;
+this.T=8;this.H=4;this.w=[new Float32Array(8),new Float32Array(8)];this.lag=-1;this.since=0;this.est=null;this.rE=0;this.on=true;this.since2=0;this.Sxc=0;this.Sxx=0;this.cand=-1;this.cc=0;this.eE=0;this.cE=0;this.bad=0;this.wet=1;
+this.port.onmessage=e=>{if(e.data==='off')this.on=false}}
+snap(){const t=this.t,xd=new Float32Array(4096),yd=new Float32Array(1024);
+for(let j=0;j<4096;j++){let s=0;for(let k=0;k<4;k++){const idx=t-16384+j*4+k;s+=idx>=0?this.rb[idx&this.RM]:0}xd[j]=s*.25}
+let ey=0;for(let j=0;j<1024;j++){let s=0;for(let k=0;k<4;k++){const idx=t-4096+j*4+k;s+=idx>=0?this.cb[idx&this.CM]:0}yd[j]=s*.25;ey+=yd[j]*yd[j]}
+let ex=0;for(let j=3072;j<4096;j++)ex+=xd[j]*xd[j];
+if(ex<1e-4||ey<1e-6)return null;
+return{xd,yd,ey,L:0,best:0,bl:-1}}
+step(){const e=this.est,xd=e.xd,yd=e.yd;const end=Math.min(3000,e.L+120);
+for(let L=e.L;L<=end;L++){let c=0,ex=0;const o=3072-L;for(let j=0;j<1024;j++){const x=xd[o+j];c+=yd[j]*x;ex+=x*x}
+const n=ex>1e-9?c/Math.sqrt(ex*e.ey+1e-12):0;if(n>e.best){e.best=n;e.bl=L}}
+e.L=end+1;
+if(e.L>3000){const bl=e.bl,b=e.best;this.est=null;
+if(bl>=0&&b>.08){const nl=Math.max(this.H,this.refine(bl*4));
+if(this.cand>=0&&Math.abs(nl-this.cand)<=2){this.cc++;if(this.cc>=1&&(this.lag<0||Math.abs(nl-this.lag)>3)){this.lag=nl;this.Sxc=0;this.Sxx=0;this.eE=0;this.cE=0;this.bad=0;this.port.postMessage({lag:nl,b:b})}}else{this.cand=nl;this.cc=0}}else{this.cand=-1;this.cc=0}}}
+refine(d0){const t=this.t,N=4096;let bd=d0,bc=-1;for(let d=d0-6;d<=d0+6;d++){let c=0;for(let j=1;j<=N;j++){c+=this.cb[(t-j)&this.CM]*this.rb[(t-j-d)&this.RM]}if(c>bc){bc=c;bd=d}}return bd}
+process(inp,out){const ci=inp[0]||[],ri=inp[1]||[],o=out[0],n=128;const cL=ci[0],cR=ci[1]||ci[0];
+if(!cL){for(const ch of o)ch.fill(0);return true}
+const r0=ri[0],r1=ri[1]||ri[0],o0=o[0],o1=o[1]||null,T=this.T,H=this.H,RM=this.RM,rb=this.rb;
+for(let i=0;i<n;i++){const r=r0?(r0[i]+r1[i])*.5:0;rb[this.t&RM]=r;this.cb[this.t&this.CM]=(cL[i]+cR[i])*.5;this.rE=this.rE*.9995+r*r*.0005;
+const lag=this.lag;
+if(lag<0||!this.on){o0[i]=cL[i];if(o1)o1[i]=cR[i];this.t++;continue}
+const x=rb[(this.t-lag)&RM];const cm=(cL[i]+cR[i])*.5;this.Sxc+=(x*cm-this.Sxc)*1e-5;this.Sxx+=(x*x-this.Sxx)*1e-5;
+const g=this.Sxx>1e-7?this.Sxc/this.Sxx:0,gg=Math.max(-1.5,Math.min(1.5,g));let e0=cL[i]-gg*x,e1=cR[i]-gg*x;
+this.eE+=(e0*e0-this.eE)*1e-5;this.cE+=(cL[i]*cL[i]-this.cE)*1e-5;
+o0[i]=this.wet*e0+(1-this.wet)*cL[i];if(o1)o1[i]=this.wet*e1+(1-this.wet)*cR[i];
+this.t++}
+this.since+=n;this.since2+=n;if(this.lag>=0&&this.cE>1e-6){const bad=this.eE>this.cE*1.02;this.bad=bad?this.bad+n:0;this.wet=bad?Math.max(0,this.wet-.01):Math.min(1,this.wet+.01);if(this.bad>96000){this.lag=-1;this.cand=-1;this.bad=0;this.wet=1;this.port.postMessage({unlock:1})}}
+if(this.est)this.step();else if(this.since>=12000&&this.rE>1e-6){this.since=0;this.est=this.snap()}else if(this.since>=12000)this.since=6000;
+return true}}
+registerProcessor('wt-aec',WtAEC);
+`;
+async function clScrAec(a){try{const me=CL,ac=me.ac||(me.ac=new (window.AudioContext||window.webkitAudioContext)());if(ac.state==='suspended')await ac.resume().catch(()=>{});if(!ac.audioWorklet)return a;
+  if(!ac.__aec){await ac.audioWorklet.addModule('data:application/javascript;base64,'+btoa(CL_AEC_SRC));ac.__aec=1}
+  const refs=[me.au&&me.au.srcObject,me.au2&&me.au2.srcObject].filter(m=>m&&m.getAudioTracks&&m.getAudioTracks().length);if(!refs.length)return a;
+  const cap=ac.createMediaStreamSource(new MediaStream([a])),node=new AudioWorkletNode(ac,'wt-aec',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[2]}),dest=ac.createMediaStreamDestination(),rs=refs.map(m=>ac.createMediaStreamSource(m));
+  cap.connect(node,0,0);rs.forEach(r=>r.connect(node,0,1));node.connect(dest);me.aec={cap,node,rs,dest};return dest.stream.getAudioTracks()[0]||a}catch(e){return a}}
+function clScrAecOff(){const x=CL&&CL.aec;if(!x)return;CL.aec=null;try{x.cap.disconnect();x.rs.forEach(r=>r.disconnect());x.node.disconnect()}catch(e){}}
 async function clScrStart(id,audio){if(!CL||!CL.tx)return;let s;
   try{if(id&&window.winteerNative&&winteerNative.scrPick)await winteerNative.scrPick(id,!!audio);s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30,width:{max:1920},height:{max:1080}},audio:!!audio})}
   catch(e){toast('No pude compartir la pantalla. Si seguís con este problema, actualizá WINTEER');return}
   CL.ss=s;const v=s.getVideoTracks()[0];try{v.contentHint='detail'}catch(e){}v.onended=()=>{if(CL&&CL.ss===s)clScrStop()};
-  await CL.tx.scr.sender.replaceTrack(v);clBr(CL.tx.scr,6000000);clScrQ((ST.cla&&ST.cla.sq)||'d');const a=s.getAudioTracks()[0];if(a)try{await CL.tx.sa.sender.replaceTrack(a)}catch(e){}
+  await CL.tx.scr.sender.replaceTrack(v);clBr(CL.tx.scr,6000000);clScrQ((ST.cla&&ST.cla.sq)||'d');let a=s.getAudioTracks()[0];if(a)try{a=await clScrAec(a);await CL.tx.sa.sender.replaceTrack(a)}catch(e){}
   CL.rcCap=0;try{const ri=window.winteerNative&&winteerNative.rcInfo&&await winteerNative.rcInfo();CL.rcCap=ri&&ri.ok&&ri.screen&&!!ri.ok?1:0}catch(e){}
   CL.scr=1;clSend({k:'scr',on:1,rc:CL.rcCap});clUI()}
-async function clScrStop(){if(!CL)return;try{CL.ss&&CL.ss.getTracks().forEach(t=>t.stop())}catch(e){}CL.ss=null;try{await CL.tx.scr.sender.replaceTrack(null);await CL.tx.sa.sender.replaceTrack(null)}catch(e){}CL.scr=0;CL.rcCap=0;if(CL.rcHost||CL.rcAsk){CL.rcAsk=0;CL.rcHost=0;try{winteerNative.rcEnd()}catch(e){}clSend({k:'rcx'});CLKS=''}try{window.winteerNative&&winteerNative.scrShareEnd&&winteerNative.scrShareEnd()}catch(e){}clSend({k:'scr',on:0});clUI()}
+async function clScrStop(){if(!CL)return;clScrAecOff();try{CL.ss&&CL.ss.getTracks().forEach(t=>t.stop())}catch(e){}CL.ss=null;try{await CL.tx.scr.sender.replaceTrack(null);await CL.tx.sa.sender.replaceTrack(null)}catch(e){}CL.scr=0;CL.rcCap=0;if(CL.rcHost||CL.rcAsk){CL.rcAsk=0;CL.rcHost=0;try{winteerNative.rcEnd()}catch(e){}clSend({k:'rcx'});CLKS=''}try{window.winteerNative&&winteerNative.scrShareEnd&&winteerNative.scrShareEnd()}catch(e){}clSend({k:'scr',on:0});clUI()}
 function clSrcClose(){const m=document.querySelector('.modal:has(.cl-srcm)');if(!m||m.classList.contains('out'))return;m.classList.add('out');setTimeout(()=>m.remove(),200)}
 document.addEventListener('mousedown',e=>{if(e.target.classList&&e.target.classList.contains('modal')&&e.target.querySelector('.cl-srcm'))clSrcClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.modal:has(.cl-srcm)')){e.stopPropagation();clSrcClose()}},true);
