@@ -192,8 +192,12 @@ function listNamesN() {
     });
   });
 }
+/* carpeta real de Steam (registro de Windows): si Steam está instalado en otro disco, se usa esa en vez de la de por defecto */
+let STEAM_REG = '';
+function steamRegLoad() { return new Promise((res) => { if (process.platform !== 'win32') return res(''); try { execFile('reg', ['query', 'HKCU\\Software\\Valve\\Steam', '/v', 'SteamPath'], { windowsHide: true, timeout: 6000 }, (err, out) => { const m = !err && /SteamPath\s+REG_SZ\s+(.+)/i.exec(String(out || '')); const d = m ? path.win32.normalize(m[1].trim()) : ''; if (d && fs.existsSync(d)) STEAM_REG = d; res(STEAM_REG); }); } catch (e) { res(''); } }); }
+setTimeout(() => { steamRegLoad().catch(() => {}); }, 3000);
 function steamLibs(steamDir) {
-  const libs = new Set(); const root = steamDir || (process.platform === 'win32' ? 'C:\\Program Files (x86)\\Steam' : '');
+  const libs = new Set(); const root = steamDir || STEAM_REG || (process.platform === 'win32' ? 'C:\\Program Files (x86)\\Steam' : '');
   if (!root) return [];
   libs.add(root);
   try { const t = fs.readFileSync(path.join(root, 'steamapps', 'libraryfolders.vdf'), 'utf8'); for (const m of t.matchAll(/"path"\s+"([^"]+)"/g)) libs.add(m[1].replace(/\\\\/g, '\\')); } catch (e) {}
@@ -4343,6 +4347,7 @@ app.whenReady().then(() => {
   ipcMain.handle('fullscreen', (_e, on) => { if (win) win.setFullScreen(!!on); return win ? win.isFullScreen() : false; });
   ipcMain.handle('installed', (_e, d) => { try { return installedApps(d); } catch (e) { return { ok: false, apps: [] }; } });
   ipcMain.handle('shots', (_e, id) => listShots(id));
+  ipcMain.handle('steamPath', async () => STEAM_REG || (await steamRegLoad()) || '');
   ipcMain.handle('tmFind', (_e, o) => tmFind({ name: String(o.name || ''), exe: String(o.exe || ''), online: !!o.online }));
   ipcMain.handle('tmSnap', (_e, o) => { try { return tmSnap(o || {}); } catch (e) { return { ok: false, err: String(e.message || e) }; } });
   ipcMain.handle('tmList', (_e, o) => { try { return tmVers(o.id, o.dir); } catch (e) { return []; } });

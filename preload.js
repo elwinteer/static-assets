@@ -76,6 +76,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   onBp: (f) => { ipcRenderer.on('bp', (_e, a) => { try { f(a) } catch (e) {} }) },
   installed: (d) => ipcRenderer.invoke('installed', d),
   shots: (id) => ipcRenderer.invoke('shots', id),
+  steamPath: () => ipcRenderer.invoke('steamPath'),
   tmFind: (o) => ipcRenderer.invoke('tmFind', o),
   tmSnap: (o) => ipcRenderer.invoke('tmSnap', o),
   tmList: (o) => ipcRenderer.invoke('tmList', o),
