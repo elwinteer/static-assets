@@ -217,7 +217,7 @@ class Dl extends EventEmitter {
 
   /** Mensaje de error de extracción; la contraseña pedida/incorrecta tiene su propio código para que la interfaz la pida. */
   _exErr(r, name) {
-    const m = (r && r.err) || 'No pude descomprimir "' + name + '"';
+    const m = (r && r.err) || 'No se pudo descomprimir "' + name + '"';
     return /contrase/i.test(m) ? err('password', 'El archivo "' + name + '" tiene contraseña (o la que pusiste es incorrecta)') : err('extract', m);
   }
   /** Pone la contraseña de los archivos comprimidos y reintenta. */
@@ -258,7 +258,7 @@ class Dl extends EventEmitter {
     if (path.dirname(dir) === dir || dir.split(path.sep).filter(Boolean).length < 2) throw err('uninstall', 'Carpeta no permitida');
     let mk; try { mk = JSON.parse(fs.readFileSync(path.join(dir, MARK), 'utf8')); } catch (e) { throw err('uninstall', 'Esa carpeta no fue instalada por WINTEER, no la toco'); }
     if (it && mk.id && mk.id !== it.id) throw err('uninstall', 'La carpeta no corresponde a este juego');
-    try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch (e) { throw err('uninstall', 'No pude borrar la carpeta: ' + String(e.message || e).slice(0, 100)); }
+    try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch (e) { throw err('uninstall', 'No se pudo borrar la carpeta: ' + String(e.message || e).slice(0, 100)); }
     if (exists(dir)) throw err('uninstall', 'Quedaron archivos en uso, cerrá el juego y probá de nuevo');
     const info = { id: mk.id || (it && it.id) || '', gid: mk.gid || (it && it.gid) || '', dir };
     if (it) { rm(this._itemDir(it)); this.items.delete(it.id); this.emit('removed', { id: it.id }); }
@@ -355,7 +355,7 @@ class Dl extends EventEmitter {
         if (e === PAUSE || e.pause) throw PAUSE; if (e === CANCEL || e.cancel) throw CANCEL;
         if (e.fatal) throw e;
         if (f.got > before) tries = 0;
-        if (++tries > MAX_TRIES) throw err('network', 'Se cortó la conexión y no pude retomarla (' + String(e.message || e).slice(0, 80) + ')');
+        if (++tries > MAX_TRIES) throw err('network', 'Se cortó la conexión y no se pudo retomar (' + String(e.message || e).slice(0, 80) + ')');
         it.p.phase = 'retry'; this._touch(it);
         const wait = Math.min(15000, 600 * 2 ** (tries - 1));
         for (let t = 0; t < wait; t += 100) { if (ctl.cancel || ctl.pause || ctl.shutdown) break; await sleep(100); }
@@ -448,7 +448,7 @@ class Dl extends EventEmitter {
           if (total && !f.size) f.size = total;
           if (res.headers.etag && !/^W\//.test(res.headers.etag)) f.etag = res.headers.etag;
           ws = fs.createWriteStream(part, { flags: append ? 'a' : 'w' });
-          ws.on('error', (e) => { try { req.destroy(); } catch (x) {} finish(err('disk', 'No pude escribir en el disco: ' + String(e.message || e).slice(0, 80))); });
+          ws.on('error', (e) => { try { req.destroy(); } catch (x) {} finish(err('disk', 'No se pudo escribir en el disco: ' + String(e.message || e).slice(0, 80))); });
           f.got = append ? off : 0; n = f.got;
           let hold = 0;
           const upd = () => { if (hold > 0) res.pause(); else res.resume(); };
@@ -512,10 +512,10 @@ class Dl extends EventEmitter {
       let u; try { u = new URL(url); } catch (e) { return reject(err('url', 'Enlace de torrent inválido')); }
       (u.protocol === 'https:' ? https : http).get(u, { headers: { 'user-agent': UA } }, (res) => {
         if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) { res.resume(); return hops >= 5 ? reject(err('redirect', 'Demasiadas redirecciones')) : resolve(this._getBuf(new URL(res.headers.location, u).href, hops + 1)); }
-        if (res.statusCode !== 200) { res.resume(); return reject(err('http', 'No pude bajar el archivo .torrent (HTTP ' + res.statusCode + ')')); }
+        if (res.statusCode !== 200) { res.resume(); return reject(err('http', 'No se pudo bajar el archivo .torrent (HTTP ' + res.statusCode + ')')); }
         const ch = []; let n = 0; res.on('data', (c) => { n += c.length; if (n > 8e6) { res.destroy(); reject(err('size', 'El archivo .torrent es demasiado grande')); } else ch.push(c); });
         res.on('end', () => resolve(Buffer.concat(ch))); res.on('error', reject);
-      }).on('error', (e) => reject(err('network', 'No pude bajar el archivo .torrent: ' + (e.code || e.message))));
+      }).on('error', (e) => reject(err('network', 'No se pudo bajar el archivo .torrent: ' + (e.code || e.message))));
     });
   }
 
@@ -533,8 +533,8 @@ class Dl extends EventEmitter {
       f.got = off;
       const finish = (e) => { if (closed) return; closed = true; ctl.abort = null; try { rs.destroy(); } catch (x) {} ws.end(() => { if (ctl.cancel) return reject(CANCEL); if (ctl.pause || ctl.shutdown) return reject(PAUSE); e ? reject(e) : resolve(); }); };
       ctl.abort = () => finish(null);
-      ws.on('error', (e) => finish(err('disk', 'No pude escribir en el disco: ' + String(e.message || e).slice(0, 80))));
-      rs.on('error', (e) => finish(err('file', 'No pude leer el archivo: ' + String(e.message || e).slice(0, 80))));
+      ws.on('error', (e) => finish(err('disk', 'No se pudo escribir en el disco: ' + String(e.message || e).slice(0, 80))));
+      rs.on('error', (e) => finish(err('file', 'No se pudo leer el archivo: ' + String(e.message || e).slice(0, 80))));
       rs.on('end', () => finish(null));
       let hold = 0; const upd = () => { if (closed) return; if (hold > 0) rs.pause(); else rs.resume(); };
       rs.on('data', (c) => {

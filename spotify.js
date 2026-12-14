@@ -46,7 +46,7 @@ function create(ctx) {
       srv.on('error', () => fin({ ok: false, e: 'El puerto ' + PORT + ' está ocupado. Cerrá otros programas y probá de nuevo.' }));
       srv.listen(PORT, '127.0.0.1', () => {
         const q = new URLSearchParams({ client_id: s.cid, response_type: 'code', redirect_uri: REDIR, scope: SCOPES, state: st, code_challenge_method: 'S256', code_challenge: chal });
-        try { shell.openExternal(ACC + '/authorize?' + q.toString()); } catch (e) { fin({ ok: false, e: 'No pude abrir el navegador.' }); }
+        try { shell.openExternal(ACC + '/authorize?' + q.toString()); } catch (e) { fin({ ok: false, e: 'No se pudo abrir el navegador.' }); }
       });
       setTimeout(() => fin({ ok: false, e: 'Se acabó el tiempo. Probá de nuevo.' }), 180000);
     });

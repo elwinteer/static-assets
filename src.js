@@ -73,7 +73,7 @@ function fetchNode(url, o) {
   return new Promise((resolve, reject) => {
     let u; try { u = new URL(url); } catch (e) { return reject(err('url', 'El enlace no es válido')); }
     if (u.protocol === 'file:' && o.allowFile) {
-      try { const p = fileURLToPath(u), st = fs.statSync(p); if (st.size > MAX_BYTES) return reject(err('size', 'El manifiesto es demasiado grande')); return resolve({ text: fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''), etag: String(st.mtimeMs), url: u.href }); } catch (e) { return reject(err('file', 'No pude leer el archivo: ' + String(e.code || e.message).slice(0, 60))); }
+      try { const p = fileURLToPath(u), st = fs.statSync(p); if (st.size > MAX_BYTES) return reject(err('size', 'El manifiesto es demasiado grande')); return resolve({ text: fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''), etag: String(st.mtimeMs), url: u.href }); } catch (e) { return reject(err('file', 'No se pudo leer el archivo: ' + String(e.code || e.message).slice(0, 60))); }
     }
     if (u.protocol !== 'http:' && u.protocol !== 'https:') return reject(err('url', 'El enlace tiene que empezar con http:// o https://'));
     let bro = false, viaNet = false;
@@ -99,7 +99,7 @@ function fetchNode(url, o) {
         res.on('error', (e) => reject(err('net', 'Se cortó la conexión')));
       });
       req.setTimeout(o.timeout || 20000, () => req.destroy(err('net', 'La fuente tardó demasiado en responder')));
-      req.on('error', (e) => reject(['net', 'url', 'http', 'size'].includes(e.code) ? e : err('net', 'No pude conectar con la fuente (' + (e.code || e.message) + ')')));
+      req.on('error', (e) => reject(['net', 'url', 'http', 'size'].includes(e.code) ? e : err('net', 'No se pudo conectar con la fuente (' + (e.code || e.message) + ')')));
     };
     go(u, 0);
   });
@@ -199,7 +199,7 @@ function normalize(m, baseUrl) {
   const L = ['games', 'downloads', 'items', 'list', 'entries', 'repacks'].find((k) => m[k] && typeof m[k] === 'object');
   if (L && Array.isArray(m[L])) list = m[L].map((g) => [g, '']);
   else if (L) list = Object.entries(m[L]).map(([k, g]) => [g, k]);
-  else if (!Array.isArray(m.include)) throw err('manifest', 'No encontré la lista "games" en el manifiesto');
+  else if (!Array.isArray(m.include)) throw err('manifest', 'No se encontró la lista "games" en el manifiesto');
   const games = [];
   let skipped = 0;
   const used = new Set();

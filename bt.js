@@ -23,13 +23,13 @@ class Bt extends EventEmitter {
     this.ready = new Promise((resolve, reject) => {
       let p;
       try { fs.mkdirSync(this.o.stateDir, { recursive: true }); p = (this.o.spawn || cp.spawn)(this.o.exe, [...(this.o.args || []), '--state', this.o.stateDir], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }); }
-      catch (e) { this.ready = null; return reject(err('bt-spawn', 'No pude abrir el ayudante BitTorrent')); }
+      catch (e) { this.ready = null; return reject(err('bt-spawn', 'No se pudo abrir el ayudante BitTorrent')); }
       this.p = p; this.buf = ''; this.closing = false; let up = false, errTxt = '';
       p.stdout.setEncoding('utf8');
       p.stdout.on('data', (c) => { this.buf += c; let i; while ((i = this.buf.indexOf('\n')) >= 0) { const l = this.buf.slice(0, i).trim(); this.buf = this.buf.slice(i + 1); if (l) this._line(l); } });
       p.stderr.on('data', (c) => { errTxt = (errTxt + c).slice(-400); });
       p.stdin.on('error', () => {});
-      p.on('error', (e) => { this.ready = null; this.p = null; if (!up) reject(err('bt-spawn', 'No pude abrir el ayudante BitTorrent (' + (e.code || e.message) + ')')); this._dead('error'); });
+      p.on('error', (e) => { this.ready = null; this.p = null; if (!up) reject(err('bt-spawn', 'No se pudo abrir el ayudante BitTorrent (' + (e.code || e.message) + ')')); this._dead('error'); });
       p.on('exit', (code) => { this.ready = null; this.p = null; if (!up) reject(err('bt-spawn', 'El ayudante BitTorrent se cerró al iniciar' + (errTxt ? ': ' + errTxt.trim().slice(-120) : ''))); this._dead(this.closing ? 'closed' : 'exit', code); });
       this.once('hello', (m) => { up = true; this.info = m; resolve(m); this._raw({ op: 'limits', down: this.lim.down, up: this.lim.up }); });
       const ht = setTimeout(() => { if (!up) { try { p.kill(); } catch (e) {} reject(err('bt-spawn', 'El ayudante BitTorrent no respondió')); } }, 15000); ht.unref(); p.once('exit', () => clearTimeout(ht));
