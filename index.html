@@ -6791,7 +6791,9 @@ async function plHltb(){if(!WN||!winteerNative.playniteHltb)return 0;
   const M={};r.list.forEach(x=>{M[nrm(x.n)]=x});let n=0;
   G.forEach(g=>{if(g.hl&&(g.hl.m||g.hl.e||g.hl.c))return;const x=M[nrm(g.name.replace(/[™®©]/g,''))];if(x){g.hl={m:x.m,e:x.e,c:x.c};g.hlt=Date.now();n++}});try{autoDoneAll()}catch(e){}
   if(n){save();if(S.view==='games'&&S.tab==='info'&&$('#tabc'))renderTab()}return n}
-async function hltbFor(g){const r=await winteerNative.hltb({name:g.name,app:g.app||0});g.hlt=Date.now();
+async function hltbFor(g){const r=await winteerNative.hltb({name:g.name,app:g.app||0});
+  /* falló la consulta (sin internet, sitio caído): no cuenta como "no encontrado"; se reintenta en una hora */
+  if(r&&r.error){g.hlte=Date.now();return -1}g.hlt=Date.now();delete g.hlte;
   if(r&&!r.error&&(r.m||r.e||r.c)){g.hl={m:r.m,e:r.e,c:r.c};try{autoDone(g,0)}catch(e){}save();return 1}save();return r&&r.error?-1:0}
 const igStale=i=>!!i&&i.src==='igdb'&&!i.pcv&&/\bport\b|\bpuerto\b|nintendo switch|ps vita|\bmobile\b|\bm[oó]vil\b/i.test(i.d||'');
 function shortDesc(t,max){const ps=[...new Set(String(t||'').split(/\n+/).map(p=>p.trim()).filter(Boolean))],out=[];let n=0;
@@ -6861,7 +6863,7 @@ function renderTab(){
       <button class="ghost" style="margin-top:22px;display:block" data-a="delm">Quitar de la biblioteca</button></div>
       <div><div class="lbl">Rango</div><div class="rl" style="--c:${rk===4?'#ffd66b':'#a5d8ff'}"><div class="mi">${ic(RK[rk][2])}</div><div><b style="font-size:15px;font-weight:600">${RK[rk][0]}</b><small style="display:block;color:var(--muted);font-size:12px">${RK[rk][1]}</small></div></div><div class="pb" style="margin:10px 0 8px"><i style="width:${nx.p}%"></i></div><p class="hint2" style="margin-top:0">${nx.t}</p></div></div>`;
   }
-  if(S.tab==='info'&&window.winteerNative&&!(g.hl&&parseFloat(g.hl.m)>0)&&!g.hlt&&!HPEND[g.id]){const id=g.id;HPEND[id]=1;hltbFor(g).catch(()=>{g.hlt=Date.now()}).finally(()=>{delete HPEND[id];if(S.tab==='info'&&S.sel===id&&$('#tabc'))renderTab()})}
+  if(S.tab==='info'&&window.winteerNative&&!(g.hl&&parseFloat(g.hl.m)>0)&&!g.hlt&&!(g.hlte&&Date.now()-g.hlte<36e5)&&!HPEND[g.id]){const id=g.id;HPEND[id]=1;hltbFor(g).catch(()=>{g.hlte=Date.now()}).finally(()=>{delete HPEND[id];if(S.tab==='info'&&S.sel===id&&$('#tabc'))renderTab()})}
   el.innerHTML=`<div class="tin">${h}</div>`;
   const n=$('#notes');if(n)n.addEventListener('input',e=>{g.notes=e.target.value;clearTimeout(save.t);save.t=setTimeout(save,400)});
 }
@@ -16985,7 +16987,7 @@ function infoPrune(){try{if(Date.now()-(ST.ipr||0)<20*36e5)return;
     if(localStorage.getItem('winteer_prelink')!=null){const t=+localStorage.getItem('winteer_prelink_t')||0;if(!t)localStorage.setItem('winteer_prelink_t',String(n));else if(n-t>M){localStorage.removeItem('winteer_prelink');localStorage.removeItem('winteer_prelink_t')}}}catch(e){}const ids=new Set(G.map(g=>g.id));try{const L=vL();if(L)L.g.forEach(g=>ids.add(g.id))}catch(e){}if(ids.size<1)return;let n=0;for(const k of Object.keys(INFO)){if(!ids.has(k)){delete INFO[k];n++}}if(n)saveInfo();ST.ipr=Date.now();save()}catch(e){}}
 setTimeout(infoPrune,150000);
 /* portadas de SteamGridDB que fallaron alguna vez (por ejemplo, sin internet) quedaban marcadas para siempre: una vez por semana se vuelven a intentar */
-setTimeout(()=>{try{if(Date.now()-(ST.sgr||0)<7*864e5)return;let n=0;G.forEach(g=>{if(g._sg){let ok=false;try{const m=SGM(g)[sgk(g)];ok=!!(m&&(m.hero||m.grid||m.logo||m.icon))}catch(e){}if(!ok){delete g._sg;delete g._sgT;n++}}});ST.sgr=Date.now();save();if(n)try{renderList()}catch(e){}}catch(e){}},20000);
+setTimeout(()=>{try{if(Date.now()-(ST.hlr||0)>=7*864e5){G.forEach(g=>{if(g.hlt&&!(g.hl&&(g.hl.m||g.hl.e||g.hl.c)))delete g.hlt});ST.hlr=Date.now()}}catch(e){}try{if(Date.now()-(ST.sgr||0)<7*864e5)return;let n=0;G.forEach(g=>{if(g._sg){let ok=false;try{const m=SGM(g)[sgk(g)];ok=!!(m&&(m.hero||m.grid||m.logo||m.icon))}catch(e){}if(!ok){delete g._sg;delete g._sgT;n++}}});ST.sgr=Date.now();save();if(n)try{renderList()}catch(e){}}catch(e){}},20000);
 /* imágenes personalizadas de juegos que se quitaron antes (quedaban en disco): limpieza semanal; nunca toca juegos de la biblioteca ni privados */
 async function artOrphans(){try{if(Date.now()-(ST.aor||0)<7*864e5)return;const ids=new Set(G.map(g=>g.id));try{const L=vL();if(L)L.g.forEach(g=>ids.add(g.id))}catch(e){}if(!ids.size)return;
   const d=await idb();const keys=await new Promise(r=>{try{const q=d.transaction('art').objectStore('art').getAllKeys();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}});
@@ -18045,7 +18047,7 @@ async function frSend(c,txt,o){o=o||{};FRACT=Date.now();const x=String(txt||'').
   if(frId(c)==='DEMO000000')frBot(c,m)}
 /* mensajes que no salieron por falta de internet: se reenvían solos al volver la conexión (y cada 20 s mientras queden pendientes) */
 let FRPEND=0;async function frPendFlush(){if(FRPEND||!fbOn()||navigator.onLine===false)return;FRPEND=1;try{const f=FR();for(const c of (f.list||[])){let ch;try{ch=frCh(c)}catch(e){continue}if(!ch||!ch.pend)continue;try{await frPush(c);ch.pend=0;save()}catch(e){}}}finally{FRPEND=0}}
-setInterval(frPendFlush,20000);
+setInterval(frPendFlush,20000);window.addEventListener('online',()=>{try{IFAIL.clear()}catch(e){}});
 /* pasó la medianoche con WINTEER abierto: las vistas que muestran "hoy" se actualizan solas */
 let DAYK=today();setInterval(()=>{try{const k=today();if(k===DAYK)return;DAYK=k;if(['home','stats','hitos','profile','wrapped'].includes(S.view)&&!document.querySelector('.modal')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))go(S.view)}catch(e){}},60000);
 /* al cerrar WINTEER: se publica "desconectado" para que los amigos lo vean al instante (no hace falta esperar 6 min) */
