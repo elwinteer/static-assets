@@ -13404,8 +13404,13 @@ async function clMicCheck(){if(!CL||!CL.ms||!CL.tx||CL.mck)return;const me=CL,tr
     if(go&&CL===me)await clMicSet(want,1)}catch(e){}me.mck=0}
 var CLDEV={in:[],out:[],t:0,l:0};
 async function clDevLoad(){try{const L=await navigator.mediaDevices.enumerateDevices();CLDEV.in=L.filter(d=>d.kind==='audioinput'&&d.deviceId!=='default'&&d.deviceId!=='communications');CLDEV.out=L.filter(d=>d.kind==='audiooutput'&&d.deviceId!=='default'&&d.deviceId!=='communications');CLDEV.t=Date.now()}catch(e){}}
-try{navigator.mediaDevices.addEventListener('devicechange',()=>{setTimeout(clMicCheck,600);clDevLoad().then(()=>{try{clCtxRender()}catch(e){}})})}catch(e){}
-function clSinkApply(){if(!CL)return;const id=(ST.cla&&ST.cla.spk)||'';if(CL.sk===id)return;CL.sk=id;[CL.au,CL.au2].forEach(el=>{try{el&&el.setSinkId&&el.setSinkId(id).catch(()=>{})}catch(e){}});try{CL.ac&&CL.ac.setSinkId&&CL.ac.setSinkId(id).catch(()=>{})}catch(e){}try{CLAC&&CLAC.setSinkId&&CLAC.setSinkId(id).catch(()=>{})}catch(e){}}
+/* se desconectaron los auriculares elegidos: el sonido pasa a la salida predeterminada y vuelve cuando se reconectan */
+async function clSpkCheck(){try{const want=(ST.cla&&ST.cla.spk)||'';if(!want){if(CLSPKGONE){CLSPKGONE=0;if(CL){CL.sk=null;clSinkApply()}}return}
+  const L=await navigator.mediaDevices.enumerateDevices(),gone=L.some(d=>d.kind==='audiooutput')&&!L.some(d=>d.kind==='audiooutput'&&d.deviceId===want)?1:0;
+  if(gone!==CLSPKGONE){CLSPKGONE=gone;if(CL){CL.sk=null;clSinkApply();toast(gone?'Salida de audio desconectada: se usa la predeterminada':'Salida de audio reconectada')}}}catch(e){}}
+try{navigator.mediaDevices.addEventListener('devicechange',()=>{setTimeout(clMicCheck,600);setTimeout(clSpkCheck,600);clDevLoad().then(()=>{try{clCtxRender()}catch(e){}})})}catch(e){}
+let CLSPKGONE=0;
+function clSinkApply(){if(!CL)return;const want=(ST.cla&&ST.cla.spk)||'',id=CLSPKGONE?'':want;if(CL.sk===id)return;CL.sk=id;[CL.au,CL.au2].forEach(el=>{try{el&&el.setSinkId&&el.setSinkId(id).catch(()=>{})}catch(e){}});try{CL.ac&&CL.ac.setSinkId&&CL.ac.setSinkId(id).catch(()=>{})}catch(e){}try{CLAC&&CLAC.setSinkId&&CLAC.setSinkId(id).catch(()=>{})}catch(e){}}
 function clSpkSet(id){ST.cla=ST.cla||{};ST.cla.spk=id||'';try{save()}catch(e){}if(CL){CL.sk=null;clSinkApply()}}
 async function clMicSet(id,auto){ST.cla=ST.cla||{};if(!auto){ST.cla.mic=id||'';try{save()}catch(e){}}if(!CL||!CL.ms||!CL.tx)return;const me=CL;let ns;try{ns=await clMic()}catch(e){toast('No se pudo usar ese micrófono');return}
   if(CL!==me){ns.getTracks().forEach(t=>t.stop());return}const nzOn=!!me.nz,nzL=nzLvl(),old=me.ms;if(nzOn)clNzSet(0);ST.cla.nz=nzL;
