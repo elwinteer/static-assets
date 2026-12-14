@@ -13455,7 +13455,7 @@ async function clCall(c){if(!CL&&CLIN&&CLIN.c===c){clAccept();return}if(CL||CLIN
   clRed(CL.tx.a);CL.dc=pc.createDataChannel('ctl');clDc(CL.dc);clUI();clRing(true,true);
   try{const off=await pc.createOffer();await pc.setLocalDescription({type:'offer',sdp:clMunge(off.sdp)});await clIceWait(pc);if(!CL||CL.pc!==pc)return;CL.relay=/typ relay/.test(pc.localDescription.sdp);
     await fbSet(clDoc(c,1),{cid:CL.cid,st:'ring',to:frId(c),off:pc.localDescription.sdp,ts:Date.now()},'winteer_chats')}catch(e){clEnd('No se pudo iniciar la llamada. Revisá tu internet');return}
-  CL.rt=setTimeout(()=>{if(CL&&!CL.t0&&CL.st==='ring')clEnd('Llamada sin respuesta')},45000);clPollStart()}
+  CL.rt=setTimeout(()=>{if(CL&&!CL.t0&&CL.st==='ring')clEnd('Llamada sin respuesta')},45000);clPollStart();if(!frOnl(d))toast((d.name||'Tu amigo')+' no está conectado ahora. La llamada sonará si abre WINTEER')}
 function clIncoming(c,x){CLIN={c,x};try{clIceLoad().catch(()=>{})}catch(e){}const f=FR(),d=f.c[c]||{};clRing(true);clUI();try{frToast(c,'call','Te está llamando')}catch(e){}
   clearTimeout(CLIN.to);CLIN.to=setTimeout(()=>{if(CLIN&&CLIN.x===x){clRing(false);CLIN=null;clUI();clMissed(c)}},45000)}
 function clMissed(c){const d=FR().c[c]||{};let shown=false;try{shown=frToast(c,'call','Llamada perdida')}catch(e){}if(!shown||document.hasFocus())toast('Llamada perdida de '+(d.name||'tu amigo'))}
@@ -13511,15 +13511,19 @@ function clMergeDay(){try{const L=ST.calls;if(!L||L.length<2)return;const dk=t=>
 setTimeout(clMergeDay,4000);
 function clSumShow(o){try{const d=FR().c[o.c]||{},tot=(ST.calls||[]).filter(x=>x.c===o.c).reduce((a,x)=>a+x.d,0);let e=$('#clsum');if(e)e.remove();e=document.createElement('div');e.id='clsum';e.innerHTML=`<div class="cs-i">${ic('phone')}</div><div class="cs-t"><small>Llamada terminada</small><b>${frCallsFmt(o.d)} con ${esc(d.name||'tu amigo')}</b><span>${o.g?'Jugando '+esc(o.g)+' · ':''}Acumulado ${frCallsFmt(tot)}</span></div><button data-a="clsumx" title="Cerrar">✕</button><i class="cs-bar"></i>`;document.body.appendChild(e);setTimeout(()=>{if(e.isConnected){e.classList.add('out');setTimeout(()=>e.remove(),420)}},7500)}catch(x){}}
 function clRelayCap(){if(!CL||!CL.tx)return;try{if(CL.cam)clBr(CL.tx.cam,CL.qlow?400000:CL.relay?700000:2500000);if(CL.ss&&CL.tx.scr)clScrQ(CL.scrq||'d')}catch(e){}}
-async function clBr(tx,bps){try{const p=tx.sender.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=bps;await tx.sender.setParameters(p)}catch(e){}}
+const clPrOf=tx=>!CL||!CL.tx?null:tx===CL.tx.cam?(CL.ss?'very-low':'low'):tx===CL.tx.scr?'medium':null;
+async function clBr(tx,bps){try{const p=tx.sender.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=bps;const pr=clPrOf(tx);if(pr)p.encodings.forEach(e=>{e.priority=pr;e.networkPriority=pr});await tx.sender.setParameters(p)}catch(e){}}
+/* con pantalla y cámara a la vez, la red prioriza la pantalla (la voz sigue primero) */
+async function clVidPri(){const me=CL;if(!me||!me.tx)return;const set=async(tx,pr)=>{try{const s=tx&&tx.sender;if(!s||!s.track)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings.forEach(e=>{e.priority=pr;e.networkPriority=pr});await s.setParameters(p)}catch(e){}};
+  await set(me.tx.cam,me.ss?'very-low':'low');await set(me.tx.scr,'medium')}
 async function clCam(on){if(!CL||!CL.tx)return;
   if(on){let s;try{s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}})}catch(e){toast('No se pudo abrir la cámara');return}
     CL.cs=s;{const me=CL;s.getVideoTracks()[0].onended=()=>{if(CL===me&&me.cs===s){clCam(false);toast('Cámara desconectada')}}}await CL.tx.cam.sender.replaceTrack(s.getVideoTracks()[0]);clBr(CL.tx.cam,CL.qlow?400000:CL.relay?700000:2500000);CL.cam=1}
   else{try{CL.cs&&CL.cs.getTracks().forEach(t=>t.stop())}catch(e){}CL.cs=null;try{await CL.tx.cam.sender.replaceTrack(null)}catch(e){}CL.cam=0}
-  clSend({k:'cam',on:CL.cam});clUI()}
+  clSend({k:'cam',on:CL.cam});clVidPri();clUI()}
 async function clScrQ(q){if(!CL||!CL.ss||!CL.tx||!CL.tx.scr)return;const v=CL.ss.getVideoTracks()[0];if(!v)return;const m=q==='m';CL.scrq=q;
   try{v.contentHint=m?'motion':'detail'}catch(e){}try{await v.applyConstraints({frameRate:m?60:30})}catch(e){}
-  try{const sn=CL.tx.scr.sender,pr=sn.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=CL.qlow?1200000:CL.relay?(m?2500000:1800000):m?9000000:6000000;pr.encodings[0].maxFramerate=m?60:30;pr.degradationPreference=m?'maintain-framerate':'maintain-resolution';await sn.setParameters(pr)}catch(e){}}
+  try{const sn=CL.tx.scr.sender,pr=sn.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=CL.qlow?1200000:CL.relay?(m?2500000:1800000):m?9000000:6000000;pr.encodings[0].maxFramerate=m?60:30;pr.encodings.forEach(e=>{e.priority='medium';e.networkPriority='medium'});pr.degradationPreference=m?'maintain-framerate':'maintain-resolution';await sn.setParameters(pr)}catch(e){}}
 const CL_AEC_SRC=`class WtAEC extends AudioWorkletProcessor{
 constructor(){super();this.RM=32767;this.rb=new Float32Array(32768);this.r1=new Float32Array(32768);this.r2=new Float32Array(32768);this.cb=new Float32Array(8192);this.CM=8191;this.t=0;
 this.T=48;this.H=6;this.a1=new Float64Array(48);this.a2=new Float64Array(48);this.x12=new Float64Array(95);this.p=new Float64Array(96);this.w=new Float32Array(96);this.wt=new Float32Array(96);this.n=0;this.nx=0;
@@ -13590,11 +13594,11 @@ function clScrAecOff(){const x=CL&&CL.aec;if(!x)return;(x.rs||[]).forEach(r=>{tr
 async function clScrStart(id,audio){if(!CL||!CL.tx)return;let s;if(CL.ss){clScrAecOff();try{CL.ss.getTracks().forEach(t=>{t.onended=null;t.stop()})}catch(e){}CL.ss=null}
   try{if(id&&window.winteerNative&&winteerNative.scrPick)await winteerNative.scrPick(id,!!audio);s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:60,max:60},width:{max:1920},height:{max:1080}},audio:!!audio})}
   catch(e){toast('No se pudo compartir la pantalla. Si el problema continúa, actualizá WINTEER');return}
-  CL.ss=s;const v=s.getVideoTracks()[0];try{v.contentHint='detail'}catch(e){}v.onended=()=>{if(CL&&CL.ss===s)clScrStop()};
+  CL.ss=s;const v=s.getVideoTracks()[0];try{v.contentHint='detail'}catch(e){}v.onended=()=>{if(CL&&CL.ss===s){clScrStop();toast('La transmisión terminó: se cerró la ventana compartida')}};
   await CL.tx.scr.sender.replaceTrack(v);clBr(CL.tx.scr,6000000);clScrQ((ST.cla&&ST.cla.sq)||'m');let a=s.getAudioTracks()[0];if(a)try{a=await clScrAec(a);await CL.tx.sa.sender.replaceTrack(a)}catch(e){}
   CL.rcCap=0;try{const ri=window.winteerNative&&winteerNative.rcInfo&&await winteerNative.rcInfo();CL.rcCap=ri&&ri.ok&&ri.screen&&!!ri.ok?1:0}catch(e){}
-  CL.scr=1;clSend({k:'scr',on:1,rc:CL.rcCap});clUI()}
-async function clScrStop(){if(!CL)return;clScrAecOff();try{CL.ss&&CL.ss.getTracks().forEach(t=>t.stop())}catch(e){}CL.ss=null;try{await CL.tx.scr.sender.replaceTrack(null);await CL.tx.sa.sender.replaceTrack(null)}catch(e){}CL.scr=0;CL.rcCap=0;if(CL.rcHost||CL.rcAsk){CL.rcAsk=0;CL.rcHost=0;try{winteerNative.rcEnd()}catch(e){}clSend({k:'rcx'});CLKS=''}try{window.winteerNative&&winteerNative.scrShareEnd&&winteerNative.scrShareEnd()}catch(e){}clSend({k:'scr',on:0});clUI()}
+  CL.scr=1;clSend({k:'scr',on:1,rc:CL.rcCap});clVidPri();clUI()}
+async function clScrStop(){if(!CL)return;clScrAecOff();try{CL.ss&&CL.ss.getTracks().forEach(t=>t.stop())}catch(e){}CL.ss=null;try{await CL.tx.scr.sender.replaceTrack(null);await CL.tx.sa.sender.replaceTrack(null)}catch(e){}CL.scr=0;CL.rcCap=0;clVidPri();if(CL.rcHost||CL.rcAsk){CL.rcAsk=0;CL.rcHost=0;try{winteerNative.rcEnd()}catch(e){}clSend({k:'rcx'});CLKS=''}try{window.winteerNative&&winteerNative.scrShareEnd&&winteerNative.scrShareEnd()}catch(e){}clSend({k:'scr',on:0});clUI()}
 function clSrcClose(){const m=document.querySelector('.modal:has(.cl-srcm)');if(!m||m.classList.contains('out'))return;m.classList.add('out');setTimeout(()=>m.remove(),200)}
 document.addEventListener('mousedown',e=>{if(e.target.classList&&e.target.classList.contains('modal')&&e.target.querySelector('.cl-srcm'))clSrcClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.modal:has(.cl-srcm)')){e.stopPropagation();clSrcClose()}},true);
