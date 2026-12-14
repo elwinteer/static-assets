@@ -3948,8 +3948,14 @@ app.whenReady().then(() => {
     const buf = Buffer.from(await r.arrayBuffer()); if (buf.length < 5e6) throw new Error('yt-dlp incompleto');
     fs.writeFileSync(YTX + '.part', buf); fs.renameSync(YTX + '.part', YTX);
   })().catch((e) => { ytReady = null; throw e; }));
+  /* tope de 3 GB para tráileres y música guardados: si se pasa, se borran los que hace más tiempo no se usan (se vuelven a bajar si hacen falta) */
+  let trlPruneT = 0;
+  const trlPrune = (max) => { try { const now = Date.now(); if (now - trlPruneT < 10 * 60e3) return; trlPruneT = now; const L = [];
+    for (const f of fs.readdirSync(TRL)) { if (!/\.(mp4|webm|m4a|mkv)$/i.test(f) || /\.dl\./i.test(f)) continue; const p = path.join(TRL, f); try { const s = fs.statSync(p); if (now - s.mtimeMs < 10 * 60e3) continue; L.push({ p, z: s.size, t: Math.max(s.atimeMs, s.mtimeMs) }); } catch (e) {} }
+    let tot = L.reduce((a, x) => a + x.z, 0); if (tot <= (max || 3e9)) return; L.sort((a, b) => a.t - b.t); let n = 0;
+    for (const x of L) { if (tot <= (max || 3e9) * 0.85) break; try { fs.unlinkSync(x.p); tot -= x.z; n++; } catch (e) {} } trkLog('tráileres: se liberaron ' + n + ' archivos'); } catch (e) {} };
   ipcMain.handle('trlGet', async (_e, o) => {
-    try {
+    try { trlPrune();
       const key = String((o && o.key) || '').replace(/\W/g, ''), name = String((o && o.name) || '').replace(/[™®©"]/g, '').trim(), appid = String((o && o.app) || '').replace(/\D/g, '');
       if (!key || !name) return { none: true };
       fs.mkdirSync(TRL, { recursive: true });
