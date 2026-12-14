@@ -6389,7 +6389,9 @@ const CDN='https://cdn.cloudflare.steamstatic.com/steam/apps/';
 const SEED=[];
 /* estado automático: sólo "Completado" es manual */
 const STATUS=['Jugando','Pausado','Sin estado','Sin empezar','Completado'];
-function lastTs(g){if(typeof g.last==='number')return g.last;const m=String(g.last||'').match(/(\d+)\/(\d+)\/(\d+)/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}
+function lastTs(g){if(typeof g.last==='number')return g.last;const s=String(g.last||'');let m=s.match(/(\d+)\/(\d+)\/(\d+)/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();
+  /* también fechas ISO (2026-11-02) o números guardados como texto, que pueden venir de copias o importaciones */
+  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();if(/^\d{11,13}$/.test(s))return +s;return 0}
 function stOf(g){if(g.status==='Terminado')return 'Completado';let pl=null;try{pl=S.playing}catch(e){}if(pl&&pl.id===g.id)return 'Jugando';if(!(g.hours>0))return 'Sin empezar';
   const t=lastTs(g);if(!t)return 'Sin estado';const d=(Date.now()-t)/864e5;if(d<=30)return 'Jugando';const m=parseFloat(g.hl&&g.hl.m);return (d<=70&&!(m>0&&g.hours>=m/2))?'Pausado':'Sin estado'}
 const slug=t=>t.replace(/ /g,'');
