@@ -13519,7 +13519,7 @@ async function clAnswerRe(me,x){const pc=me.pc;try{await pc.setRemoteDescription
   await fbSet(clDoc(me.c,1),{cid:me.cid,st:'live',to:frId(me.c),rans:pc.localDescription.sdp,rn:x.rn,ts:Date.now()},'winteer_chats')}catch(e){}}
 function clTick(){const e=$('#cl-s'),e2=$('#cl-s2');if(e&&CL&&CL.t0){const q=Math.floor((Date.now()-CL.t0)/1000);e.textContent=String(Math.floor(q/60)).padStart(2,'0')+':'+String(q%60).padStart(2,'0')+(CL.rmu?' · silenciado':'')+(CL.reco?' · reconectando…':'')+(CL.jjS?' · '+CL.jjS:'')}if(e2&&e)e2.textContent=e.textContent}
 /* clips durante una llamada: graba mi micrófono y la voz de los amigos (solo si la llamada está conectada) para sumarlos al clip */
-window.addEventListener('beforeunload',()=>{try{if(CL){if(CL.dc&&CL.dc.readyState==='open')CL.dc.send('{"k":"bye"}');if(CL.cid&&CL.st)clWrite(CL.c,CL.cid,'end')}}catch(e){}});
+window.addEventListener('beforeunload',()=>{try{const f=FR();if(f.on&&fbOn()&&!window.__offSent){window.__offSent=1;fbSet(frId(frCode()),Object.assign(frSnap(),{off:1})).catch(()=>{})}}catch(e){}try{if(CL){if(CL.dc&&CL.dc.readyState==='open')CL.dc.send('{"k":"bye"}');if(CL.cid&&CL.st)clWrite(CL.c,CL.cid,'end')}}catch(e){}});
 let CLREC=null;
 function clRecOn(){try{if(!CL||CL.st!=='live'||CLREC)return;const AC=window.AudioContext||window.webkitAudioContext;const ac=CL.ac||(CL.ac=new AC());if(ac.state==='suspended')ac.resume().catch(()=>{});const d=ac.createMediaStreamDestination(),srcs=[];
   const add=ms=>{if(ms&&ms.getAudioTracks&&ms.getAudioTracks().length){const s=ac.createMediaStreamSource(new MediaStream(ms.getAudioTracks()));s.connect(d);srcs.push(s)}};
@@ -17995,7 +17995,7 @@ async function frSync(){const f=FR();if(!fbOn()||FRSY||!f.list.length)return;FRS
   await Promise.all(f.list.map(async c=>{try{const d=await fbGet(frId(c));if(d){const o=f.c[c];f.c[c]=d;frAct(c,o,d)}else if(f.c[c])f.c[c].gone=1}catch(e){}}));
   FRSY=0;f.lastSync=Date.now();const sig=JSON.stringify(Object.values(f.c).map(d=>[d.seen,d.now,d.lv,d.h]));if(sig!==frSync.sig){frSync.sig=sig;save();if(frOn()&&!document.querySelector('.modal')&&!(document.activeElement&&/^fr-/.test(document.activeElement.id||'')))frRender()}}
 const frAgo=t=>{if(!t)return '';const m=Math.floor((Date.now()-t)/6e4);return m<2?'ahora':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h':'hace '+Math.floor(m/1440)+' d'};
-const frOnl=d=>d&&!d.gone&&Date.now()-d.seen<6*6e4;
+const frOnl=d=>d&&!d.gone&&!d.off&&Date.now()-d.seen<6*6e4;
 /* chat: cada uno escribe solo en su propio documento; se mezclan los dos al leer */
 const frPair=c=>[frId(frCode()),frId(c)].sort().join('_');
 const frMy=c=>frPair(c)+'_'+frId(frCode()),frTh=c=>frPair(c)+'_'+frId(c);
@@ -18018,7 +18018,9 @@ async function frSend(c,txt,o){o=o||{};FRACT=Date.now();const x=String(txt||'').
   if(frId(c)==='DEMO000000')frBot(c,m)}
 /* mensajes que no salieron por falta de internet: se reenvían solos al volver la conexión (y cada 20 s mientras queden pendientes) */
 let FRPEND=0;async function frPendFlush(){if(FRPEND||!fbOn()||navigator.onLine===false)return;FRPEND=1;try{const f=FR();for(const c of (f.list||[])){let ch;try{ch=frCh(c)}catch(e){continue}if(!ch||!ch.pend)continue;try{await frPush(c);ch.pend=0;save()}catch(e){}}}finally{FRPEND=0}}
-setInterval(frPendFlush,20000);window.addEventListener('online',()=>setTimeout(frPendFlush,1500));
+setInterval(frPendFlush,20000);
+/* al cerrar WINTEER: se publica "desconectado" para que los amigos lo vean al instante (no hace falta esperar 6 min) */
+try{window.winteerNative&&winteerNative.onPreQuit&&winteerNative.onPreQuit(()=>{const fin=()=>{try{winteerNative.preQuitDone()}catch(e){}};try{const f=FR();if(!f.on||!fbOn())return fin();Promise.race([fbSet(frId(frCode()),Object.assign(frSnap(),{off:1})),new Promise(r=>setTimeout(r,1200))]).then(fin,fin)}catch(e){fin()}})}catch(e){}window.addEventListener('online',()=>setTimeout(frPendFlush,1500));
 function frBot(c,m){setTimeout(()=>{const ch=frCh(c);ch.thty=Date.now();if(frOn()&&S.frSel===c&&S.frTab==='chat')frChatDraw(c,true)},500);
   setTimeout(async()=>{const ch=frCh(c),th=(ch.th||[]).slice(),rs=['¡Hola! Soy el amigo de prueba 👋 Todo funciona.','Te leo perfecto. El chat anda.','Jaja dale, mandame otro mensaje.'];
     if(m.k==='inv')th.push({t:Date.now(),k:'ans',q:m.t,a:1,g:m.g,x:''});else th.push({t:Date.now(),x:m.k==='img'?'Buena captura 📸':m.k==='game'?'Uh, ese lo quiero jugar 👀':rs[th.length%rs.length]});

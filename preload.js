@@ -198,6 +198,8 @@ contextBridge.exposeInMainWorld('winteerNative', {
   uiErr: (s) => ipcRenderer.send('uiErr', s),
   autoBk: (j) => ipcRenderer.invoke('autoBk', j),
   autoBkLast: () => ipcRenderer.invoke('autoBkLast'),
+  onPreQuit: (f) => { ipcRenderer.on('prequit', () => { try { f() } catch (e) { ipcRenderer.send('preQuitDone') } }) },
+  preQuitDone: () => ipcRenderer.send('preQuitDone'),
   onJjProg: (f) => { ipcRenderer.on('jjprog', (_e, o) => { try { f(o) } catch (e) {} }) },
   onRmProg: (f) => { ipcRenderer.on('rmprog', (_e, t) => { try { f(t) } catch (e) {} }) },
   vpanicArm: (on) => ipcRenderer.invoke('vpanicArm', on),

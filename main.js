@@ -3079,7 +3079,7 @@ function splashSet(txt, pct) {
   splashWin.webContents.executeJavaScript(js).catch(() => {});
 }
 function splashClose() { try { if (splashWin && !splashWin.isDestroyed()) splashWin.destroy(); } catch (e) {} splashWin = null; }
-function installNow() { quitting = true; try { autoUpdater.quitAndInstall(true, true); } catch (e) { quitting = false; } }
+function installNow() { updatingNow = true; quitting = true; try { autoUpdater.quitAndInstall(true, true); } catch (e) { quitting = false; } }
 function splashUpdate() {
   return new Promise((resolve) => {
     let done = false, gotUpdate = false;
@@ -4640,5 +4640,9 @@ app.whenReady().then(() => {
   nxmArgv(process.argv); rpArgv(process.argv);
 });
 app.on('second-instance', (_e, argv) => { if (!argv.some(a => /^--remote-play=/.test(String(a)))) showWin(); nxmArgv(argv); rpArgv(argv); });
-app.on('before-quit', () => { quitting = true; try { ovResume(); } catch (e) {} try { whStop(); } catch (e) {} try { dlEng && dlEng.shutdown(); } catch (e) {} stopPad(); try { globalShortcut.unregisterAll(); } catch (e) {} });
+/* al salir de verdad (no al minimizar a la bandeja) se avisa a los amigos que te desconectaste; espera como máximo 1,5 s y no interfiere con la instalación de una actualización */
+let preQuitDone = false, updatingNow = false;
+app.on('before-quit', (e) => {
+  if (!preQuitDone && !updatingNow && win && !win.isDestroyed()) { e.preventDefault(); preQuitDone = true; let done = false; const fin = () => { if (done) return; done = true; app.quit(); }; ipcMain.once('preQuitDone', fin); setTimeout(fin, 1500); try { win.webContents.send('prequit'); } catch (x) { fin(); } return; }
+  quitting = true; try { ovResume(); } catch (e) {} try { whStop(); } catch (e) {} try { dlEng && dlEng.shutdown(); } catch (e) {} stopPad(); try { globalShortcut.unregisterAll(); } catch (e) {} });
 app.on('window-all-closed', () => { if (!cfg.bg || quitting) app.quit(); });
