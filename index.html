@@ -6659,10 +6659,14 @@ let THN=0;const thumb=g=>{if(!WN)return `<div class="th"><img decoding="async" $
 
 let sgFail=false;
 async function sgdb(g){
-  if(!ST.useSgdb||!ST.key||(SGM(g)[sgk(g)]&&SGM(g)[sgk(g)].icon!==undefined)||g._sg)return;g._sg=true;
+  if(!ST.useSgdb||!ST.key||(SGM(g)[sgk(g)]&&SGM(g)[sgk(g)].icon!==undefined)||g._sg||(g._sgT&&Date.now()-g._sgT<120000))return;g._sg=true;
   const H={headers:{Authorization:'Bearer '+ST.key}},B='https://www.steamgriddb.com/api/v2/';
   try{SGM(g)[sgk(g)]=await sgget(g,B,H);save();renderList();if(S.view==='games'&&S.sel===g.id)renderDetail(false)}
-  catch(e){if(!sgFail){sgFail=true;toast('SteamGridDB no respondió (clave inválida o bloqueo del navegador). Se usa el arte de Steam.')}}}
+  catch(e){
+    /* sin internet (o el sitio no respondió a tiempo): no es un problema de la clave; se vuelve a intentar más tarde */
+    if(e===404){return}
+    if(!(e===401||e===403)){g._sg=false;g._sgT=Date.now();return}
+    if(!sgFail){sgFail=true;toast('SteamGridDB rechazó la clave. Revisala en Ajustes; mientras tanto se usa el arte de Steam.')}}}
 
 /* ---------- vistas ---------- */
 const V={};
@@ -16980,6 +16984,8 @@ function infoPrune(){try{if(Date.now()-(ST.ipr||0)<20*36e5)return;
   try{const M=30*864e5,n=Date.now();const pr=localStorage.getItem('winteer_prerestore');if(pr){let t=0;try{t=JSON.parse(pr).t||0}catch(e){}if(!t||n-t>M)localStorage.removeItem('winteer_prerestore')}
     if(localStorage.getItem('winteer_prelink')!=null){const t=+localStorage.getItem('winteer_prelink_t')||0;if(!t)localStorage.setItem('winteer_prelink_t',String(n));else if(n-t>M){localStorage.removeItem('winteer_prelink');localStorage.removeItem('winteer_prelink_t')}}}catch(e){}const ids=new Set(G.map(g=>g.id));try{const L=vL();if(L)L.g.forEach(g=>ids.add(g.id))}catch(e){}if(ids.size<1)return;let n=0;for(const k of Object.keys(INFO)){if(!ids.has(k)){delete INFO[k];n++}}if(n)saveInfo();ST.ipr=Date.now();save()}catch(e){}}
 setTimeout(infoPrune,150000);
+/* portadas de SteamGridDB que fallaron alguna vez (por ejemplo, sin internet) quedaban marcadas para siempre: una vez por semana se vuelven a intentar */
+setTimeout(()=>{try{if(Date.now()-(ST.sgr||0)<7*864e5)return;let n=0;G.forEach(g=>{if(g._sg){let ok=false;try{const m=SGM(g)[sgk(g)];ok=!!(m&&(m.hero||m.grid||m.logo||m.icon))}catch(e){}if(!ok){delete g._sg;delete g._sgT;n++}}});ST.sgr=Date.now();save();if(n)try{renderList()}catch(e){}}catch(e){}},20000);
 /* imágenes personalizadas de juegos que se quitaron antes (quedaban en disco): limpieza semanal; nunca toca juegos de la biblioteca ni privados */
 async function artOrphans(){try{if(Date.now()-(ST.aor||0)<7*864e5)return;const ids=new Set(G.map(g=>g.id));try{const L=vL();if(L)L.g.forEach(g=>ids.add(g.id))}catch(e){}if(!ids.size)return;
   const d=await idb();const keys=await new Promise(r=>{try{const q=d.transaction('art').objectStore('art').getAllKeys();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}});
