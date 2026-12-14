@@ -13444,11 +13444,13 @@ function clDc(dc){dc.onmessage=e=>{if(!CL)return;let m;try{m=JSON.parse(e.data)}
   if(m.k==='cam'){CL.rcam=m.on?1:0;}else if(m.k==='scr'){CL.rscr=m.on?1:0;CL.rrc=m.on&&m.rc?1:0;if(!m.on&&CL.rcView){CL.rcView=0}}else if(m.k==='mu')CL.rmu=m.on?1:0;clUI();clRcRender()};
   dc.onopen=()=>{if(CL)clSend({k:'cam',on:CL.cam}),clSend({k:'scr',on:CL.scr,rc:CL.rcCap?1:0}),clSend({k:'mu',on:CL.muted})}}
 const clSend=o=>{try{if(CL&&CL.dc&&CL.dc.readyState==='open')CL.dc.send(JSON.stringify(o))}catch(e){}};
+/* voz con redundancia (RED): cada paquete lleva una copia del anterior, así una pérdida no se escucha como microcorte */
+function clRed(t){try{const C=(RTCRtpReceiver.getCapabilities&&RTCRtpReceiver.getCapabilities('audio')||{}).codecs||[];const red=C.filter(c=>/\/red$/i.test(c.mimeType)),rest=C.filter(c=>!/\/red$/i.test(c.mimeType));if(red.length&&t&&t.setCodecPreferences)t.setCodecPreferences([...red,...rest])}catch(e){}}
 async function clCall(c){if(!CL&&CLIN&&CLIN.c===c){clAccept();return}if(CL||CLIN)return;const f=FR(),d=f.c[c]||{};if(!fbOn())return;if(d.ic&&frOnl(d)){toast((d.name||'Tu amigo')+' está en otra llamada');return}
   let ms;try{ms=await clMic()}catch(e){toast('No se pudo usar el micrófono. Revisá los permisos de Windows');return}
   await clIceLoad();const pc=clMk(c,'out');CL.ms=ms;clMeter(ms,'l');CL.cid=String(Date.now());CL.st='ring';pc.addTrack(ms.getAudioTracks()[0],ms);
   CL.tx={a:pc.getTransceivers()[0],cam:pc.addTransceiver('video',{direction:'sendrecv'}),scr:pc.addTransceiver('video',{direction:'sendrecv'}),sa:pc.addTransceiver('audio',{direction:'sendrecv'})};
-  CL.dc=pc.createDataChannel('ctl');clDc(CL.dc);clUI();clRing(true,true);
+  clRed(CL.tx.a);CL.dc=pc.createDataChannel('ctl');clDc(CL.dc);clUI();clRing(true,true);
   try{const off=await pc.createOffer();await pc.setLocalDescription({type:'offer',sdp:clMunge(off.sdp)});await clIceWait(pc);if(!CL||CL.pc!==pc)return;CL.relay=/typ relay/.test(pc.localDescription.sdp);
     await fbSet(clDoc(c,1),{cid:CL.cid,st:'ring',to:frId(c),off:pc.localDescription.sdp,ts:Date.now()},'winteer_chats')}catch(e){clEnd('No se pudo iniciar la llamada. Revisá tu internet');return}
   CL.rt=setTimeout(()=>{if(CL&&!CL.t0&&CL.st==='ring')clEnd('Llamada sin respuesta')},45000);clPollStart()}
@@ -13457,7 +13459,7 @@ function clIncoming(c,x){CLIN={c,x};try{clIceLoad().catch(()=>{})}catch(e){}cons
 async function clAccept(){if(!CLIN)return;const {c,x}=CLIN;clearTimeout(CLIN.to);CLIN=null;clRing(false);
   let ms;try{ms=await clMic()}catch(e){toast('No se pudo usar el micrófono. Revisá los permisos de Windows');clUI();clWrite(c,x.cid,'no');return}
   await clIceLoad();const pc=clMk(c,'in');CL.ms=ms;clMeter(ms,'l');CL.cid=x.cid;CL.st='live';
-  try{await pc.setRemoteDescription({type:'offer',sdp:x.off});const T=pc.getTransceivers();CL.tx={a:T[0],cam:T[1],scr:T[2],sa:T[3]};T.forEach(t=>{t.direction='sendrecv'});await T[0].sender.replaceTrack(ms.getAudioTracks()[0]);
+  try{await pc.setRemoteDescription({type:'offer',sdp:x.off});const T=pc.getTransceivers();CL.tx={a:T[0],cam:T[1],scr:T[2],sa:T[3]};T.forEach(t=>{t.direction='sendrecv'});clRed(T[0]);await T[0].sender.replaceTrack(ms.getAudioTracks()[0]);
     pc.ondatachannel=e=>{CL.dc=e.channel;clDc(e.channel)};
     const an=await pc.createAnswer();await pc.setLocalDescription({type:'answer',sdp:clMunge(an.sdp)});await clIceWait(pc);if(!CL||CL.pc!==pc)return;CL.relay=/typ relay/.test(pc.localDescription.sdp);
     await fbSet(clDoc(c,1),{cid:x.cid,st:'live',to:frId(c),ans:pc.localDescription.sdp,ts:Date.now()},'winteer_chats')}catch(e){clEnd('No se pudo atender la llamada');return}
