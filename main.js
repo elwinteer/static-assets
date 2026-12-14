@@ -3770,17 +3770,17 @@ app.whenReady().then(() => {
       else if (o.shellApp) { const c = spawn('explorer.exe', [o.shellApp], { detached: true, stdio: 'ignore' }); c.unref(); }
       else if (o.exe && isScr) {
         const x = String(o.exe), ext = path.extname(x).toLowerCase();
-        if (ext === '.bat' || ext === '.cmd') { const c = spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/c', 'call', path.basename(x)], { cwd: path.dirname(x), detached: true, stdio: 'ignore' }); c.on('error', () => send({ type: 'never', id: o.id, err: 'No pude abrir el archivo' })); c.unref(); }
-        else if (ext === '.ps1') { const c = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', x], { cwd: path.dirname(x), detached: true, stdio: 'ignore' }); c.on('error', () => send({ type: 'never', id: o.id, err: 'No pude abrir el archivo' })); c.unref(); }
-        else { const er = await shell.openPath(x); if (er) return { ok: false, err: er }; }
+        if (ext === '.bat' || ext === '.cmd') { const c = spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/c', 'call', path.basename(x)], { cwd: path.dirname(x), detached: true, stdio: 'ignore' }); c.on('error', () => (track.delete(o.id), send({ type: 'never', id: o.id, fail: 1, err: 'No se pudo abrir el juego. Verificá que siga en su carpeta' }))); c.unref(); }
+        else if (ext === '.ps1') { const c = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', x], { cwd: path.dirname(x), detached: true, stdio: 'ignore' }); c.on('error', () => (track.delete(o.id), send({ type: 'never', id: o.id, fail: 1, err: 'No se pudo abrir el juego. Verificá que siga en su carpeta' }))); c.unref(); }
+        else { const er = await shell.openPath(x); if (er) { track.delete(o.id); return { ok: false, fail: 1, err: er }; } }
       }
       else if (o.exe) {
         const fl = flIs(String(o.name || '') + ' ' + path.basename(String(o.exe))), env = fl ? Object.assign({}, process.env, { __COMPAT_LAYER: 'RunAsInvoker' }) : process.env;
         if (fl) { try { const sp = flSider(o.exe); if (sp) { const ps = await listProcs(); if (!ps.some((q) => /[\\/]sider\.exe$/i.test(String(q)))) { const sc = spawn(sp, [], { cwd: path.dirname(sp), detached: true, stdio: 'ignore', env }); sc.on('error', () => {}); sc.unref(); await new Promise((r) => setTimeout(r, 2500)); } } } catch (e) {} }
-        const c = spawn(o.exe, cueFix(o.exe, Array.isArray(o.args) ? o.args.map(String).slice(0, 12) : []), { cwd: path.dirname(o.exe), detached: true, stdio: 'ignore', env }); c.on('error', () => send({ type: 'never', id: o.id, err: 'No pude abrir el .exe' })); c.unref();
+        const c = spawn(o.exe, cueFix(o.exe, Array.isArray(o.args) ? o.args.map(String).slice(0, 12) : []), { cwd: path.dirname(o.exe), detached: true, stdio: 'ignore', env }); c.on('error', () => (track.delete(o.id), send({ type: 'never', id: o.id, fail: 1, err: 'No se pudo abrir el juego. Verificá que siga en su carpeta' }))); c.unref();
       }
       else if (o.app) await shell.openExternal('steam://rungameid/' + o.app);
-    } catch (e) { return { ok: false, err: String(e) }; }
+    } catch (e) { track.delete(o.id); return { ok: false, fail: 1, err: String(e) }; }
     return { ok: true, tracking };
   });
   ipcMain.handle('exportFile', async (_e, o) => {
