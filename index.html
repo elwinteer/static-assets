@@ -18032,7 +18032,9 @@ const FRM={};
 /* WINTEER Lite (iPhone): latido de estado y comandos remotos */
 let LTB=0;
 async function ltTick(){if(LTB||!fbOn()||!window.winteerNative)return;LTB=1;try{const id=frId(frCode()),f=FR();
-  if(Date.now()-(f.ltS||0)>25000||(!f.ltS)){f.ltS=Date.now();await fbSet('LS_'+id,{seen:Date.now(),playing:(S.playing&&gm(S.playing.id)?gm(S.playing.id).name:''),fr:(f.list||[]).filter(x=>f.c[x]&&!f.c[x].gone).slice(0,30).map(x=>({c:frId(x),n:String(f.c[x].name||x).slice(0,40)})),v:2},'winteer_chats')}
+  /* estado para el celular; las respuestas a pedidos lo incluyen completo (antes borraban la lista de amigos hasta la siguiente actualización) */
+  const lsBase=pl=>({seen:Date.now(),playing:pl!=null?pl:(S.playing&&gm(S.playing.id)?gm(S.playing.id).name:''),fr:(f.list||[]).filter(x=>f.c[x]&&!f.c[x].gone).slice(0,30).map(x=>({c:frId(x),n:String(f.c[x].name||x).slice(0,40)})),v:2});
+  if(Date.now()-(f.ltS||0)>25000||(!f.ltS)){f.ltS=Date.now();await fbSet('LS_'+id,lsBase(),'winteer_chats')}
   {const ll=G.map(g=>g.name+'\t'+(g.app||'')).join('\n'),sg=ll.length+'|'+G.length;if(f.ltL!==sg){f.ltL=sg;const llc=ll.length>200000?ll.slice(0,ll.lastIndexOf('\n',200000)):ll;/* si no entra todo, se corta en un salto de línea (sin nombres a medias) */await fbSet('LL_'+id,{l:llc,ts:Date.now()},'winteer_chats')}}
   const c=await fbGet('LC_'+id,'winteer_chats');
   if(c&&c.ts&&c.ts!==f.ltC&&Date.now()-c.ts<120000){
@@ -18041,7 +18043,7 @@ async function ltTick(){if(LTB||!fbOn()||!window.winteerNative)return;LTB=1;try{
    L=Array.isArray(L)&&L.length?L.filter(x=>x&&+x.ts>last&&Date.now()-x.ts<120000).sort((a,b)=>a.ts-b.ts).slice(-10):[c];f.ltC=c.ts;
    for(const x of L){
    if(x.cmd==='say'&&x.to&&x.text){const k=(f.list||[]).find(y=>frId(y)===frId(x.to));if(k){await frSend(k,String(x.text).slice(0,500));try{if(S.frSel===k&&$('#fr-msgs'))frChatDraw(k,true)}catch(e){}}}
-   else if(x.cmd==='launch'){const n=frN(x.name),g=G.find(y=>frN(y.name)===n);if(g){toast('Desde el celular: abriendo '+g.name);launchGame(g);await fbSet('LS_'+id,{seen:Date.now(),playing:g.name,ack:x.ts,v:1},'winteer_chats')}}
+   else if(x.cmd==='launch'){const n=frN(x.name),g=G.find(y=>frN(y.name)===n);if(g){toast('Desde el celular: abriendo '+g.name);launchGame(g);await fbSet('LS_'+id,Object.assign(lsBase(g.name),{ack:x.ts}),'winteer_chats')}else await fbSet('LS_'+id,Object.assign(lsBase(),{ack:x.ts,miss:1}),'winteer_chats')}
    }}
  }catch(e){}LTB=0}
 setInterval(ltTick,6000);
