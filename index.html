@@ -17526,7 +17526,9 @@ function ccLoop(){if(!$('#cc-root')){CC.on=0;return}
   requestAnimationFrame(ccLoop)}
 const GPS={};let gpT=0;
 let OSKB=0;const oskName=()=>{const i=ST.oskBtn==null?8:ST.oskBtn;return padLbl(PBL[i]||('Botón '+i))};
-function gpTick(){if(document.hidden)return;const pads=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(Boolean),now=performance.now();if(ssPad(pads))return;
+/* sin ningún mando conectado se consulta 2 veces por segundo en vez de 22; al conectar uno vuelve al ritmo normal al instante */
+let GPANY=0,GPCK=0;try{window.addEventListener('gamepadconnected',()=>{GPANY=1})}catch(e){}
+function gpTick(){if(document.hidden)return;if(!GPANY&&performance.now()-GPCK<450)return;GPCK=performance.now();const pads=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(Boolean),now=performance.now();GPANY=pads.length?1:0;if(ssPad(pads))return;
   if(BP){const on=pads.length>0;if(on!==BP.padOn){BP.padOn=on;bpHints();bpPadUi()}if(on&&BP.pi==null)BP.pi=pads[0].index}
   for(const p of pads){const st=GPS[p.index]||(GPS[p.index]={d:{},t:{},h:0});const B=i=>!!(p.buttons[i]&&p.buttons[i].pressed);
     const fire=(id,down,rep)=>{const was=st.d[id];st.d[id]=down;if(down&&!was){st.t[id]=now+340;return true}if(down&&rep&&now>st.t[id]){st.t[id]=now+105;return true}return false};
