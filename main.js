@@ -4293,6 +4293,11 @@ app.whenReady().then(() => {
     ipcMain.handle('dlPickDir', async (_e, t) => { const r = await dialog.showOpenDialog(win, { title: String(t || 'Elegí una carpeta'), properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? '' : r.filePaths[0]; });
   } catch (e) { console.error('dl init', e); }
   ipcMain.handle('bkCheck', async (_e, o) => bkCheck(o || {}));
+  /* copia automática diaria en la carpeta interna (las últimas 7), aunque no se haya elegido una carpeta de copias */
+  const ABK = () => path.join(app.getPath('userData'), 'copias-automaticas');
+  ipcMain.handle('autoBk', (_e, json) => { try { const d = ABK(); fs.mkdirSync(d, { recursive: true }); const s = String(json || ''); JSON.parse(s); const f = path.join(d, 'copia-' + new Date().toISOString().slice(0, 10) + '.json'); wSafe(f, s);
+    const L = fs.readdirSync(d).filter((x) => /^copia-\d{4}-\d\d-\d\d\.json$/.test(x)).sort(); while (L.length > 7) { try { fs.unlinkSync(path.join(d, L.shift())); } catch (e) {} } return { ok: true }; } catch (e) { trkLog('copia automática: ' + (e && e.message)); return { ok: false }; } });
+  ipcMain.handle('autoBkLast', () => { try { const d = ABK(); const L = fs.readdirSync(d).filter((x) => /^copia-\d{4}-\d\d-\d\d\.json$/.test(x)).sort().reverse(); for (const x of L) { try { const s = fs.readFileSync(path.join(d, x), 'utf8'); const j = JSON.parse(s); if (j && j.winteer2) return { ok: true, json: s, day: x.slice(6, 16) }; } catch (e) {} } } catch (e) {} return { ok: false }; });
   ipcMain.handle('writeBackup', async (_e, o) => { try { return { ok: true, file: writeBackup(o) }; } catch (e) { return { ok: false, err: String(e.message || e) }; } });
   ipcMain.handle('fullscreen', (_e, on) => { if (win) win.setFullScreen(!!on); return win ? win.isFullScreen() : false; });
   ipcMain.handle('installed', (_e, d) => { try { return installedApps(d); } catch (e) { return { ok: false, apps: [] }; } });
