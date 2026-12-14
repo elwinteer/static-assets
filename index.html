@@ -6576,6 +6576,8 @@ const NCOL=new Intl.Collator('es',{numeric:true,sensitivity:'base'}),SRN=new Map
 function srNorm(s){s=String(s||'');let v=SRN.get(s);if(v)return v;const n=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[™®©]/g,'').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();v={n,c:n.replace(/ /g,''),i:n.split(' ').map(w=>/^\d+$/.test(w)?w:w[0]||'').join('')};if(SRN.size>5000)SRN.clear();SRN.set(s,v);return v}
 const SRM={q:null,f:null};function srHas(name,q){if(SRM.q!==q){SRM.q=q;SRM.f=srMatcher(q)}return SRM.f(name)}
 function srMatcher(q){const Q=srNorm(q);if(!Q.n)return()=>true;return name=>{const N=srNorm(name);return N.n.includes(Q.n)||N.c.includes(Q.c)||(Q.c.length>=2&&!/ /.test(Q.n)&&N.i.startsWith(Q.c))}}
+/* transiciones de vista: si una interrumpe a otra (clics rápidos) no queda un error suelto */
+function vtGo(r){if(!document.startViewTransition)return r();try{const t=document.startViewTransition(r);[t.ready,t.finished,t.updateCallbackDone].forEach(p=>p&&p.catch&&p.catch(()=>{}))}catch(e){r()}}
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 /* reparte una partida entre los días en que realmente se jugó (una de 23:00 a 2:00 suma 1 h a un día y 2 h al siguiente) */
 function daySplit(t0,t1,h){const out=[];t0=+t0;t1=+t1;if(!(t1>t0)||t1-t0>7*864e5)return [[today(),h]];let a=t0;while(a<t1){const d=new Date(a),nx=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),b=Math.min(t1,nx);out.push([`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,(b-a)/36e5]);a=b}
@@ -13247,10 +13249,10 @@ V.profiles=()=>{const f=FR();let sel=S.pvSel||'me';if(sel!=='me'&&!f.c[sel])sel=
   let body='';if(sel==='me'){const o=pvSelf(),d=o.d,m=o.m;body=`<div class="fr-main pv-fr" id="pv-b">${frProfHTML('me',d,m)}</div>`}else{const d=f.c[sel],m=(FRM[sel]||{}).d||{};frLoadM(sel).then(()=>{const b=$('#pv-b');if(b&&S.view==='profiles'&&S.pvSel===sel){const sc=b.firstElementChild?b.firstElementChild.scrollTop:0;b.innerHTML=frProfHTML(sel,(FR().c[sel]||d),(FRM[sel]||{}).d||{})}});body=`<div class="fr-main pv-fr" id="pv-b">${frProfHTML(sel,d,m)}</div>`}
   return `<div class="stack pvv"><button class="sv-back" data-a="frx0">${'⤡'} Volver a Social</button><div class="pv-body">${body}</div><div class="pf-hint"><span>${sel==='me'?'Así te ve cualquiera que abra tu perfil.':'Mirá el perfil de '+esc(f.c[sel].name)+'.'}</span></div><nav class="pf-dock pv-dock">${strip}</nav></div>`};
 Object.assign(A,{
- pvopen:a=>{const w=a.closest('.sv-rot'),on=w&&w.querySelector('.sv-sl.on'),r=()=>{S.pvSel=on?on.dataset.k:'me';go('profiles')};document.startViewTransition?document.startViewTransition(r):r()},
- pvsel:a=>{const r=()=>{S.pvSel=a.dataset.k;go('profiles')};document.startViewTransition?document.startViewTransition(r):r()},
- frexp:()=>{const r=()=>{S.frX=1;go('friends')};document.startViewTransition?document.startViewTransition(r):r()},
- frx0:()=>{const r=()=>{S.frX=0;go('friends')};document.startViewTransition?document.startViewTransition(r):r()},
+ pvopen:a=>{const w=a.closest('.sv-rot'),on=w&&w.querySelector('.sv-sl.on'),r=()=>{S.pvSel=on?on.dataset.k:'me';go('profiles')};vtGo(r)},
+ pvsel:a=>{const r=()=>{S.pvSel=a.dataset.k;go('profiles')};vtGo(r)},
+ frexp:()=>{const r=()=>{S.frX=1;go('friends')};vtGo(r)},
+ frx0:()=>{const r=()=>{S.frX=0;go('friends')};vtGo(r)},
  frxp:a=>{const c=a&&a.dataset&&a.dataset.id;if(c)S.pvSel=c;go('profiles')},
  ptab:a=>{S.ptab=a.dataset.v;S.avp=null;go('profile')},
  soctab:a=>{const k=a.dataset.k;if(k==='friends'){S.frX=0;go('friends');return}if(k==='diary'){go('diary');return}S.ptab=S.ptab&&S.ptab!=='home'?S.ptab:'av';S.avp=null;go('profile')},
@@ -18012,8 +18014,11 @@ async function frSend(c,txt,o){o=o||{};FRACT=Date.now();const x=String(txt||'').
   if(!x&&!o.k)return;
   const m={t:Date.now(),x};if(o.k)m.k=o.k;if(o.g)m.g=String(o.g).slice(0,80);if(o.i){m.i=o.i;m.w=o.w;m.h=o.h}if(o.r)m.r=o.r;if(o.q)m.q=o.q;if(o.a!==undefined)m.a=o.a;if(o.mp&&JSON.stringify(o.mp).length<60000)m.mp=o.mp;if(o.wt)m.wt=o.wt;if(o.at)m.at=+o.at;if(o.ev)m.ev=String(o.ev).slice(0,24);if(o.wh)m.wh=o.wh.slice(0,6).map(z=>String(z).slice(0,30));
   const all=(ch.me||[]).concat([m]);all.slice(0,-150).forEach(frDropMsg);ch.me=all.slice(-150);ch.ty=0;save();frChatDraw(c,true);
-  try{await frPush(c)}catch(e){toast('No se pudo enviar el mensaje. Revisá tu internet')}
+  try{await frPush(c);if(ch.pend){ch.pend=0;save()}}catch(e){ch.pend=1;save();toast('Sin conexión: el mensaje se enviará cuando vuelva internet')}
   if(frId(c)==='DEMO000000')frBot(c,m)}
+/* mensajes que no salieron por falta de internet: se reenvían solos al volver la conexión (y cada 20 s mientras queden pendientes) */
+let FRPEND=0;async function frPendFlush(){if(FRPEND||!fbOn()||navigator.onLine===false)return;FRPEND=1;try{const f=FR();for(const c of (f.list||[])){let ch;try{ch=frCh(c)}catch(e){continue}if(!ch||!ch.pend)continue;try{await frPush(c);ch.pend=0;save()}catch(e){}}}finally{FRPEND=0}}
+setInterval(frPendFlush,20000);window.addEventListener('online',()=>setTimeout(frPendFlush,1500));
 function frBot(c,m){setTimeout(()=>{const ch=frCh(c);ch.thty=Date.now();if(frOn()&&S.frSel===c&&S.frTab==='chat')frChatDraw(c,true)},500);
   setTimeout(async()=>{const ch=frCh(c),th=(ch.th||[]).slice(),rs=['¡Hola! Soy el amigo de prueba 👋 Todo funciona.','Te leo perfecto. El chat anda.','Jaja dale, mandame otro mensaje.'];
     if(m.k==='inv')th.push({t:Date.now(),k:'ans',q:m.t,a:1,g:m.g,x:''});else th.push({t:Date.now(),x:m.k==='img'?'Buena captura 📸':m.k==='game'?'Uh, ese lo quiero jugar 👀':rs[th.length%rs.length]});
