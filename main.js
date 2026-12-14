@@ -112,7 +112,9 @@ function startPad(force) {
 function stopPad() { if (padProc) { try { padProc.kill(); } catch (e) {} padProc = null; } }
 function applyBg() { mkShortcut(); fixShortcuts(); applyLogin(); if (cfg.bg) { mkTray(); startPad(); } else { rmTray(); stopPad(); } if (!cfg.bg) stopPad(); }
 /* registro de seguimiento de juegos (para ver por qué una hora no se contó): userData/seguimiento.log */
-function trkLog(s) { try { const f = path.join(app.getPath('userData'), 'seguimiento.log'); try { if (fs.statSync(f).size > 150000) fs.writeFileSync(f, ''); } catch (e) {} fs.appendFileSync(f, new Date().toISOString() + ' ' + s + '\n'); } catch (e) {} }
+/* registros con tope: al llenarse, el actual pasa a ser "<nombre>.1" (se conserva el historial reciente) en vez de borrarse entero */
+function logAppend(f, line, max) { try { try { if (fs.statSync(f).size > (max || 200000)) { try { fs.rmSync(f + '.1', { force: true }); } catch (e) {} fs.renameSync(f, f + '.1'); } } catch (e) {} fs.appendFileSync(f, line); } catch (e) {} }
+function trkLog(s) { try { const f = path.join(app.getPath('userData'), 'seguimiento.log'); logAppend(f, new Date().toISOString() + ' ' + s + '\n'); } catch (e) {} }
 const send = (ev) => { try { if (ev && /^(started|stopped|never|learn)$/.test(ev.type)) { const t = track.get(ev.id); trkLog(ev.type + ' ' + ev.id + (t ? ' app=' + (t.app || 0) + ' exe=' + (t.exe ? path.win32.basename(t.exe) : '-') + ' rexe=' + (t.rexe || '-') + ' dirs=' + (t.dirs || []).length : '') + (ev.rexe ? ' ->' + ev.rexe : '')); } } catch (e) {} if (win && !win.isDestroyed()) win.webContents.send('game', ev); };
 
 /* ---------- caché de imágenes en disco ---------- */
@@ -306,7 +308,7 @@ async function obsGpuEnc() {
   return 'x264';
 }
 /* abre OBS escondido y lo deja listo */
-function obsLog(m) { try { const f = path.join(app.getPath('userData'), 'obs-wint.log'); try { if (fs.statSync(f).size > 200000) fs.writeFileSync(f, ''); } catch (e) {} fs.appendFileSync(f, new Date().toISOString() + ' ' + m + '\n'); } catch (e) {} }
+function obsLog(m) { try { const f = path.join(app.getPath('userData'), 'obs-wint.log'); logAppend(f, new Date().toISOString() + ' ' + m + '\n'); } catch (e) {} }
 /* OBS pregunta si abrir en modo seguro cuando no se cerro bien: borramos la marca antes de abrirlo */
 function obsNoSafe() { try { fs.rmSync(path.join(process.env.APPDATA || '', 'obs-studio', '.sentinel'), { recursive: true, force: true }); } catch (e) {} }
 async function obsStart() {
@@ -2903,7 +2905,7 @@ function webInit() {
               seg = wdlSegRun(d, session.fromPartition(d.vt ? 'persist:wt-vault' : WEB_PART), url, pr.total, ref, wsend);
               if (seg) {
                 /* prueba: la descarga normal queda en pausa de reserva; si en 10 s no llegan datos por varias conexiones, se aborta y sigue la normal */
-                d.seg = true; const dbgLog = (t) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'dl-debug.log'), new Date().toISOString() + ' ' + t + '\n'); } catch (e) {} };
+                d.seg = true; const dbgLog = (t) => { try { logAppend(path.join(app.getPath('userData'), 'dl-debug.log'), new Date().toISOString() + ' ' + t + '\n'); } catch (e) {} };
                 setTimeout(() => {
                   try {
                     if (d.state !== 'run' || !d.seg) return;
@@ -3933,7 +3935,7 @@ app.whenReady().then(() => {
     } catch (e) { return { url: '', err: String(e.message || e) }; }
   });
   const TRL = path.join(app.getPath('userData'), 'trailers'), YTX = path.join(TRL, 'yt-dlp.exe'), YLOG = path.join(TRL, '_log.txt');
-  const tlog = (m) => { try { fs.appendFileSync(YLOG, new Date().toISOString() + ' ' + m + '\n'); } catch (e) {} };
+  const tlog = (m) => { try { logAppend(YLOG, new Date().toISOString() + ' ' + m + '\n'); } catch (e) {} };
   ipcMain.handle('trlList', () => { try { fs.mkdirSync(TRL, { recursive: true }); const o = {}; const QF = path.join(TRL, '_q1080'); if (!fs.existsSync(QF)) { for (const f of fs.readdirSync(TRL)) { const mm = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (mm && !fs.existsSync(path.join(TRL, mm[1] + '.cu'))) { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} } } fs.writeFileSync(QF, '1'); } for (const f of fs.readdirSync(TRL)) { if (/\.none$/.test(f)) { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} continue; } const m = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (m) o[m[1]] = m[2] === 'nx' ? '' : pathToFileURL(path.join(TRL, f)).href; if (/^\w+\.(m4a|na)$/.test(f)) { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} continue; } const ma = f.match(/^(\w+)\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/); if (ma) o['a:' + ma[1]] = pathToFileURL(path.join(TRL, f)).href; const mk = f.match(/^(\w+)\.nm$/); if (mk) o['s:' + mk[1]] = ''; } return o; } catch (e) { return {}; } });
   let ytReady = null;
   const ytEnsure = () => ytReady || (ytReady = (async () => {
@@ -4103,7 +4105,7 @@ app.whenReady().then(() => {
   ipcMain.handle('trlSizes', () => { try { const o = {}; for (const f of fs.readdirSync(TRL)) { const m = f.match(/^(\w+)\.(mp4|webm)$/); if (m) { try { o[m[1]] = (o[m[1]] || 0) + fs.statSync(path.join(TRL, f)).size; } catch (e) {} } } return o; } catch (e) { return {}; } });
   ipcMain.handle('trlUnmark', (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); for (const x of ['.nx', '.none']) { try { fs.unlinkSync(path.join(TRL, key + x)); } catch (e) {} } return true; } catch (e) { return false; } });
   /* notas en segundo plano: Metacritic que trae Steam y, si falta, el porcentaje de reseñas positivas de Steam */
-  const scLog = (a, m) => { try { const f = path.join(app.getPath('userData'), 'score.log'); try { if (fs.statSync(f).size > 60000) fs.unlinkSync(f); } catch (e) {} fs.appendFileSync(f, new Date().toISOString() + ' ' + a + ' ' + m + '\n'); } catch (e) {} };
+  const scLog = (a, m) => { try { const f = path.join(app.getPath('userData'), 'score.log'); logAppend(f, new Date().toISOString() + ' ' + a + ' ' + m + '\n'); } catch (e) {} };
   ipcMain.handle('scoreGet', async (_e, o) => {
     try {
       const app_ = String((o && o.app) || '').replace(/\D/g, ''); if (!app_) return { none: 1 };
