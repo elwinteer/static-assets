@@ -115,7 +115,7 @@ function applyBg() { mkShortcut(); fixShortcuts(); applyLogin(); if (cfg.bg) { m
 /* registros con tope: al llenarse, el actual pasa a ser "<nombre>.1" (se conserva el historial reciente) en vez de borrarse entero */
 function logAppend(f, line, max) { try { try { if (fs.statSync(f).size > (max || 200000)) { try { fs.rmSync(f + '.1', { force: true }); } catch (e) {} fs.renameSync(f, f + '.1'); } } catch (e) {} fs.appendFileSync(f, line); } catch (e) {} }
 function trkLog(s) { try { const f = path.join(app.getPath('userData'), 'seguimiento.log'); logAppend(f, new Date().toISOString() + ' ' + s + '\n'); } catch (e) {} }
-const send = (ev) => { try { if (ev && /^(started|stopped|never|learn)$/.test(ev.type)) { const t = track.get(ev.id); trkLog(ev.type + ' ' + ev.id + (t ? ' app=' + (t.app || 0) + ' exe=' + (t.exe ? path.win32.basename(t.exe) : '-') + ' rexe=' + (t.rexe || '-') + ' dirs=' + (t.dirs || []).length : '') + (ev.rexe ? ' ->' + ev.rexe : '')); } } catch (e) {} if (win && !win.isDestroyed()) win.webContents.send('game', ev); };
+const send = (ev) => { try { if (ev && ev.type === 'stopped' && updLater) setTimeout(() => { if (updLater && !gameOpen()) { updLater = false; updCheck(); } }, 60e3); if (ev && /^(started|stopped|never|learn)$/.test(ev.type)) { const t = track.get(ev.id); trkLog(ev.type + ' ' + ev.id + (t ? ' app=' + (t.app || 0) + ' exe=' + (t.exe ? path.win32.basename(t.exe) : '-') + ' rexe=' + (t.rexe || '-') + ' dirs=' + (t.dirs || []).length : '') + (ev.rexe ? ' ->' + ev.rexe : '')); } } catch (e) {} if (win && !win.isDestroyed()) win.webContents.send('game', ev); };
 
 /* ---------- caché de imágenes en disco ---------- */
 let CACHE = '';
@@ -3026,7 +3026,10 @@ let autoUpdater = null, updState = { s: 'idle', v: '', p: 0, e: '' };
 const BETA_URL = 'https://github.com/elwinteer/static-assets/releases/download/beta';
 function updFeed(on) { try { if (!autoUpdater) return; autoUpdater.setFeedURL(on ? { provider: 'generic', url: BETA_URL, channel: 'latest' } : { provider: 'github', owner: 'elwinteer', repo: 'static-assets', releaseType: 'release' }); } catch (e) {} }
 const updSend = (o) => { updState = Object.assign(updState, o); send(Object.assign({ type: 'upd' }, updState)); };
-function updCheck() { try { if (autoUpdater) autoUpdater.checkForUpdates().catch(() => {}); } catch (e) {} }
+/* con un juego abierto no se busca ni se baja una actualización (podría dar lag en partidas online): se hace un minuto después de cerrarlo */
+let updLater = false;
+const gameOpen = () => { try { for (const t of track.values()) if (t && t.started) return true; } catch (e) {} return false; };
+function updCheck() { try { if (gameOpen()) { updLater = true; return; } if (autoUpdater) autoUpdater.checkForUpdates().catch(() => {}); } catch (e) {} }
 function setupUpdater() {
   if (!app.isPackaged) return;
   try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) { return; }
