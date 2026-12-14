@@ -18019,6 +18019,8 @@ async function frSend(c,txt,o){o=o||{};FRACT=Date.now();const x=String(txt||'').
 /* mensajes que no salieron por falta de internet: se reenvían solos al volver la conexión (y cada 20 s mientras queden pendientes) */
 let FRPEND=0;async function frPendFlush(){if(FRPEND||!fbOn()||navigator.onLine===false)return;FRPEND=1;try{const f=FR();for(const c of (f.list||[])){let ch;try{ch=frCh(c)}catch(e){continue}if(!ch||!ch.pend)continue;try{await frPush(c);ch.pend=0;save()}catch(e){}}}finally{FRPEND=0}}
 setInterval(frPendFlush,20000);
+/* pasó la medianoche con WINTEER abierto: las vistas que muestran "hoy" se actualizan solas */
+let DAYK=today();setInterval(()=>{try{const k=today();if(k===DAYK)return;DAYK=k;if(['home','stats','hitos','profile','wrapped'].includes(S.view)&&!document.querySelector('.modal')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))go(S.view)}catch(e){}},60000);
 /* al cerrar WINTEER: se publica "desconectado" para que los amigos lo vean al instante (no hace falta esperar 6 min) */
 try{window.winteerNative&&winteerNative.onPreQuit&&winteerNative.onPreQuit(()=>{const fin=()=>{try{winteerNative.preQuitDone()}catch(e){}};try{const f=FR();if(!f.on||!fbOn())return fin();Promise.race([fbSet(frId(frCode()),Object.assign(frSnap(),{off:1})),new Promise(r=>setTimeout(r,1200))]).then(fin,fin)}catch(e){fin()}})}catch(e){}window.addEventListener('online',()=>setTimeout(frPendFlush,1500));
 function frBot(c,m){setTimeout(()=>{const ch=frCh(c);ch.thty=Date.now();if(frOn()&&S.frSel===c&&S.frTab==='chat')frChatDraw(c,true)},500);
