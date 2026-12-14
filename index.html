@@ -13410,17 +13410,17 @@ function clSpkSet(id){ST.cla=ST.cla||{};ST.cla.spk=id||'';try{save()}catch(e){}i
 async function clMicSet(id,auto){ST.cla=ST.cla||{};if(!auto){ST.cla.mic=id||'';try{save()}catch(e){}}if(!CL||!CL.ms||!CL.tx)return;const me=CL;let ns;try{ns=await clMic()}catch(e){toast('No se pudo usar ese micrófono');return}
   if(CL!==me){ns.getTracks().forEach(t=>t.stop());return}const nzOn=!!me.nz,nzL=nzLvl(),old=me.ms;if(nzOn)clNzSet(0);ST.cla.nz=nzL;
   me.ms=ns;const tr=ns.getAudioTracks()[0];tr.enabled=!me.muted;try{await me.tx.a.sender.replaceTrack(tr)}catch(e){}
-  try{old.getTracks().forEach(t=>t.stop())}catch(e){}me.mt=(me.mt||[]).filter(m=>m.key!=='l');clMeter(ns,'l');if(nzL)clNzSet(nzL);toast(auto?'Micrófono actualizado: '+(tr.label||'predeterminado').replace(/^(Predeterminado|Default)\s*-\s*/i,''):'Micrófono cambiado')}
+  try{old.getTracks().forEach(t=>t.stop())}catch(e){}me.mt=(me.mt||[]).filter(m=>m.key!=='l');clMeter(ns,'l');if(nzL)clNzSet(nzL);setTimeout(clRecRefresh,600);toast(auto?'Micrófono actualizado: '+(tr.label||'predeterminado').replace(/^(Predeterminado|Default)\s*-\s*/i,''):'Micrófono cambiado')}
 document.addEventListener('change',e=>{const q=e.target&&e.target.closest&&e.target.closest('select.clsel');if(!q)return;if(q.dataset.dv==='mic')clMicSet(q.value);else if(q.dataset.dv==='spk')clSpkSet(q.value)});
 
 function clMk(c,role){const pc=new RTCPeerConnection(CLICE);CL={c,role,pc,cid:'',st:'',muted:0,t0:0,cam:0,scr:0,rcam:0,rscr:0,rmu:0,au:document.createElement('audio'),au2:document.createElement('audio')};try{const fv=(ST.cla&&ST.cla.fv)||{};if(typeof fv[c]==='number')CL.vol=Math.max(0,Math.min(2,fv[c]))}catch(e){}CL.au.autoplay=CL.au2.autoplay=true;document.body.appendChild(CL.au);document.body.appendChild(CL.au2);
   pc.onconnectionstatechange=()=>{if(!CL||CL.pc!==pc)return;const s=pc.connectionState;
     if(s==='connecting'&&!CL.t0&&!CL.ct)CL.ct=setTimeout(()=>{if(CL&&CL.pc===pc&&!CL.t0)clEnd('No se pudo conectar la llamada. Puede deberse a la red de alguno de los dos')},20000);
-    if(s==='connected'){clearTimeout(CL.dt);if(!CL.t0){CL.t0=Date.now();clearInterval(CL.pi);CL.pi=setInterval(clPoll,30000);clRing(false);clTone('cn');try{frPub(true)}catch(e){}CL.tm=setInterval(clTick,1000);setTimeout(()=>{try{if(CL&&ST.cla){if(ST.cla.eq&&ST.cla.eq!=='n')clEqSet(ST.cla.eq);if(nzLvl())clNzSet(nzLvl())}}catch(e){}},500);clPri();CL.sp=setInterval(clSpeak,100);CL.lh=setInterval(clLaughTick,30);CL.qt=setInterval(clStats,2000);setTimeout(clStats,600)}if(CL.reco){CL.reco=0;clearTimeout(CL.rto);clearTimeout(CL.rrt);clearInterval(CL.pi);CL.pi=setInterval(clPoll,30000);toast('Conexión recuperada');clTone('cn')}clUI()}
+    if(s==='connected'){clearTimeout(CL.dt);if(!CL.t0){CL.t0=Date.now();CL.st='live';clearInterval(CL.pi);CL.pi=setInterval(clPoll,30000);clRing(false);clTone('cn');try{frPub(true)}catch(e){}CL.tm=setInterval(clTick,1000);setTimeout(()=>{try{if(CL&&ST.cla){if(ST.cla.eq&&ST.cla.eq!=='n')clEqSet(ST.cla.eq);if(nzLvl())clNzSet(nzLvl())}}catch(e){}},500);clPri();CL.sp=setInterval(clSpeak,100);CL.lh=setInterval(clLaughTick,30);CL.qt=setInterval(clStats,2000);setTimeout(clStats,600)}if(CL.reco){CL.reco=0;clearTimeout(CL.rto);clearTimeout(CL.rrt);clearInterval(CL.pi);CL.pi=setInterval(clPoll,30000);toast('Conexión recuperada');clTone('cn')}clUI()}
     else if(s==='disconnected'){clearTimeout(CL.dt);CL.dt=setTimeout(()=>{if(CL&&CL.pc===pc&&pc.connectionState!=='connected'){if(CL.t0)clReco();else clEnd('Se perdió la conexión')}},CL.t0?3500:9000)}
     else if(s==='failed'){if(CL.t0)clReco();else clEnd('No se pudo conectar la llamada. Puede deberse a la red de alguno de los dos')}};
   pc.ontrack=e=>{if(!CL||CL.pc!==pc)return;const i=pc.getTransceivers().indexOf(e.transceiver),ms=new MediaStream([e.track]);
-    if(i===0){CL.au.srcObject=ms;CL.au.play&&CL.au.play().catch(()=>{});clMeter(ms,'r');if(CL.eq)clChainDrop('eq',CL.au);clVoiceApply();try{clScrAecRef()}catch(e){}}else if(i===3){CL.au2.srcObject=ms;CL.au2.play&&CL.au2.play().catch(()=>{});if(CL.sg)clChainDrop('sg',CL.au2);clScrApply();try{clScrAecRef()}catch(e){}}
+    if(i===0){CL.au.srcObject=ms;CL.au.play&&CL.au.play().catch(()=>{});clMeter(ms,'r');if(CL.eq)clChainDrop('eq',CL.au);clVoiceApply();try{clScrAecRef()}catch(e){}clRecRefresh()}else if(i===3){CL.au2.srcObject=ms;CL.au2.play&&CL.au2.play().catch(()=>{});if(CL.sg)clChainDrop('sg',CL.au2);clScrApply();try{clScrAecRef()}catch(e){}}
     else if(i===1){CL.rcamS=ms;const v=$('#cl-rcam');if(v)v.srcObject=ms}else if(i===2){CL.rscrS=ms;const v=$('#cl-rscr');if(v)v.srcObject=ms}};
   return pc}
 function clDc(dc){dc.onmessage=e=>{if(!CL)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
@@ -13476,7 +13476,11 @@ let CLREC=null;
 function clRecOn(){try{if(!CL||CL.st!=='live'||CLREC)return;const AC=window.AudioContext||window.webkitAudioContext;const ac=CL.ac||(CL.ac=new AC());if(ac.state==='suspended')ac.resume().catch(()=>{});const d=ac.createMediaStreamDestination(),srcs=[];
   const add=ms=>{if(ms&&ms.getAudioTracks&&ms.getAudioTracks().length){const s=ac.createMediaStreamSource(new MediaStream(ms.getAudioTracks()));s.connect(d);srcs.push(s)}};
   {let mt=null;try{mt=CL.pc.getSenders().map(s=>s.track).find(t=>t&&t.kind==='audio')}catch(e){}add(mt?new MediaStream([mt]):CL.ms)}add(CL.au&&CL.au.srcObject);add(CL.au2&&CL.au2.srcObject);if(!srcs.length)return;
-  const mr=new MediaRecorder(d.stream,{mimeType:'audio/webm;codecs=opus'}),ch=[],o={mr,ch,srcs,t0:0};mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstart=()=>{o.t0=Date.now()};mr.start(1000);CLREC=o}catch(e){CLREC=null}}
+  const mr=new MediaRecorder(d.stream,{mimeType:'audio/webm;codecs=opus'}),ch=[],o={mr,ch,srcs,t0:0,d,ac};mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstart=()=>{o.t0=Date.now()};mr.start(1000);CLREC=o}catch(e){CLREC=null}}
+/* cambió el micrófono, el filtro de ruido o se reconectó la voz del amigo: la grabación del clip toma las fuentes nuevas sin cortarse */
+function clRecRefresh(){const o=CLREC;if(!o||!CL||!o.d)return;try{o.srcs.forEach(s=>{try{s.disconnect()}catch(e){}});o.srcs=[];const ac=o.ac;
+  const add=ms=>{if(ms&&ms.getAudioTracks&&ms.getAudioTracks().some(t=>t.readyState==='live')){const s=ac.createMediaStreamSource(new MediaStream(ms.getAudioTracks()));s.connect(o.d);o.srcs.push(s)}};
+  let mt=null;try{mt=CL.pc.getSenders().map(s=>s.track).find(t=>t&&t.kind==='audio')}catch(e){}add(mt?new MediaStream([mt]):CL.ms);add(CL.au&&CL.au.srcObject);add(CL.au2&&CL.au2.srcObject)}catch(e){}}
 async function clRecOff(){const o=CLREC;CLREC=null;if(!o){try{winteerNative.clAud(null)}catch(e){}return}
   try{await new Promise(r=>{o.mr.onstop=r;try{o.mr.stop()}catch(e){r()}});o.srcs.forEach(s=>{try{s.disconnect()}catch(e){}});const b=new Blob(o.ch,{type:'audio/webm'});await winteerNative.clAud({buf:await b.arrayBuffer(),t0:o.t0})}catch(e){try{winteerNative.clAud(null)}catch(e2){}}}
 function clEnd(msg,quiet){const me=CL;if(!me)return;if(me.jj||me.jjG){try{winteerNative.jjEnd&&winteerNative.jjEnd(me.jj?'host':'guest')}catch(e){}}CL=null;clRing(false);try{if(me.rcHost||me.rcView||me.rcAsk)clRcClean(me)}catch(e){}try{if(me.dkOn)winteerNative.clDuck({on:0});winteerNative.clDuckEnd&&winteerNative.clDuckEnd()}catch(e){}[me.pi,me.tm,me.rt,me.dt,me.ct,me.sp,me.lh,me.qt,me.ngt,me.rto,me.rrt].forEach(t=>{clearInterval(t);clearTimeout(t)});try{me.ac&&me.ac.close()}catch(e){}
@@ -13703,11 +13707,11 @@ async function clNzBuild(me,snd,raw,lv,tok){const ac=me.ac||(me.ac=new (window.A
   if(!ac.__ns){await ac.audioWorklet.addModule('data:application/javascript;base64,'+btoa(CL_NS_SRC));ac.__ns=1}
   if(CL!==me||me.nzk!==tok||me.nz)return;
   const src=ac.createMediaStreamSource(new MediaStream([raw])),hp=ac.createBiquadFilter(),node=new AudioWorkletNode(ac,'wt-ns',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],processorOptions:{strength:lv}}),dest=ac.createMediaStreamDestination();
-  hp.type='highpass';hp.frequency.value=80;hp.Q.value=.7;src.connect(hp);hp.connect(node);node.connect(dest);me.nz={src,node};snd.replaceTrack(dest.stream.getAudioTracks()[0]);
+  hp.type='highpass';hp.frequency.value=80;hp.Q.value=.7;src.connect(hp);hp.connect(node);node.connect(dest);me.nz={src,node};snd.replaceTrack(dest.stream.getAudioTracks()[0]).then(clRecRefresh,()=>{});
   setTimeout(()=>{if(CL===me&&me.nz&&ac.state!=='running'){clNzOff(snd,raw);ST.cla.nz=0;clUI()}},1800)}
 function clNzSet(on){if(!CL||!CL.ms)return;const lv=on===true?1:(+on||0);ST.cla=ST.cla||{};ST.cla.nz=lv;try{save()}catch(e){}
   const snd=(CL.tx&&CL.tx.a&&CL.tx.a.sender)||(CL.pc&&CL.pc.getSenders().find(s=>s.track&&s.track.kind==='audio')),raw=CL.ms.getAudioTracks()[0];if(!snd||!raw)return;
-  clNzOff(snd,raw);if(!lv)return;const me=CL,tok=(me.nzk=(me.nzk||0)+1);
+  clNzOff(snd,raw);setTimeout(clRecRefresh,900);if(!lv)return;const me=CL,tok=(me.nzk=(me.nzk||0)+1);
   clNzBuild(me,snd,raw,lv,tok).catch(()=>{if(CL===me&&me.nzk===tok){try{clNzGate(me,snd,raw)}catch(e){}}})}
 function clNzGate(me,snd,raw){if(CL!==me||me.nz)return;const ac=me.ac||(me.ac=new (window.AudioContext||window.webkitAudioContext)());if(ac.state==='suspended')ac.resume().catch(()=>{});
   const src=ac.createMediaStreamSource(new MediaStream([raw])),hp=ac.createBiquadFilter(),hp2=ac.createBiquadFilter(),an=ac.createAnalyser(),ng=ac.createGain(),dest=ac.createMediaStreamDestination();hp.type='highpass';hp.frequency.value=90;hp.Q.value=.7;hp2.type='lowpass';hp2.frequency.value=12000;an.fftSize=512;
