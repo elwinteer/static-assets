@@ -18027,10 +18027,14 @@ async function ltTick(){if(LTB||!fbOn()||!window.winteerNative)return;LTB=1;try{
   if(Date.now()-(f.ltS||0)>25000||(!f.ltS)){f.ltS=Date.now();await fbSet('LS_'+id,{seen:Date.now(),playing:(S.playing&&gm(S.playing.id)?gm(S.playing.id).name:''),fr:(f.list||[]).filter(x=>f.c[x]&&!f.c[x].gone).slice(0,30).map(x=>({c:frId(x),n:String(f.c[x].name||x).slice(0,40)})),v:2},'winteer_chats')}
   {const ll=G.map(g=>g.name+'\t'+(g.app||'')).join('\n'),sg=ll.length+'|'+G.length;if(f.ltL!==sg){f.ltL=sg;await fbSet('LL_'+id,{l:ll.slice(0,200000),ts:Date.now()},'winteer_chats')}}
   const c=await fbGet('LC_'+id,'winteer_chats');
-  if(c&&c.ts&&c.ts!==f.ltC&&Date.now()-c.ts<120000){f.ltC=c.ts;
-   if(c.cmd==='say'&&c.to&&c.text){const k=(f.list||[]).find(x=>frId(x)===frId(c.to));if(k){await frSend(k,String(c.text).slice(0,500));try{if(S.frSel===k&&$('#fr-msgs'))frChatDraw(k,true)}catch(e){}}}
-   else if(c.cmd==='launch'){const n=frN(c.name),g=G.find(x=>frN(x.name)===n);if(g){toast('Desde el celular: abriendo '+g.name);launchGame(g);await fbSet('LS_'+id,{seen:Date.now(),playing:g.name,ack:c.ts,v:1},'winteer_chats')}}
-   }
+  if(c&&c.ts&&c.ts!==f.ltC&&Date.now()-c.ts<120000){
+   /* el celular manda los comandos en cola (qj): se ejecutan todos los que no se habían leído, en orden */
+   let L=[];try{if(c.qj)L=JSON.parse(c.qj)}catch(e){}const last=+f.ltC||0;
+   L=Array.isArray(L)&&L.length?L.filter(x=>x&&+x.ts>last&&Date.now()-x.ts<120000).sort((a,b)=>a.ts-b.ts).slice(-10):[c];f.ltC=c.ts;
+   for(const x of L){
+   if(x.cmd==='say'&&x.to&&x.text){const k=(f.list||[]).find(y=>frId(y)===frId(x.to));if(k){await frSend(k,String(x.text).slice(0,500));try{if(S.frSel===k&&$('#fr-msgs'))frChatDraw(k,true)}catch(e){}}}
+   else if(x.cmd==='launch'){const n=frN(x.name),g=G.find(y=>frN(y.name)===n);if(g){toast('Desde el celular: abriendo '+g.name);launchGame(g);await fbSet('LS_'+id,{seen:Date.now(),playing:g.name,ack:x.ts,v:1},'winteer_chats')}}
+   }}
  }catch(e){}LTB=0}
 setInterval(ltTick,6000);
 async function frLoadM(c){const m=FRM[c];if(m&&Date.now()-m.t<10*6e4)return m.d;try{const d=await fbGet(frId(c),'winteer_media');FRM[c]={t:Date.now(),d:d||{}};return FRM[c].d}catch(e){return (m&&m.d)||{}}}
