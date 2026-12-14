@@ -6985,7 +6985,7 @@ const MN=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic
 const yOf=t=>t?new Date(t).getFullYear():0;
 function wrapYears(){const cy=new Date().getFullYear(),y=new Set([cy]);
   Object.keys(ST.log||{}).forEach(k=>y.add(+k.split('-')[0]));Object.keys(ST.gl||{}).forEach(k=>y.add(+k.split('-')[0]));
-  G.forEach(g=>{if(lastTs(g))y.add(yOf(lastTs(g)));if(g.doneAt)y.add(yOf(g.doneAt))});Object.values(ACHT).forEach(o=>Object.keys(o).forEach(k=>y.add(+k.slice(0,4))));
+  G.forEach(g=>{if(lastTs(g))y.add(yOf(lastTs(g)));if(g.doneAt)y.add(yOf(g.doneAt))});G.forEach(g=>{const o=ACHT[g.app];if(o)Object.keys(o).forEach(k=>y.add(+k.slice(0,4)))});
   return [...y].filter(x=>x>=2005&&x<=cy).sort((a,b)=>a-b)}
 const WFIX={2025:[[730],[3354750],[3164500],[1888930],[207610,261030,536220,866800]],2026:[[1091500],['xfifa16'],[1174180],[12210],[1222670]]};
 /* géneros del resumen anual: solo 5 grandes, con respaldo en los datos del juego */
@@ -9660,7 +9660,7 @@ const HPTS={c:10,r:25,e:50,l:100,m:2000};
 function hcCalc(){const pl=GP().filter(g=>g.hours>0),rv=RV(),txt=rv.filter(r=>r.text),gn=new Set(),gh={},pm={};
   pl.forEach(g=>genresOf(g).forEach(t=>{gn.add(t);gh[t]=(gh[t]||0)+g.hours}));
   GP().filter(g=>g.status==='Terminado').forEach(g=>{const t=doneDate(g);if(t){const d=new Date(t),k=d.getFullYear()+'-'+d.getMonth();pm[k]=(pm[k]||0)+1}});
-  let ach=0;for(const k in ACHT)for(const d in ACHT[k])ach+=ACHT[k][d];
+  let ach=0;const myApps=new Set(G.map(g=>String(g.app||'')).filter(Boolean));for(const k in ACHT)if(myApps.has(k))for(const d in ACHT[k])ach+=ACHT[k][d];
   const lv=lvlOf();
   HC={done:doneN(),h:totalH(),played:pl.length,maxH:GP().reduce((m,g)=>Math.max(m,g.hours||0),0),streak:streakAll(),days:Object.keys(ST.log||{}).filter(k=>ST.log[k]>0).length,
    rv:rv.length,txt:txt.length,words:txt.reduce((s,r)=>s+r.text.split(/\s+/).length,0),shots:rv.reduce((s,r)=>s+(r.files||[]).length,0),genres:gn.size,gh,ach,
