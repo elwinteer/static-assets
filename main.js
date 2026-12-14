@@ -2121,9 +2121,7 @@ function watch(o) {
 
 /* ---------- HowLongToBeat (best effort) ---------- */
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
-async function hltb({ name, app }) {
-  const H = { 'user-agent': UA, referer: 'https://howlongtobeat.com/', origin: 'https://howlongtobeat.com' };
-  const ini = await (await nfetch('https://howlongtobeat.com/api/search/site/init?t=' + Date.now(), { headers: H })).json();
+async function hltbOne(name, ini, H) {
   const inc = { mode: 'include', values: [] };
   const body = JSON.stringify({ searchType: 'games', searchTerms: name.replace(/[™®©:]/g, ' ').split(/\s+/).filter(Boolean), searchPage: 1, size: 20, searchOptions: { games: { userId: 0, platform: inc, sortCategory: 'popular', rangeCategory: 'main', rangeTime: { min: null, max: null }, gameplay: { perspective: inc, flow: inc, genre: inc }, year: inc, modifier: '' }, users: { sortCategory: 'postcount' }, lists: { sortCategory: 'follows' }, filter: '', sort: 0, randomizer: 0 }, useCache: true });
   const r = await nfetch('https://howlongtobeat.com/api/search/site', { method: 'POST', headers: { ...H, 'content-type': 'application/json', 'x-auth-token': ini.token || '' }, body });
@@ -2135,6 +2133,16 @@ async function hltb({ name, app }) {
   if (!g) return null;
   const h = (s) => s ? Math.round(s / 3600 * 2) / 2 : 0;
   return { m: h(g.comp_main), e: h(g.comp_plus), c: h(g.comp_100), id: g.game_id };
+}
+
+/* si con el nombre completo no aparece, se reintenta sin la edición ("Game of the Year Edition", "Ultimate Edition", "Remastered"…) */
+function hltbClean(n) { return String(n || '').replace(/[™®©]/g, '').replace(/\s*[-–:]\s*(the\s+)?(game of the year|goty|definitive|ultimate|deluxe|complete|enhanced|gold|premium|special|collector'?s|anniversary|director'?s cut|standard)\b.*$/i, '').replace(/\b(game of the year|goty|definitive|ultimate|deluxe|complete|enhanced|gold|premium|special|collector'?s|anniversary|standard)\s+edition\b.*$/i, '').replace(/\s+(edition|remastered|remaster|director'?s cut)\s*$/i, '').replace(/\s{2,}/g, ' ').trim(); }
+async function hltb({ name, app }) {
+  const H = { 'user-agent': UA, referer: 'https://howlongtobeat.com/', origin: 'https://howlongtobeat.com' };
+  const ini = await (await nfetch('https://howlongtobeat.com/api/search/site/init?t=' + Date.now(), { headers: H })).json();
+  const r1 = await hltbOne(name, ini, H); if (r1) return r1;
+  const c = hltbClean(name); if (c && c.toLowerCase() !== String(name || '').toLowerCase()) return hltbOne(c, ini, H);
+  return null;
 }
 
 /* ---------- datos de HowLongToBeat que ya tiene Playnite ---------- */
