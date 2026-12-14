@@ -463,13 +463,13 @@ async function obsToggle() {
       if (obsAimed === obsKey(cur) && obsReady) ok = true; /* ya estaba enganchada desde que abriste el juego */
       else { ok = await obsAim(cur, false, fgP); if (ok) { obsAimed = obsKey(cur); obsLive = false; } }
     }
-    if (!ok) { recIcon(false); shotToast(null, 'No pude preparar OBS', 'err', 'Probá de nuevo con el juego a la vista.'); return; }
+    if (!ok) { recIcon(false); shotToast(null, 'No se pudo preparar OBS', 'err', 'Probá de nuevo con el juego a la vista.'); return; }
     /* no arranca hasta que llegue imagen real: asi el clip no empieza en negro (si no llega en 5 s, graba igual) */
     const T1 = Date.now(); let live = obsLive; if (!live) { live = await obsWaitFrame(1500); obsLive = live; }
     obsLog('listo para grabar: ' + (Date.now() - T0) + ' ms desde la tecla (espera de imagen ' + (Date.now() - T1) + ' ms, ' + (live ? 'con imagen' : 'SIN imagen') + ')');
     const r = await obsCall('StartRecord', {}, 15000);
     obsLog('StartRecord: ' + JSON.stringify(r && r.requestStatus) + ' a los ' + (Date.now() - T0) + ' ms');
-    if (!obsOk(r)) { recIcon(false); shotToast(null, 'No pude empezar a grabar', 'err'); return; }
+    if (!obsOk(r)) { recIcon(false); shotToast(null, 'No se pudo empezar a grabar', 'err'); return; }
     recIcon(true); clearTimeout(recTimer); recTimer = null;
     obsRec = { id: cur.id, t: Date.now() }; try { send({ type: 'clrec', on: true }); } catch (e) {}
     clearTimeout(obsLimitT); obsLimitT = setTimeout(() => { if (obsRec && !obsBusy) obsToggle(); }, 20 * 60000);
@@ -500,7 +500,7 @@ async function obsStopRec() {
   const pAud = clipCallStop(); /* si había llamada, el launcher entrega el audio de la llamada grabado durante el clip */
   const r = await obsCall('StopRecord', {}, 30000); recIcon(false);
   const src = r && r.responseData && r.responseData.outputPath;
-  if (!obsOk(r) || !src) { shotToast(null, 'No pude guardar el clip', 'err'); return; }
+  if (!obsOk(r) || !src) { shotToast(null, 'No se pudo guardar el clip', 'err'); return; }
   for (let i = 0; i < 20; i++) { try { const a = fs.statSync(src).size; await new Promise(q => setTimeout(q, 400)); if (fs.statSync(src).size === a && a > 0) break; } catch (e) { await new Promise(q => setTimeout(q, 400)); } }
   try {
     const dir = path.join(SHOTS, String(rec.id).replace(/[^\w.-]/g, '_')); fs.mkdirSync(dir, { recursive: true });
@@ -512,7 +512,7 @@ async function obsStopRec() {
     const secs = Math.max(1, Math.round((Date.now() - rec.t) / 1000)), mb = Math.max(1, Math.round(fs.statSync(file).size / 1048576));
     shotToast(th, 'Clip guardado', 'clip', Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' · ' + mb + ' MB');
     send({ type: 'shot', id: rec.id, clip: true });
-  } catch (e) { shotToast(null, 'No pude guardar el clip', 'err'); }
+  } catch (e) { shotToast(null, 'No se pudo guardar el clip', 'err'); }
 }
 /* cierra OBS cuando termina el juego */
 async function obsStopAll(force) {
@@ -1112,14 +1112,14 @@ async function takeShot() {
     if (size.width < 1920) { const k = 1920 / size.width; size.width = 1920; size.height = Math.round(size.height * k); }
     const srcs = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
     const s = srcs.find(x => String(x.display_id) === String(d.id)) || srcs[0];
-    if (!s || s.thumbnail.isEmpty()) { shotToast(null, 'No pude capturar la pantalla', 'err'); return; }
+    if (!s || s.thumbnail.isEmpty()) { shotToast(null, 'No se pudo capturar la pantalla', 'err'); return; }
     const dir = path.join(SHOTS, String(cur.id).replace(/[^\w.-]/g, '_')); fs.mkdirSync(dir, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19), file = path.join(dir, stamp + '.png'), tfile = path.join(dir, stamp + '.t.jpg');
     const th = s.thumbnail.resize({ width: 640, quality: 'good' }).toJPEG(80);
     shotToast(th, 'Captura guardada', 'shot');
     await Promise.all([fs.promises.writeFile(tfile, th), fs.promises.writeFile(file, s.thumbnail.toPNG())]);
     send({ type: 'shot', id: cur.id, file: pathToFileURL(file).href, thumb: pathToFileURL(tfile).href });
-  } catch (e) { shotToast(null, 'No pude guardar la captura', 'err'); } finally { shotBusy = false; }
+  } catch (e) { shotToast(null, 'No se pudo guardar la captura', 'err'); } finally { shotBusy = false; }
 }
 function listShots(id) {
   const dir = path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')), out = [];
@@ -1633,7 +1633,7 @@ async function rmPadInstall() {
     if (!(await rmPadOk())) {
       const w = await psRun("winget install -e --id Nefarius.ViGEmBus --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 300000); trkLog('remoto vigem winget ' + String(w.out).slice(-160).replace(/\s+/g, ' '));
     }
-    if (!(await rmPadOk())) return { ok: false, err: 'No pude instalar el mando virtual. Probá de nuevo y aceptá el permiso de Windows.' };
+    if (!(await rmPadOk())) return { ok: false, err: 'No se pudo instalar el mando virtual. Probá de nuevo y aceptá el permiso de Windows.' };
     /* Sunshine toma el driver al reiniciarse */
     await psRun("Restart-Service SunshineService -ErrorAction SilentlyContinue", 30000);
     return { ok: true };
@@ -1689,7 +1689,7 @@ async function rmInstall() {
           try { if (!ps0.err && fs.statSync(f).size > 1e6) { okd = true; isMsi = /\.msi$/i.test(u); break; } } catch (e) {}
         }
       }
-      if (!okd) return { ok: false, err: 'No pude descargar Sunshine. Revisá tu internet o el antivirus y probá de nuevo.' };
+      if (!okd) return { ok: false, err: 'No se pudo descargar Sunshine. Revisá tu internet o el antivirus y probá de nuevo.' };
       rmProg('Instalando… aceptá el permiso de Windows que aparece');
       const fq = f.replace(/'/g, "''"); const ps = await psRun(isMsi ? "$p=Start-Process -FilePath 'msiexec.exe' -ArgumentList '/i \"" + fq + "\" /qn /norestart' -Verb RunAs -Wait -PassThru; exit $p.ExitCode" : "$p=Start-Process -FilePath '" + fq + "' -ArgumentList '/S' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 420000);
       trkLog('remoto instalador salió ' + (ps.err ? (ps.err.code || ps.err.message) : 0) + ' ' + ps.se.slice(0, 200));
@@ -1766,7 +1766,7 @@ async function rmTsInstall() {
   const r = await psRun("winget install -e --id Tailscale.Tailscale --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 420000);
   if (TS_EXE()) return { ok: true };
   try { shell.openExternal('https://tailscale.com/download/windows'); } catch (e) {}
-  return { ok: false, err: 'No pude instalarlo solo; te abrí la página de descarga.' };
+  return { ok: false, err: 'No se pudo instalar automáticamente; se abrió la página de descarga.' };
 }
 function rmTsLogin() {
   const ts = TS_EXE(); if (!ts) return { ok: false, err: 'Falta instalar Tailscale.' };
@@ -1775,7 +1775,7 @@ function rmTsLogin() {
     const on = (d) => { const m = /(https:\/\/login\.tailscale\.com\/\S+)/.exec(String(d)); if (m && !opened) { opened = true; try { shell.openExternal(m[1]); } catch (e) {} } };
     p.stdout.on('data', on); p.stderr.on('data', on); setTimeout(() => { try { p.kill(); } catch (e) {} }, 300000);
     return { ok: true };
-  } catch (e) { return { ok: false, err: 'No pude abrir el inicio de sesión.' }; }
+  } catch (e) { return { ok: false, err: 'No se pudo abrir el inicio de sesión.' }; }
 }
 /* ---------- Jugar juntos: un amigo juega en esta PC con su mando (Sunshine acá, Moonlight allá, Tailscale entre los dos) ---------- */
 const ML_EXE = () => { for (const b of [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], 'C:\\Program Files']) { if (!b) continue; const p = path.join(b, 'Moonlight Game Streaming', 'Moonlight.exe'); if (fs.existsSync(p)) return p; } return ''; };
@@ -2238,7 +2238,7 @@ async function epicImport(o) {
     diag.push('entitlements ' + r.status);
     if (r.ok && Array.isArray(r.json)) r.json.forEach((x) => { if (!x.entitlementType || /EXECUTABLE|GAME/i.test(x.entitlementType)) add({ namespace: x.namespace, catalogItemId: x.catalogItemId, appName: '' }); });
   } catch (e) { diag.push('ent err ' + e.message); }
-  if (!recs.size) return { ok: false, err: 'Epic respondió pero no encontré juegos en la cuenta.', diag: diag.join(' | ') };
+  if (!recs.size) return { ok: false, err: 'Epic respondió pero no se encontraron juegos en la cuenta.', diag: diag.join(' | ') };
   const byNs = new Map(); for (const r of recs.values()) { if (!byNs.has(r.namespace)) byNs.set(r.namespace, []); byNs.get(r.namespace).push(r); }
   const jobs = []; for (const [ns, arr] of byNs) { for (let i = 0; i < arr.length; i += 20) jobs.push([ns, arr.slice(i, i + 20)]); }
   const out = []; let cat = 0, catFail = 0, idx = 0;
@@ -2265,7 +2265,7 @@ async function epicImport(o) {
   };
   await Promise.all([worker(), worker(), worker(), worker(), worker()]);
   diag.push('catalog ok ' + cat + ' fail ' + catFail + ' juegos ' + out.length);
-  if (!out.length) return { ok: false, err: 'No pude leer los datos de los juegos de Epic.', diag: diag.join(' | ') };
+  if (!out.length) return { ok: false, err: 'No se pudo leer los datos de los juegos de Epic.', diag: diag.join(' | ') };
   return { ok: true, who, list: out, diag: diag.join(' | ') };
 }
 
@@ -2328,7 +2328,7 @@ async function xboxImport() {
   const xs = await jreq('https://xsts.auth.xboxlive.com/xsts/authorize', { method: 'POST', headers: { ...J, 'x-xbl-contract-version': '1' }, body: JSON.stringify({ Properties: { UserTokens: [ut], SandboxId: 'RETAIL' }, RelyingParty: 'http://xboxlive.com', TokenType: 'JWT' }) });
   diag.push('xsts ' + xs.status);
   const xui = xs.json && xs.json.DisplayClaims && xs.json.DisplayClaims.xui && xs.json.DisplayClaims.xui[0];
-  if (!xs.ok || !xs.json || !xs.json.Token || !xui) return { ok: false, err: 'No pude autorizar tu cuenta de Xbox (puede que no tenga perfil de Xbox creado).', diag: diag.join(' | ') + ' ' + xs.text };
+  if (!xs.ok || !xs.json || !xs.json.Token || !xui) return { ok: false, err: 'No se pudo autorizar tu cuenta de Xbox (puede que no tenga perfil de Xbox creado).', diag: diag.join(' | ') + ' ' + xs.text };
   const auth = 'XBL3.0 x=' + xui.uhs + ';' + xs.json.Token;
   const ident = xui.xid ? 'xuid(' + xui.xid + ')' : 'me';
   const th = await jreq('https://titlehub.xboxlive.com/users/' + ident + '/titles/titlehistory/decoration/detail,image,scid?maxItems=2000', { headers: { authorization: auth, 'x-xbl-contract-version': '2', 'accept-language': 'es-AR', accept: 'application/json' } });
@@ -2587,7 +2587,7 @@ function wdlSegRun(d, ses, url, total, ref, send) {
     rq.setHeader('Range', 'bytes=' + (b.s + b.got) + '-' + b.e); if (ref) rq.setHeader('Referer', ref);
     rq.on('response', (r) => {
       if (r.statusCode !== 206) { d.dbg = 'HTTP ' + r.statusCode; r.on('data', () => {}); return fin(Object.assign(new Error('El servidor no permite bajar en partes'), { fatal: true })); }
-      r.on('data', (ch) => { arm(); try { fs.writeSync(d.fd, ch, 0, ch.length, b.s + b.got); b.got += ch.length; d.got += ch.length; } catch (e) { try { rq.abort(); } catch (x) {} fin(Object.assign(new Error('No pude escribir en el disco'), { fatal: true })); } });
+      r.on('data', (ch) => { arm(); try { fs.writeSync(d.fd, ch, 0, ch.length, b.s + b.got); b.got += ch.length; d.got += ch.length; } catch (e) { try { rq.abort(); } catch (x) {} fin(Object.assign(new Error('No se pudo escribir en el disco'), { fatal: true })); } });
       r.on('end', () => fin(b.got >= b.e - b.s + 1 ? null : new Error('corte'))); r.on('error', (e) => fin(e)); r.on('aborted', () => fin(new Error('corte')));
     });
     rq.on('error', (e) => fin(e)); rq.on('abort', () => fin(new Error('abort'))); rq.end();
@@ -2633,12 +2633,12 @@ function z7Run(archive, out, onP, opt) {
     try {
       if (exe) cp = spawn(exe, ['x', '-y', '-bsp1', '-aoa', '-o' + out, ...(opt && opt.password ? ['-p' + opt.password] : []), archive], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
       else if (process.platform === 'win32' && /\.zip$/i.test(archive)) cp = spawn('tar', ['-xf', archive, '-C', out], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-      else return res({ err: 'No encontré 7-Zip para descomprimir' });
-    } catch (e) { return res({ err: 'No pude abrir 7-Zip' }); }
+      else return res({ err: 'No se encontró 7-Zip para descomprimir' });
+    } catch (e) { return res({ err: 'No se pudo abrir 7-Zip' }); }
     let lp = -1;
     cp.stdout.on('data', (c) => { const m = String(c).match(/(\d{1,3})%/g); if (m && onP) { const v = parseInt(m[m.length - 1], 10); if (v !== lp && v <= 100) { lp = v; onP(v / 100); } } });
     cp.stderr.on('data', (c) => { err += String(c).slice(0, 400); });
-    cp.on('error', () => res({ err: 'No pude abrir 7-Zip' }));
+    cp.on('error', () => res({ err: 'No se pudo abrir 7-Zip' }));
     cp.on('close', (code) => res(code === 0 || code === 1 ? { ok: 1 } : { err: /password|Wrong/i.test(err) ? 'El archivo tiene contraseña' : 'El archivo está dañado o no se pudo abrir' }));
   });
 }
@@ -2752,7 +2752,7 @@ function webTorrent(u, hint) {
     Promise.resolve().then(() => dlEng.add({ gid, name: nm, autoInstall: false, localOk: /^file:/i.test(u), files: [{ url: u }] }))
       .then((r) => note(r && r.dup ? '«' + nm + '» ya está en Descargas' : 'Agregué «' + nm + '» a Descargas (BitTorrent)'))
       .catch((e) => note(String((e && e.message) || e).slice(0, 160)));
-  } catch (e) { note('No pude agregar el torrent'); }
+  } catch (e) { note('No se pudo agregar el torrent'); }
 }
 let wdlHint = '';
 // Captcha de Cloudflare: dentro del navegador integrado suele fallar. Si sigue ahí unos segundos, se abre una ventana
@@ -2827,13 +2827,13 @@ function webInit() {
       if (d.state === 'cancel' || st === 'cancelled') { try { fs.unlinkSync(tmp); } catch (e) {} WDL.delete(id); wsend({ id, st: 'cancel' }); return; }
       if (st !== 'completed' || !d.final) { try { fs.unlinkSync(tmp); } catch (e) {} WDL.delete(id); wsend({ id, st: 'err', msg: 'La descarga se cortó' }); return; }
       d.state = 'move'; wsend({ id, st: 'moving', p: 0 });
-      try { await wdlMove(d); } catch (e) { WDL.delete(id); wsend({ id, st: 'err', msg: 'No pude guardar el archivo en esa carpeta' }); return; }
+      try { await wdlMove(d); } catch (e) { WDL.delete(id); wsend({ id, st: 'err', msg: 'No se pudo guardar el archivo en esa carpeta' }); return; }
       let size = 0; try { size = fs.statSync(d.final).size; } catch (e) {}
       let outPath = d.final, unz = 0, unzErr = '';
       if (d.unz && UNZ_RE.test(d.final)) {
         d.state = 'unz'; wsend({ id, st: 'unz', p: 0 });
         const r = await wdlUnz(d, (p) => wsend({ id, st: 'unz', p }));
-        if (r.ok) { outPath = r.dest; unz = 1; if (d.del) { try { fs.unlinkSync(d.final); } catch (e) {} } } else unzErr = r.err || 'No pude descomprimir';
+        if (r.ok) { outPath = r.dest; unz = 1; if (d.del) { try { fs.unlinkSync(d.final); } catch (e) {} } } else unzErr = r.err || 'No se pudo descomprimir';
       }
       let ex = { exes: [], pick: '' };
       if (unz && d.lib) { try { ex = wdlExes(outPath); } catch (e) {} }
@@ -2969,7 +2969,7 @@ function createWindow() {
       wc.on('dom-ready', async () => { try { const sk = require('./webskin.js'), s = sk.skinFor(wc.getURL()); if (!s) return; if (await wc.executeJavaScript("!!(document.querySelector('#challenge-form,#challenge-running,#challenge-stage,.cf-turnstile,[id^=cf-chl],iframe[src*=\"challenges.cloudflare\"]')||/just a moment|un momento|attention required|checking if you are human/i.test(document.title+' '+((document.body&&document.body.innerText)||'').slice(0,300)))").catch(() => false)){ unhide(); return; } if (s.css) wc.insertCSS(s.css).catch(() => {}); if (s.mono) wc.executeJavaScript(sk.MONO_JS).catch(() => {}); if (sk.CONSOLE_JS[s.name]) { try { const acc = await win.webContents.executeJavaScript("(()=>{const c=getComputedStyle(document.body),g=(n)=>c.getPropertyValue(n).trim();return{argb:g('--argb'),icergb:g('--icergb'),a3rgb:g('--a3rgb')}})()"); await wc.executeJavaScript('window.__wtAcc=' + JSON.stringify(acc)).catch(() => {}); } catch (e) {} try { await wc.executeJavaScript('window.__wtAdult=false').catch(() => {}); } catch (e) {} await wc.executeJavaScript(sk.CONSOLE_JS[s.name]).catch(() => {}); } try { if (sk.SW_JS && !['buzz', 'megadb', 'gofile'].includes(s.name)) wc.executeJavaScript(sk.SW_JS(s.name)).catch(() => {}); } catch (e) {} } catch (e) {} finally { let n = 0; const poll = async () => { try { if (wc.isDestroyed()) return; const ok = await wc.executeJavaScript("!!document.getElementById('wt-console')").catch(() => true); if (ok || ++n > 30) setTimeout(unhide, 120); else setTimeout(poll, 150); } catch (e) { unhide(); } }; poll(); } });
       const blockProto = (ev, u) => { if (/^magnet:/i.test(String(u))) { ev.preventDefault(); webTorrent(u); return; } if (!/^(https?|about|blob|data):/i.test(String(u))) { ev.preventDefault(); note('La página quiso abrir algo que no es una web (' + String(u).split(':')[0] + ':) y lo bloqueé'); } };
       wc.on('will-navigate', blockProto); wc.on('will-redirect', blockProto);
-      wc.on('did-fail-load', (_ev, code, desc, _u, main) => { if (main && code === -20) note('Bloqueé una página de anuncios'); else if (main && code !== -3 && code !== 0) note('No pude abrir la página (' + String(desc || code) + ')'); });
+      wc.on('did-fail-load', (_ev, code, desc, _u, main) => { if (main && code === -20) note('Bloqueé una página de anuncios'); else if (main && code !== -3 && code !== 0) note('No se pudo abrir la página (' + String(desc || code) + ')'); });
     } catch (e) {}
   });
   try {
@@ -3226,7 +3226,7 @@ function tmRestore(o) {
   const vd = path.join(tmRoot(o.dir), tmSan(o.id), String(o.v || '').replace(/[^\w.-]/g, '_'));
   let meta; try { meta = JSON.parse(fs.readFileSync(path.join(vd, 'meta.json'), 'utf8')); } catch (e) { return { ok: false, err: 'No encuentro esa versión' }; }
   const safe = tmSnap({ id: o.id, paths: meta.paths, dir: o.dir, label: 'Antes de restaurar', force: true, keep: o.keep, name: meta.name });
-  if (!safe.ok && !/No encuentro archivos|No hay carpetas/.test(safe.err || '')) return { ok: false, err: 'No pude guardar una copia de seguridad antes: ' + safe.err };
+  if (!safe.ok && !/No encuentro archivos|No hay carpetas/.test(safe.err || '')) return { ok: false, err: 'No se pudo guardar una copia de seguridad antes: ' + safe.err };
   try {
     meta.paths.forEach((p, i) => {
       const src = path.join(vd, 'p' + i); if (!fs.existsSync(src)) return;
@@ -3234,7 +3234,7 @@ function tmRestore(o) {
       if (isDir) { fs.mkdirSync(p, { recursive: true }); for (const f of fs.readdirSync(p)) fs.rmSync(path.join(p, f), { recursive: true, force: true }); fs.cpSync(src, p, { recursive: true }); }
       else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.copyFileSync(path.join(src, fs.readdirSync(src)[0]), p); }
     });
-  } catch (e) { return { ok: false, err: 'No pude restaurar: ' + String(e.message || e) + '. Tu copia de seguridad previa quedó guardada.' }; }
+  } catch (e) { return { ok: false, err: 'No se pudo restaurar: ' + String(e.message || e) + '. Tu copia de seguridad previa quedó guardada.' }; }
   return { ok: true };
 }
 function tmDel(o) { const vd = path.join(tmRoot(o.dir), tmSan(o.id), String(o.v || '').replace(/[^\w.-]/g, '_')); if (!/\d{4}-\d\d-\d\dT/.test(path.basename(vd))) return { ok: false }; try { fs.rmSync(vd, { recursive: true, force: true }); return { ok: true }; } catch (e) { return { ok: false }; } }
@@ -3315,7 +3315,7 @@ function worldUnpack(file, root) {
       }
     });
     gu.on('end', () => { if (fail) return; const fin = () => resolve(hdr && fi >= hdr.files.length ? { ok: true, dest, files: hdr.files.length, kind: hdr.kind, name: hdr.name } : { ok: false, err: 'El archivo llegó incompleto' }); if (ws) { ws.on('finish', fin); } else fin(); });
-    gu.on('error', () => bail('Archivo dañado')); rs.on('error', () => bail('No pude leer lo recibido')); rs.pipe(gu);
+    gu.on('error', () => bail('Archivo dañado')); rs.on('error', () => bail('No se pudo leer lo recibido')); rs.pipe(gu);
   });
 }
 async function worldRecvClose(o) {
@@ -3736,7 +3736,7 @@ async function acctLogin(fbk) {
         fin({ ok: true, email: f.j.email || '', name: f.j.displayName || '', uid: f.j.localId });
       } catch (e) { try { trkLog('cuenta login error ' + (e && e.message)); } catch (_) {} fin({ ok: false, err: 'Error al iniciar sesión.' }); }
     });
-    srv.on('error', () => fin({ ok: false, err: 'No pude abrir el puerto local para el inicio de sesión.' }));
+    srv.on('error', () => fin({ ok: false, err: 'No se pudo abrir el puerto local para el inicio de sesión.' }));
     srv.listen(0, '127.0.0.1', () => {
       const redirect = 'http://127.0.0.1:' + srv.address().port;
       shell.openExternal('https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(c.cid) + '&redirect_uri=' + encodeURIComponent(redirect) + '&response_type=code&scope=' + encodeURIComponent('openid email profile') + '&code_challenge=' + challenge + '&code_challenge_method=S256&state=' + state + '&prompt=select_account');
@@ -4000,7 +4000,7 @@ app.whenReady().then(() => {
       fs.mkdirSync(TRL, { recursive: true }); await ytEnsure();
       const tmpA = path.join(TRL, key + '.dl.m4a'); try { fs.unlinkSync(tmpA); } catch (e) {}
       await new Promise((resolve) => require('child_process').execFile(YTX, [url, '--no-playlist', '--no-warnings', '-f', 'ba[ext=m4a]/ba[acodec^=mp4a]', '--max-filesize', '40M', '--socket-timeout', '20', '-o', tmpA], { timeout: 150000, windowsHide: true, maxBuffer: 4e6 }, () => resolve()));
-      if (!fs.existsSync(tmpA)) return { err: 'No pude bajar ese link' };
+      if (!fs.existsSync(tmpA)) return { err: 'No se pudo bajar ese link' };
       musClean(key);
       const fin = path.join(TRL, key + '.mu.m4a'); fs.renameSync(tmpA, fin);
       return { url: pathToFileURL(fin).href };
@@ -4014,7 +4014,7 @@ app.whenReady().then(() => {
       fs.mkdirSync(TRL, { recursive: true }); await ytEnsure();
       const tmp = path.join(TRL, key + '.pv.mp4'); try { fs.unlinkSync(tmp); } catch (e) {}
       await new Promise((resolve) => require('child_process').execFile(YTX, [url, '--no-playlist', '--no-warnings', '--match-filter', 'duration<900', '-f', 'bv[height<=1080][vcodec^=avc1][filesize<160M]/bv[height<=1080][vcodec^=avc1][filesize_approx<160M]/bv[height<=720][vcodec^=avc1]/bv[height<=720][ext=mp4]', '--max-filesize', '200M', '--socket-timeout', '20', '-o', tmp], { timeout: 180000, windowsHide: true, maxBuffer: 4e6 }, () => resolve()));
-      if (!fs.existsSync(tmp)) return { err: 'No pude bajar ese link' };
+      if (!fs.existsSync(tmp)) return { err: 'No se pudo bajar ese link' };
       return { url: pathToFileURL(tmp).href };
     } catch (e) { return { err: String(e.message || e) }; }
   });
