@@ -1,5 +1,5 @@
 const os = require('os');
-const { app, BrowserWindow, ipcMain, shell, protocol, net, dialog, Menu, nativeImage, Tray, globalShortcut, desktopCapturer, screen, session, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, powerSaveBlocker, shell, protocol, net, dialog, Menu, nativeImage, Tray, globalShortcut, desktopCapturer, screen, session, clipboard } = require('electron');
 const path = require('path'), fs = require('fs'), crypto = require('crypto');
 app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
 app.commandLine.appendSwitch('disable-features','CalculateNativeWinOcclusion');
@@ -4551,6 +4551,9 @@ app.whenReady().then(() => {
   ipcMain.handle('cft', () => { try { const j = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'cloudflare-turn.json'), 'utf8')); return { acct: String(j.acct || ''), keyId: String(j.keyId || ''), turnToken: String(j.turnToken || ''), analyticsToken: String(j.analyticsToken || '') }; } catch (e) { return null; } });
   ipcMain.handle('scrPick', (_e, id, audio) => { scrPickId = String(id || ''); scrPickAudio = !!audio; return true; });
   ipcMain.handle('clKeys', (_e, o) => clkSet(o));
+  /* durante una llamada la PC no se suspende (la pantalla sí puede apagarse) */
+  let clAwakeId = -1;
+  ipcMain.handle('clAwake', (_e, on) => { try { if (on && clAwakeId < 0) clAwakeId = powerSaveBlocker.start('prevent-app-suspension'); else if (!on && clAwakeId >= 0) { powerSaveBlocker.stop(clAwakeId); clAwakeId = -1; } } catch (e) {} return clAwakeId >= 0; });
   ipcMain.handle('clDuck', (_e, o) => {
     if (process.platform !== 'win32') return false;
     if (!o || !o.on) { whSend('u'); return true; }

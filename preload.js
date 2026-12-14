@@ -194,6 +194,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   jjPin: (p, n) => ipcRenderer.invoke('jjPin', p, n),
   jjEnd: (r) => ipcRenderer.invoke('jjEnd', r),
   jjFw: () => ipcRenderer.invoke('jjFw'),
+  clAwake: (on) => ipcRenderer.invoke('clAwake', !!on),
   onJjProg: (f) => { ipcRenderer.on('jjprog', (_e, o) => { try { f(o) } catch (e) {} }) },
   onRmProg: (f) => { ipcRenderer.on('rmprog', (_e, t) => { try { f(t) } catch (e) {} }) },
   vpanicArm: (on) => ipcRenderer.invoke('vpanicArm', on),
