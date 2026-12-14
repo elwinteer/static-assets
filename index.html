@@ -6495,13 +6495,14 @@ try{const s=JSON.parse(localStorage.getItem('winteer2')||'null');if(s){Object.as
     toast('No se pudieron leer tus datos. Se guardó una copia; podés restaurar una copia de seguridad desde Ajustes')},3500)}
   else setTimeout(()=>{try{toast('Tus datos se recuperaron desde una copia automática')}catch(x){}},4000);try{setTimeout(()=>{winteerNative.uiErr&&winteerNative.uiErr('datos ilegibles al abrir, recuperados: '+ok)},4000)}catch(x){}}
 /* revisión al abrir: repara datos incompletos o inválidos (de versiones viejas o importaciones que salieron mal) para que nunca rompan una pantalla */
-(function dataFix(){let ch=0;try{if(!Array.isArray(G)){G=[];ch=1}const seen=new Set();G=G.filter(g=>{if(!g||typeof g!=='object'||!g.id||seen.has(String(g.id))){ch=1;return false}seen.add(String(g.id));return true});
+function dataFix(){let ch=0;try{if(!Array.isArray(G)){G=[];ch=1}const seen=new Set();G=G.filter(g=>{if(!g||typeof g!=='object'||!g.id||seen.has(String(g.id))){ch=1;return false}seen.add(String(g.id));return true});
   for(const g of G){if(typeof g.id!=='string'){g.id=String(g.id);ch=1}if(typeof g.name!=='string'||!g.name.trim()){g.name='Juego sin nombre';ch=1}
     if(g.hours==null){g.hours=0;ch=1}const hh=Number(g.hours);if(g.hours!=null&&!(Number.isFinite(hh)&&hh>=0&&hh<1e5)){g.hours=Number.isFinite(hh)&&hh>0?Math.min(hh,1e5):0;ch=1}else if(g.hours!=null&&typeof g.hours!=='number'){g.hours=hh;ch=1}
     if(g.last!=null&&typeof g.last!=='string'&&typeof g.last!=='number'){g.last='';ch=1}if(g.tags!=null&&!Array.isArray(g.tags)){delete g.tags;ch=1}}
   if(ST.ses!=null){if(!Array.isArray(ST.ses)){ST.ses=[];ch=1}else{const n=ST.ses.length;ST.ses=ST.ses.filter(x=>x&&typeof x==='object'&&Number.isFinite(+x.s)&&Number.isFinite(+x.h));if(ST.ses.length!==n)ch=1}}
   if(ST.log!=null){if(typeof ST.log!=='object'||Array.isArray(ST.log)){ST.log={};ch=1}else for(const k of Object.keys(ST.log)){const v=+ST.log[k];if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(k)||!Number.isFinite(v)||v<0){delete ST.log[k];ch=1}}}
-  if(ch){window.__dataFixed=1;setTimeout(()=>{try{save();winteerNative.uiErr&&winteerNative.uiErr('datos reparados al abrir')}catch(e){}},5000)}}catch(e){}})();
+  if(ch){window.__dataFixed=1;setTimeout(()=>{try{save();winteerNative.uiErr&&winteerNative.uiErr('datos reparados')}catch(e){}},5000)}}catch(e){}return ch}
+dataFix();
 if(ST.fxm==='full')ST.fxm='lite';
 if(ST.light||ST.dark===false){ST.light=false;ST.dark=true}
 if(!ST.thv){if((ST.accent||'').toLowerCase()==='#8b5cf6'){ST.accent=DEFA;delete ST.bgm;delete ST.ice}ST.thv=1}
@@ -7290,9 +7291,9 @@ async function acRestore(sl){const a=await winteerNative.acctStatus();if(!a.sign
   if(!R||!Array.isArray(R.G)){toast('Esa copia está vacía');return}
   const loc=new Map(G.map(g=>[g.id,g]));G=R.G.map(r=>{const l=loc.get(r.id),n=Object.assign({},l||{},r);if(l)['inst','size','exe','dir','path'].forEach(k=>{if(l[k]!==undefined)n[k]=l[k];else delete n[k]});else{n.inst=false;delete n.exe;delete n.size;delete n.dir;delete n.path}return n});
   for(const k in (R.ST||{})){if(!AC_DENY.includes(k))ST[k]=R.ST[k]}
-  if(R.info)for(const k in INFO)delete INFO[k],Object.assign(INFO,R.info);
+  if(R.info){for(const k in INFO)delete INFO[k];Object.assign(INFO,R.info)}
   if(R.good){for(const k in GOOD)delete GOOD[k];Object.assign(GOOD,R.good)}
-  try{saveInfo()}catch(e){}try{gSave()}catch(e){}save();$$('.modal').forEach(m=>m.remove());toast('Copia restaurada');try{go(S.view)}catch(e){}acSync('manual')}
+  try{dataFix()}catch(e){}try{saveInfo()}catch(e){}try{gSave()}catch(e){}save();$$('.modal').forEach(m=>m.remove());toast('Copia restaurada');try{go(S.view)}catch(e){}acSync('manual')}
 
 
 /* Iconos propios de la cuenta: duotono, trazo parejo, cada uno con su baldosa de color */
