@@ -7805,7 +7805,7 @@ const A={
   addm:()=>modal(`<h3>Agregar juegos</h3><p>Un juego por línea: <code>AppID, Nombre, Horas</code> (las horas son opcionales).<br>El AppID está en la URL de la tienda: store.steampowered.com/app/<b>292030</b>/…</p>
     <textarea id="bulk" placeholder="292030, The Witcher 3&#10;413150, Stardew Valley, 20"></textarea><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="doadd">Agregar</button></div>`),
   doadd:a=>{let n=0;$('#bulk').value.split('\n').forEach(l=>{const p=l.split(/[,;\t]/).map(x=>x.trim());const app=parseInt(p[0]);
-      if(!app||G.some(g=>g.app===app))return;G.push({id:'g'+app,app,name:p[1]||'Juego '+app,hours:parseFloat(p[2])||0,status:'',last:'',notes:''});n++});
+      if(!app||G.some(g=>(g.app!=null&&String(g.app)===String(app))||g.id==='g'+app))return;G.push({id:'g'+app,app,name:p[1]||'Juego '+app,hours:parseFloat(p[2])||0,status:'',last:'',notes:''});n++});
     save();a.closest('.modal').remove();toast(n?`${n} juego${n>1?'s':''} agregado${n>1?'s':''}`:'No se agregó ninguno (¿AppID repetido o inválido?)');go(S.view==='settings'?'games':S.view)},
   delm:()=>{const g=gm(S.sel);modal(`<h3>¿Quitar ${esc(g.name)}?</h3><p>Se borra de WINTEER junto con sus horas y notas. No se desinstala de Steam.</p><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="dodel">Quitar</button></div>`)},
   dodel:a=>{const g=gm(S.sel);if(S.playing&&S.playing.id===g.id)S.playing=null;(ST.gdel=ST.gdel||{})[g.id]=Date.now();G=G.filter(x=>x!==g);artPurge(g.id);S.sel=G[0]&&G[0].id;save();a.closest('.modal').remove();go('games')},
@@ -7846,7 +7846,7 @@ const A={
     if(r&&r.cancel){if(lab)lab.textContent='Cancelaste el inicio de sesión.';return}
     if(!r||!r.ok){if(lab)lab.textContent='No se pudo: '+((r&&r.err)||'error');acctDiag(s,r);return}
     if(s==='steam'){const ds=ts=>new Date(ts*1000).toLocaleDateString('es-AR');let add=0,upd=0;
-      for(const x of r.list){let g=G.find(q=>q.app===x.appid);
+      for(const x of r.list){let g=G.find(q=>q.app!=null&&String(q.app)===String(x.appid));
         if(g){if(x.min/60>g.hours)g.hours=x.min/60;if(x.last&&!g.last)g.last=ds(x.last);upd++}
         else{GPUSH({id:'g'+x.appid,app:x.appid,name:x.name,hours:x.min/60,status:'',last:x.last?ds(x.last):'',notes:''});add++}}
       save();const msg=`${add} juegos nuevos${r.fam?' (con '+r.fam+' de Préstamo familiar)':''} · ${upd} ya estaban`;if(lab)lab.textContent=msg;toast(msg);
@@ -7966,7 +7966,7 @@ const A={
       
       if(!list||!list.length)throw 0;
       const ds=ts=>new Date(ts*1000).toLocaleDateString('es-AR');let add=0,upd=0;
-      for(const x of list){const id=+x.appid;if(!id)continue;const h=(x.playtime_forever||0)/60;let g=G.find(q=>q.app===id);
+      for(const x of list){const id=+x.appid;if(!id)continue;const h=(x.playtime_forever||0)/60;let g=G.find(q=>q.app!=null&&String(q.app)===String(id));
         if(g){if(h>g.hours)g.hours=h;if(x.rtime_last_played)g.last=ds(x.rtime_last_played);upd++}
         else{GPUSH({id:'g'+id,app:id,name:x.name||'Juego '+id,hours:h,status:'',last:!x.rtime_last_played?'':ds(x.rtime_last_played),notes:''});add++}}
       save();a.closest('.modal').remove();toast(`${add} juegos nuevos · ${upd} actualizados`);go('games')}
@@ -16815,7 +16815,7 @@ async function runScan(hs){
   if(!dirs){modal(`<h3>No se encontró Steam</h3><p>Ahí dentro no hay una carpeta <code>steamapps</code>. Elegí la carpeta de una biblioteca de Steam (por ejemplo <code>D:\\SteamLibrary</code>) o la carpeta de Steam, no el disco entero.</p><div class="bs"><button class="b2" data-a="close">Entendido</button></div>`);return}
   const sz=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':Math.round(b/1e6)+' MB',ds=ts=>new Date(ts*1000).toLocaleDateString('es-AR');
   let add=0,upd=0;const names=[];
-  for(const [id,x] of apps){const pl=play.get(id)||{pt:0,lp:0},lp=Math.max(x.last,pl.lp);let g=G.find(q=>q.app===id);
+  for(const [id,x] of apps){const pl=play.get(id)||{pt:0,lp:0},lp=Math.max(x.last,pl.lp);let g=G.find(q=>q.app!=null&&String(q.app)===String(id));
     if(g){g.inst=true;g.size=sz(x.size);if(pl.pt/60>g.hours)g.hours=pl.pt/60;if(lp)g.last=ds(lp);upd++}
     else{GPUSH({id:'g'+id,app:id,name:x.name,hours:pl.pt/60,status:'',last:lp?ds(lp):'',notes:'',inst:true,size:sz(x.size)});add++;names.push(x.name)}}
   save();
