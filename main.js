@@ -3026,6 +3026,9 @@ function setupUpdater() {
   autoUpdater.on('update-downloaded', (i) => updSend({ s: 'ready', v: i.version }));
   autoUpdater.on('error', (e) => updSend({ s: 'error', e: String((e && e.message) || e).slice(0, 140) }));
   setInterval(updCheck, 4 * 3600e3);
+  /* si la búsqueda de actualizaciones falla (sin internet al abrir), se reintenta a los 10 min en vez de esperar 4 h; y también al despertar la PC */
+  let updRetry = null; autoUpdater.on('error', () => { if (!updRetry) updRetry = setTimeout(() => { updRetry = null; updCheck(); }, 10 * 60e3); });
+  try { require('electron').powerMonitor.on('resume', () => setTimeout(updCheck, 90e3)); } catch (e) {}
 }
 ipcMain.handle('updInfo', () => Object.assign({ ver: app.getVersion(), packaged: app.isPackaged, beta: !!cfg.beta }, updState));
 ipcMain.handle('betaSet', (_e, on) => { cfg.beta = !!on; saveCfg(); updFeed(cfg.beta); updSend({ s: 'idle', e: '' }); updCheck(); return cfg.beta; });
