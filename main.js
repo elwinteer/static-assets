@@ -2406,6 +2406,8 @@ function writeBackup({ dir, json }) {
   fs.mkdirSync(dir, { recursive: true });
   const f = path.join(dir, 'WINTEER-copia.json'), tmp = f + '.tmp';
   fs.writeFileSync(tmp, json, 'utf8');
+  /* la copia anterior queda como WINTEER-copia-anterior.json: si alguna vez se guardara una copia con datos dañados, siempre queda la previa */
+  try { if (fs.existsSync(f)) { const prev = fs.readFileSync(f, 'utf8'); JSON.parse(prev); fs.writeFileSync(path.join(dir, 'WINTEER-copia-anterior.json'), prev, 'utf8'); } } catch (e) {}
   fs.renameSync(tmp, f);
   /* prueba de vida: se vuelve a leer lo que quedó en el disco y tiene que coincidir con lo que se mandó */
   const back = fs.readFileSync(f, 'utf8');
