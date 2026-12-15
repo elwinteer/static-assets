@@ -4195,7 +4195,7 @@ app.whenReady().then(() => {
     return r.canceled ? '' : r.filePaths[0];
   });
   ipcMain.handle('cacheInfo', () => { let n = 0, b = 0; try { for (const f of fs.readdirSync(CACHE)) { n++; b += szOf(path.join(CACHE, f)); } } catch (e) {} let tn = 0, tb = 0; try { const td = path.join(app.getPath('userData'), 'trailers'); for (const f of fs.readdirSync(td)) { if (!/\.(mp4|webm)$/.test(f)) continue; tn++; tb += szOf(path.join(td, f)); } } catch (e) {} let mn = 0, mb = 0; try { const td = path.join(app.getPath('userData'), 'trailers'); for (const f of fs.readdirSync(td)) { if (!/\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/.test(f)) continue; mn++; mb += szOf(path.join(td, f)); } } catch (e) {} return { n, mb: Math.round(b / 1048576), dir: CACHE, tn, tmb: Math.round(tb / 1048576), mn, mmb: Math.round(mb / 1048576) }; });
-  ipcMain.handle('clearCache', () => { try { for (const f of fs.readdirSync(CACHE)) fs.unlinkSync(path.join(CACHE, f)); } catch (e) {} loadIdx(); bad.clear(); return true; });
+  ipcMain.handle('clearCache', () => { try { for (const f of fs.readdirSync(CACHE)) { try { fs.unlinkSync(path.join(CACHE, f)); } catch (x) {} } } catch (e) {} /* un archivo en uso ya no corta el borrado del resto */ loadIdx(); bad.clear(); return true; });
   ipcMain.handle('scanEpic', async () => { try { return scanEpic(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('epicImport', async (_e, o) => { try { return await epicImport(o); } catch (e) { return { ok: false, err: 'Error inesperado con Epic', diag: String(e && e.message || e) }; } });
   ipcMain.handle('steamImport', async () => { try { return await steamImport(); } catch (e) { return { ok: false, err: 'Error inesperado con Steam', diag: String(e && e.message || e) }; } });
