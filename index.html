@@ -13561,7 +13561,11 @@ function clTick(){const e=$('#cl-s'),e2=$('#cl-s2');if(e&&CL&&CL.t0){const q=Mat
 /* clips durante una llamada: graba mi micrófono y la voz de los amigos (solo si la llamada está conectada) para sumarlos al clip */
 window.addEventListener('beforeunload',()=>{try{const f=FR();if(f.on&&fbOn()&&!window.__offSent){window.__offSent=1;fbSet(frId(frCode()),Object.assign(frSnap(),{off:1})).catch(()=>{})}}catch(e){}try{if(CL){if(CL.dc&&CL.dc.readyState==='open')CL.dc.send('{"k":"bye"}');if(CL.cid&&CL.st)clWrite(CL.c,CL.cid,'end')}}catch(e){}});
 /* si WINTEER se cerró de golpe en plena llamada (corte de luz, cierre forzado), al volver a abrir se avisa que esa llamada terminó: el amigo deja de esperar la reconexión enseguida (antes, casi un minuto) */
-async function clStaleEnd(){try{if(!fbOn()||(!window.winteerNative&&!window.FBMOCK))return;const f=FR();for(const c of (f.list||[])){if(CL&&CL.c===c)continue;try{const x=await fbGet(clDoc(c,1),'winteer_chats');if(x&&x.cid&&(x.st==='live'||x.st==='ring')&&Date.now()-(+x.ts||0)<12*36e5&&!(CL&&CL.cid===x.cid))await clWrite(c,x.cid,'end')}catch(e){}}}catch(e){}}
+/* además, las llamadas que entraron mientras WINTEER estaba cerrado se avisan al abrir como llamadas perdidas */
+const CLRUN0=+ST.clRun||0;setInterval(()=>{ST.clRun=Date.now()},60000);addEventListener('beforeunload',()=>{try{ST.clRun=Date.now();save()}catch(e){}});
+async function clStaleEnd(){try{if(!fbOn()||(!window.winteerNative&&!window.FBMOCK))return;const f=FR(),me=clMe(),miss=[];for(const c of (f.list||[])){if(CL&&CL.c===c)continue;try{const x=await fbGet(clDoc(c,1),'winteer_chats');if(x&&x.cid&&(x.st==='live'||x.st==='ring')&&Date.now()-(+x.ts||0)<12*36e5&&!(CL&&CL.cid===x.cid))await clWrite(c,x.cid,'end');
+    const y=CLRUN0?await fbGet(clDoc(c,0),'winteer_chats'):null;if(y&&y.cid&&y.to===me&&(y.st==='end'||y.st==='ring')&&+y.ts>CLRUN0&&Date.now()-(+y.ts)<48*36e5&&!(x&&x.cid===y.cid)&&!CLSEEN[y.cid]&&!(CLIN&&CLIN.cid===y.cid)&&!(CL&&CL.cid===y.cid)){CLSEEN[y.cid]=1;miss.push(c)}}catch(e){}}
+  ST.clRun=Date.now();if(miss.length){const n=miss.map(c=>(f.c[c]||{}).name||'un amigo');toast(miss.length===1?'Llamada perdida de '+n[0]+' mientras WINTEER estaba cerrado':'Llamadas perdidas mientras WINTEER estaba cerrado: '+n.join(', '))}}catch(e){}}
 setTimeout(clStaleEnd,7000);
 let CLREC=null,CLRECW=0;
 /* la grabación de la voz para clips usa su propio contexto de audio: si la llamada termina y empieza otra durante el mismo clip, la voz de la segunda también entra */
