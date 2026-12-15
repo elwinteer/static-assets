@@ -13589,8 +13589,11 @@ async function clBr(tx,bps){try{const p=tx.sender.getParameters();if(!p.encoding
 /* con pantalla y cámara a la vez, la red prioriza la pantalla (la voz sigue primero) */
 async function clVidPri(){const me=CL;if(!me||!me.tx)return;const set=async(tx,pr)=>{try{const s=tx&&tx.sender;if(!s||!s.track)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings.forEach(e=>{e.priority=pr;e.networkPriority=pr});await s.setParameters(p)}catch(e){}};
   await set(me.tx.cam,me.ss?'very-low':'low');await set(me.tx.scr,'medium')}
-async function clCam(on){if(!CL||!CL.tx)return;
-  if(on){let s;try{s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}})}catch(e){toast('No se pudo abrir la cámara');return}
+/* un solo cambio de cámara a la vez (dos clics rápidos abrían la cámara dos veces y una quedaba encendida) y el aviso dice por qué no se pudo abrir */
+async function clCam(on){if(!CL||!CL.tx||CL.camB)return;const me0=CL;me0.camB=1;try{await clCam0(on)}finally{me0.camB=0}}
+async function clCam0(on){if(!CL||!CL.tx)return;
+  if(on){let s;const me=CL;try{s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}})}catch(e){const n=e&&e.name;toast(n==='NotReadableError'||n==='TrackStartError'?'La cámara está en uso por otra aplicación':n==='NotFoundError'||n==='OverconstrainedError'?'No se encontró ninguna cámara':n==='NotAllowedError'?'Windows bloqueó el acceso a la cámara. Revisá la privacidad de la cámara en Configuración':'No se pudo abrir la cámara');return}
+    if(CL!==me){s.getTracks().forEach(t=>t.stop());return}
     CL.cs=s;{const me=CL;s.getVideoTracks()[0].onended=()=>{if(CL===me&&me.cs===s){clCam(false);toast('Cámara desconectada')}}}await CL.tx.cam.sender.replaceTrack(s.getVideoTracks()[0]);clBr(CL.tx.cam,CL.qlow?400000:CL.relay?700000:2500000);CL.cam=1}
   else{try{CL.cs&&CL.cs.getTracks().forEach(t=>t.stop())}catch(e){}CL.cs=null;try{await CL.tx.cam.sender.replaceTrack(null)}catch(e){}CL.cam=0}
   clSend({k:'cam',on:CL.cam});clVidPri();clUI()}
