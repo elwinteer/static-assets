@@ -6517,7 +6517,7 @@ G.forEach(g=>{if(/^(lossless scaling|wallpaper engine)$/i.test(String(g.name||''
 G.forEach(g=>{if(g.tags&&g.tags.includes('Fuera de Steam'))g.tags=g.tags.filter(t=>t!=='Fuera de Steam')});
 try{const _d=s=>atob(s).split('').reverse().join('');if(!ST.igid)ST.igid=_d('ZGE3bjVoa3MwMXppbWVkZmtidXh6NXZleWtrdWsw');if(!ST.igsec)ST.igsec=_d('aHcyNWJvMHp6ZGU3b3JmcHltdmQ3Yno3bXF3cnpq');if(!ST.key)ST.key=_d('OTcwZGQ3OTcyYzEzODlmMGMxMmIyZjk5MjVlZGVmYzY=');if(ST.useSgdb!==false)ST.useSgdb=true;ST.useSgdb=true}catch(e){}
 /* guardado agrupado: varios cambios seguidos se escriben una sola vez (con bibliotecas grandes cada escritura cuesta); antes de cerrar, recargar o copiar los datos se escribe al instante */
-let SVT=0;const save=()=>{if(SVT)clearTimeout(SVT);SVT=setTimeout(saveNow,300)};
+let SVT=0,SVT0=0;const save=()=>{const n=Date.now();if(SVT){clearTimeout(SVT);/* si se piden guardados sin parar, igual se escribe a los 1,5 s como máximo */if(n-SVT0>1500){saveNow();return}}else SVT0=n;SVT=setTimeout(saveNow,300)};
 const saveFlush=()=>{if(SVT)saveNow();try{if(SIT)saveInfoNow()}catch(e){}};
 addEventListener('pagehide',saveFlush);addEventListener('beforeunload',saveFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveFlush()});
 function saveNow(){if(SVT){clearTimeout(SVT);SVT=0}if(window.__svLock)return;XPC_T=0;try{vPurge()}catch(e){}try{checkGA()}catch(e){}let js;try{js=JSON.stringify({ST,G})}catch(e){return}try{localStorage.setItem('winteer2',js)}catch(e){saveRescue(js,e)}}
@@ -6780,7 +6780,7 @@ function renderDetail0(swap=true){
 let INFO={};try{INFO=JSON.parse(localStorage.getItem('winteer_info')||'{}')}catch(e){}
 /* agrupado como el guardado principal: con muchas fichas nuevas seguidas se escribía todo el caché cada vez */
 let SIT=0;const saveInfoNow=()=>{if(SIT){clearTimeout(SIT);SIT=0}if(window.__svLock)return;try{localStorage.setItem('winteer_info',JSON.stringify(INFO))}catch(e){}};
-const saveInfo=()=>{if(SIT)clearTimeout(SIT);SIT=setTimeout(saveInfoNow,400)};
+let SIT0=0;const saveInfo=()=>{const n=Date.now();if(SIT){clearTimeout(SIT);if(n-SIT0>2000){saveInfoNow();return}}else SIT0=n;SIT=setTimeout(saveInfoNow,400)};
 const IPEND={},IFAIL=new Set();
 const WDA='https://www.wikidata.org/w/api.php?format=json&origin=*&';
 const jget=async u=>{const r=await tfetch(u);if(!r.ok)throw r.status;return r.json()};
