@@ -78,10 +78,11 @@ function rmTray() { if (tray) { try { tray.destroy(); } catch (e) {} tray = null
 const PADPS = `Add-Type @"
 using System;using System.Runtime.InteropServices;
 public class XI{[StructLayout(LayoutKind.Sequential)]public struct S{public uint P;public ushort B;public byte LT,RT;public short LX,LY,RX,RY;}
-[DllImport("xinput1_4.dll",EntryPoint="#100")]public static extern int Ex(int i,out S s);}
+[DllImport("xinput1_4.dll",EntryPoint="#100")]public static extern int Ex(int i,out S s);
+[DllImport("psapi.dll")]public static extern bool EmptyWorkingSet(IntPtr h);}
 "@
-$held=0;$gh=0;$pend=0;$cool=0;$was=$false;$cs=$false;$ck=$false
-while($true){$on=$false;$g=$false;$c=$false;$s1=$false;$k1=$false
+$trim=[DateTime]::UtcNow.AddSeconds(-50);$held=0;$gh=0;$pend=0;$cool=0;$was=$false;$cs=$false;$ck=$false
+while($true){if(([DateTime]::UtcNow-$trim).TotalSeconds -gt 60){$trim=[DateTime]::UtcNow;try{[GC]::Collect();[void][XI]::EmptyWorkingSet([System.Diagnostics.Process]::GetCurrentProcess().Handle)}catch{}};$on=$false;$g=$false;$c=$false;$s1=$false;$k1=$false
 for($i=0;$i -lt 4;$i++){$s=New-Object XI+S;if([XI]::Ex($i,[ref]$s) -eq 0){$on=$true;if(($s.B -band 0x400) -ne 0){$g=$true};if(($s.B -band 0x30) -eq 0x30){$c=$true};if(($s.B -band 0x10) -eq 0 -and ($s.B -band 0x20) -ne 0){if(($s.B -band 0x80) -ne 0){$s1=$true};if(($s.B -band 0x40) -ne 0){$k1=$true}}}}
 if($s1 -and -not $cs){Write-Output 'S'};$cs=$s1
 if($k1 -and -not $ck){Write-Output 'K'};$ck=$k1
