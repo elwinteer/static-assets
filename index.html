@@ -18078,7 +18078,7 @@ async function frSend(c,txt,o){o=o||{};FRACT=Date.now();const x=String(txt||'').
   if(!x&&!o.k)return;
   const m={t:Date.now(),x};if(o.k)m.k=o.k;if(o.g)m.g=String(o.g).slice(0,80);if(o.i){m.i=o.i;m.w=o.w;m.h=o.h}if(o.r)m.r=o.r;if(o.q)m.q=o.q;if(o.a!==undefined)m.a=o.a;if(o.mp&&JSON.stringify(o.mp).length<60000)m.mp=o.mp;if(o.wt)m.wt=o.wt;if(o.at)m.at=+o.at;if(o.ev)m.ev=String(o.ev).slice(0,24);if(o.wh)m.wh=o.wh.slice(0,6).map(z=>String(z).slice(0,30));
   const all=(ch.me||[]).concat([m]);all.slice(0,-150).forEach(frDropMsg);ch.me=all.slice(-150);ch.ty=0;save();frChatDraw(c,true);
-  try{await frPush(c);if(ch.pend){ch.pend=0;save()}}catch(e){ch.pend=1;save();toast('Sin conexión: el mensaje se enviará cuando vuelva internet')}
+  try{await frPush(c);if(ch.pend){ch.pend=0;save()}}catch(e){ch.pend=1;save();/* el aviso de "sin conexión" solo si de verdad falta internet; si la base respondió con un error, se avisa eso */toast(navigator.onLine!==false&&/^fb [45]\d\d$/.test(String(e&&e.message))?'No se pudo enviar el mensaje. Se volverá a intentar en unos segundos':'Sin conexión: el mensaje se enviará cuando vuelva internet')}
   if(frId(c)==='DEMO000000')frBot(c,m)}
 /* mensajes que no salieron por falta de internet: se reenvían solos al volver la conexión (y cada 20 s mientras queden pendientes) */
 let FRPEND=0;async function frPendFlush(){if(FRPEND||!fbOn()||navigator.onLine===false)return;FRPEND=1;try{const f=FR();for(const c of (f.list||[])){let ch;try{ch=frCh(c)}catch(e){continue}if(!ch||!ch.pend)continue;try{await frPush(c);ch.pend=0;save()}catch(e){}}}finally{FRPEND=0}}
