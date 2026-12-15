@@ -13682,7 +13682,7 @@ async function clScrOpen(){if(!CL)return;if(!(window.winteerNative&&winteerNativ
 let CLTST=0;
 function clUI(full){/* el aviso de llamada entrante se cierra cuando deja de sonar (atendida, rechazada o cortada) */if(CLTST&&!CLIN){CLTST=0;try{window.winteerNative&&winteerNative.toastClose&&winteerNative.toastClose()}catch(e){}}let p=$('#clp'),i=$('#cli');
   if(CLIN){const f=FR(),d=f.c[CLIN.c]||{};if(!i){i=document.createElement('div');i.id='cli';document.body.appendChild(i)}
-    i.innerHTML=`<div class="cli-a">${frAv(d,(FRM[CLIN.c]||{}).d,56)}</div><div class="cli-t"><small>Llamada de voz</small><b>${esc(d.name||'Amigo')}</b><span>te está llamando…</span></div><button class="cli-y" data-a="clacc" title="Atender">${ic('clacc')}</button><button class="cli-n" data-a="clrej" title="Rechazar">${ic('clend')}</button>`}else if(i)i.remove();
+    i.innerHTML=`<div class="cli-a">${frAv(d,(FRM[CLIN.c]||{}).d,56)}</div><div class="cli-t"><small>Llamada de voz</small><b>${esc(d.name||'Amigo')}</b><span>${(typeof BP!=='undefined'&&BP&&BP.padOn)?'Ⓐ Atender · Ⓑ Rechazar':'te está llamando…'}</span></div><button class="cli-y" data-a="clacc" title="Atender">${ic('clacc')}</button><button class="cli-n" data-a="clrej" title="Rechazar">${ic('clend')}</button>`}else if(i)i.remove();
   if(!CL){if(p)p.remove();clKeysSync();clRcRender();return}
   const d=FR().c[CL.c]||{};
   if(!p||full){if(p)p.remove();p=document.createElement('div');p.id='clp';p.innerHTML=`<div class="clh"><div class="clav">${frAv(d,(FRM[CL.c]||{}).d,38)}</div><div class="clw"><b>${esc(d.name||'Amigo')}</b><small id="cl-s">${CL.t0?'':(CL.role==='out'?'Llamando…':'Conectando…')}</small></div><div class="clq" id="clq" data-l="0" title="Midiendo la conexión…"><i></i><i></i><i></i><b></b></div><button class="cl-ib" data-a="clbig" title="Agrandar o achicar">${ic('expand')}</button><button class="cl-ib" data-a="clfull" id="clfb" title="Pantalla completa (F)">${ic('clfull')}</button></div>
@@ -17581,6 +17581,8 @@ function gpTick(){if(document.hidden)return;if(!GPANY&&performance.now()-GPCK<45
     if(fire('u',B(12)||ay<-.6))bpUp();if(fire('dn',B(13)||ay>.6))bpDown();
     if(BP&&BP.sec==='home'&&!BP.nr&&!BP.wel&&!BP.fic&&!BP.cv&&!BP.qx&&!BP.busy){const rx=p.axes[2]||0;if(fire('rsr',rx>.6))bpHomeItem(1);if(fire('rsl',rx<-.6))bpHomeItem(-1)}
     {let ry=p.axes[3]||0;bpStick(Math.abs(ry)>Math.max(dzp,.15)?ry:0,now)}
+    /* llamada entrante en el Modo consola: A atiende y B rechaza desde el mando */
+    if(CLIN&&!CL){if(fire('a',B(0))){clAccept();continue}if(fire('b',B(1))){clReject();continue}}
     if(fire('a',B(0)))bpAct();if(fire('b',B(1)))bpBack();if(fire('y',B(3)))bpFav();
     if(fire('lb',B(4)))bpSecStep(-1);if(fire('rb',B(5)))bpSecStep(1);if(fire('lt',B(6)))bpTab(-1);if(fire('rt',B(7)))bpTab(1);if(fire('sx',B(2))){if(BP&&BP.fic)bpCvOpen();else bpSearch()}}
 }
