@@ -17988,7 +17988,7 @@ async function fbSet(id,o,col='winteer_profiles'){
   if(col==='winteer_profiles'||/^L[SLC]_/.test(id)){if(!ACOK)return false;o=acScrub(o,null,true);if(!acVerify(o,true)){const o2={};for(const k in o){if(acVerify({[k]:o[k]},true))o2[k]=o[k]}o=o2;if(!acVerify(o,true))return false}}
   if(window.FBMOCK){window.FBMOCK.docs[col+'/'+id]=JSON.parse(JSON.stringify(o));return true}
   const r=await fsHttp({url:fsUrl(col,id),method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,x])=>[k,fsEnc(x)]))})});
-  if(r.status!==200)throw new Error('fb '+r.status);return true}
+  if(r.status!==200){/* registro para diagnosticar (una vez cada 10 min por documento): un rechazo de la base no queda silencioso */try{const k=col+'/'+id.replace(/^(.{3}).*$/,'$1…'),n=Date.now();fbSet.lg=fbSet.lg||{};if(r.status&&n-(fbSet.lg[k+r.status]||0)>6e5){fbSet.lg[k+r.status]=n;window.winteerNative&&winteerNative.uiErr&&winteerNative.uiErr('base: escritura rechazada '+r.status+' en '+k+' '+String(r.text||'').slice(0,160))}}catch(e){}throw new Error('fb '+r.status)}return true}
 async function fbDel(id,col='winteer_profiles'){
   if(window.FBMOCK){delete window.FBMOCK.docs[col+'/'+id];return true}
   const r=await fsHttp({url:fsUrl(col,id),method:'DELETE'});return r.status===200||r.status===404}
