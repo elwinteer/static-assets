@@ -6559,14 +6559,15 @@ function mergePre(){if(ST.pre===1)return;
   ST.pre=1;save()}
 mergePre();
 /* juegos que faltaban en la biblioteca */
-async function wpImg(g){if(g.wimg||g.app||(g.wno&&Date.now()-g.wno<864e5))return;
+async function wpImg(g){if(g.wimg||g.app||(g.wno&&Date.now()-g.wno<7*864e5))return;
   try{let t=g.wpt;const nm=g.name.replace(/[™®©]/g,'').trim();
     if(!t){const sr=await(await tfetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(nm+' video game')+'&srlimit=6&format=json&origin=*')).json();
       const n0=nrm(nm),l=(sr.query&&sr.query.search)||[];const m=l.find(x=>nrm(x.title)===n0)||l.find(x=>{const q=nrm(x.title);return q.startsWith(n0)||n0.startsWith(q)});t=m&&m.title}
     if(t){const j=await(await tfetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')))).json();
       const u=(j.originalimage||j.thumbnail||{}).source;if(u){g.wimg=u;delete g.wno;save();try{go(S.view)}catch(e){}return}}
     g.wno=Date.now();save()}catch(e){}}
-setTimeout(()=>G.forEach(wpImg),1500);
+/* de a 3 por vez (antes salían todos los pedidos juntos al abrir); los que no tienen imagen se reintentan a la semana */
+setTimeout(()=>{const q=G.filter(g=>g&&!g.wimg&&!g.app&&!(g.wno&&Date.now()-g.wno<7*864e5));const w=async()=>{while(q.length){const g=q.shift();try{await wpImg(g)}catch(e){}}};w();w();w()},1500);
 /* corrección única: juegos terminados en 2025 */
 const S={view:'home',sel:(G.find(g=>stOf(g)==='Jugando')||G[0]||{}).id,q:'',playing:null,tab:'info',fs:'',fc:'',wy:new Date().getFullYear()};
 
