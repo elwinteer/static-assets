@@ -4053,7 +4053,7 @@ app.whenReady().then(() => {
   });
   /* canción propia del Modo consola */
   const musClean = (key) => { try { for (const f of fs.readdirSync(TRL)) if (f.startsWith(key + '.mu.') || f === key + '.nm') { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} } } catch (e) {} };
-  ipcMain.handle('musRead', (_e, u) => { try { const f = require('url').fileURLToPath(String(u)); if (path.dirname(f) !== path.resolve(TRL) && !f.startsWith(path.resolve(TRL))) return null; return fs.readFileSync(f); } catch (e) { return null; } });
+  ipcMain.handle('musRead', async (_e, u) => { try { const f = require('url').fileURLToPath(String(u)); if (path.dirname(f) !== path.resolve(TRL) && !f.startsWith(path.resolve(TRL))) return null; return await fs.promises.readFile(f); } catch (e) { return null; } });
   ipcMain.handle('musPick', async (_e, key) => {
     try {
       key = String(key || '').replace(/\W/g, ''); if (!key) return { err: 'sin clave' };
@@ -4561,7 +4561,7 @@ app.whenReady().then(() => {
   ipcMain.handle('vver', async (_e, url) => { try { if (!/^https:\/\/f95zone\.to\/threads\//i.test(String(url))) return { t: '' }; const r = await session.fromPartition('persist:wt-vault').fetch(String(url), { headers: { 'Accept-Language': 'en' } }); const tx = await r.text(); const mt = tx.match(/<title>([^<]*)<\/title>/i); return { t: mt ? mt[1] : '' }; } catch (e) { return { t: '' }; } });
   ipcMain.handle('ffReady', () => ({ ok: !!ffExe() }));
   ipcMain.handle('ffEnsure', async () => ({ ok: !!(await ffInstall(ffSend)) }));
-  ipcMain.handle('shotRead', (_e, id, n) => { try { const f = shFile(id, n); if (!f || !/\.(jpg|png)$/.test(f)) return ''; const b = fs.readFileSync(f); if (b.length > 40 * 1024 * 1024) return ''; return 'data:image/' + (/\.png$/.test(f) ? 'png' : 'jpeg') + ';base64,' + b.toString('base64'); } catch (e) { return ''; } });
+  ipcMain.handle('shotRead', async (_e, id, n) => { try { const f = shFile(id, n); if (!f || !/\.(jpg|png)$/.test(f)) return ''; const st = await fs.promises.stat(f); if (st.size > 40 * 1024 * 1024) return ''; const b = await fs.promises.readFile(f); if (b.length > 40 * 1024 * 1024) return ''; return 'data:image/' + (/\.png$/.test(f) ? 'png' : 'jpeg') + ';base64,' + b.toString('base64'); } catch (e) { return ''; } });
   ipcMain.handle('shotSaveImg', (_e, o) => { try {
     o = o || {}; const m = /^data:image\/(png|jpeg);base64,(.+)$/.exec(o.data || ''); if (!m) return { ok: false };
     const dir = path.join(SHOTS, shSafe(o.id)); fs.mkdirSync(dir, { recursive: true });
