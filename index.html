@@ -13546,8 +13546,11 @@ async function clPoll(){if(!CL||CL.pb)return;CL.pb=1;const me=CL;try{const x=awa
     if(me.role==='out'&&x.ans&&!me.ans){me.ans=1;try{await me.pc.setRemoteDescription({type:'answer',sdp:x.ans})}catch(e){clEnd('No se pudo conectar la llamada')}}}}catch(e){}finally{if(CL===me)me.pb=0}}
 /* cambió la red (wifi, cable, router): no se espera a que la llamada note el corte, se reconecta enseguida */
 function clNet(){const me=CL;if(!me||!me.t0||me.reco)return;if(me.role==='out')clReco();else clSend({k:'nk'})}
-try{window.addEventListener('online',()=>setTimeout(clNet,800));navigator.connection&&navigator.connection.addEventListener&&navigator.connection.addEventListener('change',()=>setTimeout(clNet,800))}catch(e){}
-function clReco(){const me=CL;if(!me||me.reco||!me.t0)return;me.reco=1;clUI();clTick();clearInterval(me.pi);me.pi=setInterval(clPoll,1500);clearTimeout(me.rto);me.rto=setTimeout(()=>{if(CL===me&&me.reco)clEnd('Se perdió la conexión')},45000);if(me.role==='out')clRestart(me)}
+try{window.addEventListener('online',()=>setTimeout(clNet,800));
+/* volvió internet en plena reconexión: se reintenta enseguida, sin esperar el ciclo de 12 s */
+addEventListener('online',()=>setTimeout(()=>{const me=CL;if(!me||!me.reco)return;if(me.role==='out'){clearTimeout(me.rrt);clRestart(me)}else{clearInterval(me.pi);me.pi=setInterval(clPoll,1500);clPoll()}},600));navigator.connection&&navigator.connection.addEventListener&&navigator.connection.addEventListener('change',()=>setTimeout(clNet,800))}catch(e){}
+function clReco(){const me=CL;if(!me||me.reco||!me.t0)return;me.reco=1;clUI();clTick();clearInterval(me.pi);me.pi=setInterval(clPoll,1500);me.recoT=Date.now();clRecoArm(me,45000);if(me.role==='out')clRestart(me)}
+function clRecoArm(me,ms){clearTimeout(me.rto);me.rto=setTimeout(()=>{if(CL===me&&me.reco)clEnd('Se perdió la conexión')},ms)}
 async function clRestart(me){if(CL!==me||!me.reco)return;const pc=me.pc,n=(me.rn=(me.rn||0)+1);me.rok=0;
   try{const off=await pc.createOffer({iceRestart:true});await pc.setLocalDescription({type:'offer',sdp:clMunge(off.sdp)});await clIceWait(pc);if(CL!==me||!me.reco)return;
     await fbSet(clDoc(me.c,1),{cid:me.cid,st:'live',to:frId(me.c),roff:pc.localDescription.sdp,rn:n,ts:Date.now()},'winteer_chats');clSend({k:'rf'})}catch(e){}
