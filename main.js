@@ -980,7 +980,10 @@ public static class WH {
   static HashSet<int> down = new HashSet<int>();
   static HashSet<int> btn = new HashSet<int>();
 
-  public static void Init() { try { SetProcessDPIAware(); } catch (Exception) { } }
+  [DllImport("psapi.dll")] static extern bool EmptyWorkingSet(IntPtr h);
+  static System.Threading.Timer trimT;
+  /* el ayudante queda abierto toda la llamada: cada minuto devuelve la memoria que no usa */
+  public static void Init() { try { SetProcessDPIAware(); } catch (Exception) { } try { trimT = new System.Threading.Timer(_ => { try { GC.Collect(); EmptyWorkingSet(Process.GetCurrentProcess().Handle); } catch (Exception) { } }, null, 15000, 60000); } catch (Exception) { } }
 
   static string PathOf(uint pid) {
     IntPtr h = OpenProcess(0x1000, false, pid);
