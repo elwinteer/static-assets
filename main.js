@@ -2972,8 +2972,10 @@ function createWindow() {
     const n = Date.now(); if (n - rgT > 120000) rgN = 0; rgT = n; if (++rgN > 3) return; /* si se cae una y otra vez no entra en bucle */
     setTimeout(() => { try { if (win && !win.isDestroyed()) win.webContents.reload(); } catch (e) {} }, 1200);
   });
-  win.webContents.on('unresponsive', () => trkLog('interfaz sin responder'));
-  win.webContents.on('responsive', () => trkLog('interfaz respondió de nuevo'));
+  /* si la ventana queda colgada más de 60 s, se reinicia sola (los datos se guardan cada pocos instantes) en vez de quedar congelada hasta cerrar WINTEER */
+  let unrT = null;
+  win.webContents.on('unresponsive', () => { trkLog('interfaz sin responder'); clearTimeout(unrT); unrT = setTimeout(() => { unrT = null; try { if (win && !win.isDestroyed() && !quitting) { trkLog('interfaz colgada 60 s: se reinicia'); win.webContents.forcefullyCrashRenderer(); } } catch (e) {} }, 60000); });
+  win.webContents.on('responsive', () => { clearTimeout(unrT); unrT = null; trkLog('interfaz respondió de nuevo'); });
   win.webContents.on('will-attach-webview', (_e, wp, params) => { delete wp.preload; delete wp.preloadURL; wp.nodeIntegration = false; wp.contextIsolation = true; wp.sandbox = true; params.partition = params.partition === 'persist:wt-vault' ? 'persist:wt-vault' : WEB_PART; });
   win.webContents.on('did-attach-webview', (_e, wc) => {
     try {
