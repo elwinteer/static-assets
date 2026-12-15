@@ -18893,7 +18893,7 @@ function edTLInit(){const v=$('#edv'),tl=$('#edtl');if(!v||!tl)return;
     if(drag==='s'){ED.t.s=Math.min(t,ED.t.e-.3);seek(ED.t.s)}else if(drag==='e'){ED.t.e=Math.max(t,ED.t.s+.3);seek(ED.t.e)}else seek(t);paint()});
   const up=()=>{drag=null;$$('.edpi.drag').forEach(h=>h.classList.remove('drag'))};tl.addEventListener('pointerup',up);tl.addEventListener('pointercancel',up);
   addEventListener('resize',()=>{if($('#edtl'))paint()});
-  const kd=e=>{if(!$('.shlb.edm')||!$('#edv')){document.removeEventListener('keydown',kd);return}if(e.code==='Space'){e.preventDefault();A.edplay()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){v.pause();v.currentTime=Math.max(0,v.currentTime+(e.key==='ArrowLeft'?-1:1)/30);e.preventDefault()}};document.addEventListener('keydown',kd)}
+  const kd=e=>{if(!$('.shlb.edm')||!$('#edv')){document.removeEventListener('keydown',kd);return}{const t=e.target;if(t&&(/INPUT|TEXTAREA/.test(t.tagName||'')&&!/^(range|checkbox)$/i.test(t.type||'')||t.isContentEditable))return}/* escribiendo (por ejemplo una etiqueta) el espacio y las flechas son del texto */if(e.code==='Space'){e.preventDefault();A.edplay()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){v.pause();v.currentTime=Math.max(0,v.currentTime+(e.key==='ArrowLeft'?-1:1)/30);e.preventDefault()}};document.addEventListener('keydown',kd)}
 async function edFilm(src,d,tl){const box=$('#edfr');if(!box||!ED.x)return;const r=tl.getBoundingClientRect(),n=Math.max(4,Math.min(40,Math.ceil(r.width/((r.height||76)*16/9))));
   let u='';try{u=await winteerNative.ffFilm({id:SHG,n:ED.x.n,dur:d,count:n})}catch(e){}
   if(u&&$('#edfr')===box){box.style.background='#15111f url('+u+') 0 0/100% 100% no-repeat'}}
