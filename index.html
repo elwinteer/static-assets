@@ -17990,7 +17990,7 @@ function fbWatchSync(){if(!FBRT.live)return;try{const f=FR(),want=new Set();for(
   for(const k of Object.keys(FBW)){if(!want.has(k)){try{FBW[k].un&&FBW[k].un()}catch(e){}delete FBW[k]}}}catch(e){}}
 function fbSnapHit(w){clearTimeout(w.tm);w.tm=setTimeout(()=>{try{if(w.tag.k==='lc'){ltTick();return}if(w.tag.k==='t'){frUnread.ts=frUnread.ts||{};frUnread.ts[w.tag.c]=0;frUnread(1)}else{if(clBusy(w.tag.c,w.d))return;if(CL)clPoll();else clIdle()}}catch(e){}},30)}
 /* te llama otro amigo mientras ya estás en una llamada (o te está sonando otra): se le avisa que estás ocupado en vez de dejarlo sonando */
-function clBusy(c,x){const cur=CL?CL.c:CLIN?CLIN.c:null;if(!cur||cur===c||!x||x.st!=='ring'||x.to!==clMe()||!x.cid||CLSEEN[x.cid]||Math.abs(Date.now()-(x.ts||0))>50000)return false;CLSEEN[x.cid]=1;clWrite(c,x.cid,'busy');return true}
+function clBusy(c,x){const cur=CL?CL.c:CLIN?CLIN.c:null;if(!cur||cur===c||!x||x.st!=='ring'||x.to!==clMe()||!x.cid||CLSEEN[x.cid]||Math.abs(Date.now()-(x.ts||0))>50000)return false;CLSEEN[x.cid]=1;clWrite(c,x.cid,'busy');/* el que está en llamada se entera de que otro amigo lo llamó (antes no se enteraba) */try{const d=FR().c[c]||{};toast((d.name||'Un amigo')+' te llamó mientras estabas en llamada')}catch(e){}return true}
 setTimeout(()=>{try{fbRtInit()}catch(e){}},7000);setInterval(()=>{try{if(FBRT.live)fbWatchSync();else if(!FBRT.busy&&FBRT.tries<3)fbRtInit();else if(!FBRT.busy&&navigator.onLine&&(FBRT.gu=(FBRT.gu||0)+1)>=30){/* si se rindió (red inestable al abrir), vuelve a probar cada 10 min */FBRT.gu=0;FBRT.tries=0;fbRtInit()}}catch(e){}},20000);
 async function fbGet(id,col='winteer_profiles'){
   {const w=FBRT.live&&FBW[col+'/'+id];if(w&&w.ok)return w.d?JSON.parse(JSON.stringify(w.d)):null}
