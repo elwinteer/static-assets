@@ -13880,9 +13880,10 @@ document.addEventListener('keydown',e=>{if(!CL||!CL.full||e.ctrlKey||e.metaKey||
 var CLKS='',CLKD={mu:'Control+Shift+M',end:'Control+Shift+H'},CLKILL='Control+Alt+Shift+R';
 const clKey=k=>(ST.cla&&ST.cla[k==='mu'?'kmu':'kend'])||CLKD[k];
 const clKeyTxt=a=>String(a||'').replace('CommandOrControl','Ctrl').replace('Control','Ctrl').replace('Super','Win');
-function clKeysSync(){const N=window.winteerNative;if(!N||!N.clKeys)return;const sig=CL?[clKey('mu'),clKey('end'),CL.rcHost?CLKILL:''].join('|'):'';if(sig===CLKS)return;CLKS=sig;
-  Promise.resolve(N.clKeys(CL?{on:1,mute:clKey('mu'),end:clKey('end'),kill:CL.rcHost?CLKILL:''}:{on:0})).then(r=>{if(r&&(r.mute===false||r.end===false))toast('Un atajo de la llamada está en uso por otro programa. Podés cambiarlo con clic derecho sobre tu recuadro')}).catch(()=>{})}
-function clHotkey(k){if(k==='kill'){clRcRevoke(true);return}if(!CL)return;if(k==='mute'){A.clmute();clBeep(CL.muted?[[330,.09]]:[[740,.09]],.12)}else if(k==='end')clEnd('Llamada finalizada')}
+/* los atajos también funcionan mientras suena una llamada entrante (por ejemplo jugando): el de silenciar atiende y el de cortar rechaza */
+function clKeysSync(){const N=window.winteerNative;if(!N||!N.clKeys)return;const on=CL||CLIN;const sig=on?[clKey('mu'),clKey('end'),CL&&CL.rcHost?CLKILL:'',CL?'':'in'].join('|'):'';if(sig===CLKS)return;CLKS=sig;
+  Promise.resolve(N.clKeys(on?{on:1,mute:clKey('mu'),end:clKey('end'),kill:CL&&CL.rcHost?CLKILL:''}:{on:0})).then(r=>{if(r&&(r.mute===false||r.end===false))toast('Un atajo de la llamada está en uso por otro programa. Podés cambiarlo con clic derecho sobre tu recuadro')}).catch(()=>{})}
+function clHotkey(k){if(k==='kill'){clRcRevoke(true);return}if(!CL&&CLIN){if(k==='mute')clAccept();else if(k==='end')clReject();return}if(!CL)return;if(k==='mute'){A.clmute();clBeep(CL.muted?[[330,.09]]:[[740,.09]],.12)}else if(k==='end')clEnd('Llamada finalizada')}
 function clAccel(e){const m=[];if(e.ctrlKey)m.push('Control');if(e.altKey)m.push('Alt');if(e.shiftKey)m.push('Shift');if(e.metaKey)m.push('Super');const c=e.code||'';let k='';
   if(/^Key[A-Z]$/.test(c))k=c.slice(3);else if(/^Digit\d$/.test(c))k=c.slice(5);else if(/^F\d{1,2}$/.test(c))k=c;else if(/^Arrow/.test(c))k=c.slice(5);else if(c==='Space')k='Space';else if(c==='Minus')k='-';else if(c==='Equal')k='=';else if(c==='Comma')k=',';else if(c==='Period')k='.';else return '';
   if(!m.length&&!/^F\d/.test(k))return '';return m.concat(k).join('+')}
