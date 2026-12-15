@@ -19358,7 +19358,7 @@ function wbShow(T){const box=$('#wbv'),em=$('#wbem');if(!box||!T)return;if(em)em
   let wv=WBR.pool.get(T.id);if(wv&&!wv.isConnected){WBR.pool.delete(T.id);wv=null}
   const fresh=!wv;if(!wv)wv=wbMk(T,box);
   wv._ts=Date.now();WBR.wv=wv;WBR.id=T.id;WBR.pu=T.url;WBR.pt=Date.now();WBR.seen=0;
-  WBR.pool.forEach((w,id)=>{const on=w===wv;w.classList.toggle('wbh',!on);try{w.setAudioMuted(!on)}catch(e){}});
+  WBR.pool.forEach((w,id)=>{const on=w===wv;w.classList.toggle('wbh',!on);try{w.setAudioMuted(!on)}catch(e){}if(!on)wbMedia(w,false);else wbMedia(w,true)});
   if(WBR.pool.size>4){let old=null;WBR.pool.forEach((w,id)=>{if(w!==wv&&(!old||(w._ts||0)<(old[1]._ts||0)))old=[id,w]});if(old){try{old[1].remove()}catch(e){}WBR.pool.delete(old[0])}}
   if(!fresh){requestAnimationFrame(()=>{try{wv.style.opacity='.995';setTimeout(()=>{wv.style.opacity=''},40)}catch(e){}});setTimeout(()=>{try{if(WBR.wv!==wv)return;wv.executeJavaScript('(document.body&&document.body.children.length)||0').then(n=>{if(!n&&WBR.wv===wv&&!wv.isLoading())wv.reload()}).catch(()=>{})}catch(e){}},700)}
   let u='';try{u=fresh?'':wv.getURL()}catch(e){}u=u||T.url||'';const i=$('#wbi');if(i&&document.activeElement!==i)i.value=u;try{wbImm(u)}catch(e){}
@@ -19405,13 +19405,15 @@ function wbEnter(){clearTimeout(WBR.disc);const root=$('#wbroot');if(!root)retur
   const c=webCfg();wbTabsInit();try{if(c.dir)winteerNative.webDl('tmp',{dir:c.dir})}catch(e){}
   if(!root.dataset.built){wbKill();wbBuild(root)}else{wbTabsDraw();wdBadge()}
   if(!WBR.ads){WBR.ads=Promise.resolve().then(()=>winteerNative.webDl('ads',{on:c.ads!==false})).catch(()=>0);Promise.race([WBR.ads,new Promise(z=>setTimeout(z,6000))]).then(()=>{if(S.view==='web')wbEnsureWv()});return}
-  wbEnsureWv();try{WBR.wv&&WBR.wv.setAudioMuted(false)}catch(e){}}
+  wbEnsureWv();try{WBR.wv&&WBR.wv.setAudioMuted(false)}catch(e){}wbMedia(WBR.wv,true)}
 /* al empezar un juego se libera la RAM de las páginas web abiertas adentro de WINTEER (se vuelven a cargar al volver) */
 /* WINTEER oculto en la bandeja más de 5 min: se vacía el caché de imágenes y se cierran las páginas web abiertas por dentro (salvo si estaba en el Catálogo) */
 let HIDT=0;document.addEventListener('visibilitychange',()=>{clearTimeout(HIDT);if(!document.hidden)return;HIDT=setTimeout(()=>{if(!document.hidden)return;try{window.winteerNative&&winteerNative.ramTrim&&winteerNative.ramTrim()}catch(e){}try{if(WBR&&S.view!=='web'&&(WBR.wv||WBR.pool.size)){clearTimeout(WBR.disc);wbKill()}}catch(e){}},5*60e3)});
 function gameRamFree(){clearTimeout(gameRamFree.t);gameRamFree.t=setTimeout(()=>{try{if(WTRUN.size&&window.winteerNative&&winteerNative.ramTrim)winteerNative.ramTrim()}catch(e){}},15000);/* a los 15 s de empezar el juego se vacía el caché de imágenes de la ventana */
   try{if(!WBR||(!WBR.wv&&!WBR.pool.size)||S.view==='web')return;clearTimeout(WBR.disc);wbKill()}catch(e){}}
-function wbLeave(){const wv=WBR.wv;try{wv&&wv.setAudioMuted(true)}catch(e){}clearTimeout(WBR.disc);WBR.disc=setTimeout(()=>{if(S.view!=='web')wbKill()},5*60e3)}
+/* videos de las páginas internas: se pausan al salir (seguían reproduciéndose ocultos, gastando memoria y datos) y siguen desde ahí al volver */
+function wbMedia(w,on){try{if(!w||!w.executeJavaScript)return;w.executeJavaScript(on?"document.querySelectorAll('video[data-wtp],audio[data-wtp]').forEach(m=>{delete m.dataset.wtp;m.play().catch(()=>{})})":"document.querySelectorAll('video,audio').forEach(m=>{if(!m.paused){m.dataset.wtp=1;m.pause()}})").catch(()=>{})}catch(e){}}
+function wbLeave(){const wv=WBR.wv;try{wv&&wv.setAudioMuted(true)}catch(e){}try{WBR.pool.forEach(w=>wbMedia(w,false))}catch(e){}clearTimeout(WBR.disc);WBR.disc=setTimeout(()=>{if(S.view!=='web')wbKill()},5*60e3)}
 V.web=()=>{setTimeout(wbEnter,0);return ''};
 /* ===== CATÁLOGO: todos los juegos de Steam ===== */
 P.cat='<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>';
