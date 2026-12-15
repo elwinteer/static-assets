@@ -2902,7 +2902,7 @@ function webInit() {
       if (m === 'go') {
         const d = WDL.get(a.id); if (!d || d.state !== 'ask') return { err: 'La descarga ya no está disponible' };
         const dir = String(a.dir || '').trim(); if (!dir) return { err: 'Elegí una carpeta' };
-        try { fs.mkdirSync(dir, { recursive: true }); } catch (e) { return { err: 'No puedo usar esa carpeta' }; }
+        try { fs.mkdirSync(dir, { recursive: true }); } catch (e) { return { err: 'No se puede usar esa carpeta' }; }
         const sz = d.item.getTotalBytes();
         if (sz > 0) { try { const s = fs.statfsSync(dir); if (s.bsize * s.bavail < sz + 5e7) return { err: 'No hay lugar suficiente en ese disco' }; } catch (e) {} }
         d.final = wdlUniq(dir, wdlSafe(a.name || d.name)); d.unz = !!a.unz; d.del = !!(a.unz && a.del); d.lib = !!(a.unz && a.lib); d.state = 'run'; d.lastT = Date.now(); d.last = 0;
@@ -3249,7 +3249,7 @@ function tmSnap(o) {
   const id = o.id, paths = (o.paths || []).map(String).filter(Boolean).slice(0, 8);
   if (!id || !paths.length) return { ok: false, err: 'No hay carpetas de partidas elegidas' };
   const lists = paths.map(p => tmWalk(p, '', [], 50000));
-  const tot = lists.flat(); if (!tot.length) return { ok: false, err: 'No encuentro archivos en la carpeta de partidas' };
+  const tot = lists.flat(); if (!tot.length) return { ok: false, err: 'No se encontraron archivos en la carpeta de partidas' };
   const size = tot.reduce((a, f) => a + f.size, 0); if (size > 2e9 || tot.length > 50000) return { ok: false, err: 'La carpeta es demasiado grande para copiarla (más de 2 GB)' };
   const sig = crypto.createHash('sha1').update(lists.map((l, i) => l.map(f => i + '|' + f.rel + '|' + f.size + '|' + Math.floor(f.m / 1000)).sort().join('\n')).join('##')).digest('hex');
   const vers = tmVers(id, o.dir);
@@ -3268,9 +3268,9 @@ function tmSnap(o) {
 function tmRestore(o) {
   if (track.has(o.id)) return { ok: false, err: 'Cerrá el juego antes de restaurar' };
   const vd = path.join(tmRoot(o.dir), tmSan(o.id), String(o.v || '').replace(/[^\w.-]/g, '_'));
-  let meta; try { meta = JSON.parse(fs.readFileSync(path.join(vd, 'meta.json'), 'utf8')); } catch (e) { return { ok: false, err: 'No encuentro esa versión' }; }
+  let meta; try { meta = JSON.parse(fs.readFileSync(path.join(vd, 'meta.json'), 'utf8')); } catch (e) { return { ok: false, err: 'No se encontró esa versión' }; }
   const safe = tmSnap({ id: o.id, paths: meta.paths, dir: o.dir, label: 'Antes de restaurar', force: true, keep: o.keep, name: meta.name });
-  if (!safe.ok && !/No encuentro archivos|No hay carpetas/.test(safe.err || '')) return { ok: false, err: 'No se pudo guardar una copia de seguridad antes: ' + safe.err };
+  if (!safe.ok && !/No se encontraron archivos|No encuentro archivos|No hay carpetas/.test(safe.err || '')) return { ok: false, err: 'No se pudo guardar una copia de seguridad antes: ' + safe.err };
   try {
     meta.paths.forEach((p, i) => {
       const src = path.join(vd, 'p' + i); if (!fs.existsSync(src)) return;
@@ -3297,7 +3297,7 @@ function worldList() {
 }
 async function worldPack(o) {
   if (track.size > 0) return { ok: false, err: 'Cerrá el juego antes de empaquetar el mundo' };
-  const dir = String(o.dir || ''); let st; try { st = fs.statSync(dir); } catch (e) { return { ok: false, err: 'No encuentro esa carpeta' }; }
+  const dir = String(o.dir || ''); let st; try { st = fs.statSync(dir); } catch (e) { return { ok: false, err: 'No se encontró esa carpeta' }; }
   if (!st.isDirectory()) return { ok: false, err: 'Elegí una carpeta' };
   const files = tmWalk(dir, '', [], 100000); if (!files.length) return { ok: false, err: 'La carpeta está vacía' };
   const raw = files.reduce((a, f) => a + f.size, 0); if (raw > 1.5e9) return { ok: false, err: 'El mundo pesa más de 1,5 GB: es demasiado para mandarlo así' };
@@ -4116,7 +4116,7 @@ app.whenReady().then(() => {
   ipcMain.handle('gmInfo', (_e, exe) => { try { const dir = path.dirname(String(exe || '')); if (!exe || !fs.existsSync(dir) || dir.length < 6 || /^[a-z]:\\?$/i.test(dir) || /windowsapps/i.test(dir)) return { none: true }; return { dir, bytes: dirBytes(dir, 25000) }; } catch (e) { return { none: true }; } });
   ipcMain.handle('gmMove', async (_e, o) => {
     try {
-      const from = String((o && o.from) || ''); if (!from || !fs.existsSync(from)) return { err: 'No encuentro la carpeta del juego' };
+      const from = String((o && o.from) || ''); if (!from || !fs.existsSync(from)) return { err: 'No se encontró la carpeta del juego' };
       const r = await dialog.showOpenDialog(win, { title: 'Elegí el disco o carpeta de destino', properties: ['openDirectory', 'createDirectory'] });
       if (r.canceled || !r.filePaths[0]) return { cancel: true };
       const to = path.join(r.filePaths[0], path.basename(from));

@@ -8467,7 +8467,7 @@ Object.assign(A,{
  emusurl:async a=>{const k=trk(EG),u=($('#e-murl')||{}).value||'';if(!u.trim()){toast('Pegá un link de YouTube');return}a.textContent='Bajando…';a.disabled=true;const o=await winteerNative.musUrl(k,u);a.textContent='Bajar';a.disabled=false;if(o&&o.url){TRX['a:'+k]=o.url;delete TRX['s:'+k];edMedia('e-mus','Canción cambiada. Ya suena en el Modo consola','emusdel');toast('Canción guardada')}else toast((o&&o.err)||'No se pudo bajar ese link')},
  emusdel:async()=>{const k=trk(EG);await winteerNative.musDel(k);delete TRX['a:'+k];TRX['s:'+k]='';edMedia('e-mus','','emusdel');toast('Canción quitada')},
  egmsteam:()=>{const g=EG;if(g&&g.app)location.href='steam://nav/games/details/'+g.app},
- egmmove:async a=>{const g=EG;if(!g||!g.exe)return;const inf=await winteerNative.gmInfo(g.exe);if(!inf||inf.none){toast('No encuentro la carpeta de este juego');return}
+ egmmove:async a=>{const g=EG;if(!g||!g.exe)return;const inf=await winteerNative.gmInfo(g.exe);if(!inf||inf.none){toast('No se encontró la carpeta de este juego');return}
   const gb=inf.bytes>0?(inf.bytes/1e9).toFixed(1)+' GB':'tamaño desconocido';a.textContent='Copiando…';a.disabled=true;toast('Elegí el destino. Copiar '+gb+' puede tardar');
   const r=await winteerNative.gmMove({from:inf.dir});a.textContent='Mover a otro disco…';a.disabled=false;
   if(r&&r.cancel)return;if(!r||r.err){toast((r&&r.err)||'No se pudo mover');return}
@@ -10061,7 +10061,7 @@ Object.assign(A,{
  pzimpok:a=>{try{const t=(($('#pz-code')||{}).value||'').trim();if(!t.startsWith('WTMODS1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(8)))));if(!Array.isArray(o.m))throw 0;const z=pzSt(),w={},ids=[];o.m.slice(0,600).forEach(x=>{const i=String(x[0]||'').replace(/[^\w.\-]/g,'');if(!i)return;ids.push(i);const k=String(x[1]||'').replace(/\D/g,'');if(k)w[i]=k});const p={id:'p'+Date.now().toString(36),n:String(o.n||'Importado').slice(0,30),m:ids,w};z.profiles.push(p);z.cur=p.id;save();const m=a.closest('.modal');if(m)m.remove();renderTab();const inst=new Set(PZS.mods.map(x=>x.id)),f=ids.filter(i=>!inst.has(i)).length;toast(f?'Perfil importado. Te faltan '+f+' mods por instalar':'Perfil importado: tenés todos los mods')}catch(e){toast('Ese código no es válido')}},
  pzsearch:()=>{PZS.view='search';renderTab();if(PZS.res===null||PZS.res==='err')pzDoSearch()},pzsort:a=>{PZS.so=a.dataset.id;pzDoSearch()},pzb42:()=>{PZS.b42=PZS.b42?0:1;pzDoSearch()},pzmore:()=>pzDoSearch(true),pzback:()=>{PZS.view='list';renderTab()},pzgo:()=>pzDoSearch(),
  pzopen:a=>{if(a.dataset.id)winteerNative.pzOpen(a.dataset.id)},
- pzinst:async a=>{const w=a.dataset.id;if(!w||PZS.inst[w])return;const r=await pzInstOne(w);if(r!==true){toast(r&&r.err==='login'?'Necesito que inicies sesión en Steam para suscribirte':'No se pudo suscribirte desde WINTEER. Te abro el mod en Steam');if(!(r&&r.err==='login'))winteerNative.pzOpen(w)}else toast(PZS.nd?'Suscripto, con '+PZS.nd+' mod'+(PZS.nd>1?'s':'')+' que necesita. Steam los está bajando…':'Suscripto. Steam lo está bajando…')},
+ pzinst:async a=>{const w=a.dataset.id;if(!w||PZS.inst[w])return;const r=await pzInstOne(w);if(r!==true){toast(r&&r.err==='login'?'Necesito que inicies sesión en Steam para suscribirte':'No se pudo suscribirte desde WINTEER. Se abre el mod en Steam');if(!(r&&r.err==='login'))winteerNative.pzOpen(w)}else toast(PZS.nd?'Suscripto, con '+PZS.nd+' mod'+(PZS.nd>1?'s':'')+' que necesita. Steam los está bajando…':'Suscripto. Steam lo está bajando…')},
  pzinstmiss:async()=>{const p=pzProf();if(!p)return;const inst=new Set(PZS.mods.map(m=>m.id)),ws=[...new Set(p.m.filter(i=>!inst.has(i)).map(i=>(p.w||{})[i]).filter(Boolean))];if(!ws.length){toast('Estos mods no tienen enlace del Workshop guardado');return}toast('Suscribiéndote a '+ws.length+' mod'+(ws.length>1?'s':'')+'…');let ok=0;for(const w of ws){const r=await pzInstOne(w);if(r===true)ok++;else if(r&&r.err==='login'){toast('Necesito que inicies sesión en Steam');return}}toast(ok+' de '+ws.length+' suscripciones hechas. Steam los está bajando')},
  pzweb:()=>{try{winteerNative.pzOpen('')}catch(e){}window.open('https://steamcommunity.com/app/108600/workshop/','_blank')},
  mclose:a=>{const m=a.closest('.modal');if(m)m.remove()}
@@ -10475,7 +10475,7 @@ Object.assign(A,{
  wsinst:async a=>{const g=gm(S.sel),id=a.dataset.id;if(!g||!id)return;const w=wsGet(g);if(w.inst[id])return;w.inst[id]='busy';wsRt();
    const r=await winteerNative.pzSub(id,g.app).catch(()=>({ok:false}));
    if(r&&r.ok){w.inst[id]='wait';wsRt();toast('Suscripto. Steam lo está bajando…');wsWatch(g,id)}
-   else{w.inst[id]=null;wsRt();toast(r&&r.err==='login'?'Necesito que inicies sesión en Steam para suscribirte':'No se pudo suscribirte desde WINTEER. Te abro el mod en Steam');if(!(r&&r.err==='login'))winteerNative.pzOpen(id)}},
+   else{w.inst[id]=null;wsRt();toast(r&&r.err==='login'?'Necesito que inicies sesión en Steam para suscribirte':'No se pudo suscribirte desde WINTEER. Se abre el mod en Steam');if(!(r&&r.err==='login'))winteerNative.pzOpen(id)}},
  wsunsub:async a=>{const g=gm(S.sel),id=a.dataset.id;if(!g||!id)return;const w=wsGet(g);const x=(w.mine||[]).find(m=>m.wid===id);
    if(!confirm('¿Quitar «'+((x&&x.t)||'este mod')+'»? Steam lo desinstala la próxima vez que se sincronice.'))return;
    const r=await winteerNative.wsUnsub(id,g.app).catch(()=>({ok:false}));
@@ -19118,7 +19118,7 @@ Object.assign(A,{
   tmdel2:async a=>{$$('.modal').forEach(m=>m.remove());await winteerNative.tmDel({id:a.dataset.id,v:a.dataset.v,dir:tmCfg().dir});tmLoad(a.dataset.id)},
   tmrest:a=>{const v=(TMV[a.dataset.id]||[]).find(x=>x.v===a.dataset.v),g=gm(a.dataset.id);if(!v||!g)return;
     if(S.playing&&S.playing.id===g.id){toast('Cerrá el juego antes de restaurar');return}
-    $$('.modal').forEach(m=>m.remove());modal(`<div style="text-align:left"><h3>Volver a esta versión</h3><p>Vas a dejar las partidas de <b>${esc(g.name)}</b> como estaban el <b>${esc(tmWhen(v.t))}</b> (${esc(v.label||'')}).</p><p class="hint2">Se reemplaza el contenido de:<br>${(v.paths||[]).map(p=>esc(p)).join('<br>')}<br><br>Antes de restaurar guardo una copia de cómo está ahora, así podés volver a este momento.</p></div><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="hm-go" data-a="tmrest2" data-id="${g.id}" data-v="${esc(v.v)}">Restaurar</button></div>`,'x8m')},
+    $$('.modal').forEach(m=>m.remove());modal(`<div style="text-align:left"><h3>Volver a esta versión</h3><p>Vas a dejar las partidas de <b>${esc(g.name)}</b> como estaban el <b>${esc(tmWhen(v.t))}</b> (${esc(v.label||'')}).</p><p class="hint2">Se reemplaza el contenido de:<br>${(v.paths||[]).map(p=>esc(p)).join('<br>')}<br><br>Antes de restaurar se guarda una copia del estado actual, para poder volver a este momento.</p></div><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="hm-go" data-a="tmrest2" data-id="${g.id}" data-v="${esc(v.v)}">Restaurar</button></div>`,'x8m')},
   tmrest2:async a=>{$$('.modal').forEach(m=>m.remove());const r=await winteerNative.tmRestore({id:a.dataset.id,v:a.dataset.v,dir:tmCfg().dir,keep:tmCfg().keep});toast(r&&r.ok?'Partidas restauradas':(r&&r.err)||'No se pudo restaurar');tmLoad(a.dataset.id)}
 });
 
@@ -19291,7 +19291,7 @@ function x5Import(){
     G.push({id,name:emName(x.p)||'Juego',hours:0,status:'',last:'',notes:'',inst:true,tags:['Emulador',EMSYS[s][0]],emu:{s,r:x.p}});n++}));
   X5.sc=null;save();$$('.modal').forEach(m=>m.remove());try{renderList()}catch(e){}toast(n?n+' juegos agregados a tu biblioteca':'No había nada nuevo')}
 /* lanzar */
-(()=>{const p=A.play;A.play=function(){const g=gm(S.sel);if(g&&g.emu&&!S.playing){if(!emExe(g)){toast(emFor(g.emu.s)?'No encuentro el emulador':'Falta configurar un emulador para '+EMSYS[g.emu.s][0]+' (Ajustes, Extras)');return}}return p.apply(this,arguments)}})();
+(()=>{const p=A.play;A.play=function(){const g=gm(S.sel);if(g&&g.emu&&!S.playing){if(!emExe(g)){toast(emFor(g.emu.s)?'No se encontró el emulador':'Falta configurar un emulador para '+EMSYS[g.emu.s][0]+' (Ajustes, Extras)');return}}return p.apply(this,arguments)}})();
 /* pestaña del juego */
 function emTabHTML(g){
   const s=g.emu.s,id=emFor(s),ra=EMSYS[s]&&EMSYS[s][1];

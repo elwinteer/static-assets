@@ -523,7 +523,7 @@ class Dl extends EventEmitter {
   _fileGet(it, f, part, ctl) {
     return new Promise((resolve, reject) => {
       let src; try { src = fileURLToPath(f.url); } catch (e) { return reject(err('url', 'Ruta de archivo inválida')); }
-      let st; try { st = fs.statSync(src); if (!st.isFile()) throw 0; } catch (e) { return reject(err('file', 'No encuentro el archivo: ' + src)); }
+      let st; try { st = fs.statSync(src); if (!st.isFile()) throw 0; } catch (e) { return reject(err('file', 'No se encontró el archivo: ' + src)); }
       if (f.size && st.size !== f.size) return reject(err('integrity', 'El archivo local no tiene el tamaño esperado: ' + path.basename(src)));
       if (!f.size) f.size = st.size;
       let off = 0; try { off = fs.statSync(part).size; } catch (e) {}
@@ -568,7 +568,7 @@ class Dl extends EventEmitter {
       this._set(it, S.I);
       const main = [], loose = []; let tree = '';
       if (it.transport === 'torrent') {
-        const rd = it.btRoot; if (!rd || !exists(rd)) throw err('extract', 'No encuentro lo descargado por BitTorrent');
+        const rd = it.btRoot; if (!rd || !exists(rd)) throw err('extract', 'No se encontró lo descargado por BitTorrent');
         const L = it.btFiles || [];
         for (const x of L) { const ab = path.join(rd, x.p), base = path.basename(x.p); if ((ARCH.test(base) || /\.(00[1-9])$/.test(base)) && !ARCH_PART2.test(base)) main.push({ name: base, abs: ab, size: x.s }); }
         if (!main.length) { tree = rd; loose.push(...L.map((x) => ({ size: x.s }))); }
