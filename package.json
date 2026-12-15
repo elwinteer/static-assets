@@ -44,6 +44,7 @@
       "sagas/**/*",
       "boveda/**/*",
       "audio/**/*",
+      "img/**/*",
       "package.json"
     ],
     "win": {
