@@ -1139,6 +1139,17 @@ async function takeShot() {
 }
 /* tamaño de un archivo sin cortar el recorrido si justo se borró o está bloqueado */
 function szOf(p, d) { try { return fs.statSync(p).size; } catch (e) { return d === undefined ? 0 : d; } }
+/* la galería pide la lista sin trabar WINTEER: con cientos de capturas la versión de una sola pasada congelaba la ventana un momento */
+async function listShotsA(id) {
+  const dir = path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')), out = [];
+  let ls = []; try { ls = await fs.promises.readdir(dir); } catch (e) { return out; }
+  ls = ls.filter((f) => /^c[\d-T]+\.(webm|mp4)$/.test(f) || /^[\d-T]+\.(jpg|png)$/.test(f));
+  for (let k = 0; k < ls.length; k += 64) {
+    const part = await Promise.all(ls.slice(k, k + 64).map((f) => fs.promises.stat(path.join(dir, f)).then((s) => [f, s.mtimeMs], () => null)));
+    for (const x of part) { if (!x) continue; const [f, t] = x, clip = /^c[\d-T]+\.(webm|mp4)$/.test(f); const o = { n: f, file: pathToFileURL(path.join(dir, f)).href, thumb: pathToFileURL(path.join(dir, f.replace(/\.(webm|mp4|jpg|png)$/, '.t.jpg'))).href, t }; if (clip) o.clip = true; out.push(o); }
+  }
+  return out.sort((a, b) => b.t - a.t);
+}
 function listShots(id) {
   const dir = path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')), out = [];
   /* se lee la carpeta una vez y cada archivo por separado: si uno se borra o está bloqueado en ese momento, el resto se sigue mostrando */
@@ -4359,7 +4370,7 @@ app.whenReady().then(() => {
   ipcMain.handle('writeBackup', async (_e, o) => { try { return { ok: true, file: writeBackup(o) }; } catch (e) { return { ok: false, err: String(e.message || e) }; } });
   ipcMain.handle('fullscreen', (_e, on) => { if (win) win.setFullScreen(!!on); return win ? win.isFullScreen() : false; });
   ipcMain.handle('installed', (_e, d) => { try { return installedApps(d); } catch (e) { return { ok: false, apps: [] }; } });
-  ipcMain.handle('shots', (_e, id) => listShots(id));
+  ipcMain.handle('shots', (_e, id) => listShotsA(id));
   ipcMain.handle('steamPath', async () => STEAM_REG || (await steamRegLoad()) || '');
   ipcMain.handle('tmFind', (_e, o) => tmFind({ name: String(o.name || ''), exe: String(o.exe || ''), online: !!o.online }));
   ipcMain.handle('tmSnap', (_e, o) => { try { return tmSnap(o || {}); } catch (e) { return { ok: false, err: String(e.message || e) }; } });
