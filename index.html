@@ -13671,7 +13671,7 @@ function clScrAecOff(){const x=CL&&CL.aec;if(!x)return;(x.rs||[]).forEach(r=>{tr
 async function clScrStart(id,audio){if(!CL||!CL.tx||CL.scrB)return;const me0=CL;me0.scrB=1;try{await clScrStart0(id,audio)}finally{me0.scrB=0}}
 async function clScrStart0(id,audio){if(!CL||!CL.tx)return;let s;const me=CL;if(CL.ss){clScrAecOff();try{CL.ss.getTracks().forEach(t=>{t.onended=null;t.stop()})}catch(e){}CL.ss=null}
   try{if(id&&window.winteerNative&&winteerNative.scrPick)await winteerNative.scrPick(id,!!audio);s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:60,max:60},width:{max:1920},height:{max:1080}},audio:!!audio})}
-  catch(e){toast('No se pudo compartir la pantalla. Si el problema continúa, actualizá WINTEER');return}
+  catch(e){const n=e&&e.name;if(n==='AbortError')return;toast(n==='NotReadableError'?'No se pudo capturar esa ventana: puede estar minimizada o protegida por el juego. Probá con la pantalla completa':n==='NotAllowedError'?'Windows no permitió capturar la pantalla':'No se pudo compartir la pantalla. Si el problema continúa, actualizá WINTEER');return}
   if(CL!==me){try{s.getTracks().forEach(t=>t.stop())}catch(e){}return}
   CL.ss=s;const v=s.getVideoTracks()[0];try{v.contentHint='detail'}catch(e){}v.onended=()=>{if(CL&&CL.ss===s){clScrStop();toast('La transmisión terminó: se cerró la ventana compartida')}};
   await CL.tx.scr.sender.replaceTrack(v);clBr(CL.tx.scr,6000000);clScrQ((ST.cla&&ST.cla.sq)||'m');let a=s.getAudioTracks()[0];if(a)try{a=await clScrAec(a);await CL.tx.sa.sender.replaceTrack(a)}catch(e){}
