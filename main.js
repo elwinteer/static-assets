@@ -874,6 +874,8 @@ let ftWin = null;
 function friendToast(o) {
   try {
     o = o || {};
+    /* una llamada entrante queda a la vista mientras suena (hasta 45 s), no solo 5 s */
+    const dur = Math.max(5000, Math.min(45000, +o.ms || 5000));
     const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const ac = /^(#[0-9a-f]{3,8}|rgb\([\d\s,.]+\))$/i.test(o.ac || '') ? o.ac : '#7c5cff';
     const pic = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(o.pic || '') && o.pic.length < 120000 ? o.pic : '';
@@ -887,18 +889,18 @@ function friendToast(o) {
 .t{position:absolute;left:30px;top:30px;right:30px;bottom:30px;display:flex;align-items:center;gap:13px;padding:0 16px 0 18px;border-radius:12px;background:rgba(19,16,32,.97);border:1px solid rgba(255,255,255,.09);box-shadow:0 8px 18px rgba(0,0,0,.55);color:#fff;overflow:hidden;cursor:pointer;animation:i .38s cubic-bezier(.2,.8,.2,1) both}
 .t.o{animation:o .3s ease both}.t:hover{background:rgba(27,23,45,.98)}
 .t:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:${ac}}
-.t:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:${ac};opacity:.55;transform-origin:left;animation:p 5s linear forwards}
+.t:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:${ac};opacity:.55;transform-origin:left;animation:p ${dur / 1000}s linear forwards}
 .a{width:46px;height:46px;border-radius:50%;flex:none;background:linear-gradient(135deg,${ac},#4b3fd1);display:grid;place-items:center;font-weight:700;font-size:19px;overflow:hidden}.a img{width:100%;height:100%;object-fit:cover}
 .x{min-width:0;flex:1}.k{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:${ac};filter:brightness(1.35)}
 .n{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .b{font-size:12.5px;color:#b6b2cc;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-</style><div class="t" id="t" onclick="document.title='click'"><div class="a">${pic ? `<img src="${pic}">` : ini}</div><div class="x"><div class="k">${E(o.k || 'Mensaje')}</div><div class="n">${E(o.n || 'Amigo')}</div><div class="b">${E(o.b || '')}</div></div></div><script>setTimeout(function(){document.getElementById('t').classList.add('o')},4700)</script></body></html>`;
+</style><div class="t" id="t" onclick="document.title='click'"><div class="a">${pic ? `<img src="${pic}">` : ini}</div><div class="x"><div class="k">${E(o.k || 'Mensaje')}</div><div class="n">${E(o.n || 'Amigo')}</div><div class="b">${E(o.b || '')}</div></div></div><script>setTimeout(function(){document.getElementById('t').classList.add('o')},${dur - 300})</script></body></html>`;
     ftWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
     ftWin.webContents.on('page-title-updated', (_e, t) => {
       if (t === 'click') { try { showWin(); } catch (e) {} send({ type: 'friend-open', c: String(o.c || '') }); try { ftWin.destroy(); } catch (e) {} }
     });
     ftWin.once('ready-to-show', () => { try { ftWin.showInactive(); } catch (e) {} });
-    setTimeout(() => { try { if (ftWin && !ftWin.isDestroyed()) ftWin.destroy(); } catch (e) {} }, 5200);
+    setTimeout(() => { try { if (ftWin && !ftWin.isDestroyed()) ftWin.destroy(); } catch (e) {} }, dur + 200);
   } catch (e) {}
 }
 function shotToast(thumbPng, text, kind, sub2) {
@@ -4634,6 +4636,7 @@ app.whenReady().then(() => {
   ipcMain.handle('shotFolder', (_e, id) => { const dir = id ? path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')) : SHOTS; try { fs.mkdirSync(dir, { recursive: true }); } catch (e) {} shell.openPath(dir); return dir; });
   ipcMain.handle('shotCfg', (_e, o) => { if (o && typeof o.shots === 'boolean') cfg.shots = o.shots; if (o && typeof o.key === 'string' && /^[\w+]+$/.test(o.key)) cfg.shotKey = o.key; if (o && typeof o.clipKey === 'string' && /^[\w+]+$/.test(o.clipKey)) cfg.clipKey = o.clipKey; if (o && typeof o.stCap === 'boolean') cfg.stCap = o.stCap; if (o && typeof o.ovPause === 'boolean') cfg.ovPause = o.ovPause; saveCfg(); syncShot(); return { shots: cfg.shots, shotKey: cfg.shotKey, clipKey: cfg.clipKey, stCap: !!cfg.stCap, ovPause: cfg.ovPause !== false }; });
   ipcMain.handle('friendToast', (_e, o) => { friendToast(o); return true; })
+  ipcMain.handle('friendToastClose', () => { try { if (ftWin && !ftWin.isDestroyed()) ftWin.destroy(); } catch (e) {} ftWin = null; return true; });
   ipcMain.handle('scrSources', async () => {
     const srcs = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 320, height: 180 }, fetchWindowIcons: false });
     return srcs.filter(s => !s.thumbnail.isEmpty() && s.name !== 'WINTEER').map(s => ({ id: s.id, name: s.name, th: s.thumbnail.toDataURL() }));
