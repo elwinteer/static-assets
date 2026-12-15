@@ -18169,7 +18169,9 @@ async function frUnread(tk){const f=FR();if(!fbOn()||!f.list.length)return;let t
   for(const c of f.list){try{if(tk){const age=Date.now()-(frUnread.ts[c]||0),fast=document.hasFocus()&&frOnl(f.c[c]||{});if(age<(fast?6500:24000)){tot+=f.un[c]||0;continue}}frUnread.ts[c]=Date.now();const open=frOn()&&S.frSel===c&&S.frTab==='chat'&&document.hasFocus();const ch=await frChatPull(c);frRecCheck(c);const th=(f.chat[c]||{}).th||[];
     if(open){f.sn[c]=Date.now();if(ch){frChatDraw(c);frRead(c)}}
     const un=th.filter(m=>m.t>(f.sn[c]||0)&&!m.d).length;if(un>(f.un[c]||0)&&!open){frNotify(c,th[th.length-1])}f.un[c]=open?0:un;tot+=f.un[c]}catch(e){}}
-  save();frBadge(tot);if(frOn()&&!document.querySelector('.modal')&&!(document.activeElement&&/^fr-/.test(document.activeElement.id||''))&&frUnread.last!==JSON.stringify(f.un)){frUnread.last=JSON.stringify(f.un);frList()}}
+  /* se guarda solo si cambió algo del chat (antes reescribía todos los datos cada 7 s) */
+  {let sg='';try{sg=JSON.stringify([f.un,f.sn,f.list.map(c=>{const x=f.chat[c]||{},t=x.th||[],m=x.me||[];return [t.length,(t[t.length-1]||{}).t,(t[t.length-1]||{}).r,m.length,(m[m.length-1]||{}).t,(m[m.length-1]||{}).r]})])}catch(e){}if(!sg||sg!==frUnread.sg){frUnread.sg=sg;save()}}
+  frBadge(tot);if(frOn()&&!document.querySelector('.modal')&&!(document.activeElement&&/^fr-/.test(document.activeElement.id||''))&&frUnread.last!==JSON.stringify(f.un)){frUnread.last=JSON.stringify(f.un);frList()}}
 function frBadge(n){const a=document.querySelector('.nav a[data-v="social"]');if(!a)return;let b=a.querySelector('.fr-nb');if(!n){if(b)b.remove();return}if(!b){b=document.createElement('em');b.className='fr-nb';a.appendChild(b)}b.textContent=n>9?'9+':n}
 /* ---------- pantalla ---------- */
 function frAv(d,m,sz){return avHTML({name:d.name,av:(d.av&&d.av.k==='img'&&!(m&&m.pic))?{k:'letter',c:d.av.c}:d.av,pic:m&&m.pic,avx:d.avx},sz)}
