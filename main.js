@@ -4158,7 +4158,8 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('flInfo', () => { const f = flFiles(); return { found: f.length > 0, good: f.some((x) => fs.existsSync(path.join(app.getPath('userData'), x.g))) }; });
   ipcMain.handle('flSave', () => { try { let n = 0; for (const x of flFiles()) { const b = fs.readFileSync(x.f); if (!flOk(b)) continue; fs.copyFileSync(x.f, path.join(app.getPath('userData'), x.g)); n++; } return { ok: n > 0, n }; } catch (e) { return { ok: false }; } });
-  ipcMain.handle('trlSizes', () => { try { const o = {}; for (const f of fs.readdirSync(TRL)) { const m = f.match(/^(\w+)\.(mp4|webm)$/); if (m) { try { o[m[1]] = (o[m[1]] || 0) + fs.statSync(path.join(TRL, f)).size; } catch (e) {} } } return o; } catch (e) { return {}; } });
+  /* tamaños de los trailers sin trabar la ventana */
+  ipcMain.handle('trlSizes', async () => { const o = {}; let ls = []; try { ls = await fs.promises.readdir(TRL); } catch (e) { return o; } const L = ls.map((f) => [f, f.match(/^(\w+)\.(mp4|webm)$/)]).filter((x) => x[1]); for (let k = 0; k < L.length; k += 64) { const part = await Promise.all(L.slice(k, k + 64).map(([f, m]) => fs.promises.stat(path.join(TRL, f)).then((s) => [m[1], s.size], () => null))); for (const x of part) if (x) o[x[0]] = (o[x[0]] || 0) + x[1]; } return o; });
   ipcMain.handle('trlUnmark', (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); for (const x of ['.nx', '.none']) { try { fs.unlinkSync(path.join(TRL, key + x)); } catch (e) {} } return true; } catch (e) { return false; } });
   /* notas en segundo plano: Metacritic que trae Steam y, si falta, el porcentaje de reseñas positivas de Steam */
   const scLog = (a, m) => { try { const f = path.join(app.getPath('userData'), 'score.log'); logAppend(f, new Date().toISOString() + ' ' + a + ' ' + m + '\n'); } catch (e) {} };
