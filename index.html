@@ -16799,7 +16799,8 @@ window.addEventListener('resize',()=>{moveInd();initSnow()});
 
 /* ---------- nieve ---------- */
 const cv=$('#snow'),cx=cv.getContext('2d');let fl=[],raf=0;
-function initSnow(){cancelAnimationFrame(raf);const r=$('#app').getBoundingClientRect();cv.width=r.width;cv.height=r.height;cx.clearRect(0,0,cv.width,cv.height);
+let SNX=null,SNY=null;
+function initSnow(){cancelAnimationFrame(raf);cx.__f='';SNX=null;const r=$('#app').getBoundingClientRect();cv.width=r.width;cv.height=r.height;cx.clearRect(0,0,cv.width,cv.height);
   if(!ST.snow||ST.fxk==='off'||document.body.classList.contains('ultra'))return;
   fl=Array.from({length:Math.round(ST.dens*(SEA_K==='xmas'?1.7:1))},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.2+.6,v:Math.random()*.8+.3,p:Math.random()*6.3,o:Math.random()*.5+.35}));
   (function loop(t){if(document.body.classList.contains('wmopen')){raf=requestAnimationFrame(loop);return}cx.clearRect(0,0,cv.width,cv.height);
@@ -16809,9 +16810,13 @@ function initSnow(){cancelAnimationFrame(raf);const r=$('#app').getBoundingClien
         else if(FK==='stars'){const a=.15+.85*Math.abs(Math.sin(t/900*f.v+f.p));cx.fillStyle=`rgba(235,240,255,${a*f.o*1.6})`;cx.beginPath();cx.arc(f.x,f.y,f.r*.7,0,6.3);cx.fill()}
         else{f.y-=f.v*1.1+.2;f.x+=Math.sin(t/900+f.p)*.5;if(f.y<-6){f.y=cv.height+6;f.x=Math.random()*cv.width}const a=Math.min(1,f.y/cv.height*1.6)*f.o;cx.fillStyle=`rgba(255,${130+Math.round(f.o*90)},60,${a})`;cx.shadowColor='rgba(255,140,50,.9)';cx.shadowBlur=f.r*4;cx.beginPath();cx.arc(f.x,f.y,f.r*.8,0,6.3);cx.fill();cx.shadowBlur=0}
       }raf=requestAnimationFrame(loop);return}
-    for(const f of fl){f.y+=f.v;f.x+=Math.sin(t/1400+f.p)*.35;if(f.y>cv.height+4){f.y=-4;f.x=Math.random()*cv.width}
-      const sk=rwSel('snow');cx.beginPath();cx.fillStyle=`rgba(225,235,255,${f.o})`;cx.shadowColor='rgba(165,216,255,.8)';cx.shadowBlur=f.r*3;
-      const sg=sk==='w0'?SEAD(f):null;if(sk==='w0'&&!sg){cx.arc(f.x,f.y,f.r,0,6.3);cx.fill()}else if(sk==='w3'){cx.fillRect(Math.round(f.x),Math.round(f.y),f.r*2.4,f.r*2.4)}else{cx.font=((f.r*5+6)*(SEA_K&&SEFE.includes(SEA_K)?1.5:1))+'px sans-serif';cx.globalAlpha=f.o;cx.fillText(sg||SNOWG[sk]||'●',f.x,f.y);cx.globalAlpha=1}}
+    /* el estilo elegido se busca una vez por cuadro y el color de cada copo se arma una sola vez (antes se recalculaba por copo en cada cuadro y generaba basura de memoria constante) */
+    const sk=rwSel('snow');
+    /* posiciones en arreglos numéricos: moverlas ya no crea objetos nuevos en cada cuadro (menos trabajo del recolector de memoria) */
+    if(!SNX||SNX.length!==fl.length){SNX=Float64Array.from(fl,f=>f.x);SNY=Float64Array.from(fl,f=>f.y)}
+    for(let i=0,n=fl.length;i<n;i++){const f=fl[i];let x=SNX[i],y=SNY[i];y+=f.v;x+=Math.sin(t/1400+f.p)*.35;if(y>cv.height+4){y=-4;x=Math.random()*cv.width}SNX[i]=x;SNY[i]=y;
+      cx.beginPath();cx.fillStyle=f.fs||(f.fs=`rgba(225,235,255,${f.o})`);cx.shadowColor='rgba(165,216,255,.8)';cx.shadowBlur=f.r*3;
+      const sg=sk==='w0'?SEAD(f):null;if(sk==='w0'&&!sg){cx.arc(x,y,f.r,0,6.3);cx.fill()}else if(sk==='w3'){cx.fillRect(Math.round(x),Math.round(y),f.r*2.4,f.r*2.4)}else{const fm=SEA_K&&SEFE.includes(SEA_K)?1.5:1;if(f.fm!==fm){f.fm=fm;f.ft=((f.r*5+6)*fm)+'px sans-serif'}if(cx.__f!==f.ft){cx.font=f.ft;cx.__f=f.ft}cx.globalAlpha=f.o;cx.fillText(sg||SNOWG[sk]||'●',x,y);cx.globalAlpha=1}}
     raf=requestAnimationFrame(loop)})(0)}
 
 /* ---------- escaneo de Steam ---------- */
