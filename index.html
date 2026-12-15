@@ -18036,7 +18036,8 @@ let LTB=0;
 async function ltTick(){if(LTB||!fbOn()||!window.winteerNative)return;LTB=1;try{const id=frId(frCode()),f=FR();
   /* estado para el celular; las respuestas a pedidos lo incluyen completo (antes borraban la lista de amigos hasta la siguiente actualización) */
   const lsBase=pl=>({seen:Date.now(),playing:pl!=null?pl:(S.playing&&gm(S.playing.id)?gm(S.playing.id).name:''),fr:(f.list||[]).filter(x=>f.c[x]&&!f.c[x].gone).slice(0,30).map(x=>({c:frId(x),n:String(f.c[x].name||x).slice(0,40)})),v:2});
-  if(Date.now()-(f.ltS||0)>25000||(!f.ltS)){f.ltS=Date.now();await fbSet('LS_'+id,lsBase(),'winteer_chats')}
+  /* estado para el celular: cada 60 s, o enseguida si cambia el juego en curso o la lista de amigos (antes se escribía cada 25 s aunque nada cambiara) */
+  {const lb=lsBase(),sg=lb.playing+'|'+lb.fr.map(x=>x.c).join(',');if(Date.now()-(f.ltS||0)>60000||!f.ltS||sg!==f.ltSg){f.ltS=Date.now();f.ltSg=sg;await fbSet('LS_'+id,lb,'winteer_chats')}}
   {const ll=G.map(g=>g.name+'\t'+(g.app||'')).join('\n'),sg=ll.length+'|'+G.length;if(f.ltL!==sg){f.ltL=sg;const llc=ll.length>200000?ll.slice(0,ll.lastIndexOf('\n',200000)):ll;/* si no entra todo, se corta en un salto de línea (sin nombres a medias) */await fbSet('LL_'+id,{l:llc,ts:Date.now()},'winteer_chats')}}
   const c=await fbGet('LC_'+id,'winteer_chats');
   if(c&&c.ts&&c.ts!==f.ltC&&Date.now()-c.ts<120000){
