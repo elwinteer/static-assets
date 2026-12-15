@@ -18641,7 +18641,7 @@ function x8Rows(){return [bkRowHTML(),...x1Rows(),...x5Rows(),...xoRows(),...x7R
 /* ---------- acciones ---------- */
 Object.assign(A,{
   x8bkver:async a=>{a.textContent='Verificando…';const r=await bkVerify(true);a.textContent='Verificar ahora';
-    if(!r){toast('No se pudo revisar las copias. ¿Elegiste una carpeta?');return}
+    if(!r){toast('No se pudieron revisar las copias. Verificá que haya una carpeta elegida');return}
     toast(r.ok?`Copia en orden${r.games?` (${r.games} juegos adentro)`:''}`:'Problema: '+(r.err||'no se pudo verificar'));const e=$('#x8bkh');if(e)e.outerHTML=bkRowHTML()},
   x8sitog:a=>{ST.si=ST.si||{};ST.si.on=!ST.si.on;a.classList.toggle('on',ST.si.on);save()},
   x8sipick:a=>{let m=+a.dataset.m;if(m<0){m=Math.round(+($('#x8sim')||{}).value);if(!(m>=5&&m<=600)){toast('Poné entre 5 y 600 minutos');return}}
