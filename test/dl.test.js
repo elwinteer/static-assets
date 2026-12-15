@@ -5,7 +5,9 @@ const { Dl, MARK } = require('../dl.js');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha = (b, a = 'sha256') => crypto.createHash(a).update(b).digest('hex');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'wdl-'));
+/* las carpetas temporales de cada prueba se borran al terminar (antes quedaban miles en la carpeta temporal) */
+const TMPS = []; process.on('exit', () => { for (const d of TMPS) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {} } });
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'wdl-')); TMPS.push(d); return d; };
 
 // servidor local con soporte de Range, caídas simuladas y redirecciones
 function server(files, opt = {}) {

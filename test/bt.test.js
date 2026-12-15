@@ -4,7 +4,9 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http');
 const { Bt } = require('../bt.js'), { Dl } = require('../dl.js');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'wbt-'));
+/* las carpetas temporales de cada prueba se borran al terminar (antes quedaban miles en la carpeta temporal) */
+const TMPS = []; process.on('exit', () => { for (const d of TMPS) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {} } });
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'wbt-')); TMPS.push(d); return d; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FAKE = path.join(__dirname, 'fake-bt.js');
 const mkBt = (mode) => new Bt({ exe: process.execPath, args: [FAKE], stateDir: tmp(), spawn: (exe, args, o) => require('child_process').spawn(exe, args, Object.assign({}, o, { env: Object.assign({}, process.env, { FAKE_BT: mode || '' }) })) });

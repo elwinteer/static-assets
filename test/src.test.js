@@ -3,7 +3,9 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), crypto = require('crypto'), cp = require('child_process');
 const { Sources, normalize } = require('../src.js');
 const { Dl } = require('../dl.js');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'wsrc-'));
+/* las carpetas temporales de cada prueba se borran al terminar (antes quedaban miles en la carpeta temporal) */
+const TMPS = []; process.on('exit', () => { for (const d of TMPS) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {} } });
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'wsrc-')); TMPS.push(d); return d; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function srv(routes) {
   const s = http.createServer((q, r) => { const x = routes[q.url.split('?')[0]]; if (x === undefined) { r.writeHead(404); return r.end(); } if (typeof x === 'function') return x(q, r); const b = Buffer.isBuffer(x) ? x : Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)); r.writeHead(200, { etag: '"v1"' }); r.end(b); });
