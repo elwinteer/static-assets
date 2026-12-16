@@ -18999,7 +18999,7 @@ function wbShow(T){const box=$('#wbv'),em=$('#wbem');if(!box||!T)return;if(em)em
   let wv=WBR.pool.get(T.id);if(wv&&!wv.isConnected){WBR.pool.delete(T.id);wv=null}
   const fresh=!wv;if(!wv)wv=wbMk(T,box);
   wv._ts=Date.now();WBR.wv=wv;WBR.id=T.id;WBR.pu=T.url;WBR.pt=Date.now();WBR.seen=0;
-  WBR.pool.forEach((w,id)=>{const on=w===wv;w.classList.toggle('wbh',!on);try{w.setAudioMuted(!on)}catch(e){}if(!on)wbMedia(w,false);else wbMedia(w,true)});
+  WBR.pool.forEach((w,id)=>{const on=w===wv;w._hid=on?0:(w._hid||Date.now());w.classList.toggle('wbh',!on);try{w.setAudioMuted(!on)}catch(e){}if(!on)wbMedia(w,false);else wbMedia(w,true)});
   if(WBR.pool.size>4){let old=null;WBR.pool.forEach((w,id)=>{if(w!==wv&&(!old||(w._ts||0)<(old[1]._ts||0)))old=[id,w]});if(old){try{old[1].remove()}catch(e){}WBR.pool.delete(old[0])}}
   if(!fresh){requestAnimationFrame(()=>{try{wv.style.opacity='.995';setTimeout(()=>{wv.style.opacity=''},40)}catch(e){}});setTimeout(()=>{try{if(WBR.wv!==wv)return;wv.executeJavaScript('(document.body&&document.body.children.length)||0').then(n=>{if(!n&&WBR.wv===wv&&!wv.isLoading())wv.reload()}).catch(()=>{})}catch(e){}},700)}
   let u='';try{u=fresh?'':wv.getURL()}catch(e){}u=u||T.url||'';const i=$('#wbi');if(i&&document.activeElement!==i)i.value=u;try{wbImm(u)}catch(e){}
@@ -19054,6 +19054,8 @@ function gameRamFree(){clearTimeout(gameRamFree.t);gameRamFree.t=setTimeout(()=>
   try{if(!WBR||(!WBR.wv&&!WBR.pool.size)||S.view==='web')return;clearTimeout(WBR.disc);wbKill()}catch(e){}}
 /* videos de las páginas internas: se pausan al salir (seguían reproduciéndose ocultos, gastando memoria y datos) y siguen desde ahí al volver */
 function wbMedia(w,on){try{if(!w||!w.executeJavaScript)return;w.executeJavaScript(on?"document.querySelectorAll('video[data-wtp],audio[data-wtp]').forEach(m=>{delete m.dataset.wtp;m.play().catch(()=>{})})":"document.querySelectorAll('video,audio').forEach(m=>{if(!m.paused){m.dataset.wtp=1;m.pause()}})").catch(()=>{})}catch(e){}}
+/* pestañas web que quedaron de fondo más de 15 min se cierran por dentro (ya estaban pausadas y en silencio); al volver a tocarlas se abren de nuevo en la misma página */
+setInterval(()=>{try{const n=Date.now();WBR.pool.forEach((w,id)=>{if(w!==WBR.wv&&w._hid&&n-w._hid>15*6e4)wbDrop(id)})}catch(e){}},6e4);
 function wbLeave(){const wv=WBR.wv;try{wv&&wv.setAudioMuted(true)}catch(e){}try{WBR.pool.forEach(w=>wbMedia(w,false))}catch(e){}clearTimeout(WBR.disc);WBR.disc=setTimeout(()=>{if(S.view!=='web')wbKill()},5*60e3)}
 V.web=()=>{setTimeout(wbEnter,0);return ''};
 /* ===== CATÁLOGO: todos los juegos de Steam ===== */
