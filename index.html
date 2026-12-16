@@ -17737,7 +17737,8 @@ Object.assign(P,{gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73
 P.settings=P.gear.replace('<path','<path '+'fill="currentColor" fill-opacity=".14"',1);{const e=$('#i-settings')||document.querySelector('#nav2 a[data-v=settings] svg');if(e)e.outerHTML=ic('settings')}
 const FRI={},FRIP={};
 const frCh=c=>{const f=FR();return(f.chat[c]=f.chat[c]||{})};
-async function frChatPull(c){try{const d=await fbGet(frTh(c),'winteer_chats');if(d&&Array.isArray(d.m)){const ch=frCh(c);if(String(d.ts)!==String(ch.sg)){ch.th=d.m;ch.thx=d.rx||{};ch.thrd=d.rd||0;ch.thty=d.ty||0;ch.thrc=d.rc||[];ch.sg=String(d.ts);return true}}}catch(e){}return false}
+/* con la conexión en vivo: si el chat no cambió, no se copia el historial entero (puede pesar cientos de KB) en cada revisión */
+async function frChatPull(c){try{{const w=FBRT.live&&FBW['winteer_chats/'+frTh(c)];if(w&&w.ok&&w.d&&String(w.d.ts)===String(frCh(c).sg))return false}const d=await fbGet(frTh(c),'winteer_chats');if(d&&Array.isArray(d.m)){const ch=frCh(c);if(String(d.ts)!==String(ch.sg)){ch.th=d.m;ch.thx=d.rx||{};ch.thrd=d.rd||0;ch.thty=d.ty||0;ch.thrc=d.rc||[];ch.sg=String(d.ts);return true}}}catch(e){}return false}
 /* un documento de Firestore admite hasta 1 MB: si el historial (listas de mods, etc.) se pasa, se suben solo los mensajes más recientes que entran (antes fallaban todos los envíos) */
 function frFit(a){a=a||[];try{let n=JSON.stringify(a).length;while(n>850000&&a.length>10){a=a.slice(Math.ceil(a.length*.1));n=JSON.stringify(a).length}}catch(e){}return a}
 function frPush(c){const ch=frCh(c);return fbSet(frMy(c),{m:frFit(ch.me),rx:ch.rx||{},rd:ch.rd||0,ty:ch.ty||0,rc:ch.rc||[],ts:Date.now()},'winteer_chats')}
