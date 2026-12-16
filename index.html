@@ -6007,6 +6007,9 @@ body.dsn #list .it{content-visibility:visible;contain:layout style;contain-intri
 body.dsn #list .it.sel:not(.done){background:rgba(255,255,255,.1)!important;box-shadow:0 0 0 2.5px #fff,0 0 24px rgba(255,255,255,.35)!important}
 body.dsn #list .it.sel::before,body.dsn #list .it.sel:not(.done)::before{display:none!important}
 body.dsn #list .it.sel:not(.done) .th{box-shadow:none}
+body.dsn .lgm .dtop .chip{display:none}
+body.dsn .lgm .gl.panel .tsp{display:block;height:1px;width:30px;margin:6px auto;background:rgba(255,255,255,.12);flex:none}
+body.dsn .lgm .gl.panel .tact{color:var(--muted)}body.dsn .lgm .gl.panel .tact svg{width:21px;height:21px}
 body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 </style>
 </head>
@@ -6599,7 +6602,7 @@ function renderTab(){
   const g=gm(S.sel),el=$('#tabc');if(!g||!el)return;
   const tb=(k,l)=>`<button class="tab ${S.tab===k?'on':''}" data-a="tab" data-id="${k}"${DSN()?` title="${l}"`:''}><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TBI[k]||''}</svg><span>${l}</span></button>`;
   if(S.tab==='resumen'||S.tab==='notes')S.tab='info';if(S.tab==='cg')S.tab='ach';if(S.tab==='tm'&&(!WN||isSteamG(g)||vIs(g)))S.tab='info';if(S.tab==='emu'&&!(WN&&g.emu))S.tab='info';
-  $('.tabs').innerHTML=tb('info','Información')+tb('ach','Logros')+(WN&&(!isSteamG(g)||BGC.stCap)?tb('shots','Capturas'):'')+(WN&&!isSteamG(g)&&!vIs(g)?tb('tm','Partidas'):'')+(WN&&g.emu?tb('emu','Emulador'):'')+tb('rv','Diario')+(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq)?tb('mods','Mods'):'');
+  $('.tabs').innerHTML=tb('info','Información')+tb('ach','Logros')+(WN&&(!isSteamG(g)||BGC.stCap)?tb('shots','Capturas'):'')+(WN&&!isSteamG(g)&&!vIs(g)?tb('tm','Partidas'):'')+(WN&&g.emu?tb('emu','Emulador'):'')+tb('rv','Diario')+(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq)?tb('mods','Mods'):'')+(DSN()?`<i class="tsp"></i><button class="tab tact" data-a="gcard" data-id="${g.id}" title="Tarjeta">${ic('star')}</button><button class="tab tact" data-a="edit" title="Editar">${ic('edit')}</button>`:'');
   {const dt=$('#detail');if(dt)dt.classList.toggle('modsfull',S.tab==='mods'&&(pzOf(g)||mcOf(g)||!!(window.winteerNative&&winteerNative.mioReq)))}
   let h='';
   if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if(S.tab==='info'&&S.sel===id&&$('#tabc'))renderTab()})}}
