@@ -123,11 +123,13 @@ let CACHE = '';
 const idx = new Map(), bad = new Map();
 const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
 const sniff = (b) => b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b[0] === 0x89 && b[1] === 0x50 ? 'png' : b.slice(0, 4).toString() === 'RIFF' ? 'webp' : b.slice(0, 3).toString() === 'GIF' ? 'gif' : '';
-function loadIdx() { idx.clear(); try { fs.mkdirSync(CACHE, { recursive: true }); for (const f of fs.readdirSync(CACHE)) { const m = f.match(/^([0-9a-f]{40})\.(\w+)$/); if (m) idx.set(m[1], m[2]); } } catch (e) {} }
+/* el índice se arma al abrir sin bloquear (con miles de imágenes en caché la ventana aparecía más tarde); las imágenes esperan a que esté listo */
+let IDXR = Promise.resolve();
+function loadIdxA() { IDXR = (async () => { try { await fs.promises.mkdir(CACHE, { recursive: true }); const ls = await fs.promises.readdir(CACHE); for (const f of ls) { const m = f.match(/^([0-9a-f]{40})\.(\w+)$/); if (m) idx.set(m[1], m[2]); } } catch (e) {} })(); return IDXR; }
 const pend = new Map();
 async function srcBuffer(u) {
   if (/^file:/i.test(u)) { return fs.promises.readFile(fileURLToPath(u)); }
-  const h = crypto.createHash('sha1').update(u).digest('hex'), ext = idx.get(h);
+  await IDXR; const h = crypto.createHash('sha1').update(u).digest('hex'), ext = idx.get(h);
   if (ext) { try { return await fs.promises.readFile(path.join(CACHE, h + '.' + ext)); } catch (e) { idx.delete(h); } }
   const r = await nfetch(u, { headers: { 'user-agent': 'Mozilla/5.0 WINTEER' } });
   if (!r.ok) throw 0;
@@ -141,6 +143,7 @@ const imgSlot = () => new Promise((r) => { const go = () => { imgAct++; r(); }; 
 const imgFree = () => { imgAct--; const n = imgQ.shift(); if (n) n(); };
 const tick = () => new Promise((r) => setImmediate(r));
 async function imgHandler(req) {
+  await IDXR;
   const sp = new URL(req.url).searchParams, u = sp.get('u') || '', w = parseInt(sp.get('w') || '0', 10) || 0;
   if (!/^(https?|file):/i.test(u)) return new Response('', { status: 400 });
   const key = crypto.createHash('sha1').update(w ? u + '|w' + w : u).digest('hex');
@@ -3811,7 +3814,7 @@ app.whenReady().then(() => {
   /* limpieza unica: restos de LaunchBox y manuales de una version beta anterior */
   try { for (const n of ['lb', 'manuals']) { const d = path.join(app.getPath('userData'), n); if (fs.existsSync(d)) fs.rmSync(d, { recursive: true, force: true }); } } catch (e) {}
   setupUpdater();
-  CACHE = path.join(app.getPath('userData'), 'imgcache'); loadIdx();
+  CACHE = path.join(app.getPath('userData'), 'imgcache'); idx.clear(); loadIdxA();
   /* temporales propios que quedaron a medio camino (WINTEER se cerró en medio de una operación): se borran los de más de un día */
   setTimeout(async () => { try { const T = app.getPath('temp'), now = Date.now(); let n = 0; for (const f of await fs.promises.readdir(T)) { if (!/^(wt-call-\d+\.webm|wt-film-\d+\.jpg|wt-pack-\d+\.mrpack|wtr?-\w+\.gz|moonlight-setup\.exe|tailscale-setup\.exe)$/i.test(f)) continue; const p = path.join(T, f); try { if (now - (await fs.promises.stat(p)).mtimeMs > 864e5) { await fs.promises.unlink(p); n++; } } catch (e) {} } if (n) trkLog('temporales viejos borrados: ' + n); } catch (e) {} }, 90e3);
   /* caché de imágenes con tope de 1,5 GB (una revisión por día, a los 2 min de abrir): se borran las menos usadas y se vuelven a bajar si hacen falta */
@@ -4214,7 +4217,7 @@ app.whenReady().then(() => {
   let ciMemo = null;
   const dirSum = async (d, re) => { let n = 0, b = 0; let ls = []; try { ls = await fs.promises.readdir(d); } catch (e) { return { n, b }; } ls = ls.filter((f) => !re || re.test(f)); for (let k = 0; k < ls.length; k += 64) { const part = await Promise.all(ls.slice(k, k + 64).map((f) => fs.promises.stat(path.join(d, f)).then((s) => s.size, () => 0))); n += part.length; for (const s of part) b += s; } return { n, b }; };
   ipcMain.handle('cacheInfo', async () => { if (ciMemo && Date.now() - ciMemo.t < 30000) return ciMemo.r; const td = path.join(app.getPath('userData'), 'trailers'); const [c, t, m] = await Promise.all([dirSum(CACHE), dirSum(td, /\.(mp4|webm)$/), dirSum(td, /\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/)]); const r = { n: c.n, mb: Math.round(c.b / 1048576), dir: CACHE, tn: t.n, tmb: Math.round(t.b / 1048576), mn: m.n, mmb: Math.round(m.b / 1048576) }; ciMemo = { t: Date.now(), r }; return r; });
-  ipcMain.handle('clearCache', () => { ciMemo = null; try { for (const f of fs.readdirSync(CACHE)) { try { fs.unlinkSync(path.join(CACHE, f)); } catch (x) {} } } catch (e) {} /* un archivo en uso ya no corta el borrado del resto */ loadIdx(); bad.clear(); return true; });
+  ipcMain.handle('clearCache', async () => { ciMemo = null; try { const ls = await fs.promises.readdir(CACHE); for (let k = 0; k < ls.length; k += 64) await Promise.all(ls.slice(k, k + 64).map((f) => fs.promises.unlink(path.join(CACHE, f)).catch(() => {}))); } catch (e) {} /* un archivo en uso ya no corta el borrado del resto */ idx.clear(); await loadIdxA(); bad.clear(); ciMemo = null; return true; });
   ipcMain.handle('scanEpic', async () => { try { return scanEpic(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('epicImport', async (_e, o) => { try { return await epicImport(o); } catch (e) { return { ok: false, err: 'Error inesperado con Epic', diag: String(e && e.message || e) }; } });
   ipcMain.handle('steamImport', async () => { try { return await steamImport(); } catch (e) { return { ok: false, err: 'Error inesperado con Steam', diag: String(e && e.message || e) }; } });
