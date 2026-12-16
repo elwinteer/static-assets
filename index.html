@@ -11581,7 +11581,7 @@ const DF=g.slice(0,g.indexOf('</defs>')+7),ST=g.slice(0,CUT),SVi='<svg xmlns="ht
 
 };
 /* los fondos del avatar se dibujan recién cuando se usan (antes se generaban todos al abrir WINTEER: unos 200 ms de arranque) */
-AVD.bg.it.forEach(it=>{const f=it[5];if(typeof f!=='function')return;Object.defineProperty(it,5,{configurable:true,enumerable:true,get(){const v=f();Object.defineProperty(it,5,{value:v,writable:true,enumerable:true,configurable:true});return v},set(v){Object.defineProperty(it,5,{value:v,writable:true,enumerable:true,configurable:true})}})});
+AVD.bg.it.forEach(it=>{const f=it[5];if(typeof f!=='function')return;Object.defineProperty(it,5,{configurable:true,enumerable:true,get(){const v=f();if(typeof v==='string')Number(v);Object.defineProperty(it,5,{value:v,writable:true,enumerable:true,configurable:true});return v},set(v){Object.defineProperty(it,5,{value:v,writable:true,enumerable:true,configurable:true})}})});
 const AVCL=[['#e4443f','Rojo'],['#f97316','Naranja'],['#fbbf24','Amarillo'],['#4ade80','Verde'],['#14b8a6','Turquesa'],['#3b82f6','Azul'],['#8b5cf6','Violeta'],['#ec4899','Rosa'],['#f5f5f5','Blanco'],['#4b5563','Gris'],['#17151f','Negro'],['#7a4f2a','Marrón']];
 const AVO=['skin','hc','hair','eyes','brow','mouth','beard','hat','hatc','glass','glassc','top','topc','bot','botc','shoes','shoesc','back','backc','hand','handc','bg','suit'];
 const AVK={skin:'skin',hc:'hc',hair:'hair',eyes:'eyes',brow:'brow',mouth:'mouth',beard:'beard',hat:'hat',glass:'glass',top:'top',bot:'bot',shoes:'shoes',back:'back',hand:'hand',bg:'bg',suit:'suit'};
@@ -12693,6 +12693,9 @@ sk8:{defs:U=>defs(U,0,S(0,'#e3d0ff')+S(.45,'#b48cff')+S(1,'#7c4dd6'))+swd(U,'#ff
 sk7:{defs:U=>defs(U,0,S(0,'#e8f6ff')+S(.5,'#a6d8ff')+S(1,'#6db4f0'))+swd(U,'#fff'),
  ov:(U,H)=>clip(U,H)+`<g clip-path="url(#skc${U})"><path d="M46 56Q70 66 80 52Q92 70 100 50Q110 70 122 52Q132 66 154 56L154 46L46 46Z" fill="#fff" opacity=".75"/><path d="M60 80L74 92L64 104M138 84L126 96L140 108" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/><path d="M92 120L100 132L108 120" stroke="#fff" stroke-width="1.4" fill="none" opacity=".5"/><path d="M60 70L84 60L76 82Z" fill="#fff" opacity=".28"/><path d="M118 126L142 116L134 138Z" fill="#3a8fd8" opacity=".2"/></g>`+sweep(U,'#fff',14,4.2)+fall(70,56,150,2.2,'#fff',4.4,0,.9)+fall(130,50,150,1.8,'#fff',5,1.6,.9)+fall(100,60,150,2,'#fff',3.8,2.4,.9)+tw(74,100,4.5,'#fff',3.2,.6)+tw(128,72,4,'#fff',3.2,1.8)}
 }})();
+/* los dibujos de las escenas se arman pegando miles de pedacitos de texto: se compactan en un solo texto continuo (mismo contenido, ~2 MB menos de memoria) */
+(()=>{const seen=new Set(),fl=(o,d)=>{if(!o||d>3||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const de=Object.getOwnPropertyDescriptor(o,k);if(!de||de.get)continue;const v=de.value;if(typeof v==='string'){if(v.length>200)Number(v)}else if(v&&typeof v==='object')fl(v,d+1)}};
+  for(const x of [LF,VOL,W16,ARC,W13,W14,W15,UFO,W10,W11,WATER,SEAF,JELLY,SKFX,AVD,AVFG,AVGA,AVGP,BGD])try{if(typeof x==='string')Number(x);else fl(x,0)}catch(e){}})();
 (()=>{
 const A=(a,v,d,x)=>`<animate attributeName="${a}" values="${v}" dur="${d}s" repeatCount="indefinite" ${x||''}/>`;
 const tw=(x,y,r,c,d,b)=>`<g transform="translate(${x} ${y})" opacity="0"><path d="M0 ${-r}Q1 -1 ${r} 0Q1 1 0 ${r}Q-1 1 ${-r} 0Q-1 -1 0 ${-r}Z" fill="${c}"/>${A('opacity','0;1;0;0',d,`begin="${b}s" keyTimes="0;.12;.3;1"`)}</g>`;
