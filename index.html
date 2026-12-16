@@ -9561,9 +9561,11 @@ S_('Exploración','gday','compass',t=>'Jugá '+t+' juegos distintos en un mismo 
 S_('Exploración','gmon','compass',t=>'Jugá '+t+' juegos distintos en un mismo mes',[[5,'Mes variado','c'],[10,'Mes de picoteo','r'],[15,'Mes sin rumbo','e'],[25,'Mes de feria','l']]);
 /* metahitos: completar categorías y rarezas */
 const NOM=a=>!String(a[0]).startsWith('xm_');
-const catPct=c=>{const L=GA.filter(a=>a[6]===c&&NOM(a));return L.length?L.filter(a=>(ST.gach||{})[a[0]]).length/L.length:0};
+/* durante una revisión de hitos los porcentajes se calculan una vez y se reutilizan hasta que se desbloquee otro */
+const pctOf=(k,f)=>{if(HPCT&&k in HPCT)return HPCT[k];const L=GA.filter(a=>f(a)&&NOM(a)),v=L.length?L.filter(a=>(ST.gach||{})[a[0]]).length/L.length:0;if(HPCT)HPCT[k]=v;return v};
+const catPct=c=>pctOf('c:'+c,a=>a[6]===c);
 HCATS.forEach(c=>[[.5,'Mitad de '+c,'e','la mitad']].forEach(([p,n,r,w])=>Hn('xm_cat_'+c+p,n,'Desbloqueá '+w+' los hitos de '+c,'crown',r,'Logros',()=>catPct(c)>=p?1:0,1)));
-const rarPct=r=>{const L=GA.filter(a=>a[4]===r&&NOM(a));return L.length?L.filter(a=>(ST.gach||{})[a[0]]).length/L.length:0};
+const rarPct=r=>pctOf('r:'+r,a=>a[4]===r);
 [['c','Comunes','comunes'],['r','Raros','raros'],['e','Épicos','épicos'],['l','Legendarios','legendarios']].forEach(([r,n,w])=>{Hn('xm_rar_'+r+'5','Medio '+n.toLowerCase(),'Desbloqueá la mitad de los hitos '+w,'trophy',r==='c'?'r':'e','Logros',()=>rarPct(r)>=.5?1:0,1);(r!=='l')&&Hn('xm_rar_'+r+'10','Todos los '+n.toLowerCase(),'Desbloqueá todos los hitos '+w,'crown','l','Logros',()=>rarPct(r)>=1?1:0,1)});
 window.HADD=()=>ADD;
 }
@@ -9639,9 +9641,11 @@ for(let i=GA.length-1;i>=0;i--){const d=String(GA[i][2]),m=d.match(/^Juntá ([\d
 })();
 const SGPTS=500;
 function hitoPts(){return GA.filter(a=>(ST.gach||{})[a[0]]).reduce((s,a)=>s+HPTS[a[4]],0)+SGPTS*Object.keys(ST.sgWon||{}).length}
+var HPCT=null;
 function hitoCheck(){hcCalc();const first=!ST.gach,silent=first||ST.hv!==5;ST.gach=ST.gach||{};let n=0;
-  for(let pass=0;pass<3;pass++){HC.hitos=GA.filter(a=>ST.gach[a[0]]).length;HC.pts=hitoPts();
-    for(const a of GA){if(!ST.gach[a[0]]&&a[5]()){ST.gach[a[0]]=Date.now();n++;if(!silent)hitoQ.push(a)}}}
+  /* otra pasada solo si la anterior desbloqueó algo (si no, daría exactamente lo mismo) */
+  HPCT={};for(let pass=0;pass<3;pass++){const n0=n;HC.hitos=GA.filter(a=>ST.gach[a[0]]).length;HC.pts=hitoPts();
+    for(const a of GA){if(!ST.gach[a[0]]&&a[5]()){ST.gach[a[0]]=Date.now();n++;HPCT={};if(!silent)hitoQ.push(a)}}if(n===n0)break}HPCT=null;
   if(ST.hv!==5)ST.hv=5;if(hitoQ.length)hitoRun()}
 const hitoQ=[];let hitoBusy=false;
 function hitoRun(){if(hitoBusy||!hitoQ.length)return;const sp=$('#splash');if((sp&&sp.isConnected&&getComputedStyle(sp).display!=='none'&&getComputedStyle(sp).opacity!=='0')||document.hidden){setTimeout(hitoRun,900);return}
@@ -12763,11 +12767,13 @@ function avUndoBtn(){const b=$('#avundo');if(b)b.classList.toggle('off',!(S.avH&
 const avView=()=>{const a=avCur();if(S.avp)a[S.avp.c]=S.avp.id;return a};
 const HAIRF=new Set(['h30','h31','h32','h33']),HAIRM=new Set(['h34','h35','h36','h37','h38','h39','h40','h41','h42']);
 const hairOk=(id,g)=>!(g==='f'?HAIRM:HAIRF).has(id);
-const avList=(k,g)=>k==='hair'?AVD.hair.it.filter(x=>hairOk(x[0],g||avCur().g)):AVD[k].it;
+const avList=(k,g)=>{if(k!=='hair')return AVD[k].it;const gg=g||avCur().g;return AVD.hair.it.filter(x=>hairOk(x[0],gg))};
 const avAll=()=>[...AVCATS,'suit'].flatMap(c=>avList(c).map(it=>[c,it]));
 function avSync(){ST.avc=avNorm(ST.avc);if(ST.prof){ST.prof.av={k:'custom',c:(ST.prof.av&&ST.prof.av.c)||0};ST.prof.avx=ST.avc}save()}
-function avCheck(){const ok=avAll().filter(([c,it])=>avOk(it)).map(([c,it])=>c+':'+it[0]);if(!ST.avn){ST.avn=ok;return}
-  const nw=avAll().filter(([c,it])=>avOk(it)&&!ST.avn.includes(c+':'+it[0]));if(!nw.length)return;ST.avn.push(...nw.map(([c,it])=>c+':'+it[0]));
+/* (nivel y mascota se calculan una sola vez por revisión, no una vez por cada cosmético) */
+function avCheck(){const all=avAll(),lv=lvlOf().l,pl=avPetLv(),okF=it=>{const r=it[3];if(typeof r==='number')return lv>=r;if(r[0]==='q'){const p=avqP(r.slice(2));return p[0]>=p[1]}return pl>=+r.slice(1)};
+  const okL=all.filter(([c,it])=>okF(it));if(!ST.avn){ST.avn=okL.map(([c,it])=>c+':'+it[0]);return}
+  const have=new Set(ST.avn),nw=okL.filter(([c,it])=>!have.has(c+':'+it[0]));if(!nw.length)return;ST.avn.push(...nw.map(([c,it])=>c+':'+it[0]));
   const b=nw.sort((x,y)=>y[1][2]-x[1][2])[0];toast(`${b[0]==='suit'?'Conjunto nuevo':'Cosmético nuevo'}: ${avNm(b[0],b[1])} (${AVR[b[1][2]][0]})${nw.length>1?' y '+(nw.length-1)+' más':''} · Perfil`)}
 function avStage(o){o=o||{};const v=avView(),bg=avItem('bg',v.bg)[4],p=(()=>{try{return petCur()}catch(e){return null}})(),it=S.avp?avItem(S.avp.c,S.avp.id):null;
   return `<div class="avs-bg" style="background:${bg}">${bgSc(v.bg,p)}</div>${avSVG(v,{cls:'avx-st'})}
