@@ -7670,9 +7670,9 @@ const A={
   hhs:a=>{const k=a.dataset.k,h=ST.hh=ST.hh||{};h[k]=h[k]?0:1;a.classList.toggle('on',!h[k]);save()},
   seg:a=>{const k=a.dataset.k;ST[k]=parseFloat(a.dataset.v);$$('.seg[data-k="'+k+'"] button').forEach(b=>b.classList.toggle('on',b===a));applyPrefs();save()},
   icoall:async()=>{if(!WN||!ST.key){toast('Primero pegá tu API key de SteamGridDB en Conexiones');return}
-    ST.useSgdb=true;Object.values(ST.sgdb).forEach(e=>{delete e.icon});GOOD={};try{localStorage.removeItem('winteer_good')}catch(e){}
+    ST.useSgdb=true;Object.values(ST.sgdb).forEach(e=>{delete e.icon});GOOD={};try{localStorage.removeItem('winteer_good');localStorage.removeItem('wt_warm');WARM.s.clear()}catch(e){}
     save();try{await winteerNative.clearCache()}catch(e){}ASG=0;toast('Miniaturas borradas. El progreso se muestra abajo a la derecha');autoSg(true)},
-  clrimg:async()=>{GOOD={};try{localStorage.removeItem('winteer_good')}catch(e){}if(window.winteerNative)await winteerNative.clearCache();toast('Caché limpiada. Recargá WINTEER (F5) para volver a buscarlas')},
+  clrimg:async()=>{GOOD={};try{localStorage.removeItem('winteer_good');localStorage.removeItem('wt_warm');WARM.s.clear()}catch(e){}if(window.winteerNative)await winteerNative.clearCache();toast('Caché limpiada. Recargá WINTEER (F5) para volver a buscarlas')},
   bkx:async()=>{hcnt('bk');toast('Preparando la copia…');const b=new Blob([await backupJSONA()],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='WINTEER-copia-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('Copia guardada en Descargas')},
   bki:()=>$('#bkf').click(),
   tab:a=>{S.tab=a.dataset.id;renderTab()},
@@ -13377,7 +13377,8 @@ function clLaughOn(L,r,k){if(L.on)return;L.on=1;let f=0;/* homenaje al emote de 
 const F=[{joy:1,lean:0,hd:2,by:2,sy:.99,la:-22,ra:-150,ll:1.5,rl:-1.5},{joy:1,lean:0,hd:-2,by:-3,sy:1.02,la:-26,ra:-140,ll:-1.5,rl:1.5},{joy:1,lean:0,hd:2,by:2,sy:.99,la:-22,ra:-152,ll:1.5,rl:-1.5},{joy:1,lean:0,hd:-2,by:-3,sy:1.02,la:-26,ra:-138,ll:-1.5,rl:1.5}];
 wrPose(r,F[0],{w:20,z:.5});L.ai=setInterval(()=>{if(!CL||!CL.rg||!CL.rg[k]){clearInterval(L.ai);return}f=(f+1)&3;wrPose(r,F[f],{w:26,z:.4})},130)}
 function clLaughOff(L,r){if(!L.on)return;L.on=0;clearInterval(L.ai);try{wrPose(r,{joy:0,by:0,hd:0,lean:0,sy:1,la:0,ra:0,ll:0,rl:0},{w:10,z:.85})}catch(e){}}
-function clLaughTick(){if(!CL||!CL.mt)return;const now=performance.now();for(const m of CL.mt){const r=CL.rg&&CL.rg[m.key],L=m.lh||(m.lh={env:0,up:0,pk:0,pks:[],avg:.05,until:0,on:0});
+/* con la ventana oculta (jugando) no se analiza la risa ni se animan los avatares de la llamada: 33 lecturas de audio por segundo menos */
+function clLaughTick(){if(!CL||!CL.mt)return;if(document.hidden){for(const m of CL.mt){const L=m.lh,r=CL.rg&&CL.rg[m.key];if(L&&L.on&&r)try{clLaughOff(L,r)}catch(e){}}return}const now=performance.now();for(const m of CL.mt){const r=CL.rg&&CL.rg[m.key],L=m.lh||(m.lh={env:0,up:0,pk:0,pks:[],avg:.05,until:0,on:0});
   if(!r||(m.key==='l'&&CL.muted)){if(L.on&&r)clLaughOff(L,r);continue}
   m.an.getByteTimeDomainData(m.buf);let q=0;for(let i=0;i<m.buf.length;i++){const v=(m.buf[i]-128)/128;q+=v*v}const rms=Math.sqrt(q/m.buf.length);
   L.env=Math.max(rms,L.env*.65);
@@ -13392,9 +13393,9 @@ function clMuteTalk(now){try{if(!CL.muted||!CL.ms||CL.nomic){if(CL.mtw){try{CL.m
   const w=CL.mtw;w.an.getByteTimeDomainData(w.buf);let q=0;for(let i=0;i<w.buf.length;i++){const v=(w.buf[i]-128)/128;q+=v*v}const rms=Math.sqrt(q/w.buf.length);
   w.hot=rms>.04?w.hot+1:Math.max(0,w.hot-.3);if(w.hot>=7&&now-(CL.mtwT||0)>60000){CL.mtwT=now;w.hot=0;toast('El micrófono está silenciado')}}catch(e){}}
 function clSpeak(){if(!CL||!CL.mt)return;const now=Date.now(),on={r:0,l:0};clMuteTalk(now);for(const m of CL.mt){m.an.getByteTimeDomainData(m.buf);let q=0;for(let i=0;i<m.buf.length;i++){const v=(m.buf[i]-128)/128;q+=v*v}const rms=Math.sqrt(q/m.buf.length);if(rms>.03)m.until=now+320;if(m.until>now&&!(m.key==='l'&&CL.muted))on[m.key]=1;if(m.key==='l'){CL.lv=CL.muted?0:Math.max(Math.min(1,rms*4.2),(CL.lv||0)*.78)}}
-  try{const lb=document.getElementById('clmli');if(lb){lb.style.clipPath='inset(0 '+((1-(CL.lv||0))*100).toFixed(1)+'% 0 0 round 99px)';lb.parentNode.classList.toggle('hot',(CL.lv||0)>.82)}}catch(e){}
+  if(!document.hidden)try{const lb=document.getElementById('clmli');if(lb){lb.style.clipPath='inset(0 '+((1-(CL.lv||0))*100).toFixed(1)+'% 0 0 round 99px)';lb.parentNode.classList.toggle('hot',(CL.lv||0)>.82)}}catch(e){}
   try{const N=window.winteerNative;if(ST.cla&&ST.cla.dk&&N&&N.clDuck){if(on.r)CL.dkL=now;if(on.r&&!CL.dkOn&&now-(CL.dkT||0)>500){CL.dkOn=1;CL.dkT=now;N.clDuck({on:1,v:.35})}else if(!on.r&&CL.dkOn&&now-(CL.dkL||0)>900){CL.dkOn=0;CL.dkT=now;N.clDuck({on:0})}}}catch(e){}
-  const p=$('#clp');if(p){p.classList.toggle('spkr',!!on.r);p.classList.toggle('spkl',!!on.l)}if(CL.rg){if(CL.rg.r)CL.rg.r.talk=on.r;if(CL.rg.l)CL.rg.l.talk=on.l}}
+  const p=!document.hidden&&$('#clp');if(p){p.classList.toggle('spkr',!!on.r);p.classList.toggle('spkl',!!on.l)}if(CL.rg){if(CL.rg.r)CL.rg.r.talk=on.r;if(CL.rg.l)CL.rg.l.talk=on.l}}
 /* la voz va primero: si la red se satura, el video cede antes que el audio */
 async function clPri(){try{const s=CL&&CL.tx&&CL.tx.a&&CL.tx.a.sender;if(!s)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings.forEach(e=>{e.priority='high';e.networkPriority='high'});await s.setParameters(p)}catch(e){}}
 /* conexión inestable: cámara y pantalla bajan su consumo para proteger la voz; vuelven solas tras 20 s de conexión buena */
@@ -16699,8 +16700,12 @@ if(window.winteerNative)winteerNative.onGame(ev=>{
 function warm(g){const o=art.grid(g),key=ORIG[o]||o;let cur=o,fb=art.wide(g);return new Promise(res=>{const im=new Image();
   im.onload=()=>{if(cur!==key){GOOD[key]=cur;ORIG[cur]=key;gSave()}res()};
   im.onerror=()=>{const nx=NEXT[cur];if(nx){cur=nx;im.src=nx}else if(fb){cur=fb;fb=null;im.src=cur}else res()};im.src=cur})}
-function warmThumb(g){return new Promise(res=>{const l=tlist(g);let i=0;const im=new Image();
-  im.onload=()=>res();im.onerror=()=>{if(++i<l.length)im.src=l[i];else res()};if(l[0])im.src=l[0];else res()})}
+/* miniaturas ya precargadas en una apertura anterior (quedan guardadas en el disco): no se vuelven a cargar y decodificar todas al abrir; se renuevan cada 30 días */
+const WARM=(()=>{let s=new Set(),t=0;try{const o=JSON.parse(localStorage.getItem('wt_warm')||'{}');if(Date.now()-(o.t||0)<30*864e5){s=new Set(o.h||[]);t=o.t}}catch(e){}return {s,t:t||Date.now(),d:0}})();
+const warmH=u=>{let x=2166136261;for(let i=0;i<u.length;i++){x^=u.charCodeAt(i);x=Math.imul(x,16777619)}return (x>>>0).toString(36)};
+let warmSv=0;function warmSave(){clearTimeout(warmSv);warmSv=setTimeout(()=>{try{localStorage.setItem('wt_warm',JSON.stringify({t:WARM.t,h:[...WARM.s]}))}catch(e){}},5000)}
+function warmThumb(g){return new Promise(res=>{const l=tlist(g);let i=0;const im=new Image();const k=l[0]&&warmH(l[0]);if(k&&WARM.s.has(k))return res();
+  im.onload=()=>{if(k){WARM.s.add(k);warmSave()}res()};im.onerror=()=>{if(++i<l.length)im.src=l[i];else res()};if(l[0])im.src=l[0];else res()})}
 function warmAll(){const q=[...G].sort((a,b)=>NCOL.compare(a.name,b.name));let i=0;
   const w=async()=>{while(i<q.length){const g=q[i++];await(WN?warmThumb(g):warm(g))}};for(let k=0;k<6;k++)w();
   if(WN){autoBackup();setTimeout(clnBoot,20000);plHltb().catch(()=>{});setTimeout(autoSg,1500);w2=setTimeout(autoInfo,3000);trlLoad();setTimeout(autoTrl,12000);setTimeout(autoSc,45000);try{winteerNative.flInfo&&winteerNative.flInfo().then(r=>{window._flF=!!(r&&r.found)}).catch(()=>{})}catch(e){}}}
