@@ -3090,7 +3090,9 @@ function setupUpdater() {
   let updRetry = null; autoUpdater.on('error', () => { if (!updRetry) updRetry = setTimeout(() => { updRetry = null; updCheck(); }, 10 * 60e3); });
   try { require('electron').powerMonitor.on('resume', () => setTimeout(updCheck, 90e3)); } catch (e) {}
   /* PC suspendida con un juego abierto: ese tiempo no cuenta como horas jugadas */
-  try { const pm = require('electron').powerMonitor; let susAt = 0; pm.on('suspend', () => { susAt = Date.now(); }); pm.on('resume', () => { if (susAt) { const ms = Date.now() - susAt; susAt = 0; if (ms > 60e3) { trkLog('PC suspendida ' + Math.round(ms / 60e3) + ' min'); for (const t of track.values()) { if (t.started) t.started += ms; if (t.seen) t.seen = Date.now(); } send({ type: 'slept', ms }); } } }); } catch (e) {}
+  /* apagado o cierre de sesión de Windows: se avisa a la ventana para cortar una llamada en curso al instante (el amigo no queda esperando la reconexión) */
+  try { win.on('session-end', () => { send({ type: 'pcoff' }); }); } catch (e) {}
+  try { const pm = require('electron').powerMonitor; let susAt = 0; pm.on('suspend', () => { susAt = Date.now(); send({ type: 'pcsleep' }); }); pm.on('resume', () => { if (susAt) { const ms = Date.now() - susAt; susAt = 0; if (ms > 60e3) { trkLog('PC suspendida ' + Math.round(ms / 60e3) + ' min'); for (const t of track.values()) { if (t.started) t.started += ms; if (t.seen) t.seen = Date.now(); } send({ type: 'slept', ms }); } } }); } catch (e) {}
 }
 ipcMain.handle('updInfo', () => Object.assign({ ver: app.getVersion(), packaged: app.isPackaged, beta: !!cfg.beta }, updState));
 ipcMain.handle('betaSet', (_e, on) => { cfg.beta = !!on; saveCfg(); updFeed(cfg.beta); updSend({ s: 'idle', e: '' }); updCheck(); return cfg.beta; });
