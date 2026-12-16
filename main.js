@@ -3813,12 +3813,14 @@ app.whenReady().then(() => {
   setupUpdater();
   CACHE = path.join(app.getPath('userData'), 'imgcache'); loadIdx();
   /* temporales propios que quedaron a medio camino (WINTEER se cerró en medio de una operación): se borran los de más de un día */
-  setTimeout(() => { try { const T = app.getPath('temp'), now = Date.now(); let n = 0; for (const f of fs.readdirSync(T)) { if (!/^(wt-call-\d+\.webm|wt-film-\d+\.jpg|wt-pack-\d+\.mrpack|wtr?-\w+\.gz|moonlight-setup\.exe|tailscale-setup\.exe)$/i.test(f)) continue; const p = path.join(T, f); try { if (now - fs.statSync(p).mtimeMs > 864e5) { fs.unlinkSync(p); n++; } } catch (e) {} } if (n) trkLog('temporales viejos borrados: ' + n); } catch (e) {} }, 90e3);
+  setTimeout(async () => { try { const T = app.getPath('temp'), now = Date.now(); let n = 0; for (const f of await fs.promises.readdir(T)) { if (!/^(wt-call-\d+\.webm|wt-film-\d+\.jpg|wt-pack-\d+\.mrpack|wtr?-\w+\.gz|moonlight-setup\.exe|tailscale-setup\.exe)$/i.test(f)) continue; const p = path.join(T, f); try { if (now - (await fs.promises.stat(p)).mtimeMs > 864e5) { await fs.promises.unlink(p); n++; } } catch (e) {} } if (n) trkLog('temporales viejos borrados: ' + n); } catch (e) {} }, 90e3);
   /* caché de imágenes con tope de 1,5 GB (una revisión por día, a los 2 min de abrir): se borran las menos usadas y se vuelven a bajar si hacen falta */
-  setTimeout(() => { try { if (Date.now() - (cfg.icPr || 0) < 864e5) return; cfg.icPr = Date.now(); saveCfg(); const L = []; let tot = 0;
-    for (const f of fs.readdirSync(CACHE)) { const p = path.join(CACHE, f); try { const s = fs.statSync(p); tot += s.size; L.push({ p, z: s.size, t: Math.max(s.atimeMs, s.mtimeMs) }); } catch (e) {} }
-    if (tot <= 1.5e9) return; L.sort((a, b) => a.t - b.t); let n = 0; for (const x of L) { if (tot <= 1.2e9) break; try { fs.unlinkSync(x.p); tot -= x.z; n++; } catch (e) {} }
-    loadIdx(); trkLog('caché de imágenes: se liberaron ' + n + ' archivos'); } catch (e) {} }, 120e3);
+  /* (se recorre de a tandas y sin bloquear: con miles de imágenes la ventana no se traba) */
+  setTimeout(async () => { try { if (Date.now() - (cfg.icPr || 0) < 864e5) return; cfg.icPr = Date.now(); saveCfg(); const L = []; let tot = 0;
+    const ls = await fs.promises.readdir(CACHE);
+    for (let k = 0; k < ls.length; k += 64) { const part = await Promise.all(ls.slice(k, k + 64).map((f) => { const p = path.join(CACHE, f); return fs.promises.stat(p).then((s) => ({ p, f, z: s.size, t: Math.max(s.atimeMs, s.mtimeMs) }), () => null); })); for (const x of part) if (x) { tot += x.z; L.push(x); } }
+    if (tot <= 1.5e9) return; L.sort((a, b) => a.t - b.t); let n = 0; for (const x of L) { if (tot <= 1.2e9) break; try { await fs.promises.unlink(x.p); tot -= x.z; n++; const m = x.f.match(/^([0-9a-f]{40})\./); if (m) idx.delete(m[1]); } catch (e) {} }
+    trkLog('caché de imágenes: se liberaron ' + n + ' archivos'); } catch (e) {} }, 120e3);
   protocol.handle('wimg', imgHandler);
   ipcMain.handle('launch', async (_e, o) => {
     const flN = String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''); if (flIs(flN)) flFix();
