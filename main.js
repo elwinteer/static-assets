@@ -655,7 +655,7 @@ function takeClip() {
 let achWin = null;
 
 /* ---------- overlay en juego (Shift+Tab) ---------- */
-let SPM = null, ovBye = false, ovWin = null, ovReg = '', ovPend = null, ovPerfT = null, ovTp = null, ovGpu = 0, ovCpuPrev = null, ovTemps = { cpu: null, gpu: null, ok: false }, ovTempT = 0;
+let SPM = null, ovBye = false, ovWin = null, ovReg = '', ovPend = null, ovPerfT = null, ovTp = null, ovGpu = 0, ovCpuPrev = null, ovTemps = { cpu: null, gpu: null, ok: false }, ovTempT = 0, ovTempMiss = 0;
 const OVP = () => path.join(app.getPath('userData'), 'ov');
 const OVD = { ach: true, shots: true, chat: true, perf: true };
 const ovPanes = () => Object.assign({}, OVD, cfg.ovPanes || {});
@@ -750,11 +750,11 @@ function ovTempFetch() {
           };
           walk(j, '');
           const pick = (arr, re) => { const m = arr.find((x) => re.test(x.n)) || arr[0]; return m ? Math.round(m.t) : null; };
-          ovTemps = { cpu: pick(found.cpu, /package|tctl|tdie|cpu/i), gpu: pick(found.gpu, /core|gpu/i), ok: true };
+          ovTempMiss = 0; ovTemps = { cpu: pick(found.cpu, /package|tctl|tdie|cpu/i), gpu: pick(found.gpu, /core|gpu/i), ok: true };
         } catch (e) { ovTemps.ok = false; }
       });
     });
-    rq.on('error', () => { ovTemps = { cpu: null, gpu: null, ok: false }; }); rq.on('timeout', () => rq.destroy());
+    rq.on('error', () => { ovTempMiss++; ovTemps = { cpu: null, gpu: null, ok: false }; }); rq.on('timeout', () => rq.destroy());
   } catch (e) {}
 }
 function ovStartPerf() {
@@ -790,7 +790,8 @@ function ovStartPerf() {
       now.forEach((c, i) => { const p = ovCpuPrev[i] || c; let t = 0; for (const k in c) t += c[k] - (p[k] || 0); idle += c.idle - (p.idle || 0); tot += t; });
       ovCpuPrev = now;
       const mem = process.getSystemMemoryInfo ? process.getSystemMemoryInfo() : null, total = os.totalmem(), used = mem ? (mem.total - mem.free) * 1024 : total - os.freemem();
-      if (Date.now() - ovTempT > 2500) { ovTempT = Date.now(); ovTempFetch(); }
+      /* sin programa de temperaturas abierto: se deja de preguntar cada 2,5 s y se vuelve a probar cada 30 s */
+      if (Date.now() - ovTempT > (ovTempMiss >= 3 ? 30000 : 2500)) { ovTempT = Date.now(); ovTempFetch(); }
       ovWin.webContents.send('ov', 'perf', { cpu: tot ? Math.round((1 - idle / tot) * 100) : 0, gpu: ovGpu, ram: used / 1073741824, ramT: total / 1073741824, tc: ovTemps.cpu, tg: ovTemps.gpu, th: ovTemps.ok });
     } catch (e) {}
   };
