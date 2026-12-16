@@ -55,6 +55,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Código en 1 byte por letra (menos memoria al abrir)
+        run: node scripts/latin1.js index.html
       - name: Preparar 7-Zip (para descomprimir descargas)
         shell: bash
         run: |
