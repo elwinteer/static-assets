@@ -18057,7 +18057,7 @@ Object.assign(A,{
 document.addEventListener('keydown',e=>{if(e.target.id==='fr-in'&&e.key==='Enter'){e.preventDefault();A.fradd()}});
 {const fi=()=>{const e=document.getElementById('i-friends');if(e&&!e.innerHTML)e.innerHTML=ic('friends')};fi();setInterval(fi,1200)}
 setTimeout(()=>{try{frPub();frUnread()}catch(e){}},9000);setTimeout(()=>{try{frClean()}catch(e){}},25000);setInterval(()=>{try{frClean()}catch(e){}},6*36e5);setInterval(()=>{try{frPub()}catch(e){}},2*60000);setInterval(()=>{try{frUnread(1)}catch(e){}},7000);
-var FRACT=0,FRPL=0;setInterval(()=>{try{if(frOn()&&S.frSel&&S.frTab==='chat'&&document.hasFocus()){const n=Date.now();if(n-FRPL<(n-FRACT<45000?1000:3300))return;FRPL=n;frChatPull(S.frSel).then(ch=>{if(ch)FRACT=Date.now();if(S.frSel)frRecCheck(S.frSel);if(ch&&S.frSel){frChatDraw(S.frSel);frRead(S.frSel)}})}}catch(e){}},1100);
+var FRACT=0,FRPL=0;setInterval(()=>{try{if(frOn()&&S.frSel&&S.frTab==='chat'&&document.hasFocus()){const n=Date.now(),w=FBRT.live&&FBW['winteer_chats/'+frTh(S.frSel)];/* con la conexión en vivo activa los mensajes ya llegan solos: la consulta queda solo como respaldo cada 12 s */if(n-FRPL<(w&&w.ok?12000:n-FRACT<45000?1000:3300))return;FRPL=n;frChatPull(S.frSel).then(ch=>{if(ch)FRACT=Date.now();if(S.frSel)frRecCheck(S.frSel);if(ch&&S.frSel){frChatDraw(S.frSel);frRead(S.frSel)}})}}catch(e){}},1100);
 (()=>{const p=A.play;if(p)A.play=function(){const r=p.apply(this,arguments);setTimeout(()=>frPub(true),700);return r}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hm-gh,.b2.g');if(b){b.classList.remove('bpop');void b.offsetWidth;b.classList.add('bpop');setTimeout(()=>b.classList.remove('bpop'),900)}},true);
 
