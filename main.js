@@ -3888,7 +3888,7 @@ app.whenReady().then(() => {
       const u = new URL(o.url);
       if (!/(^|\.)(steamgriddb\.com|howlongtobeat\.com|translate\.googleapis\.com|firestore\.googleapis\.com|api\.steampowered\.com|store\.steampowered\.com|www\.reddit\.com|www\.eurogamer\.net|www\.pcgamer\.com|www\.rockpapershotgun\.com|www\.gamespot\.com|store-site-backend-static\.ak\.epicgames\.com|catalog\.gog\.com)$/.test(u.hostname)) return { status: 0, text: '' };
       const r = await nfetch(o.url, { method: o.method || 'GET', headers: { 'user-agent': UA, ...(o.headers || {}) }, body: o.body });
-      return { status: r.status, text: await r.text() };
+      return { status: r.status, text: await r.text(), date: r.headers.get('date') || '' };
     } catch (e) { return { status: 0, text: '' }; }
   });
   ipcMain.handle('docScan', async (_e, o) => {
