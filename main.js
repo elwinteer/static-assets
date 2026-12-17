@@ -146,7 +146,7 @@ async function imgHandler(req) {
   await IDXR;
   const sp = new URL(req.url).searchParams, u = sp.get('u') || '', w = parseInt(sp.get('w') || '0', 10) || 0;
   if (!/^(https?|file):/i.test(u)) return new Response('', { status: 400 });
-  const key = crypto.createHash('sha1').update(w ? u + '|w' + w : u).digest('hex');
+  const key = crypto.createHash('sha1').update(w ? u + '|w' + w + '|a2' : u).digest('hex');
   const serve = (p) => nfetch(pathToFileURL(p).toString());
   let ext = idx.get(key);
   if (ext) { try { return await serve(path.join(CACHE, key + '.' + ext)); } catch (e) { idx.delete(key); } }
@@ -161,7 +161,7 @@ async function imgHandler(req) {
           await tick();
           if (w) {
             let out = buf, e = sniff(buf) || 'jpg';
-            try { const ni = nativeImage.createFromBuffer(buf); if (!ni.isEmpty() && ni.getSize().width > w) { await tick(); out = ni.resize({ width: w, quality: 'good' }).toJPEG(86); e = 'jpg'; } } catch (x) {}
+            try { const ni = nativeImage.createFromBuffer(buf); if (!ni.isEmpty() && ni.getSize().width > w) { await tick(); const rz = ni.resize({ width: w, quality: 'good' }); if (e === 'png' || e === 'webp' || e === 'gif') { out = rz.toPNG(); e = 'png'; } else { out = rz.toJPEG(86); e = 'jpg'; } } } catch (x) {}
             await fs.promises.writeFile(path.join(CACHE, key + '.' + e), out); idx.set(key, e);
           } else if (!idx.has(key)) { const e = sniff(buf); if (e) { await fs.promises.writeFile(path.join(CACHE, key + '.' + e), buf); idx.set(key, e); } }
         } finally { imgFree(); }
