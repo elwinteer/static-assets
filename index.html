@@ -6092,6 +6092,24 @@ body.dsn .sv-chat .fr-m .fr-bb small{opacity:.55;font-size:10.5px;margin-left:8p
 body.dsn .sved{border-radius:20px;background:linear-gradient(180deg,#fff,#ecebf3);box-shadow:inset 0 1px 0 #fff,0 12px 28px rgba(255,255,255,.12),0 2px 0 rgba(0,0,0,.25)}
 body.dsn .sv-wb{border-top:0}
 body.dsn .sv-w .sv-dots,body.dsn .sv-w [class*=dots]{top:18px;left:20px}
+/* Social (diseño nuevo): refinado */
+body.dsn .sv-fc .sv-st{position:absolute;z-index:3;background:rgba(6,18,10,.78)!important;color:#86efac!important;border:1px solid rgba(134,239,172,.4)!important;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+body.dsn .sv-fc .sv-fb{z-index:3}
+body.dsn .sv-chat .fr-emc{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
+body.dsn .sv-chat .fr-emc::before{content:"";width:64px;height:64px;margin-bottom:10px;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03)) padding-box,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z'/%3E%3Cpath d='M8.5 12h.01M12 12h.01M15.5 12h.01'/%3E%3C/svg%3E") center/28px no-repeat;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 34px rgba(0,0,0,.35),0 0 40px rgba(var(--argb),.15)}
+body.dsn .sv-chh .fr-pi small{display:inline-flex;align-items:center;gap:6px}
+body.dsn .fr-pi small.onl{color:#86efac}body.dsn .fr-pi small.onl::before{content:"";width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+body.dsn .sv-dots{top:20px;left:20px;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(10,8,16,.35);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08)}
+body.dsn .sv-dots i{height:5px}
+body.dsn .sv-xp{height:6px;border-radius:6px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+body.dsn .sv-xp i{border-radius:6px;box-shadow:0 0 12px rgba(var(--argb),.6)}
+body.dsn .sv-wb .pav,body.dsn .sv-wb .fr-av{box-shadow:0 0 0 3px rgba(255,255,255,.18),0 8px 22px rgba(0,0,0,.5)}
+body.dsn .sv-r{padding-top:1px}
+body.dsn .sv-fr{min-height:132px}
+body.dsn .sv-chat .fr-bw{padding:10px 18px 18px}
+body.dsn .sv-chat .fr-send input,body.dsn .sv-chat .fr-send textarea{font-size:14px}
+body.dsn .sv-chat .fr-send .fr-ib,body.dsn .sv-chat .fr-send>button:not(:last-child){border-radius:12px;transition:background .2s,color .2s}
+body.dsn .sv-chat .fr-send>button:not(:last-child):hover{background:rgba(255,255,255,.08)}
 body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 </style>
 </head>
@@ -17991,7 +18009,7 @@ function frListHTML(){const f=FR();const ord=f.list.slice().sort((a,b)=>{const x
 function frMainHTML(){if(!S.frX&&S.view==='friends'&&!(typeof BP!=='undefined'&&BP&&BP.sec==='friends'))return svChatHTML();const f=FR(),c=S.frSel,d=c&&f.c[c];
   if(!d)return `<div class="fr-wel">${ic('friends')}<h2>Amigos</h2><p>${f.list.length?'Elegí a un amigo de la lista para chatear o ver su perfil.':'Agregá a un amigo con su código para chatear y ver su perfil.'}</p><div class="fr-code" data-a="frcopy" title="Copiar">${frCode()}</div><div class="fr-bt"><button class="b2" data-a="frcopy">Copiar mi código</button><button class="b2 g" data-a="frinv">Invitar</button><button class="b2 g" data-a="fradd2">Agregar amigo</button></div></div>`;
   const m=(FRM[c]||{}).d||{},tab='chat';
-  return `<div class="fr-ph">${frAv(d,m,46)}<div class="fr-pi"><b>${esc(d.name)}</b><small>${frSub(d)}</small></div>
+  return `<div class="fr-ph">${frAv(d,m,46)}<div class="fr-pi"><b>${esc(d.name)}</b><small${DSN()&&frOnl(d)?' class="onl"':''}>${frSub(d)}</small></div>
    <div class="fr-ha"><button class="fr-ib ${S.frCl===c?'on':''}" data-a="frcl" title="Llamadas">${ic('clock')}</button>${fbOn()?`<button class="fr-ib fr-call" data-a="frcall" title="Llamar a ${esc(d.name)}">${ic('phone')}<span>Llamar</span></button>`:''}${tab==='chat'&&(frCh(c).pins||[]).length?`<button class="fr-ib fr-pb ${S.frPinF?'on':''}" data-a="frpf" title="${S.frPinF?'Volver a todos los mensajes':'Ver mensajes fijados'}">${ic('pin')}<i>${(frCh(c).pins||[]).length}</i></button>`:''}</div>
 </div>
    ${tab==='chat'?`${S.frCl===c?frCallsHTML(c):''}<div class="fr-msgs ${S.frCl===c?'frhide':''}" id="fr-msgs">${frChatHTML(c)}</div><div class="fr-bw ${S.frCl===c?'frhide':''}"><div id="fr-bar">${frBarHTML(c)}</div><div class="fr-send"><button class="fr-ab" data-a="frimg" title="Enviar una foto">${ic('img')}<span>Foto</span></button><button class="fr-ab" data-a="frgm" data-v="rec" title="Recomendarle un juego con una nota">${ic('star')}<span>Recomendar</span></button><button class="fr-ab" data-a="frgm" data-v="inv" title="Invitarlo a jugar">${ic('games')}<span>Invitar</span></button><button class="fr-ab" data-a="x4menu" title="Coop: pasarle mods o el mundo a tu amigo">${ic('friends')}<span>Coop</span></button><textarea id="fr-txt" rows="1" maxlength="500" placeholder="Escribile a ${esc(d.name)}…"></textarea><button class="hm-go" data-a="frsend" title="Enviar">${'➤'}</button></div></div>`:frProfHTML(c,d,m)}`}
@@ -18122,7 +18140,7 @@ function frCallsHTML(c){const d=FR().c[c]||{},L=(ST.calls||[]).filter(x=>x.c===c
 function svChatHTML(){const f=FR(),c=S.frSel,d=c&&f.c[c];
   if(!d)return `<div class="sv-ce">${ic('friends')}<b>Tu chat</b><span>${f.list.length?'Elegí a un amigo arriba para chatear.':'Agregá a un amigo con su código para chatear.'}</span>${f.list.length?'':'<button class="hm-go" data-a="fradd2">Agregar amigo</button>'}</div>`;
   const m=(FRM[c]||{}).d||{},sw=f.list.length>1?`<div class="sv-sw">${f.list.filter(x=>f.c[x]).map(x=>`<button class="${x===c?'on':''}" data-a="frsel" data-id="${x}" title="${esc(f.c[x].name)}">${frAv(f.c[x],(FRM[x]||{}).d||{},26)}</button>`).join('')}</div>`:'';
-  return `<div class="sv-ch"><div class="sv-chh"><div class="sv-chp" ${DSN()?`data-a="pvsel" data-k="${c}" title="Ver perfil"`:''}>${frAv(d,m,36)}<div class="fr-pi"><b>${esc(d.name)}</b><small>${frSub(d)}</small></div></div>${fbOn()?`<button class="fr-ib" data-a="frcall" title="Llamar a ${esc(d.name)}">${ic('phone')}</button>`:''}<button class="fr-ib ${S.frCl===c?'on':''}" data-a="frcl" title="Llamadas">${ic('clock')}</button><button class="fr-ib on" data-a="frexp" title="Ampliar el chat"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
+  return `<div class="sv-ch"><div class="sv-chh"><div class="sv-chp" ${DSN()?`data-a="pvsel" data-k="${c}" title="Ver perfil"`:''}>${frAv(d,m,36)}<div class="fr-pi"><b>${esc(d.name)}</b><small${DSN()&&frOnl(d)?' class="onl"':''}>${frSub(d)}</small></div></div>${fbOn()?`<button class="fr-ib" data-a="frcall" title="Llamar a ${esc(d.name)}">${ic('phone')}</button>`:''}<button class="fr-ib ${S.frCl===c?'on':''}" data-a="frcl" title="Llamadas">${ic('clock')}</button><button class="fr-ib on" data-a="frexp" title="Ampliar el chat"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
    ${S.frCl===c?frCallsHTML(c):''}<div class="fr-msgs ${S.frCl===c?'frhide':''}" id="fr-msgs">${frChatHTML(c)}</div><div class="fr-bw sv-bw ${S.frCl===c?'frhide':''}"><div id="fr-bar">${frBarHTML(c)}</div><div class="fr-send"><button class="fr-ab" data-a="frimg" title="Enviar una foto">${ic('img')}</button><button class="fr-ab" data-a="frgm" data-v="inv" title="Invitarlo a jugar">${ic('games')}</button><textarea id="fr-txt" rows="1" maxlength="500" placeholder="Escribile a ${esc(d.name)}…"></textarea><button class="hm-go" data-a="frsend">${'➤'}</button></div></div></div>`}
 
 function svSlides(){const f=FR(),L=lvlOf(),p=PR()||{},nm=p.name||UN();
