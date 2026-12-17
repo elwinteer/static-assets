@@ -1,10 +1,10 @@
 'use strict';
 /*
- * WINTEER · fuentes de contenido por enlace (proceso principal, sin dependencias).
+ * WINTER · fuentes de contenido por enlace (proceso principal, sin dependencias).
  *
  * Una "fuente" es un enlace a un manifiesto JSON que publica quien distribuye los juegos
  * (un desarrollador, un proyecto de código abierto, tu propio servidor, etc.).
- * WINTEER no trae ninguna fuente incluida: cada usuario agrega las suyas y es responsable de
+ * WINTER no trae ninguna fuente incluida: cada usuario agrega las suyas y es responsable de
  * usar solo fuentes con permiso para distribuir ese contenido.
  *
  * El formato del manifiesto está documentado en docs/manifiestos.md.
@@ -15,7 +15,7 @@ const fs = require('fs'), path = require('path'), { pathToFileURL, fileURLToPath
 const { EventEmitter } = require('events');
 
 const MAX_BYTES = 150 * 1024 * 1024, MAX_GAMES = 150000, MAX_VERS = 50, MAX_FILES = 200, MAX_INC = 20;
-const UA = 'WINTEER/1 (+sources)';
+const UA = 'WINTER/1 (+sources)';
 // Algunos servidores devuelven 403 a programas; si pasa, se reintenta una vez con un identificador de navegador común.
 const UA_BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 const err = (code, msg) => Object.assign(new Error(msg), { code });
@@ -194,7 +194,7 @@ function normalize(m, baseUrl) {
   if (Array.isArray(m)) m = { games: m }; // también se acepta una lista de juegos suelta
   if (!m || typeof m !== 'object') throw err('manifest', 'El archivo no tiene el formato esperado: tiene que ser un objeto { "games": [...] } o una lista de juegos');
   const sc = m.schema === undefined ? 1 : +m.schema;
-  if (sc !== 1) throw err('schema', 'Versión de manifiesto no soportada (' + m.schema + '). Actualizá WINTEER.');
+  if (sc !== 1) throw err('schema', 'Versión de manifiesto no soportada (' + m.schema + '). Actualizá WINTER.');
   let list = [];
   const L = ['games', 'downloads', 'items', 'list', 'entries', 'repacks'].find((k) => m[k] && typeof m[k] === 'object');
   if (L && Array.isArray(m[L])) list = m[L].map((g) => [g, '']);
@@ -252,7 +252,7 @@ class Sources extends EventEmitter {
     if (u.protocol !== 'http:' && u.protocol !== 'https:') throw err('url', 'El enlace tiene que empezar con http:// o https://');
     const dup = this.list_.find((s) => s.url === u.href); if (dup) throw err('dup', 'Esa fuente ya está agregada: ' + dup.name);
     const c = await this._pull(u.href);
-    if (!c.games.length) throw err('empty', 'La fuente no tiene ningún juego que WINTEER pueda usar: cada juego necesita "name", un "id" y "files" (o "versions") con enlaces');
+    if (!c.games.length) throw err('empty', 'La fuente no tiene ningún juego que WINTER pueda usar: cada juego necesita "name", un "id" y "files" (o "versions") con enlaces');
     const s = { id: crypto.randomBytes(6).toString('hex'), url: u.href, name: str(name, 60) || c.meta.name || u.hostname, enabled: true, addedAt: Date.now(), updatedAt: Date.now(), etag: c.etag || '', error: '' };
     this.list_.push(s); this._saveCache(s.id, c); this._save(); this._index(); this.emit('change');
     return Object.assign({}, s, { games: c.games.length, skipped: c.skipped });
@@ -264,7 +264,7 @@ class Sources extends EventEmitter {
     const url = pathToFileURL(path.resolve(file)).href;
     const dup = this.list_.find((s) => s.url === url); if (dup) throw err('dup', 'Ese archivo ya está agregado: ' + dup.name);
     const c = await this._pull(url);
-    if (!c.games.length) throw err('empty', 'El archivo no tiene ningún juego que WINTEER pueda usar: cada juego necesita "name", un "id" y "files" (o "versions") con enlaces');
+    if (!c.games.length) throw err('empty', 'El archivo no tiene ningún juego que WINTER pueda usar: cada juego necesita "name", un "id" y "files" (o "versions") con enlaces');
     const s = { id: crypto.randomBytes(6).toString('hex'), url, kind: 'file', path: path.resolve(file), name: str(name, 60) || c.meta.name || path.basename(file, path.extname(file)), enabled: true, addedAt: Date.now(), updatedAt: Date.now(), etag: c.etag || '', error: '' };
     this.list_.push(s); this._saveCache(s.id, c); this._save(); this._index(); this.emit('change');
     return Object.assign({}, s, { games: c.games.length, skipped: c.skipped });
@@ -306,7 +306,7 @@ class Sources extends EventEmitter {
     if (!hit) throw err('nf', 'Esa fuente ya no tiene este juego');
     const v = hit.game.versions[Math.max(0, Math.min(hit.game.versions.length - 1, versionIdx | 0))];
     const { torrentOk, ...rest } = extra || {};
-    if (v.transport === 'torrent' && !torrentOk) throw err('transport', 'Esta versión se distribuye por BitTorrent y falta el ayudante winteer-bt en esta instalación de WINTEER');
+    if (v.transport === 'torrent' && !torrentOk) throw err('transport', 'Esta versión se distribuye por BitTorrent y falta el ayudante winteer-bt en esta instalación de WINTER');
     extra = rest;
     const local = v.files.some((f) => /^file:/i.test(f.url));
     return Object.assign({ localOk: local, installSize: v.installSize || hit.game.installSize || 0, gid: normId(gid), name: cleanName(hit.game.name), cover: hit.game.cover || '', version: v.version, files: v.files.map((f) => Object.assign({}, f)), source: { id: hit.source.id, name: hit.source.name, url: hit.source.url } }, extra || {});

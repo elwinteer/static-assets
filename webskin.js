@@ -1,4 +1,4 @@
-/* Estilos de WINTEER para sitios web del navegador integrado: fondo oscuro neutro y colores en escala de grises (sin tintes de marca).
+/* Estilos de WINTER para sitios web del navegador integrado: fondo oscuro neutro y colores en escala de grises (sin tintes de marca).
    Se aplica por sitio (ver SKINS); no toca imágenes ni videos. */
 'use strict';
 const BZCSS = `

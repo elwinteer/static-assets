@@ -8,7 +8,7 @@ app.commandLine.appendSwitch('force-fieldtrials','WtPar/On');
 app.commandLine.appendSwitch('force-fieldtrial-params','WtPar.On:parallel_download_request_count/5/min_slice_size/524288');
 app.commandLine.appendSwitch('enable-features','ParallelDownloading<WtPar');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows','true');
-/* un error inesperado del proceso principal queda en el registro en vez de mostrar la ventana de error de Windows y dejar WINTEER a medias */
+/* un error inesperado del proceso principal queda en el registro en vez de mostrar la ventana de error de Windows y dejar WINTER a medias */
 process.on('uncaughtException', (e) => { try { trkLog('error principal: ' + ((e && e.stack) || e).toString().slice(0, 600)); } catch (x) {} });
 process.on('unhandledRejection', (e) => { try { trkLog('promesa sin manejar: ' + ((e && e.stack) || e).toString().slice(0, 400)); } catch (x) {} });
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
@@ -41,7 +41,7 @@ function mkShortcut() {
   if (process.platform !== 'win32') return;
   try {
     const sm = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'WINTEER.lnk');
-    shell.writeShortcutLink(sm, 'replace', { target: process.execPath, cwd: path.dirname(process.execPath), description: 'WINTEER', icon: path.join(__dirname, 'icon.ico'), iconIndex: 0, appUserModelId: 'com.winteer.launcher' });
+    shell.writeShortcutLink(sm, 'replace', { target: process.execPath, cwd: path.dirname(process.execPath), description: 'WINTER', icon: path.join(__dirname, 'icon.ico'), iconIndex: 0, appUserModelId: 'com.winteer.launcher' });
   } catch (e) {}
 }
 function fixShortcuts() {
@@ -64,9 +64,9 @@ function mkTray() {
   if (tray) return;
   try {
     const ic = nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 32, height: 32 });
-    tray = new Tray(ic); tray.setToolTip('WINTEER');
+    tray = new Tray(ic); tray.setToolTip('WINTER');
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'Abrir WINTEER', click: () => showWin() },
+      { label: 'Abrir WINTER', click: () => showWin() },
       { label: 'Modo consola', click: () => { fromBg = true; showWin(); win.webContents.send('bp', 'open'); } },
       { type: 'separator' },
       { label: 'Salir', click: () => { quitting = true; app.quit(); } },
@@ -662,7 +662,7 @@ const ovPanes = () => Object.assign({}, OVD, cfg.ovPanes || {});
 function ovStopPerf() { try { clearInterval(ovPerfT); } catch (e) {} ovPerfT = null; try { if (ovTp) ovTp.kill(); } catch (e) {} ovTp = null; ovGpu = 0; }
 
 /* Congela el juego mientras el overlay esta abierto: asi ningun boton (mando o teclado) le llega.
-   Un PowerShell aparte lo suspende y lo reanuda al cerrar, al salir WINTEER o si WINTEER se cae (nunca queda congelado). */
+   Un PowerShell aparte lo suspende y lo reanuda al cerrar, al salir WINTER o si WINTER se cae (nunca queda congelado). */
 let ovSusp = null;
 const OVSUSP_PS = `
 $ErrorActionPreference='SilentlyContinue'
@@ -934,7 +934,7 @@ function shotToast(thumbPng, text, kind, sub2) {
 .b{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;color:${C};background:linear-gradient(145deg,${C}33,${C}0d);border:1px solid ${C}55;${kind === 'rec' ? 'border-radius:50%;animation:pu 1.2s ease-in-out infinite;' : ''}}
 .th{position:relative;flex:none}.th img{height:60px;border-radius:12px;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 6px 16px rgba(0,0,0,.5)}.th i{position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid #fff}.th i:before{content:"";position:absolute;left:9px;top:5px;border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
 .x{min-width:0;flex:1}.k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:${C}}.n{font-size:15.5px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{font-size:11.5px;color:#a9a9b3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style><div class="t" id="t"><div class="b"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I}</svg></div>${img}<div class="x"><div class="k">WINTEER · ${T}</div><div class="n">${E(text)}</div><div class="s">${E(sub2 || sub)}</div></div></div>
+</style><div class="t" id="t"><div class="b"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I}</svg></div>${img}<div class="x"><div class="k">WINTER · ${T}</div><div class="n">${E(text)}</div><div class="s">${E(sub2 || sub)}</div></div></div>
 <script>setTimeout(function(){document.getElementById('t').classList.add('o')},${dur - 350});</script></body></html>`;
     toastWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
     toastWin.once('ready-to-show', () => { try { toastWin.showInactive(); } catch (e) {} });
@@ -1143,7 +1143,7 @@ async function takeShot() {
 }
 /* tamaño de un archivo sin cortar el recorrido si justo se borró o está bloqueado */
 function szOf(p, d) { try { return fs.statSync(p).size; } catch (e) { return d === undefined ? 0 : d; } }
-/* la galería pide la lista sin trabar WINTEER: con cientos de capturas la versión de una sola pasada congelaba la ventana un momento */
+/* la galería pide la lista sin trabar WINTER: con cientos de capturas la versión de una sola pasada congelaba la ventana un momento */
 async function listShotsA(id) {
   const dir = path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')), out = [];
   let ls = []; try { ls = await fs.promises.readdir(dir); } catch (e) { return out; }
@@ -1358,7 +1358,7 @@ function dirSize(d, depth) {
   try { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) n += dirSize(p, (depth || 0) + 1); else { try { n += fs.statSync(p).size; } catch (x) {} } } } catch (e) {}
   return n;
 }
-/* igual que dirSize pero sin trabar la ventana: con cientos de mods el cálculo sincrónico congelaba WINTEER (y una llamada en curso) varios segundos */
+/* igual que dirSize pero sin trabar la ventana: con cientos de mods el cálculo sincrónico congelaba WINTER (y una llamada en curso) varios segundos */
 async function dirSizeA(d, depth) {
   let n = 0; if ((depth || 0) > 6) return 0; let ls = [];
   try { ls = await fs.promises.readdir(d, { withFileTypes: true }); } catch (e) { return 0; }
@@ -1756,7 +1756,7 @@ async function rmSetup(games) {
     if (!c.u || !c.p) {
       const pw = require('crypto').randomBytes(12).toString('hex'), u = 'winteer';
       const r = await sunReq('POST', '/api/password', { newUsername: u, newPassword: pw, confirmNewPassword: pw }, null);
-      if (!r || r.status >= 400) { const r2 = await sunReq('GET', '/api/apps', null, null); if (r2 && r2.status === 401) return { ok: false, err: 'Sunshine ya tiene un usuario que WINTEER no conoce. Desinstalalo y probá de nuevo.' }; }
+      if (!r || r.status >= 400) { const r2 = await sunReq('GET', '/api/apps', null, null); if (r2 && r2.status === 401) return { ok: false, err: 'Sunshine ya tiene un usuario que WINTER no conoce. Desinstalalo y probá de nuevo.' }; }
       rmSave({ u, p: pw }); c = rmCfg();
     }
     /* que la PC no se duerma mientras estás afuera (la pantalla sí puede apagarse) */
@@ -1770,7 +1770,7 @@ async function rmApps(games) {
   const list = Array.isArray(cur.json.apps) ? cur.json.apps : [];
   for (let i = list.length - 1; i >= 0; i--) if (/--remote-play=/.test(String(list[i].cmd || ''))) await sunReq('DELETE', '/api/apps/' + i, null, a);
   let n = 0; const exe = process.execPath;
-  /* app fija: abre el Modo consola de WINTEER para elegir cualquier juego (además de "Desktop" de Sunshine, que muestra la PC entera) */
+  /* app fija: abre el Modo consola de WINTER para elegir cualquier juego (además de "Desktop" de Sunshine, que muestra la PC entera) */
   { const r0 = await sunReq('POST', '/api/apps', { index: -1, name: 'WINTEER · Elegir juego', cmd: '"' + exe + '" --remote-play=__console', output: '', 'working-dir': '', elevated: false, 'auto-detach': true, 'wait-all': false, 'exit-timeout': 5, 'exclude-global-prep-cmd': false, 'prep-cmd': [], detached: [] }, a); if (r0 && r0.status < 400) n++; }
   for (const g of (Array.isArray(games) ? games : []).slice(0, 200)) {
     if (!g || !g.id || !g.name) continue;
@@ -1788,7 +1788,7 @@ async function rmPin(pin, nm) {
     const g = await sunReq('GET', '/api/pin', null, a);
     trkLog('remoto pin lista -> ' + (g ? (g.status + ' ' + String(g.text || '').slice(0, 220)) : 'sin respuesta'));
     if (g && g.status === 404) break;
-    if (g && g.status === 401) return { ok: false, err: 'Sunshine rechazó el usuario de WINTEER.' };
+    if (g && g.status === 401) return { ok: false, err: 'Sunshine rechazó el usuario de WINTER.' };
     ids = [...new Set((String((g && g.text) || '').match(/\b[0-9a-f]{32}\b/gi) || []))];
     if (!ids.length) await new Promise(q => setTimeout(q, 1000));
   }
@@ -2448,10 +2448,10 @@ function scanXbox() {
 /* ---------- copias de seguridad ---------- */
 function writeBackup({ dir, json }) {
   fs.mkdirSync(dir, { recursive: true });
-  const f = path.join(dir, 'WINTEER-copia.json'), tmp = f + '.tmp';
+  const f = path.join(dir, 'WINTER-copia.json'), tmp = f + '.tmp';
   fs.writeFileSync(tmp, json, 'utf8');
-  /* la copia anterior queda como WINTEER-copia-anterior.json: si alguna vez se guardara una copia con datos dañados, siempre queda la previa */
-  try { if (fs.existsSync(f)) { const prev = fs.readFileSync(f, 'utf8'); JSON.parse(prev); fs.writeFileSync(path.join(dir, 'WINTEER-copia-anterior.json'), prev, 'utf8'); } } catch (e) {}
+  /* la copia anterior queda como WINTER-copia-anterior.json: si alguna vez se guardara una copia con datos dañados, siempre queda la previa */
+  try { if (fs.existsSync(f)) { const prev = fs.readFileSync(f, 'utf8'); JSON.parse(prev); fs.writeFileSync(path.join(dir, 'WINTER-copia-anterior.json'), prev, 'utf8'); } } catch (e) {}
   fs.renameSync(tmp, f);
   /* prueba de vida: se vuelve a leer lo que quedó en el disco y tiene que coincidir con lo que se mandó */
   const back = fs.readFileSync(f, 'utf8');
@@ -2462,7 +2462,7 @@ function writeBackup({ dir, json }) {
 /* estado de la carpeta y del archivo de copias (sin escribir nada importante) */
 
 function bkRead(dir) {
-  const f = path.join(String(dir || ''), 'WINTEER-copia.json'); let st; try { st = fs.statSync(f); } catch (e) { return { ok: false, err: 'nofile' }; }
+  const f = path.join(String(dir || ''), 'WINTER-copia.json'); let st; try { st = fs.statSync(f); } catch (e) { return { ok: false, err: 'nofile' }; }
   if (!st.size) return { ok: false, err: 'empty' };
   let t; try { t = fs.readFileSync(f, 'utf8'); const j = JSON.parse(t); if (!j || !j.winteer2) return { ok: false, err: 'bad' }; } catch (e) { return { ok: false, err: 'bad' }; }
   let games = 0; try { games = fs.readdirSync(path.join(dir, 'Partidas'), { withFileTypes: true }).filter(d => d.isDirectory()).length; } catch (e) {}
@@ -2475,7 +2475,7 @@ function bkCheck({ dir, deep }) {
     if (!fs.existsSync(dir)) { out.err = 'La carpeta de copias no existe (¿se desconectó el disco o el pendrive?)'; return out; }
     try { const t = path.join(dir, '.wt-prueba'); fs.writeFileSync(t, 'x'); fs.unlinkSync(t); } catch (e) { out.err = 'No se puede escribir en la carpeta de copias'; return out; }
     try { const s = fs.statfsSync(dir); out.free = Number(s.bavail) * Number(s.bsize); } catch (e) {}
-    const f = path.join(dir, 'WINTEER-copia.json');
+    const f = path.join(dir, 'WINTER-copia.json');
     if (!fs.existsSync(f)) { out.err = 'Todavía no hay ningún archivo de copia'; return out; }
     const st = fs.statSync(f); out.exists = true; out.bytes = st.size; out.mtime = st.mtimeMs;
     if (!st.size) { out.err = 'El archivo de copia está vacío'; return out; }
@@ -2822,7 +2822,7 @@ async function webCfCheck(wc) {
     await new Promise((r) => setTimeout(r, 6000));
     if (cfWin || wc.isDestroyed() || !(await wc.executeJavaScript(CF_PROBE, true).catch(() => false))) return;
     const url = wc.getURL(), ses = session.fromPartition(WEB_PART);
-    const w = new BrowserWindow({ width: 560, height: 680, center: true, title: 'WINTEER · verificá que sos humano', autoHideMenuBar: true, backgroundColor: '#111', webPreferences: { session: ses, sandbox: true, contextIsolation: true } });
+    const w = new BrowserWindow({ width: 560, height: 680, center: true, title: 'WINTER · verificá que sos humano', autoHideMenuBar: true, backgroundColor: '#111', webPreferences: { session: ses, sandbox: true, contextIsolation: true } });
     cfWin = w; let closed = false; w.on('closed', () => { closed = true; cfWin = null; });
     try { w.webContents.setUserAgent(ses.getUserAgent()); } catch (e) {}
     w.loadURL(url).catch(() => {});
@@ -2980,7 +2980,7 @@ function webInit() {
 function createWindow() {
   webInit();
   win = new BrowserWindow({
-    width: 1600, height: 940, minWidth: 1100, minHeight: 700, backgroundColor: '#09090a', show: false, autoHideMenuBar: true, frame: false, title: 'WINTEER',
+    width: 1600, height: 940, minWidth: 1100, minHeight: 700, backgroundColor: '#09090a', show: false, autoHideMenuBar: true, frame: false, title: 'WINTER',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, webviewTag: true },
   });
@@ -2992,7 +2992,7 @@ function createWindow() {
     const n = Date.now(); if (n - rgT > 120000) rgN = 0; rgT = n; if (++rgN > 3) return; /* si se cae una y otra vez no entra en bucle */
     setTimeout(() => { try { if (win && !win.isDestroyed()) win.webContents.reload(); } catch (e) {} }, 1200);
   });
-  /* si la ventana queda colgada más de 60 s, se reinicia sola (los datos se guardan cada pocos instantes) en vez de quedar congelada hasta cerrar WINTEER */
+  /* si la ventana queda colgada más de 60 s, se reinicia sola (los datos se guardan cada pocos instantes) en vez de quedar congelada hasta cerrar WINTER */
   let unrT = null;
   win.webContents.on('unresponsive', () => { trkLog('interfaz sin responder'); clearTimeout(unrT); unrT = setTimeout(() => { unrT = null; try { if (win && !win.isDestroyed() && !quitting) { trkLog('interfaz colgada 60 s: se reinicia'); win.webContents.forcefullyCrashRenderer(); } } catch (e) {} }, 60000); });
   win.webContents.on('responsive', () => { clearTimeout(unrT); unrT = null; trkLog('interfaz respondió de nuevo'); });
@@ -3017,7 +3017,7 @@ function createWindow() {
         t.on('will-redirect', (_ev, u) => take(u));
         setTimeout(() => { try { if (!cw.isDestroyed()) cw.destroy(); } catch (e) {} }, 20000);
       });
-      // Estilo WINTEER para ciertos sitios (webskin.js): fondo neutro y colores sin tinte de marca.
+      // Estilo WINTER para ciertos sitios (webskin.js): fondo neutro y colores sin tinte de marca.
       wc.on('dom-ready', () => { webCfCheck(wc); });
       // Oculta la página original apenas se confirma la navegación, para que no se vea "el cambio de golpe" al aplicar el skin.
       let preP = null, preT = 0;
@@ -3049,7 +3049,7 @@ function createWindow() {
   ['minimize', 'restore', 'show', 'hide'].forEach(e => win.on(e, wvis));
   try { win.setIcon(path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png')); } catch (e) {}
   win.loadFile(betaPage() || path.join(__dirname, 'index.html'));
-  win.once('ready-to-show', () => { if (!(startHidden && cfg.bg && !win.__shown)) { win.maximize(); win.show(); } win.__shown = true; if (process.env.WINTEER_TEST) win.webContents.openDevTools({ mode: 'detach' }); });
+  win.once('ready-to-show', () => { if (!(startHidden && cfg.bg && !win.__shown)) { win.maximize(); win.show(); } win.__shown = true; if (process.env.WINTER_TEST) win.webContents.openDevTools({ mode: 'detach' }); });
   for (const ev of ['show', 'restore', 'focus', 'maximize', 'unmaximize']) win.on(ev, () => { try { win.webContents.setBackgroundThrottling(false); win.webContents.invalidate(); } catch (x) {} });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?|steam|com\.epicgames\.launcher|ms-windows-store):/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^(https?|steam|com\.epicgames\.launcher|ms-windows-store):/i.test(url)) shell.openExternal(url); } });
@@ -3126,7 +3126,7 @@ p{margin:0;font-size:12.5px;color:#9a9aa3;height:18px;letter-spacing:.02em}
 .b i{display:block;height:100%;width:34%;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,.2),#fff);animation:ind 1.5s ease-in-out infinite}
 .b.d i{animation:none;width:var(--w,0%);transition:width .35s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#8f8f9b,#fff)}
 @keyframes ind{0%{margin-left:-34%}100%{margin-left:100%}}
-</style></head><body><div class="c">${dots}<div class="mk"><svg viewBox="0 0 100 100" class="rg"><circle cx="50" cy="50" r="48"/></svg>${flake}</div><h1>WINTEER</h1><div class="ln"></div><p id="t">Buscando actualizaciones…</p><div class="b" id="b"><i id="i"></i></div></div></body></html>`;
+</style></head><body><div class="c">${dots}<div class="mk"><svg viewBox="0 0 100 100" class="rg"><circle cx="50" cy="50" r="48"/></svg>${flake}</div><h1>WINTER</h1><div class="ln"></div><p id="t">Buscando actualizaciones…</p><div class="b" id="b"><i id="i"></i></div></div></body></html>`;
 }
 function splashSet(txt, pct) {
   if (!splashWin || splashWin.isDestroyed()) return;
@@ -3146,7 +3146,7 @@ function splashUpdate() {
     const onErr = () => finish(false);
     const t0 = setTimeout(() => { if (!gotUpdate) finish(false); }, 15000);
     try {
-      splashWin = new BrowserWindow({ width: 440, height: 330, frame: false, transparent: true, resizable: false, show: false, skipTaskbar: false, hasShadow: false, alwaysOnTop: true, center: true, title: 'WINTEER', webPreferences: { sandbox: true } });
+      splashWin = new BrowserWindow({ width: 440, height: 330, frame: false, transparent: true, resizable: false, show: false, skipTaskbar: false, hasShadow: false, alwaysOnTop: true, center: true, title: 'WINTER', webPreferences: { sandbox: true } });
       splashWin.once('ready-to-show', () => { try { splashWin.show(); } catch (e) {} });
       splashWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(splashHtml()));
     } catch (e) { return finish(false); }
@@ -3363,7 +3363,7 @@ function worldUnpack(file, root) {
         if (st === 1) {
           if (buf.length < hdr.n) return; let h; try { h = JSON.parse(buf.subarray(0, hdr.n).toString('utf8')); } catch (e) { return bail('Archivo dañado'); }
           buf = buf.subarray(hdr.n); hdr = h; if (!Array.isArray(hdr.files) || hdr.files.length > 200000) return bail('Archivo dañado');
-          const R = wtRoots(), base = hdr.kind === 'pz' ? path.join(R.pz, wtSan(hdr.mode || 'Sandbox')) : hdr.kind === 'mc' ? R.mc : path.join(tmEnv().docs, 'WINTEER mundos');
+          const R = wtRoots(), base = hdr.kind === 'pz' ? path.join(R.pz, wtSan(hdr.mode || 'Sandbox')) : hdr.kind === 'mc' ? R.mc : path.join(tmEnv().docs, 'WINTER mundos');
           fs.mkdirSync(base, { recursive: true }); let d = path.join(base, wtSan(hdr.name)), k = 0; while (fs.existsSync(d)) d = path.join(base, wtSan(hdr.name) + (k++ ? ' (recibido ' + k + ')' : ' (recibido)'));
           fs.mkdirSync(d, { recursive: true }); dest = d; st = 2; if (!next()) { st = 3; }
         }
@@ -3732,7 +3732,7 @@ async function aiSetup(model, force) {
 
 
 
-/* ---- Cuenta de WINTEER (Google + Firebase): datos atados a la cuenta ---- */
+/* ---- Cuenta de WINTER (Google + Firebase): datos atados a la cuenta ---- */
 const ACCT_F = () => path.join(app.getPath('userData'), 'account.json');
 const ACCT_OAUTH = { cid: '', csec: '' }; /* cliente OAuth tipo "Escritorio" de Google (no es un secreto real) */
 let ACCT_TK = { id: '', exp: 0 };
@@ -3786,7 +3786,7 @@ async function acctLogin(fbk) {
         if (u.pathname !== '/') { res.writeHead(404); res.end(); return; }
         const code = u.searchParams.get('code'), err = u.searchParams.get('error');
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-        res.end('<!doctype html><meta charset="utf-8"><title>WINTEER</title><body style="background:#0b0b0b;color:#fff;font-family:system-ui;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><h2>' + (code && u.searchParams.get('state') === state ? 'Listo, ya podés volver a WINTEER' : 'No se pudo iniciar sesión') + '</h2><p style="color:#999">Podés cerrar esta pestaña.</p></div>');
+        res.end('<!doctype html><meta charset="utf-8"><title>WINTER</title><body style="background:#0b0b0b;color:#fff;font-family:system-ui;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><h2>' + (code && u.searchParams.get('state') === state ? 'Listo, ya podés volver a WINTER' : 'No se pudo iniciar sesión') + '</h2><p style="color:#999">Podés cerrar esta pestaña.</p></div>');
         if (!code || u.searchParams.get('state') !== state) { fin({ ok: false, err: err === 'access_denied' ? 'Cancelaste el inicio de sesión.' : 'No se pudo iniciar sesión.' }); return; }
         const redirect = 'http://127.0.0.1:' + srv.address().port;
         const t = await acctJson('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'code=' + encodeURIComponent(code) + '&client_id=' + encodeURIComponent(c.cid) + '&client_secret=' + encodeURIComponent(c.csec) + '&redirect_uri=' + encodeURIComponent(redirect) + '&grant_type=authorization_code&code_verifier=' + encodeURIComponent(verifier) });
@@ -3818,7 +3818,7 @@ app.whenReady().then(() => {
   try { for (const n of ['lb', 'manuals']) { const d = path.join(app.getPath('userData'), n); if (fs.existsSync(d)) fs.rmSync(d, { recursive: true, force: true }); } } catch (e) {}
   setupUpdater();
   CACHE = path.join(app.getPath('userData'), 'imgcache'); idx.clear(); loadIdxA();
-  /* temporales propios que quedaron a medio camino (WINTEER se cerró en medio de una operación): se borran los de más de un día */
+  /* temporales propios que quedaron a medio camino (WINTER se cerró en medio de una operación): se borran los de más de un día */
   setTimeout(async () => { try { const T = app.getPath('temp'), now = Date.now(); let n = 0; for (const f of await fs.promises.readdir(T)) { if (!/^(wt-call-\d+\.webm|wt-film-\d+\.jpg|wt-pack-\d+\.mrpack|wtr?-\w+\.gz|moonlight-setup\.exe|tailscale-setup\.exe)$/i.test(f)) continue; const p = path.join(T, f); try { if (now - (await fs.promises.stat(p)).mtimeMs > 864e5) { await fs.promises.unlink(p); n++; } } catch (e) {} } if (n) trkLog('temporales viejos borrados: ' + n); } catch (e) {} }, 90e3);
   /* caché de imágenes con tope de 1,5 GB (una revisión por día, a los 2 min de abrir): se borran las menos usadas y se vuelven a bajar si hacen falta */
   /* (se recorre de a tandas y sin bloquear: con miles de imágenes la ventana no se traba) */
@@ -3974,9 +3974,9 @@ app.whenReady().then(() => {
     }
     return { sagas: out };
   } catch (e) { return { error: String(e.message || e) }; } });
-  /* exporta las portadas/logos de sagas que el usuario puso a mano, a Documentos\WINTEER\sagas-export */
+  /* exporta las portadas/logos de sagas que el usuario puso a mano, a Documentos\WINTER\sagas-export */
   ipcMain.handle('sgExport', async (_e, o) => { try {
-    const d = path.join(app.getPath('documents'), 'WINTEER', 'sagas-export'); fs.mkdirSync(d, { recursive: true });
+    const d = path.join(app.getPath('documents'), 'WINTER', 'sagas-export'); fs.mkdirSync(d, { recursive: true });
     let n = 0; for (const f of (o.files || []).slice(0, 600)) { const k = String(f.k || ''); if (!/^(cv|lg)_[\w.-]+$/.test(k)) continue; const ext = /webp/.test(f.t) ? 'webp' : /png/.test(f.t) ? 'png' : 'jpg'; fs.writeFileSync(path.join(d, k + '.' + ext), Buffer.from(String(f.d || ''), 'base64')); n++; }
     return { ok: true, n, dir: d };
   } catch (e) { return { error: String(e.message || e) }; } });
@@ -4197,9 +4197,9 @@ app.whenReady().then(() => {
     const out = [];
     try {
       const nrm = (x) => String(x || '').toLowerCase().replace(/\b(free download|steamrip|repack|deluxe|edition|goty|definitive|complete|remastered|v?\d+(\.\d+)+)\b/g, '').replace(/[^a-z0-9]/g, '');
-      const roots = new Set([path.join(os.homedir(), 'Games', 'WINTEER'), path.join(os.homedir(), 'Games'), path.join(app.getPath('downloads'), 'WINTEER')]);
+      const roots = new Set([path.join(os.homedir(), 'Games', 'WINTER'), path.join(os.homedir(), 'Games'), path.join(app.getPath('downloads'), 'WINTER')]);
       try { const cr = cfg && cfg.installDir; if (cr) roots.add(cr); } catch (x) {}
-      for (let c = 67; c <= 90; c++) { const L = String.fromCharCode(c) + ':\\'; try { if (!fs.existsSync(L)) continue; for (const n of ['Games', 'Juegos', 'Game', 'SteamRip', 'WINTEER', 'Games\\WINTEER']) roots.add(path.join(L, n)); } catch (x) {} }
+      for (let c = 67; c <= 90; c++) { const L = String.fromCharCode(c) + ':\\'; try { if (!fs.existsSync(L)) continue; for (const n of ['Games', 'Juegos', 'Game', 'SteamRip', 'WINTER', 'Games\\WINTER']) roots.add(path.join(L, n)); } catch (x) {} }
       const dirs = [];
       for (const r of roots) { let ents; try { ents = fs.readdirSync(r, { withFileTypes: true }); } catch (x) { continue; } for (const e of ents) if (e.isDirectory() && !e.name.startsWith('.')) dirs.push({ p: path.join(r, e.name), n: nrm(e.name) }); }
       for (const g of (d && d.games) || []) {
@@ -4217,7 +4217,7 @@ app.whenReady().then(() => {
     const r = await dialog.showOpenDialog(win, { title: 'Elegí el juego', properties: ['openFile'], filters: [{ name: 'Juegos y accesos', extensions: ['exe', 'bat', 'cmd', 'lnk', 'url', 'ps1'] }, { name: 'Todos los archivos', extensions: ['*'] }] });
     return r.canceled ? '' : r.filePaths[0];
   });
-  /* espacio de las cachés: se mide sin trabar WINTEER (antes revisaba miles de archivos de una, con la ventana congelada) y se recuerda 30 s */
+  /* espacio de las cachés: se mide sin trabar WINTER (antes revisaba miles de archivos de una, con la ventana congelada) y se recuerda 30 s */
   let ciMemo = null;
   const dirSum = async (d, re) => { let n = 0, b = 0; let ls = []; try { ls = await fs.promises.readdir(d); } catch (e) { return { n, b }; } ls = ls.filter((f) => !re || re.test(f)); for (let k = 0; k < ls.length; k += 64) { const part = await Promise.all(ls.slice(k, k + 64).map((f) => fs.promises.stat(path.join(d, f)).then((s) => s.size, () => 0))); n += part.length; for (const s of part) b += s; } return { n, b }; };
   ipcMain.handle('cacheInfo', async () => { if (ciMemo && Date.now() - ciMemo.t < 30000) return ciMemo.r; const td = path.join(app.getPath('userData'), 'trailers'); const [c, t, m] = await Promise.all([dirSum(CACHE), dirSum(td, /\.(mp4|webm)$/), dirSum(td, /\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/)]); const r = { n: c.n, mb: Math.round(c.b / 1048576), dir: CACHE, tn: t.n, tmb: Math.round(t.b / 1048576), mn: m.n, mmb: Math.round(m.b / 1048576) }; ciMemo = { t: Date.now(), r }; return r; });
@@ -4237,7 +4237,7 @@ app.whenReady().then(() => {
     dlEng = new Dl({
       bt: btEng,
       file: path.join(app.getPath('userData'), 'downloads.json'),
-      defaults: { dlDir: path.join(app.getPath('downloads'), 'WINTEER'), installDir: path.join(os.homedir(), 'Games', 'WINTEER') },
+      defaults: { dlDir: path.join(app.getPath('downloads'), 'WINTER'), installDir: path.join(os.homedir(), 'Games', 'WINTER') },
       extract: z7Run, archiveSize: z7Size, findExes: wdlExes,
       // Para hosts que bloquean con 403: misma identidad y cookies (captcha ya resuelto) que usa la sesión de fuentes.
       // Descarga con la red de Chromium (misma huella TLS que un navegador real): los hosts con Cloudflare rechazan la de Node con 403.
@@ -4271,7 +4271,7 @@ app.whenReady().then(() => {
           item.once('done', (e2, st) => st === 'completed' ? end(null, { size: item.getReceivedBytes(), name: item.getFilename() }) : end(new Error(st === 'cancelled' ? 'Descarga cancelada' : 'La descarga desde la página falló')));
         };
         ses.on('will-download', onDl);
-        w = new BrowserWindow({ width: 1000, height: 720, title: 'WINTEER · Descargar — apretá el botón de descarga de la página', autoHideMenuBar: true, backgroundColor: '#0b0b10', webPreferences: { session: ses, sandbox: true, contextIsolation: true } });
+        w = new BrowserWindow({ width: 1000, height: 720, title: 'WINTER · Descargar — apretá el botón de descarga de la página', autoHideMenuBar: true, backgroundColor: '#0b0b10', webPreferences: { session: ses, sandbox: true, contextIsolation: true } });
         w.setMenuBarVisibility(false);
         w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
         w.on('closed', () => { if (!started) end(new Error('Cerraste la ventana antes de empezar la descarga')); });
@@ -4329,7 +4329,7 @@ app.whenReady().then(() => {
         let x = await fetchOnce(); // con la verificación ya guardada de una vez anterior, esto alcanza
         if (x.done) return x.done;
         // Hace falta verificar: ventana de navegador real con la misma sesión. Se muestra para que resuelvas el captcha y se cierra sola.
-        const w = new BrowserWindow({ show: false, center: true, width: 560, height: 700, title: 'WINTEER · verificá la fuente', autoHideMenuBar: true, backgroundColor: '#111', webPreferences: { session: ses, sandbox: true, contextIsolation: true } });
+        const w = new BrowserWindow({ show: false, center: true, width: 560, height: 700, title: 'WINTER · verificá la fuente', autoHideMenuBar: true, backgroundColor: '#111', webPreferences: { session: ses, sandbox: true, contextIsolation: true } });
         let closed = false; w.on('closed', () => { closed = true; });
         const probe = `(()=>{const d=document,b=d.body?d.body.innerText.slice(0,400):'';const ch=${CH}.test((d.title||'')+' '+b)||!!d.querySelector('#challenge-form,#challenge-stage,#cf-challenge-running,[name="cf-turnstile-response"],iframe[src*="challenges.cloudflare.com"]');const pre=d.querySelector('body>pre');return {ch,ready:d.readyState,ct:d.contentType||'',len:(pre?pre.textContent:(d.body?d.body.innerText:'')).length}})()`;
         try {
@@ -4601,7 +4601,7 @@ app.whenReady().then(() => {
     o = o || {}; const src = shFile(o.id, o.n); if (!src || !/\.(webm|mp4)$/.test(src)) return { ok: false };
     const mb = Math.max(2, Math.min(200, Number(o.mb) || 10)), pr = await ffProbe(src); if (!pr.dur) return { ok: false, err: 'dur' };
     const vb = Math.max(150, Math.floor(mb * 8192 * 0.9 / pr.dur - 128)), h = mb <= 12 ? 720 : 1080;
-    const out = path.join(outDir(), 'WINTEER-clip-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '-' + mb + 'MB.mp4');
+    const out = path.join(outDir(), 'WINTER-clip-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '-' + mb + 'MB.mp4');
     const args = ['-i', src, '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', vb + 'k', '-maxrate', Math.round(vb * 1.3) + 'k', '-bufsize', vb * 2 + 'k', '-vf', "scale=-2:'min(" + h + ",ih)'", '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
     if (pr.audio) args.push('-c:a', 'aac', '-b:a', '128k'); else args.push('-an');
     args.push(out); ffSend(2, 'Comprimiendo');
@@ -4611,7 +4611,7 @@ app.whenReady().then(() => {
   ipcMain.handle('ffGif', async (_e, o) => { try {
     o = o || {}; const src = shFile(o.id, o.n); if (!src || !/\.(webm|mp4)$/.test(src)) return { ok: false };
     const s = ffNum(o.s), d = Math.max(0.5, Math.min(20, ffNum(o.e) - s || 8));
-    const out = path.join(outDir(), 'WINTEER-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.gif'); ffSend(3, 'Armando el GIF');
+    const out = path.join(outDir(), 'WINTER-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.gif'); ffSend(3, 'Armando el GIF');
     const r = await ffRun(['-ss', String(s), '-t', String(d), '-i', src, '-vf', 'fps=15,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse', out], d, (p) => ffSend(p, 'Armando el GIF')); ffSend(100, '');
     if (!r.ok || !fs.existsSync(out)) return { ok: false, err: 'ff' }; shell.showItemInFolder(out);
     return { ok: true, mb: Math.round(fs.statSync(out).size / 1048576 * 10) / 10 }; } catch (e) { ffSend(100, ''); return { ok: false }; } });
@@ -4629,7 +4629,7 @@ app.whenReady().then(() => {
       lab.push('[v' + i + '][a' + i + ']');
     });
     fl.push(lab.join('') + 'concat=n=' + items.length + ':v=1:a=1[v][a]');
-    const out = path.join(outDir(), String(o.name || 'WINTEER resumen').replace(/[^\w .-]/g, '').slice(0, 40) + '.mp4'); ffSend(2, 'Armando el resumen');
+    const out = path.join(outDir(), String(o.name || 'WINTER resumen').replace(/[^\w .-]/g, '').slice(0, 40) + '.mp4'); ffSend(2, 'Armando el resumen');
     const r = await ffRun([...inp, '-filter_complex', fl.join(';'), '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out], tot, (p) => ffSend(p, 'Armando el resumen')); ffSend(100, '');
     if (!r.ok || !fs.existsSync(out)) return { ok: false, err: 'ff' }; shell.showItemInFolder(out); return { ok: true, n: items.length }; } catch (e) { ffSend(100, ''); return { ok: false }; } });
   ipcMain.handle('obsState', () => ({ ok: process.platform === 'win32', inst: !!obsDir(), on: obsOn() }));
@@ -4660,12 +4660,12 @@ app.whenReady().then(() => {
   ipcMain.handle('shotFolder', (_e, id) => { const dir = id ? path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')) : SHOTS; try { fs.mkdirSync(dir, { recursive: true }); } catch (e) {} shell.openPath(dir); return dir; });
   ipcMain.handle('shotCfg', (_e, o) => { if (o && typeof o.shots === 'boolean') cfg.shots = o.shots; if (o && typeof o.key === 'string' && /^[\w+]+$/.test(o.key)) cfg.shotKey = o.key; if (o && typeof o.clipKey === 'string' && /^[\w+]+$/.test(o.clipKey)) cfg.clipKey = o.clipKey; if (o && typeof o.stCap === 'boolean') cfg.stCap = o.stCap; if (o && typeof o.ovPause === 'boolean') cfg.ovPause = o.ovPause; saveCfg(); syncShot(); return { shots: cfg.shots, shotKey: cfg.shotKey, clipKey: cfg.clipKey, stCap: !!cfg.stCap, ovPause: cfg.ovPause !== false }; });
   ipcMain.handle('friendToast', (_e, o) => { friendToast(o); return true; })
-  /* llamada entrante: el ícono de WINTEER en la barra de tareas parpadea hasta que se atiende o se corta */
+  /* llamada entrante: el ícono de WINTER en la barra de tareas parpadea hasta que se atiende o se corta */
   ipcMain.handle('flash', (_e, on) => { try { if (win && !win.isDestroyed()) win.flashFrame(!!on && !win.isFocused()); } catch (e) {} return true; });
   ipcMain.handle('friendToastClose', () => { try { if (ftWin && !ftWin.isDestroyed()) ftWin.destroy(); } catch (e) {} ftWin = null; return true; });
   ipcMain.handle('scrSources', async () => {
     const srcs = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 320, height: 180 }, fetchWindowIcons: false });
-    return srcs.filter(s => !s.thumbnail.isEmpty() && s.name !== 'WINTEER').map(s => ({ id: s.id, name: s.name, th: s.thumbnail.toDataURL() }));
+    return srcs.filter(s => !s.thumbnail.isEmpty() && s.name !== 'WINTER').map(s => ({ id: s.id, name: s.name, th: s.thumbnail.toDataURL() }));
   });
   ipcMain.handle('cft', () => { try { const j = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'cloudflare-turn.json'), 'utf8')); return { acct: String(j.acct || ''), keyId: String(j.keyId || ''), turnToken: String(j.turnToken || ''), analyticsToken: String(j.analyticsToken || '') }; } catch (e) { return null; } });
   ipcMain.handle('scrPick', (_e, id, audio) => { scrPickId = String(id || ''); scrPickAudio = !!audio; return true; });
@@ -4716,7 +4716,7 @@ app.whenReady().then(() => {
   ipcMain.handle('jjEnd', (_e, r) => jjEnd(r));
   ipcMain.handle('jjFw', () => jjFw());
   ipcMain.on('uiErr', (_e, s) => { try { trkLog('error interfaz: ' + String(s || '').slice(0, 500)); } catch (e) {} });
-  /* si WINTEER se cerró en medio de Jugar juntos, devuelve teclado y mouse remotos a como estaban */
+  /* si WINTER se cerró en medio de Jugar juntos, devuelve teclado y mouse remotos a como estaban */
   setTimeout(() => { try { if (process.platform === 'win32' && rmCfg().jjBak) jjInput(false); } catch (e) {} }, 15000);
   startApp();
   try { if (cfg.nxm) app.setAsDefaultProtocolClient('nxm'); } catch (e) {}
@@ -4726,7 +4726,7 @@ app.on('second-instance', (_e, argv) => { if (!argv.some(a => /^--remote-play=/.
 /* al salir de verdad (no al minimizar a la bandeja) se avisa a los amigos que te desconectaste; espera como máximo 1,5 s y no interfiere con la instalación de una actualización */
 let preQuitDone = false, updatingNow = false;
 app.on('before-quit', (e) => {
-  /* si se cierra WINTEER con "Jugar juntos" activo, se le devuelven a Sunshine el teclado y el mouse (antes quedaban bloqueados hasta volver a abrir WINTEER, y el Modo remoto desde el celular no tenía teclado) */
+  /* si se cierra WINTER con "Jugar juntos" activo, se le devuelven a Sunshine el teclado y el mouse (antes quedaban bloqueados hasta volver a abrir WINTER, y el Modo remoto desde el celular no tenía teclado) */
   try { if (!jjQuitDone && process.platform === 'win32' && rmCfg().jjBak) { jjQuitDone = true; jjInput(false).catch(() => {}); } } catch (x) {}
   if (!preQuitDone && !updatingNow && win && !win.isDestroyed()) { e.preventDefault(); preQuitDone = true; let done = false; const fin = () => { if (done) return; done = true; app.quit(); }; ipcMain.once('preQuitDone', fin); setTimeout(fin, 1500); try { win.webContents.send('prequit'); } catch (x) { fin(); } return; }
   quitting = true; try { ovResume(); } catch (e) {} try { whStop(); } catch (e) {} try { dlEng && dlEng.shutdown(); } catch (e) {} stopPad(); try { globalShortcut.unregisterAll(); } catch (e) {} });

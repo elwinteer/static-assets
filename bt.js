@@ -1,10 +1,10 @@
 'use strict';
 /*
- * WINTEER · cliente del ayudante BitTorrent (proceso principal, sin dependencias).
+ * WINTER · cliente del ayudante BitTorrent (proceso principal, sin dependencias).
  *
  * El motor BitTorrent real es libtorrent-rasterbar, dentro de un programa aparte (bt/winteer-bt.exe).
  * Este módulo lo lanza y habla con él por stdin/stdout con un JSON por línea.
- * Si el ayudante no está instalado, available() da false y WINTEER no ofrece BitTorrent
+ * Si el ayudante no está instalado, available() da false y WINTER no ofrece BitTorrent
  * (no se simula nada). Protocolo completo en docs/bittorrent.md.
  */
 const fs = require('fs'), path = require('path'), cp = require('child_process');

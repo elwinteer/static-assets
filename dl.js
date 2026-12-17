@@ -1,6 +1,6 @@
 'use strict';
 /*
- * WINTEER · motor de descargas e instalación (proceso principal, sin dependencias).
+ * WINTER · motor de descargas e instalación (proceso principal, sin dependencias).
  *
  *  Etapa 1 · descargas  : cola, simultáneas, pausa/reanuda/cancela, límite de velocidad, reintentos,
  *                         reanudación por rangos HTTP, verificación SHA-256/SHA-1/MD5, persistencia.
@@ -14,7 +14,7 @@
 const fs = require('fs'), path = require('path'), { fileURLToPath } = require('url'), http = require('http'), https = require('https'), crypto = require('crypto');
 const { EventEmitter } = require('events');
 
-const UA = 'WINTEER/1 (+download-manager)';
+const UA = 'WINTER/1 (+download-manager)';
 const UA_BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 const MARK = '.winteer-install.json';
 const S = { Q: 'queued', D: 'downloading', P: 'paused', V: 'verifying', X: 'extracting', I: 'installing', C: 'completed', E: 'error' };
@@ -149,7 +149,7 @@ class Dl extends EventEmitter {
       let u; try { u = new URL(f.url); } catch (e) { throw err('spec', 'Dirección inválida: ' + String(f.url).slice(0, 80)); }
       const tor = u.protocol === 'magnet:' || /\.torrent$/i.test(u.pathname);
       if (tor) {
-        if (!this.btAvailable()) throw err('transport', 'BitTorrent no está disponible en esta instalación de WINTEER (falta el ayudante winteer-bt)');
+        if (!this.btAvailable()) throw err('transport', 'BitTorrent no está disponible en esta instalación de WINTER (falta el ayudante winteer-bt)');
         if (spec.files.length !== 1) throw err('spec', 'Un torrent va solo, sin otros archivos en la misma descarga');
         if (u.protocol === 'file:' && spec.localOk !== true) throw err('spec', 'Archivo local no permitido');
         if (u.protocol !== 'magnet:' && u.protocol !== 'http:' && u.protocol !== 'https:' && u.protocol !== 'file:') throw err('spec', 'Enlace de torrent no válido');
@@ -256,7 +256,7 @@ class Dl extends EventEmitter {
     if (!dir || !path.isAbsolute(dir)) throw err('uninstall', 'No sé qué carpeta desinstalar');
     dir = path.resolve(dir);
     if (path.dirname(dir) === dir || dir.split(path.sep).filter(Boolean).length < 2) throw err('uninstall', 'Carpeta no permitida');
-    let mk; try { mk = JSON.parse(fs.readFileSync(path.join(dir, MARK), 'utf8')); } catch (e) { throw err('uninstall', 'Esa carpeta no fue instalada por WINTEER, no la toco'); }
+    let mk; try { mk = JSON.parse(fs.readFileSync(path.join(dir, MARK), 'utf8')); } catch (e) { throw err('uninstall', 'Esa carpeta no fue instalada por WINTER, no la toco'); }
     if (it && mk.id && mk.id !== it.id) throw err('uninstall', 'La carpeta no corresponde a este juego');
     try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch (e) { throw err('uninstall', 'No se pudo borrar la carpeta: ' + String(e.message || e).slice(0, 100)); }
     if (exists(dir)) throw err('uninstall', 'Quedaron archivos en uso, cerrá el juego y probá de nuevo');
@@ -424,7 +424,7 @@ class Dl extends EventEmitter {
             // El enlace no es una descarga directa: devuelve una página web (captcha, "esperá 30 segundos", botón de descargar…).
             let buf = ''; res.setEncoding && res.setEncoding('utf8');
             if (typeof this.o.webFetch === 'function' && !it._webTried) {
-              // Página del host (captcha / espera / botón): se abre en una ventana, el usuario aprieta "descargar" y WINTEER captura el archivo.
+              // Página del host (captcha / espera / botón): se abre en una ventana, el usuario aprieta "descargar" y WINTER captura el archivo.
               it._webTried = true; try { req.destroy(); } catch (x) {}
               let cancelled = false; ctl.abort = () => { cancelled = true; try { this.o.webFetch.cancel && this.o.webFetch.cancel(); } catch (x) {} };
               const onP = (got, tot) => { f.got = got; if (tot && !f.size) f.size = tot; n = got; this._calc(it); this._touch(it); };

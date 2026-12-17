@@ -1,7 +1,7 @@
 'use strict';
-/* WINTEER · Spotify (control remoto por la Web API, cada usuario con su propia app de Spotify).
+/* WINTER · Spotify (control remoto por la Web API, cada usuario con su propia app de Spotify).
    Login PKCE por loopback, sin secreto. La música la reproduce la app de Spotify de la PC;
-   WINTEER la abre minimizada si hace falta, la baja de prioridad y le libera RAM. */
+   WINTER la abre minimizada si hace falta, la baja de prioridad y le libera RAM. */
 const http = require('http'), crypto = require('crypto'), fs = require('fs'), path = require('path');
 const { spawn, execFile } = require('child_process');
 const os = require('os');
@@ -36,7 +36,7 @@ function create(ctx) {
           const u = new URL(rq.url, 'http://127.0.0.1:' + PORT);
           if (u.pathname !== '/callback') { rs.writeHead(404); return rs.end(); }
           const code = u.searchParams.get('code'), err = u.searchParams.get('error');
-          const page = (t) => { rs.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); rs.end('<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0c0c0d;color:#f4f4f6;font:600 20px Segoe UI,system-ui,sans-serif;display:grid;place-items:center;height:100vh;text-align:center"><div>' + t + '<div style="font-weight:400;font-size:14px;color:#a9a9b3;margin-top:10px">Ya podés cerrar esta pestaña y volver a WINTEER.</div></div>'); };
+          const page = (t) => { rs.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); rs.end('<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0c0c0d;color:#f4f4f6;font:600 20px Segoe UI,system-ui,sans-serif;display:grid;place-items:center;height:100vh;text-align:center"><div>' + t + '<div style="font-weight:400;font-size:14px;color:#a9a9b3;margin-top:10px">Ya podés cerrar esta pestaña y volver a WINTER.</div></div>'); };
           if (err || !code || u.searchParams.get('state') !== st) { page('No se pudo conectar'); return fin({ ok: false, e: err ? 'Spotify rechazó el permiso.' : 'Respuesta inválida.' }); }
           const r = await tokenReq({ grant_type: 'authorization_code', code, redirect_uri: REDIR, client_id: s.cid, code_verifier: ver });
           if (!r.ok) { page('No se pudo conectar'); return fin({ ok: false, e: r.e }); }
