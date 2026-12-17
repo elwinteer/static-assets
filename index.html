@@ -6073,6 +6073,25 @@ body.light.dsn .sv-ch{background:rgba(255,255,255,.8);border-color:rgba(0,0,0,.0
 body.dsn .sv-fc{isolation:isolate;background-clip:padding-box;-webkit-mask-image:-webkit-radial-gradient(white,black);mask-image:radial-gradient(white,black);transform:translateZ(0)}
 body.dsn .sv-fc:before{inset:-2px;border-radius:inherit;background:linear-gradient(0deg,rgba(6,5,10,.94) 0,rgba(6,5,10,.6) 32%,rgba(0,0,0,.05) 68%)}
 body.dsn .sv-fc:hover{transform:translateY(-3px) translateZ(0)}
+/* Social (diseño nuevo): bordes y detalles */
+body.dsn .sv-w,body.dsn .sv-ch{position:relative;border:0!important;background-clip:padding-box}
+body.dsn .sv-w::before,body.dsn .sv-ch::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 35%,rgba(255,255,255,.03) 65%,rgba(var(--argb),.35));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:6}
+body.dsn .sv-w{border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 70px rgba(var(--argb),.12)}
+body.dsn .sv-ch{border-radius:28px;background:linear-gradient(180deg,rgba(24,21,34,.92),rgba(13,11,20,.96));box-shadow:0 24px 60px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
+body.dsn .sv-fc{border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.22),0 16px 36px rgba(0,0,0,.4)}
+body.dsn .sv-fc.sel{box-shadow:inset 0 0 0 2px #fff,inset 0 0 30px rgba(255,255,255,.22),0 16px 40px rgba(0,0,0,.45)}
+body.dsn .sv-fc .sv-fb .pav,body.dsn .sv-fc .sv-fb .fr-av{box-shadow:0 0 0 2.5px rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.45)}
+body.dsn .sv-chh{border-radius:28px 28px 0 0;border-bottom:0!important;position:relative}
+body.dsn .sv-chh::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12) 20%,rgba(255,255,255,.12) 80%,transparent)}
+body.dsn .sv-chh .fr-ib{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:background .2s,transform .25s cubic-bezier(.34,1.56,.4,1),border-color .2s}
+body.dsn .sv-chh .fr-ib:hover{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.22)!important;transform:translateY(-1px)}
+body.dsn .sv-chat .fr-send{min-height:54px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.3);transition:border-color .2s,box-shadow .2s}
+body.dsn .sv-chat .fr-send:focus-within{border-color:rgba(255,255,255,.3);box-shadow:0 0 0 4px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.3)}
+body.dsn .sv-chat .fr-send button:last-child{box-shadow:0 6px 16px rgba(255,255,255,.18)}
+body.dsn .sv-chat .fr-m .fr-bb small{opacity:.55;font-size:10.5px;margin-left:8px}
+body.dsn .sved{border-radius:20px;background:linear-gradient(180deg,#fff,#ecebf3);box-shadow:inset 0 1px 0 #fff,0 12px 28px rgba(255,255,255,.12),0 2px 0 rgba(0,0,0,.25)}
+body.dsn .sv-wb{border-top:0}
+body.dsn .sv-w .sv-dots,body.dsn .sv-w [class*=dots]{top:18px;left:20px}
 body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 </style>
 </head>
