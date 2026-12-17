@@ -5985,18 +5985,6 @@ body.light .wbd,body.light .wds{background:rgba(255,255,255,.92)}body.light .wbu
 .sx3.solo{grid-template-columns:minmax(0,1fr)!important}
 /* ===== Diseño nuevo (Ajustes → Diseño): menú de íconos, biblioteca en portadas y pestañas laterales ===== */
 .tab .tbi{display:none}
-body.dsn .lib.lgm{grid-template-columns:290px 1fr}
-body.dsn .lgm .list{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:10px;align-content:start;margin:0 -4px;padding:3px 4px 18px}
-body.dsn .lgm .it{height:auto;aspect-ratio:2/3;padding:0;gap:0;border-radius:16px;overflow:hidden;display:block;background:rgba(255,255,255,.06);transition:box-shadow .2s,transform .2s}
-body.dsn .lgm .it:hover{transform:translateY(-2px)}
-body.dsn .lgm .it::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(0,0,0,.82));pointer-events:none}
-body.dsn .lgm .it .th{position:absolute;inset:0;width:auto;height:auto;border-radius:0;outline:0;background:transparent}
-body.dsn .lgm .it .th img{width:100%;height:100%;object-fit:cover;display:block}
-body.dsn .lgm .it>div[style]{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;flex:none}
-body.dsn .lgm .it b{font-size:12.5px;line-height:1.2;color:#fff;-webkit-line-clamp:2;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-body.dsn .lgm .it .ih{display:block;font-size:11px;font-weight:400;color:rgba(255,255,255,.68);margin-top:2px}
-body.dsn .lgm .it.sel{background:rgba(255,255,255,.1);box-shadow:0 0 0 2.5px #fff,0 0 24px rgba(255,255,255,.35)}
-body.dsn .lgm .it .sdt{position:absolute;top:9px;right:9px;margin:0;width:8px;height:8px;z-index:2}
 body.dsn .lgm .gl.panel{display:grid!important;grid-template-columns:78px minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0;overflow:hidden;height:clamp(430px,56%,620px)!important}
 body.dsn .lgm .gl.panel .tabs{flex-direction:column;align-content:flex-start;gap:6px;margin:0;padding:14px 15px;width:auto;border-radius:0;background:rgba(255,255,255,.02);box-shadow:none;border-right:1px solid rgba(255,255,255,.07)}
 body.dsn .lgm .gl.panel .tab{width:48px;height:48px;padding:0;border-radius:15px;display:grid;place-items:center}
@@ -6004,10 +5992,6 @@ body.dsn .lgm .gl.panel .tab .tbi{display:block;width:22px;height:22px}
 body.dsn .lgm .gl.panel .tab span{display:none}
 body.dsn .lgm .gl.panel #tabc{padding:22px 28px}
 body.dsn .lgm .tbh{font-size:22px;font-weight:700;margin:0 0 16px}
-body.dsn #list .it{content-visibility:visible;contain:layout style;contain-intrinsic-size:none;height:auto!important}
-body.dsn #list .it.sel:not(.done){background:rgba(255,255,255,.1)!important;box-shadow:0 0 0 2.5px #fff,0 0 24px rgba(255,255,255,.35)!important}
-body.dsn #list .it.sel::before,body.dsn #list .it.sel:not(.done)::before{display:none!important}
-body.dsn #list .it.sel:not(.done) .th{box-shadow:none}
 body.dsn .lgm .dtop .chip{display:none}
 body.dsn .lgm .gl.panel .tact .tbi{display:block}
 body.dsn .lgm .gl.panel .tsp{display:block;height:1px;width:30px;margin:6px auto;background:rgba(255,255,255,.12);flex:none}
@@ -6480,7 +6464,7 @@ function listHTML(){THN=0;
   const qm=srMatcher(S.q),arr=G.filter(g=>qm(g.name)&&fsOk(g)&&(!S.fc||tagsOf(g).includes(S.fc))).sort((a,b)=>S.so==='hrs'?(b.hours||0)-(a.hours||0):S.so==='rec'?(lastTs(b)-lastTs(a))||NCOL.compare(a.name,b.name):NCOL.compare(a.name,b.name));
   if(!arr.length)return '<p style="color:var(--muted);padding:14px;font-size:13px">Sin resultados</p>';
   return arr.map(g=>{const run=S.playing&&S.playing.id===g.id;
-    return `<div class="it ${g.id===S.sel?'sel':''} ${stOf(g)==='Completado'?'done':''}" data-a="sel" data-id="${g.id}">${DSN()?thumbP(g):thumb(g)}<div style="min-width:0;flex:1"><b>${g.fav?'<em class="fv">★</em> ':''}${esc(g.name)}${g.isNew&&Date.now()-g.isNew<7*864e5?' <u class="nwl">Nuevo</u>':''}</b>${DSN()?`<small class="ih">${fh(g.hours)}</small>`:''}</div>${(()=>{const t=run?'Jugando':stOf(g);return t==='Jugando'?'<i class="sdt g" title="Jugando"></i>':t==='Pausado'?'<i class="sdt b" title="Pausado"></i>':''})()}</div>`}).join('')}
+    return `<div class="it ${g.id===S.sel?'sel':''} ${stOf(g)==='Completado'?'done':''}" data-a="sel" data-id="${g.id}">${thumb(g)}<div style="min-width:0;flex:1"><b>${g.fav?'<em class="fv">★</em> ':''}${esc(g.name)}${g.isNew&&Date.now()-g.isNew<7*864e5?' <u class="nwl">Nuevo</u>':''}</b></div>${(()=>{const t=run?'Jugando':stOf(g);return t==='Jugando'?'<i class="sdt g" title="Jugando"></i>':t==='Pausado'?'<i class="sdt b" title="Pausado"></i>':''})()}</div>`}).join('')}
 function renderList(){const l=$('#list');if(l)l.innerHTML=listHTML();const c=$('#cnt');if(c)c.textContent=l?l.querySelectorAll('.it').length+' juegos':''}
 /* Detalle de juego: no parpadea al re-armarse (reusa el banner si es el mismo) y al cambiar de juego hace un cruce suave con el anterior */
 function renderDetail(swap=true){
