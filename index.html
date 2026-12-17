@@ -6110,6 +6110,15 @@ body.dsn .sv-chat .fr-bw{padding:10px 18px 18px}
 body.dsn .sv-chat .fr-send input,body.dsn .sv-chat .fr-send textarea{font-size:14px}
 body.dsn .sv-chat .fr-send .fr-ib,body.dsn .sv-chat .fr-send>button:not(:last-child){border-radius:12px;transition:background .2s,color .2s}
 body.dsn .sv-chat .fr-send>button:not(:last-child):hover{background:rgba(255,255,255,.08)}
+/* Perfil y Editar perfil (diseño nuevo): refinado */
+body.dsn .pvv.dsp .pv-body>*,body.dsn #view.dsp>.stack>*:not(.dsh){border-radius:28px}
+body.dsn .fp2-tope{display:flex;gap:10px}body.dsn .fp2-tope i{flex:1;max-height:220px;aspect-ratio:3/4;border-radius:14px;border:1.5px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
+body.dsn .fp2-tope+.fp2-em{margin-top:10px;font-size:13px;color:var(--muted)}
+body.dsn .dsh{padding-bottom:16px}body.dsn .dsh>b{font-size:23px}
+body.dsn .dsh .dsb{height:40px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+body.dsn .dst{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 24px rgba(0,0,0,.3)}
+body.dsn .dst button{height:38px}
+body.dsn .pvv.dsp .fp2-sb em{font-style:normal}
 body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 </style>
 </head>
@@ -18030,7 +18039,7 @@ function frHero(c,d,m){const mine=new Map(G.map(g=>[frN(g.name),g])),g0=d.now&&m
   const pl=d.now&&on;
   return `<section class="fp2-hero"><div class="fp2-ban">${frBan(d,m)}<i></i></div>
    <div class="fp2-hc"><div class="fp2-hl"><div class="fp2-nm"><h2>${esc(d.name)}</h2><span class="fp2-pr ${on?'on':''}"><i></i>${pl?'Jugando '+esc(d.now):esc(frAgoL(d))}</span></div>
-   <div class="fp2-sb"><span>@${esc(d.handle||'')}</span><em>Nivel ${d.lv||1}${d.lt?' · '+esc(d.lt):''}</em></div>
+   <div class="fp2-sb">${d.handle?`<span>@${esc(d.handle)}</span>`:''}<em>Nivel ${d.lv||1}${d.lt?' · '+esc(d.lt):''}</em></div>
    ${d.bio?`<p class="fp2-bio">${esc(d.bio)}</p>`:''}</div>
    <div class="fp2-hr"><div class="fp2-ac"><button class="fp2-b p" data-a="frtab" data-v="chat">Escribirle</button>${fbOn()?`<button class="fp2-b" data-a="frcall">${ic('phone')}Llamar</button>`:''}</div></div></div></section>`}
 function frStats(d){const n=d.n||0,dn=d.d||0,pc=n?Math.round(100*dn/n):0;
@@ -18069,7 +18078,7 @@ function frPBody(c,d,m){const mine=new Map(G.map(g=>[frN(g.name),g])),t=S.fpT||'
    const top=(d.top||[]).map((q,i)=>{const g=mine.get(frN(q.n)),gc=g||(q.a?{id:'f'+q.a,app:q.a,name:q.n}:null);return `<div class="fp2-t" style="--i:${i}" title="${esc(q.n)}">${frCover(gc,q.n)}<span>${i+1}</span><em>${esc(q.n)}<small>${q.h||0} h${g?' · lo tenés':''}</small></em></div>`}).join('');
    const n=d.n||0,avg=n?Math.round((d.h||0)/n*10)/10:0,pc=n?Math.round(100*(d.d||0)/n):0,tp=(d.top||[]).slice().sort((p,q)=>(q.h||0)-(p.h||0)),mx=Math.max(1,(tp[0]||{}).h||1);
    const rows=[['Horas por juego',avg+' h'],['Terminados',pc+'%'],['Hitos por juego',n?(Math.round((d.ga||0)/n*10)/10)+'':'—'],['Más jugado',tp[0]?esc(tp[0].n):'—'],['Género favorito',(d.genres||[])[0]?esc(d.genres[0]):'—']];
-   return `${frStats(d)}<div class="fp2-sec"><h4>Top 5 favoritos</h4>${top?`<div class="fp2-top">${top}</div>`:'<p class="fp2-em">Todavía no eligió su top 5.</p>'}</div>
+   return `${frStats(d)}<div class="fp2-sec"><h4>Top 5 favoritos</h4>${top?`<div class="fp2-top">${top}</div>`:(DSN()?`<div class="fp2-top fp2-tope">${'<i></i>'.repeat(5)}</div><p class="fp2-em">Todavía no eligió su top 5.</p>`:'<p class="fp2-em">Todavía no eligió su top 5.</p>')}</div>
    <div class="fp2-2"><div class="fp2-cd"><h4>En números</h4><div class="fp2-rw">${rows.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>
    <div class="fp2-cd fp2-wv"><h4>Con vos</h4>${x.sc==null?'<p class="fp2-em" style="margin:0">Todavía no hay datos para comparar.</p>':`<div class="fp2-mn"><div class="fp2-rg sm" style="--p:${x.sc}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" pathLength="100"/></svg><b>${x.sc}%</b></div><div><b>${x.fl?x.sh.length:x.gs.length}</b><span>${x.fl?'juegos en común':'géneros en común'}</span><button class="fp2-lk" data-a="fptab" data-v="com">Ver detalle</button></div></div>`}</div></div>`}
   if(t==='cal')return frCallsTab(c,d);
