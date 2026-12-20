@@ -6262,6 +6262,41 @@ body.dsm .rts b{background-image:linear-gradient(90deg,#fff calc(var(--f)*100%),
 body.dsm .rs-top .b2,body.dsm .rs-em .b2{background:#fff!important;color:#111!important}
 body.dsm .rsw>.inf-c{background:var(--mpanel)!important;border:1px solid var(--mline)!important;border-radius:12px!important}
 body.dsm .rs-c{background:transparent;border-color:var(--mline)}body.dsm .rs-q:hover button{color:#fff}
+/* pestaña Capturas y clips */
+.tin:has(>.sc2){display:flex;flex-direction:column}
+.sc2{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:8px;padding:18px 20px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.sc2-h{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sc2-t{display:flex;flex-direction:column;gap:2px;min-width:0}.sc2-t b{font-size:17px;font-weight:650}.sc2-t small{font-size:12.5px;color:var(--muted)}
+.sc2-f{margin-left:auto;display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05)}.sc2-f:empty{display:none}
+.sc2-f button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:9px;cursor:pointer;transition:background-color .2s,color .2s}
+.sc2-f button.on{background:rgba(255,255,255,.92);color:#111}
+.sc2-f:empty+.b2{margin-left:auto}.sc2-h>.b2{display:inline-flex;align-items:center;gap:6px}.sc2-h>.b2 .i{width:14px;height:14px}
+.sc2-b{flex:1;min-height:0;overflow-y:auto;padding:4px 4px 4px 0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.sc2-b section{margin-top:16px}
+.sc2-b h5{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sc2-b h5 em{font-style:normal;font-weight:600;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.07);letter-spacing:0}
+.sc2-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.sc2-i{position:relative;aspect-ratio:16/9;border:0;padding:0;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.05);cursor:pointer;outline:1px solid rgba(255,255,255,.06);outline-offset:-1px;transition:outline-color .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.sc2-i img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s}
+.sc2-i:hover{outline-color:rgba(255,255,255,.35)}.sc2-i:hover img{transform:scale(1.05);filter:brightness(1.08)}.sc2-i:active{transform:scale(.98)}
+.sc2-tm{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.6);color:#fff;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .25s}
+.sc2-i:hover .sc2-tm{opacity:1;transform:none}
+.sc2-bd{position:absolute;left:8px;top:8px;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:7px;background:rgba(0,0,0,.6);color:#fff}
+.sc2-pl{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;transition:transform .3s cubic-bezier(.3,1.5,.5,1),background-color .2s}
+.sc2-pl .i{width:15px;height:15px;margin-left:2px}.sc2-i:hover .sc2-pl{transform:scale(1.12);background:rgba(0,0,0,.7)}
+.sc2-e{height:100%;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.sc2-ei{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.06);margin-bottom:6px}.sc2-ei .i{width:26px;height:26px;opacity:.7}
+.sc2-e b{font-size:17px}.sc2-e span{font-size:13px;color:var(--muted);max-width:360px}
+.sc2-k{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:12px;margin-top:8px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:var(--muted)}
+.sc2-k span{display:inline-flex;align-items:center;gap:5px}
+.sc2-k kbd{font:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.85)}
+.sc2-h>.b2{margin-left:auto}.sc2-h .x6bar+.b2{margin-left:0}
+.sc2-h .x6bar{margin:0 0 0 auto;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);flex-wrap:nowrap}.sc2-h .x6bar:empty{display:none}
+.sc2-h .x6c{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:6px 12px;transition:background-color .2s,color .2s}.sc2-h .x6c:hover{color:var(--text)}
+.sc2-h .x6c.on{background:rgba(255,255,255,.92);color:#111}.sc2-h .x6bar>span{display:none}
+body.dsm .sc2-h .x6c.on{background:#fff!important;color:#111!important}
+body.dsm .sc2{background:var(--mpanel)!important;border:1px solid var(--mline)!important;border-radius:12px!important}
+body.dsm .sc2-f button.on{background:#fff!important;color:#111!important}
 /* pestaña Logros con la lista de la tienda */
 .tin:has(>.ach3){display:flex;flex-direction:column}
 .ach2.solo{grid-template-columns:1fr!important}.ach3.solo{grid-template-columns:1fr!important}
@@ -6563,7 +6598,7 @@ var EPN=0;async function detEpic(force){if(!(window.winteerNative&&winteerNative
 /* el juego no llegó a abrirse (se movió de carpeta, falta el archivo): se desmarca al instante, sin sumar tiempo */
 function launchFail(id){try{if(S.playing&&S.playing.id===id&&!S.playing.auto){S.playing=null;try{localStorage.removeItem('winteer_pp')}catch(e){}renderList();renderDetail(false)}toast('No se pudo abrir el juego. Verificá que siga en su carpeta')}catch(e){}}
 function launchGame(g,sw){if(!sw)hcnt('play');
-  if(pzOf(g)&&pzSt().auto&&pzProf()){const pp=pzProf();winteerNative.pzApply(pp.m,ST.steamDir||'').then(r=>{if(r&&r.ok)toast('Mods del perfil «'+pp.n+'» aplicados')}).catch(()=>{})}
+
   if(window.winteerNative&&winteerNative.launch){winteerNative.launch({id:g.id,name:g.name,exe:(g.emu?emExe(g):g.exe)||'',args:g.emu?emArgs(g):undefined,app:g.app||0,steamDir:ST.steamDir||'',uri:(isXbG(g)&&g.xexe)?'':(g.uri||''),shellApp:(isXbG(g)&&g.xexe)?'':(g.shellApp||''),borderless:!!g.bl,xdir:isXbG(g)?(g.xdir||''):'',rexe:g.rexe||'',sw:!!sw}).then(r=>{if(!sw)S.trk=!!(r&&r.tracking);if(r&&r.fail&&!sw)launchFail(g.id)}).catch(()=>{S.trk=false});return}
   if(g.exe){const u='[InternetShortcut]\r\nURL=file:///'+g.exe.replace(/\\/g,'/')+'\r\n',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'text/plain'}));a.download=g.name.replace(/[^\w\- ]/g,'').trim()+'.url';document.body.appendChild(a);a.click();a.remove();toast('Abrí el acceso que se descargó para iniciar el juego (en la versión Electron se abre solo)');return}
   location.href=g.launch||('steam://rungameid/'+g.app)}
@@ -6944,7 +6979,13 @@ function hlHTML(g){const hl=g.hl||{};
   return `<div class="inf-h"><span>Duración</span><em>HowLongToBeat</em></div>${c3}<div class="hn">${HL.some(([k])=>parseFloat(hl[k])>0)?'La barra muestra cuánto jugaste vs. esa duración.':(window.winteerNative?(g.hlt?'No se encontró este juego en HowLongToBeat. Podés cargar las horas a mano:':'Buscando en HowLongToBeat…'):'HowLongToBeat no permite leer sus datos desde un archivo local. Cargalos una vez:')}</div>
     ${!HL.some(([k])=>parseFloat(hl[k])>0)&&window.winteerNative?'<div class="hact"><button class="b2 g sm" data-a="hltbgo" data-id="'+g.id+'">Buscar de nuevo</button></div>':''}`}
 let SHL=[],SHI=0,SHG='';
-async function shFill(id){SHG=id;let l=[];try{l=await winteerNative.shots(id)}catch(e){}SHL=l;const el=$('#shg')||$('#vshg');if(!el||(S.sel!==id&&S.vsel!==id))return;const n=$('#shn');if(n)n.textContent=l.length?l.length+(l.length===1?' elemento':' elementos'):'Capturas';
+function sc2Draw(el,l){const nc=l.filter(x=>x.clip).length,ns=l.length-nc,f='all';
+  const c=$('#shc');if(c)c.textContent=l.length?[ns?ns+(ns===1?' captura':' capturas'):'',nc?nc+(nc===1?' clip':' clips'):''].filter(Boolean).join(' · '):'Sin elementos todavía';
+  if(!l.length){el.innerHTML=`<div class="sc2-e"><div class="sc2-ei">${ic('img')}</div><b>Todavía no hay capturas ni clips</b><span>Abrí el juego desde WINTER y usá los atajos de abajo. Todo lo que guardes aparece acá.</span></div>`;return}
+  const day=t=>{const d=new Date(t),n=new Date(),y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1);if(d.toDateString()===n.toDateString())return 'Hoy';if(d.toDateString()===y.toDateString())return 'Ayer';return d.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})};
+  const G2=[];l.forEach((x,i)=>{if(f==='shot'&&x.clip||f==='clip'&&!x.clip)return;const k=day(x.t);let g=G2[G2.length-1];if(!g||g.k!==k){g={k,l:[]};G2.push(g)}g.l.push([x,i])});
+  el.innerHTML=G2.map(g=>`<section><h5>${g.k}<em>${g.l.length}</em></h5><div class="sc2-g">${g.l.map(([x,i])=>`<button class="sc2-i shc ${x.clip?'clp':''}" data-a="shview" data-i="${i}"><img loading="lazy" decoding="async" src="${x.thumb}" alt="" onerror="this.style.visibility='hidden'">${x.clip?`<span class="sc2-pl">${ic('play')}</span><span class="sc2-bd">Clip</span>`:''}<span class="sc2-tm">${new Date(x.t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false})}</span></button>`).join('')}</div></section>`).join('')}
+async function shFill(id){SHG=id;let l=[];try{l=await winteerNative.shots(id)}catch(e){}SHL=l;const el=$('#shg')||$('#vshg');if(!el||(S.sel!==id&&S.vsel!==id))return;if(el.id==='shg'&&el.classList.contains('sc2-b')){sc2Draw(el,l);return}const n=$('#shn');if(n)n.textContent=l.length?l.length+(l.length===1?' elemento':' elementos'):'Capturas';
   el.innerHTML=l.length?l.map((x,i)=>`<div class="shc ${x.clip?'clp':''}" data-a="shview" data-i="${i}"><img loading="lazy" decoding="async" src="${x.thumb}" alt="" onerror="this.style.visibility='hidden'">${x.clip?'<i class="shpl"></i>':''}</div>`).join(''):`<div class="shempty"><svg class="i" viewBox="0 0 24 24" style="width:34px;height:34px;opacity:.5"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Todavía no hay capturas</b><span>Abrí el juego desde WINTER y apretá ${esc((BGC&&BGC.shotKey)||'F12')}.</span></div>`}
 function shLight(){const x=SHL[SHI];if(!x)return;const had=$$('.shlb').length;$$('.shlb').forEach(e=>e.remove());const g=gm(SHG),d=document.createElement('div');d.className='shlb'+(had?' nr':'');
   const dt=new Date(x.t).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -6957,17 +6998,18 @@ const TBI={info:'<circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacit
 function renderTab(){
   const g=gm(S.sel),el=$('#tabc');if(!g||!el)return;
   const tb=(k,l)=>`<button class="tab ${S.tab===k?'on':''}" data-a="tab" data-id="${k}"${DSN()?` title="${l}"`:''}><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${TBI[k]||''}</svg><span>${l}</span></button>`;
-  if(S.tab==='resumen'||S.tab==='notes')S.tab='info';if(S.tab==='cg')S.tab='ach';if(S.tab==='tm'&&(!WN||isSteamG(g)||vIs(g)))S.tab='info';if(S.tab==='emu'&&!(WN&&g.emu))S.tab='info';
-  $('.tabs').innerHTML=tb('info','Información')+tb('ach','Logros')+(WN&&(!isSteamG(g)||BGC.stCap)?tb('shots','Capturas'):'')+(WN&&!isSteamG(g)&&!vIs(g)?tb('tm','Partidas'):'')+(WN&&g.emu?tb('emu','Emulador'):'')+tb('rv','Reseñas')+(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq)?tb('mods','Mods'):'')+(DSN()?`<i class="tsp"></i><button class="tab tact" data-a="edit" title="Editar"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TBI.edit}</svg></button>`:'');
-  {const dt=$('#detail');if(dt)dt.classList.toggle('modsfull',S.tab==='mods'&&(pzOf(g)||mcOf(g)||!!(window.winteerNative&&winteerNative.mioReq)))}
+  if(S.tab==='resumen'||S.tab==='notes'||S.tab==='mods')S.tab='info';if(S.tab==='cg')S.tab='ach';if(S.tab==='tm'&&(!WN||isSteamG(g)||vIs(g)))S.tab='info';if(S.tab==='emu'&&!(WN&&g.emu))S.tab='info';
+  $('.tabs').innerHTML=tb('info','Información')+tb('ach','Logros')+(WN&&!isSteamG(g)&&!vIs(g)?tb('tm','Partidas'):'')+(WN&&g.emu?tb('emu','Emulador'):'')+tb('rv','Reseñas')+(WN&&!vIs(g)?tb('shots','Capturas y clips'):'')+(DSN()?`<i class="tsp"></i><button class="tab tact" data-a="edit" title="Editar"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TBI.edit}</svg></button>`:'');
+  {const dt=$('#detail');if(dt)dt.classList.remove('modsfull')}
   let h='';
   if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if((S.tab==='info'||S.tab==='ach')&&S.sel===id&&$('#tabc'))renderTab()})}}
   else if(S.tab==='ach'){
     const lgh=lgHTML(g);h=lgh?`<div class="ach3 solo"><div class="inf-c lg">${lgh}</div></div>`:`<div class="ach2 solo"><div class="inf-c">${rankHTML(g)}${hlMini(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
   }else if(S.tab==='mods'&&(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq))){
     h=pzOf(g)?pzHTML(g):mcOf(g)?mcHTML(g):srcHTML(g);
-  }else if(S.tab==='shots'&&WN&&(!isSteamG(g)||BGC.stCap)){
-    h=`<div class="shh"><div><b id="shn">Capturas</b><small>Con mando: <kbd>Atrás + clic stick der.</kbd> captura, <kbd>Atrás + clic stick izq.</kbd> clip. Apretá <kbd>${esc((BGC&&BGC.shotKey)||'F12')}</kbd> para una captura o <kbd>${esc((BGC&&BGC.clipKey)||'F9')}</kbd> ${XO&&XO.st&&XO.st.inst&&XO.st.on?'para empezar y cortar un clip (dura lo que quieras)':'para un clip de 10 segundos'}, mientras jugás desde WINTER. Se guarda el monitor principal.</small></div><button class="b2 g sm" data-a="shfolder" data-id="${g.id}">Abrir carpeta</button></div><div class="shg" id="shg"><div class="hint2">Cargando…</div></div>`;shFill(g.id);
+  }else if(S.tab==='shots'&&WN&&!vIs(g)){
+    S.shf=S.shf||'all';h=`<div class="sc2"><div class="sc2-h"><div class="sc2-t"><b id="shn">Capturas y clips</b><small id="shc">Cargando…</small></div><div class="sc2-f x6bar" id="x6bar"></div><button class="b2 g sm" data-a="shfolder" data-id="${g.id}">${ic('folder')} Abrir carpeta</button></div><div class="sc2-b" id="shg"></div>
+      <div class="sc2-k"><span><kbd>${esc((BGC&&BGC.shotKey)||'F12')}</kbd> Captura</span><span><kbd>${esc((BGC&&BGC.clipKey)||'F9')}</kbd> ${XO&&XO.st&&XO.st.inst&&XO.st.on?'Empezar / cortar clip':'Clip de 10 s'}</span><span><kbd>Atrás</kbd>+<kbd>Stick der.</kbd> Captura con mando</span><span><kbd>Atrás</kbd>+<kbd>Stick izq.</kbd> Clip con mando</span></div></div>`;shFill(g.id);
   }else if(S.tab==='tm'&&WN&&!isSteamG(g)){h=tmTabHTML(g)
   }else if(S.tab==='emu'&&WN&&g.emu){h=emTabHTML(g)
   }else if(S.tab==='rv'){
@@ -9700,7 +9742,7 @@ function rvTabHTML(g){const l=rvOfX(g.id),inWl=WL().includes(g.id),last=l[0];
   return `<div class="rsw"><div class="inf-c rs-m">${main}</div><aside class="inf-c rs-n"><div class="rs-nh"><b>Notas personales</b><small>Solo las ves vos</small></div><textarea id="notes" placeholder="Algo que quieras recordar de este juego…">${esc(g.notes||'')}</textarea>
     ${VW()||(g.hours||0)>0||l.length?'':`<button class="rs-wl ${inWl?'on':''}" data-a="wltog" data-id="${g.id}">${ic(inWl?'check':'star')}<span>${inWl?'En tu lista de pendientes':'Agregar a pendientes'}</span></button>`}</aside></div>`}
 Object.assign(A,{
- rvnew:a=>rvEdit(a&&a.dataset&&a.dataset.id||''),rvq:a=>{rvEdit(a.dataset.id);setTimeout(()=>{try{RE.rate=+a.dataset.v;rvDraw()}catch(e){}},30)},rvedit:a=>{$$('.rvdm').forEach(m=>m.remove());rvEdit('',a.dataset.id)},rvx:()=>rvClose(),
+ shflt:a=>{S.shf=a.dataset.v;const el=$('#shg');if(el)sc2Draw(el,SHL)}, rvnew:a=>rvEdit(a&&a.dataset&&a.dataset.id||''),rvq:a=>{rvEdit(a.dataset.id);setTimeout(()=>{try{RE.rate=+a.dataset.v;rvDraw()}catch(e){}},30)},rvedit:a=>{$$('.rvdm').forEach(m=>m.remove());rvEdit('',a.dataset.id)},rvx:()=>rvClose(),
  rvview:a=>rvView(a.dataset.id),rvgame:a=>{const e=rvLastX(a.dataset.id);if(e)rvView(e.id);else rvEdit(a.dataset.id)},
  rvpick:a=>{RE.gid=a.dataset.id;RE.pick=false;const g=gmX(RE.gid);RE.replay=!!(g&&rvOfX(g.id).length);if(g&&g.status==='Terminado')RE.done=false;rvDraw()},
  rvr:a=>{const k=a.dataset.k,v=+a.dataset.v,cur=k?(RE.asp[k]||0):RE.rate,nv=cur===v?0:v;if(k)RE.asp[k]=nv;else RE.rate=nv;const e=$('#rin-'+(k||'main'));if(e)e.outerHTML=rinH(k,nv,!k)},
@@ -18228,7 +18270,7 @@ function frLink(t){return esc(t).replace(/\n/g,'<br>').replace(/\b((?:https?:\/\
 function frMsgHTML(c,m,ms){const f=FR(),ch=frCh(c),me=!!m.me,nm=(f.c[c]||{}).name||'',pin=(ch.pins||[]).includes(m.t);let b='';
   if(m.d)b='<i class="fr-del">Mensaje eliminado</i>';
   else{if(m.r){const q=ms.find(z=>String(z.t)===String(m.r));b+=`<div class="fr-q">${q?`<b>${q.me?'Vos':esc(nm)}</b>${esc(frSnip(q))}`:'Mensaje anterior'}</div>`}
-    if(m.k==='img')b+=frImgHTML(m);else if(m.k==='game')b+=frGameHTML(c,m,me);else if(m.k==='inv')b+=frInvHTML(c,m,me,ms);else if(m.k==='mods')b+=x4ModsHTML(c,m,me);else if(m.k==='wld')b+=x4WldHTML(c,m,me);
+    if(m.k==='img')b+=frImgHTML(m);else if(m.k==='game')b+=frGameHTML(c,m,me);else if(m.k==='inv')b+=frInvHTML(c,m,me,ms);else if(m.k==='mods')b+='';else if(m.k==='wld')b+=x4WldHTML(c,m,me);
     else if(m.k==='ans')b+=`<div class="fr-ans">${m.a?'✔ Aceptó jugar':'🕒 Más tarde para jugar'} <b>${esc(m.g||'')}</b></div>`;
     if(m.x)b+=`<span class="fr-tx">${frLink(m.x)}</span>`}
   const seen=me&&(ch.thrd||0)>=m.t,mr=(ch.rx||{})[m.t],tr=(ch.thx||{})[m.t],cnt={};[mr,tr].forEach(e=>{if(e)cnt[e]=(cnt[e]||0)+1});
@@ -18880,6 +18922,7 @@ function x6Sug(){
   const keep=[];for(const o of it){if(keep.some(k=>Math.abs(k.x.t-o.x.t)<40000))continue;keep.push(o)}
   const max=Math.min(6,Math.max(1,Math.ceil(SHL.length*.2)));
   return new Set(keep.slice(0,max).map(o=>o.x.n))}
+function sc2Sec(){$$('.sc2-b section').forEach(sc=>{const v=[...sc.querySelectorAll('.sc2-i')].filter(t=>t.style.display!=='none').length;sc.style.display=v?'':'none';const em=sc.querySelector('h5 em');if(em)em.textContent=v})}
 function x6Deco(){
   const el=$('#shg')||$('#vshg');if(!el||!SHL.length){const b=$('#x6bar');if(b)b.remove();return}
   const sug=X6SUG=x6Sug(),nTop=SHL.filter(x=>x6Ef(x)>=4).length;
@@ -18890,7 +18933,7 @@ function x6Deco(){
     if(r){const b=document.createElement('span');b.className='x6b'+(m?'':' au');b.textContent='★'.repeat(r);c.appendChild(b)}
     const hide=(X6F==='top'&&r<4)||(X6F==='sug'&&!sg)||(/^tag:/.test(X6F)&&!x6TagsOf(x).includes(X6F.slice(4)));c.style.display=hide?'none':'';if(!hide)vis++});
   bar.innerHTML=[['all','Todas',SHL.length],['top','Destacadas',nTop],['sug','Sugeridas',sug.size]].map(([k,l,n])=>`<button class="x6c ${X6F===k?'on':''}" data-a="x6f" data-v="${k}">${l}${k!=='all'?' · '+n:''}</button>`).join('')+edBarX()+(vis?'':`<span class="hint2">${X6F==='top'?'Todavía no destacaste ninguna. Abrí una captura y poné estrellas (o apretá 1 a 5).':'No hay sugerencias por ahora.'}</span>`)}
-(()=>{const f0=shFill;shFill=async function(id){await f0.apply(this,arguments);try{x6Deco()}catch(e){}
+(()=>{const f0=shFill;shFill=async function(id){await f0.apply(this,arguments);try{x6Deco();sc2Sec()}catch(e){}
   if(!(window.winteerNative&&winteerNative.shotScores))return;
   const miss=!X6SC[id]||SHL.some(x=>X6SC[id][x.n]===undefined);
   if(!miss||X6PEND[id])return;X6PEND[id]=1;
@@ -18916,7 +18959,7 @@ Object.assign(A,{
   x6r:a=>{const x=SHL[SHI];if(!x)return;const v=+a.dataset.v;x6Set(x,x6Get(x.n)===v?0:v)},
   x6ok:()=>{const x=SHL[SHI];if(x)x6Set(x,4)},
   x6no:()=>{const x=SHL[SHI];if(!x)return;x6R();ST.shd[x6k(SHG,x.n)]=1;save();x6Deco();x6LbBar()},
-  x6f:a=>{X6F=a.dataset.v;x6Deco()}});
+  x6f:a=>{X6F=a.dataset.v;x6Deco();try{sc2Sec()}catch(e){}}});
 
 /* ===/X6A=== */
 
@@ -19255,8 +19298,7 @@ function x4WldHTML(c,m,me){const w=m.wt||{},st=x4St(),dn=st.done[m.t],g=G.find(x
   return `<div class="fr-gc inv"><div class="fr-gi">${frCover(g,m.g||w.n)}</div><div><small>${me?'Le estás pasando un mundo':'Te quiere pasar un mundo'}</small><b>${esc(w.n||'Mundo')}</b><em class="nj-w">${esc(m.g||'Partida')} · ${x4MB(w.r||w.s||0)}</em></div></div><div class="fr-is">${act}</div>`}
 /* ----- menú y envío de listas de mods ----- */
 function x4Menu(){const c=S.frSel;if(!c){return}const d=FR().c[c]||{};$$('.modal').forEach(m=>m.remove());
-  modal(`<div style="text-align:left"><h3>Coop con ${esc(d.name||'tu amigo')}</h3><p class="hint2">Para jugar juntos sin pelearse con los mods ni con los archivos.</p>
-  <button class="b2 g x9lk" data-a="x4mods" style="margin-top:8px"><b>Pasarle mis mods</b><small>Lista de Project Zomboid o Minecraft</small></button>
+  modal(`<div style="text-align:left"><h3>Coop con ${esc(d.name||'tu amigo')}</h3><p class="hint2">Para jugar juntos con la misma partida.</p>
   <button class="b2 g x9lk" data-a="x4world" style="margin-top:8px"><b>Pasarle el mundo</b><small>Tu partida, de PC a PC</small></button></div><div class="bs"><button class="b2 g" data-a="close">Cerrar</button></div>`,'x8m')}
 function x4Packs(){const o=[];
   try{const pg=G.find(pzOf);if(pg){const z=pzSt();z.profiles.forEach(p=>{if(p.m&&p.m.length)o.push({k:'pz',g:pg,n:p.n,cnt:p.m.length,mp:{k:'pz',n:p.n,m:p.m.slice(0,600).map(i=>[i,(p.w||{})[i]||(typeof pzById==='function'&&(pzById(i)||{}).wid)||''])}})})}}catch(e){}

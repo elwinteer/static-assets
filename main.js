@@ -4858,7 +4858,7 @@ app.whenReady().then(() => {
   /* si WINTER se cerró en medio de Jugar juntos, devuelve teclado y mouse remotos a como estaban */
   setTimeout(() => { try { if (process.platform === 'win32' && rmCfg().jjBak) jjInput(false); } catch (e) {} }, 15000);
   startApp();
-  try { if (cfg.nxm) app.setAsDefaultProtocolClient('nxm'); } catch (e) {}
+  try { if (cfg.nxm) { app.removeAsDefaultProtocolClient('nxm'); cfg.nxm = false; saveCfg(); } } catch (e) {}
   nxmArgv(process.argv); rpArgv(process.argv);
 });
 app.on('second-instance', (_e, argv) => { if (!argv.some(a => /^--remote-play=/.test(String(a)))) showWin(); nxmArgv(argv); rpArgv(argv); });
