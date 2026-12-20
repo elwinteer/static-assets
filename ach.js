@@ -156,34 +156,71 @@ function epList(sj, uj) {
 }
 
 /* ---------- logro que marca el final de la historia ---------- */
-const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[“”"«»'’]/g, '').replace(/\s+/g, ' ').trim();
+const V_EN = '(complete[ds]?|completing|finish(e[ds]|ing)?|beat(en|ing)?|clear(ed|ing)?|conquer(ed)?|end(ed)?|wrap(ped)? up|see (it )?through)';
+const OBJ_EN = '(the |your )?(main |entire |whole |full )?(story|campaign|adventure|journey|playthrough|storyline|story line|questline|quest line|main quest|plot|narrative|saga|tale|odyssey)';
+const V_ES = '(complet(a|as|aste|ar|o|ada|ado|e)|termin(a|as|aste|ar|o|ado|e)|finaliz(a|as|aste|ar|o|ado|e)|super(a|as|aste|ar|o|ado|e)|acab(a|as|aste|ar|o|e)|venc(e|es|iste|er|io)|complete|zer(a|ou|ar)|termine)';
+const OBJ_ES = '(la |el |tu )?(historia|campana|aventura|trama|modo historia|historia principal|mision principal|viaje|odisea|saga|jogo|historia do jogo)';
 const POS = [
-  /\b(complete[ds]?|completing|finish(e[ds])?|beat(en)?|clear(ed)?|conquer(ed)?)\b[^.]{0,30}\b(main |the )*(story|game|campaign|adventure|journey|playthrough)\b/,
-  /\b(roll|see|saw|watch(ed)?|reach(ed)?)\b[^.]{0,12}\b(the )?(end )?credits\b/,
-  /\b(defeat(ed)?|kill(ed)?|beat|destroy(ed)?|vanquish(ed)?)\b[^.]{0,20}\bfinal boss\b/,
-  /\b(complete[ds]?|finish(e[ds])?)\b[^.]{0,12}\b(the )?(final|last) (chapter|mission|act|level|quest)\b/,
-  /\b(reach(ed)?|see|saw|get|got|achieve[ds]?|unlock(ed)?)\b[^.]{0,30}\bending\b/,
-  /^(the end|fin|the final chapter|ending|epilogue|credits)$/,
-  /\b(complet(a|aste|ar|o|ada)|termin(a|aste|ar|o|ado)|finaliz(a|aste|ar|o)|super(a|aste|ar)|venc(e|iste|er))\b[^.]{0,30}\b(la )?(historia|campana|aventura|juego|trama)\b/,
-  /\b(derrota|derrotaste|derrotar|vence|venciste)\b[^.]{0,20}\bjefe final\b/,
-  /\b(ver|viste|llega(ste|r)? a)\b[^.]{0,12}\b(los )?creditos\b/,
-  /\b(complet(a|aste|ar)|termin(a|aste|ar))\b[^.]{0,12}\b(el )?(ultimo|capitulo final|acto final)\b/
+  new RegExp('\\b' + V_EN + '\\b[^.]{0,30}\\b' + OBJ_EN + '\\b'),
+  new RegExp('\\b' + V_EN + '\\b[^.]{0,12}\\b(the|this) game\\b'),
+  /\b(roll|see|saw|seen|watch(ed)?|reach(ed)?|view(ed)?)\b[^.]{0,15}\b(the )?(end |ending |final )?credits\b/,
+  /\b(defeat(ed)?|kill(ed)?|beat|slay|slain|slew|destroy(ed)?|vanquish(ed)?|overcome|best(ed)?)\b[^.]{0,25}\b(the )?(final|last|true) (boss|enemy|foe|battle|fight|confrontation|showdown)\b/,
+  /\b(complete[ds]?|finish(e[ds])?|beat|clear(ed)?|survive[ds]?|win|won)\b[^.]{0,15}\b(the )?(final|last) (chapter|mission|act|level|quest|stage|episode|day|night|battle|area|world|dungeon)\b/,
+  /\b(reach(ed)?|see|saw|seen|get|got|achieve[ds]?|unlock(ed)?|witness(ed)?|experience[ds]?)\b[^.]{0,30}\bending\b/,
+  /\b(reach(ed)?|arrive[ds]? at|get to|made it to)\b[^.]{0,10}\bthe end\b/,
+  /^(the end|fin|fine|finale|the finale|ending|epilogue|epilogo|credits|creditos|game over|the final chapter|journey'?s end|end of the road|its over|it'?s over|mission accomplished|mision cumplida)$/,
+  new RegExp('\\b' + V_ES + '\\b[^.]{0,30}\\b' + OBJ_ES + '\\b'),
+  new RegExp('\\b' + V_ES + '\\b[^.]{0,12}\\b(el|este) juego\\b'),
+  /\b(derrota(ste|r|do)?|venc(e|iste|er)|mata(ste|r)?|acaba(ste)? con)\b[^.]{0,25}\b(al |el )?(jefe|enemigo) final\b/,
+  /\b(ver|viste|mira(ste)?|llega(ste|r)? a)\b[^.]{0,15}\b(los )?creditos( finales)?\b/,
+  new RegExp('\\b' + V_ES + '\\b[^.]{0,15}\\b(el |la )?(ultimo capitulo|capitulo final|ultima mision|mision final|acto final|ultimo acto|nivel final|ultimo nivel|ultima fase|fase final|ultimo episodio|episodio final)\\b'),
+  /\b(alcanza(ste|r)?|consigue|conseguiste|obten(er|iste)?|llega(ste|r)? a|ver|viste|desbloquea(ste|r)?)\b[^.]{0,25}\b(un |el |algun )?final\b/,
+  /\b(llega(ste|r)? al?|hasta el) final (de la historia|del juego|de la aventura)\b/
 ];
-const NEG = /\b(hard(er|est)?|difficult|dificil|nightmare|pesadilla|insane|veteran|legendary|legendario|brutal|extreme|realistic|realista|grounded|survival|survivor|hardcore|ironman|permadeath|death march|master|expert|maximo|maxima)\b|\b(without|sin|under \d|en menos|less than|in \d+|speed ?run|no damage|no deaths?|sin morir|sin danos?|pacifist|stealth only)\b|100 ?%|\b(all|every|each|todos|todas|cada)\b|\bnew game ?\+|\bng ?\+|\bplus\b|\bsecond time|\btwice|\bagain\b|\bco-?op|\bcooperativ|\bonline\b|\bdlc\b|\bexpansion\b|\bexpansi[oó]n\b|\bperfect|\btrue ending|\bsecret ending|\bfinal secreto|\bverdadero final|\bbad ending|\bmal final|\bgood ending|\bbuen final|\balternat|\bprologue|\bprologo|\btutorial|\bdemo\b|\bchapter [1-9]\b|\bcapitulo [1-9]\b|\bact [1-9i]+\b|\bpart [1-9i]+\b|\bdifficulty|\bdificultad/;
-const NEG_OK = /\b(any|cualquier) (difficulty|dificultad)\b/;
+const NEG = /\b(hard(er|est)?|difficult|dificil|nightmare|pesadilla|insane|veteran|legendary|legendario|brutal|extreme|realistic|realista|grounded|survival mode|hardcore|ironman|permadeath|death march|master mode|expert|maximo|maxima|deathless)\b|\b(without|sin|under \d|en menos|less than|within \d|in under|in less|speed ?run|no damage|no deaths?|sin morir|sin danos?|pacifist|stealth only|only using|solo con)\b|100 ?%|\b(every|each|cada)\b|\bnew game ?\+|\bng ?\+|\bnueva partida ?\+|\bsecond time|\b2nd time|\btwice|\btwo times|\bagain\b|\bde nuevo\b|\bco-?op|\bcooperativ|\bonline\b|\bmultiplayer|\bmultijugador|\bdlc\b|\bexpansion\b|\bperfect|\btrue ending|\bsecret ending|\bhidden ending|\bfinal secreto|\bfinal oculto|\bverdadero final|\bfinal verdadero|\bbad ending|\bmal final|\balternat|\bprologue|\bprologo|\btutorial|\bdemo\b|\bdifficulty\b|\bdificultad\b|\bendless\b|\bdaily\b|\bweekly\b|\bchallenge mode|\bmodo desafio|\barcade\b|\bboss rush\b|\bpvp\b|\branked\b|\bmatch(es)?\b|\bpartidos?\b|\bseason\b|\btemporada\b|\bcareer\b|\bcarrera\b|\btournament\b|\btorneo\b|\bcup\b|\bcopa\b|\bsandbox\b|\bcreative\b/;
+const NEG_ALL = /\b(all|todos|todas)\b/;
+const ALL_OK = /\b(all|todos|todas)( the| los| las)? (story|main|principal(es)?|campaign|chapters?|capitulos?|missions? (de la )?historia|story missions?|main missions?|misiones (de la historia|principales)|acts?|actos?|episodes?|episodios?)\b/;
+const NEG_OK = /\b(any|cualquier) (difficulty|dificultad)\b|\b(on|en) (any|cualquier|normal|easy|story|facil|historia) (difficulty|dificultad|mode|modo)?\b/;
+const ROM = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12, xiii: 13, xiv: 14, xv: 15 };
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
+const CHAP = /\b(chapter|capitulo|act|acto|episode|episodio|mission|mision|part|parte|book|libro|level|nivel|stage|fase|day|dia|night|noche|world|mundo)\s+(\d{1,3}|[ivx]{1,5}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/;
+const toN = (x) => /^\d+$/.test(x) ? +x : ROM[x] || NUMW[x] || 0;
+function negOf(tx) { const t2 = tx.replace(NEG_OK, ' '); if (NEG.test(t2)) return true; if (NEG_ALL.test(t2) && !ALL_OK.test(t2)) return true; return false; }
 function storyPick(list, pct) {
   if (!Array.isArray(list) || list.length < 3) return null;
+  const P = (a) => typeof a.p === 'number' ? a.p : pct && typeof pct[a.id] === 'number' ? pct[a.id] : undefined;
   const c = [];
   for (const a of list) {
-    const tx = fold(a.n) + ' | ' + fold(a.d);
-    if (!POS.some((r) => r.test(fold(a.n)) || r.test(fold(a.d)))) continue;
-    if (NEG.test(tx) && !NEG_OK.test(tx)) continue;
-    const p = typeof a.p === 'number' ? a.p : pct && typeof pct[a.id] === 'number' ? pct[a.id] : undefined;
+    const n = fold(a.n), d = fold(a.d), tx = n + ' | ' + d;
+    if (!POS.some((r) => r.test(n) || r.test(d))) continue;
+    if (negOf(tx)) continue;
+    const p = P(a);
     if (p !== undefined && p > 92) continue;
-    const sc = (/\b(story|historia|campaign|campana|credits|creditos)\b/.test(tx) ? 3 : 0) + (/\bfinal boss|jefe final|the end\b/.test(tx) ? 2 : 0) + (p !== undefined ? p / 100 : 0);
+    const sc = (/\b(story|historia|campaign|campana|storyline|main quest|credits|creditos|the game|el juego|trama)\b/.test(tx) ? 4 : 0) + (/\b(final boss|last boss|jefe final|the end|ending|final)\b/.test(tx) ? 2 : 0) + (ALL_OK.test(tx) ? 1 : 0) + (p !== undefined ? p / 100 : 0);
     c.push({ id: a.id, sc });
   }
-  return c.length ? c.sort((x, y) => y.sc - x.sc).map((x) => x.id) : null;
+  if (c.length) return c.sort((x, y) => y.sc - x.sc).map((x) => x.id);
+  /* sin texto explícito: el capítulo/acto/misión de número más alto de una serie */
+  const G = {};
+  for (const a of list) {
+    const n = fold(a.n), d = fold(a.d), tx = n + ' | ' + d;
+    const m = CHAP.exec(d) || CHAP.exec(n); if (!m) continue;
+    if (negOf(tx)) continue;
+    const num = toN(m[2]); if (!num) continue;
+    const k = m[1].replace(/capitulo/, 'chapter').replace(/acto/, 'act').replace(/episodio/, 'episode').replace(/mision/, 'mission').replace(/parte/, 'part').replace(/libro/, 'book').replace(/nivel/, 'level').replace(/fase/, 'stage').replace(/dia/, 'day').replace(/noche/, 'night').replace(/mundo/, 'world');
+    (G[k] = G[k] || []).push({ id: a.id, num, p: P(a) });
+  }
+  let best = null;
+  for (const k in G) {
+    const g = G[k], nums = new Set(g.map((x) => x.num));
+    if (nums.size < 3) continue;
+    const top = g.sort((x, y) => y.num - x.num)[0];
+    if (top.p !== undefined && top.p > 92) continue;
+    const pr = ['chapter', 'act', 'episode', 'book', 'part', 'mission', 'world', 'stage', 'level', 'day', 'night'].indexOf(k);
+    if (!best || pr < best.pr) best = { id: top.id, pr };
+  }
+  return best ? [best.id] : null;
 }
 
 module.exports = { parseBinKV, steamSchema, steamUser, steamMerge, steamAccount, steamLocal, steamXml, findAppId, emuUnlocks, emuSchema, emuLocal, iniParse, xbList, epList, EPQ_SCHEMA, EPQ_USER, storyPick, fold };

@@ -75,3 +75,16 @@ test('Historia: casos reales y descartes', () => {
   assert.equal(A.storyPick(L(['A', 'Score 100 goals', 10], ['B', 'Win a match', 80], ['C', 'Play online', 30])), null);
   assert.equal((A.storyPick(L(['A', 'Complete the game on any difficulty', 35], ['B', 'Complete the game on Hard', 9], ['C', 'x', 1]))||[])[0], 'a0');
 });
+
+test('Historia: más formas de detectarla', () => {
+  const L = (...a) => a.map(([n, d, p], i) => ({ id: 'a' + i, n, d, p }));
+  const pk = (...a) => (A.storyPick(L(...a)) || [])[0];
+  assert.equal(pk(['Uno', 'Complete Chapter 1', 90], ['Dos', 'Complete Chapter 2', 70], ['Tres', 'Complete Chapter 3', 50], ['Cuatro', 'Complete Chapter 4 on Hard', 5], ['Cinco', 'Complete Chapter 4', 40]), 'a4');
+  assert.equal(pk(['To Live or Die', 'Complete the final mission.', 30], ['B', 'Complete all side missions', 4], ['C', 'Win 10 races', 20]), 'a0');
+  assert.equal(pk(['Héroe', 'Complete all story missions', 28], ['B', 'Complete all side quests', 3], ['C', 'x', 50]), 'a0');
+  assert.equal(pk(['Fin del viaje', 'Terminá el juego en cualquier dificultad.', 33], ['B', 'Terminá el juego en Difícil', 5], ['C', 'y', 60]), 'a0');
+  assert.equal(pk(['Credits', 'Watch the end credits', 41], ['B', 'x', 70], ['C', 'y', 60]), 'a0');
+  assert.equal(pk(['Act I', 'Finish Act I', 80], ['Act II', 'Finish Act II', 60], ['Act III', 'Finish Act III', 45], ['Z', 'Finish Act III without dying', 2]), 'a2');
+  assert.equal(pk(['Campeón', 'Win the cup final', 10], ['Temporada', 'Finish a season', 30], ['Gol', 'Score a goal', 90]), undefined);
+  assert.equal(pk(['Single', 'Complete the single player campaign', 38], ['Coop', 'Complete the co-op campaign', 15], ['C', 'z', 70]), 'a0');
+});
