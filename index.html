@@ -7077,6 +7077,40 @@ body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 @media(max-width:1180px){.cl2-in{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cl2-g>.fp2-cd{grid-column:auto!important}
 .cl2-g.one{grid-template-columns:1fr}
+
+/* Mascota v2 */
+.pt-stage{border-radius:28px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 24px 60px rgba(0,0,0,.35)}
+.pt-stage::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(8,6,14,.45))}
+.pt-lv{width:70px;height:70px;left:18px;top:18px;animation:svPop .7s both cubic-bezier(.2,.9,.25,1)}
+.pt-bub{animation:gfu .6s both cubic-bezier(.2,.9,.25,1) .15s;transition:transform .3s cubic-bezier(.2,.9,.25,1)}.pt-bub:hover{transform:translateY(-2px) scale(1.02)}
+.pt-nm{border-radius:20px!important;background:rgba(12,10,22,.55)!important;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.pt-xp{height:8px!important}
+.pt-side>.card{border-radius:24px!important}
+.pt-mi{display:flex;flex-direction:column;gap:12px;animation:gfu .6s both cubic-bezier(.2,.9,.25,1) .1s}
+.pt-mh{display:flex;align-items:center;gap:14px}.pt-mh u{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 8px 20px rgba(var(--argb),.35)}.pt-mh u svg{width:20px;height:20px}
+.pt-mh>div{flex:1;min-width:0}.pt-mh small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.pt-mh b{font-size:17px}
+.pt-rw{font-style:normal;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;background:rgba(var(--argb),.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(var(--argb),.5)}
+.pt-pbg{height:9px!important;margin:0!important}.pt-pbg i{transform-origin:left;animation:gbw 1s cubic-bezier(.2,.9,.25,1) .3s both}
+.pt-mf{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}.pt-mf b{color:#fff;font-size:15px}
+.pt-mf .hm-go{padding:9px 22px}.pt-mf .hm-go.rdy{animation:ptrd 1.8s ease-in-out infinite}@keyframes ptrd{50%{box-shadow:0 0 0 6px rgba(var(--argb),.22)}}
+.pt-ok{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#4ade80}.pt-ok svg{width:15px;height:15px}
+.pt-mi.ok .pt-mh u{background:linear-gradient(135deg,#22c55e,#4ade80)}
+.pt-ch{margin-bottom:12px!important}
+.pt-tabs{background:rgba(255,255,255,.06)!important;padding:4px!important;border-radius:14px!important}.pt-tabs button{border-radius:11px!important;transition:background .25s,color .25s}
+.pt-np{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:14px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--argb),.2),rgba(var(--argb),.04));box-shadow:inset 0 0 0 1px rgba(var(--argb),.3);animation:gfu .6s both cubic-bezier(.2,.9,.25,1) .2s}
+.pt-npi{display:flex;flex:none}.pt-npi span{width:52px;height:52px;margin-right:-12px;border-radius:50%;overflow:hidden;background:rgba(10,8,18,.7);box-shadow:0 0 0 2px rgba(255,255,255,.18),0 6px 14px rgba(0,0,0,.35);display:grid;place-items:center}.pt-npi .pt-svg,.pt-npi .pt-svg *{animation:none!important}
+.pt-npt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding-left:12px}.pt-npt small{font-size:11.5px;color:var(--muted)}.pt-npt>small:first-child{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:rgba(255,255,255,.7)}.pt-npt b{font-size:15px;line-height:1.2}.pt-npt .pt-pb{margin:2px 0 0;height:6px}
+.pt-kb{flex:1;min-height:0;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+.pt-sh{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.pt-sh::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1)}.pt-sh em{order:2;font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff}.pt-sh::after{order:1}
+.pt-kb .pt-ac{flex:none!important;max-height:none!important;overflow:visible!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:12px!important;padding:0!important;margin-bottom:16px}
+.pt .pt-a{position:relative;padding:12px 6px 12px!important;border-radius:18px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important;animation:gfu .5s both cubic-bezier(.2,.9,.25,1);animation-delay:calc(var(--i)*.03s);transition:transform .3s cubic-bezier(.2,.9,.25,1),background .25s,box-shadow .3s,border-color .25s}
+.pt .pt-a:hover{transform:translateY(-4px)!important;background:rgba(255,255,255,.09)!important;box-shadow:0 12px 26px rgba(0,0,0,.3)}
+.pt .pt-a.on{border-color:var(--a)!important;background:rgba(var(--argb),.16)!important;box-shadow:0 0 0 3px rgba(var(--argb),.22),0 10px 24px rgba(var(--argb),.25)!important}
+.pt .pt-a.lock{opacity:.62!important;filter:grayscale(.85)!important}.pt .pt-a.lock:hover{transform:none!important;background:rgba(255,255,255,.04)!important;box-shadow:none}
+.pt-ai{width:64px!important;height:64px!important;transition:transform .35s cubic-bezier(.34,1.6,.5,1)}.pt .pt-a:hover:not(.lock) .pt-ai{transform:scale(1.1) rotate(-3deg)}
+.pt-ck{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.4);animation:svPop .4s both cubic-bezier(.34,1.8,.5,1)}.pt-ck svg{width:12px;height:12px}
+.pt-lk{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.35)}.pt-lk svg{width:10px;height:10px}
+.pt-mi{gap:9px!important}.pt-mf .hm-go{padding:7px 20px!important}.pt-pbg{background:rgba(255,255,255,.16)!important}
 </style>
 </head>
 <body>
@@ -16084,7 +16118,9 @@ const PCHOP={name:'Chop',coat:7,ear:'down',pat:'none',photo:'',bd:'05-11',acc:''
 function petInner(){const p=petCur();if(!p)return '';petBdCheck(p);const m=petMood(p),L=pLvl(p),w=petWalks(p),td=(ST.log||{})[today()]||0,goalOk=td>=1,claimed=p.gd===pTK(),MD=PMOOD[m],d=petDay(p),LM=petLim(p),bg=bgOk(p,p.bg||'casa')?(p.bg||'casa'):'casa',tab=(S.petTab==='casas'?'ropa':S.petTab)||'ropa',cur=(L-1)*(L-1)*20,nx=L*L*20,list=PETS();
   const lv=[...Object.values(PACC).map(v=>v[1]),...PBG.map(b=>b[2])].filter(x=>x>L),nl=lv.length?Math.min(...lv):0;
   const nn=nl?Object.values(PACC).filter(v=>v[1]===nl).map(v=>v[0]).join(' · '):'';
-  const ropa=[['',['Sin ropa',0,'']],...Object.entries(PACC)].map(([k,[nm0,lv2,tg]],ix)=>{const nm=k===''?'Sin ropa':'Ropa '+String(ix).padStart(2,'0'),ok=L>=lv2;return `<button class="pt-a ${(p.acc||'')===k?'on':''} ${ok?'':'lock'}" data-a="petacc" data-k="${k}" title="${nm}"><span class="pt-ai">${k===''?'<i>∅</i>':petSVG({...p,photo:''},'happy',{size:58,acc:k})}</span><b>${nm}</b><small>${ok?(tg==='fun'?'😂 Gracioso':tg==='cool'?'😎 Cool':'Al natural'):'🔒 Nivel '+lv2}</small></button>`}).join('');
+  const ropaI=[['',['Sin ropa',0,'']],...Object.entries(PACC)].map(([k,[nm0,lv2,tg]],ix)=>{const nm=k===''?'Sin ropa':'Ropa '+String(ix).padStart(2,'0'),ok=L>=lv2,on=(p.acc||'')===k;return {ok,h:`<button class="pt-a ${on?'on':''} ${ok?'':'lock'}" style="--i:${Math.min(ix,16)}" data-a="petacc" data-k="${k}" title="${nm}"><span class="pt-ai">${k===''?'<i>∅</i>':petSVG({...p,photo:''},'happy',{size:58,acc:k})}</span><b>${nm}</b>${ok?`<small>${tg==='fun'?'😂 Gracioso':tg==='cool'?'😎 Cool':'Al natural'}</small>`:`<small class="pt-lk">${ic('lock')}Nivel ${lv2}</small>`}${on?`<i class="pt-ck">${ic('check')}</i>`:''}</button>`}});
+  const rOk=ropaI.filter(x=>x.ok),rNo=ropaI.filter(x=>!x.ok);
+  const ropa=`<div class="pt-sh">Disponibles<em>${rOk.length-1}</em></div><div class="pt-ac">${rOk.map(x=>x.h).join('')}</div>${rNo.length?`<div class="pt-sh">Por desbloquear<em>${rNo.length}</em></div><div class="pt-ac">${rNo.map(x=>x.h).join('')}</div>`:''}`;
   /* las miniaturas de casitas solo se arman si se muestran (antes se dibujaban todas cada vez, aunque esa pestaña no estuviera abierta) */
   const casas=tab!=='casas'?'':PBG.map((b,ix)=>{const ok=bgOk(p,b[0]),cn='Casita '+String(ix+1).padStart(2,'0');return `<button class="pt-bg1 ${bg===b[0]?'on':''} ${ok?'':'lock'}" data-a="petbg" data-k="${b[0]}" title="${cn}"><div class="pt-bgt">${petThumb(b[0])}<div class="pt-bgf pf-${b[0]}"></div></div><b>${cn}</b>${ok?'':`<em>🔒 ${bgReq(b)}</em>`}</button>`}).join('');
   const nA=petUnl(p),nB=PBG.filter(b=>bgOk(p,b[0])).length,pt2=S.pt2||'care',cc=p.ccol||PCOAT[p.coat||0][1];
@@ -16102,10 +16138,10 @@ function petInner(){const p=petCur();if(!p)return '';petBdCheck(p);const m=petMo
     <div class="pt-floor pf-${bg}"><div class="pt-nm"><div><h2>${esc(p.name)}</h2><small>${petBd(p)?'🎂 ¡Hoy cumple! · ':''}Nivel ${L}</small></div><div class="pt-xpw"><div class="pt-xp"><i style="--w:${pLvlPct(p)}%"></i></div><small>${Math.round((p.xp||0)-cur)} / ${nx-cur} XP</small></div></div></div>
    </section>
    <div class="pt-side">
-    <section class="card pt-c"><h3>Misión de hoy</h3><div class="pt-ms ${claimed?'ok':''}"><div><b>Jugá 1 hora hoy</b><small>${claimed?'¡Cumplida! Vuelve mañana.':`${Math.min(td,1).toFixed(1)} / 1 h · +30 XP`}</small></div>${claimed?'<span>✔</span>':`<button class="hm-go ${goalOk?'':'dis'}" data-a="petgoal">Reclamar</button>`}</div><div class="pt-pb"><i style="--w:${Math.min(td,1)*100}%"></i></div></section>
+    <section class="card pt-c pt-mi ${claimed?'ok':''}"><div class="pt-mh"><u>${ic('trophy')}</u><div><small>Misión de hoy</small><b>Jugá 1 hora hoy</b></div><em class="pt-rw">+30 XP</em></div><div class="pt-pb pt-pbg"><i style="--w:${Math.min(td,1)*100}%"></i></div><div class="pt-mf"><span>${claimed?'¡Cumplida! Vuelve mañana.':`<b>${Math.min(td,1).toFixed(1)}</b> / 1 h`}</span>${claimed?`<span class="pt-ok">${ic('check')}Reclamada</span>`:`<button class="hm-go ${goalOk?'rdy':'dis'}" data-a="petgoal">Reclamar</button>`}</div></section>
     <section class="card pt-k"><div class="pt-ch"><h3>Personalizar</h3><div class="seg pt-tabs"><button data-a="pettab" data-v="ropa" class="${tab==='ropa'?'on':''}">👕 Ropa <small>${nA}/${Object.keys(PACC).length}</small></button><button data-a="pettab" data-v="pelaje" class="${tab==='pelaje'?'on':''}">🎨 Pelaje</button><button data-a="pettab" data-v="datos" class="${tab==='datos'?'on':''}">⚙ Datos</button></div></div>
-     ${tab==='datos'||tab==='pelaje'?'':(nl&&nn?`<p class="sub0 pt-next">Próximo premio · Nivel ${nl}: <b>${nn}</b></p>`:'<p class="sub0 pt-next">¡Desbloqueaste todos los premios de nivel! 👑</p>')}
-     ${tab==='casas'?`<div class="pt-bgg">${casas}</div>`:tab==='pelaje'?pel:tab==='datos'?dat:`<div class="pt-ac">${ropa}</div>`}</section>
+     ${tab==='datos'||tab==='pelaje'?'':(nl&&nn?`<div class="pt-np"><div class="pt-npi">${Object.entries(PACC).filter(([k,v])=>v[1]===nl).slice(0,3).map(([k])=>`<span>${petSVG({...p,photo:''},'happy',{size:50,acc:k})}</span>`).join('')}</div><div class="pt-npt"><small>Próximo premio · Nivel ${nl}</small><b>${nn}</b><div class="pt-pb"><i style="--w:${pLvlPct(p)}%"></i></div><small>Nivel ${L} · ${Math.round((p.xp||0)-cur)} / ${nx-cur} XP</small></div></div>`:'<p class="sub0 pt-next">¡Desbloqueaste todos los premios de nivel! 👑</p>')}
+     <div class="pt-kb">${tab==='casas'?`<div class="pt-bgg">${casas}</div>`:tab==='pelaje'?pel:tab==='datos'?dat:ropa}</div></section>
    </div>
   </div>`}
 function petTabHTML(){const p=petCur();if(!p)return `<div class="stack pt"><section class="card rise pt-empty"><div class="pt-eh">🐶</div><h2>Adoptá a tu primera mascota</h2><p>Un compañero para tu launcher: lo cuidás jugando, lo mimás y le desbloqueás ropa y casitas a medida que sube de nivel. Podés crear a tu propio perro con su foto, nombre y colores, o adoptar a uno de la casa: Chop, Kiku, Oso o Noah.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="hm-go" data-a="petchop" data-k="chop">Adoptar a Chop</button>${Object.keys(PPRE).map(k=>`<button class="hm-go hm-gh" data-a="petchop" data-k="${k}">Adoptar a ${PPRE[k].name}</button>`).join('')}<button class="hm-go hm-gh" data-a="petnew">Crear la mía</button></div></section></div>`;return `<div id="petb" class="rise">${petInner()}</div>`}
