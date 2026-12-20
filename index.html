@@ -6514,6 +6514,40 @@ body.dsm .pfa3-hero,body.dsm .pfa3-hero.on{background:var(--mpanel)}body.dsm .pf
 /* Tarjeta: más ordenada */
 .ced-p{justify-content:flex-start}.ced-p>small{margin-top:4px}
 .ced-s textarea.ob-i{min-height:70px;height:90px;flex:none!important}
+/* Tu tarjeta: rediseño */
+.ced.ced2{grid-template-columns:248px minmax(0,1fr) 400px;gap:16px;align-items:stretch}
+.ced2 .ced-r{display:contents}
+.cedn{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.022));border:1px solid rgba(255,255,255,.06);min-height:0;overflow:auto;scrollbar-width:none}
+.cedn-k{padding:6px 10px 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.cedn-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:15px;background:none;color:var(--muted);font:inherit;text-align:left;cursor:pointer;transition:background-color .2s,color .2s}
+.cedn-i:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.cedn-i em{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06);transition:background-color .2s,color .2s}.cedn-i em .i{width:18px;height:18px}
+.cedn-i b{display:block;font-size:14px;color:inherit}.cedn-i span{display:block;font-size:11.5px;opacity:.7;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.cedn-i div{min-width:0}
+.cedn-i.on{background:#fff;color:#14141a;box-shadow:0 8px 22px rgba(255,255,255,.12)}.cedn-i.on em{background:rgba(0,0,0,.08)}
+.ced-w{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+.ced-h{flex:none;padding:2px 4px 0}.ced-h h3{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}.ced-h p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.ced2 .ced-b{flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding-bottom:4px}.ced2 .ced-b::-webkit-scrollbar{display:none}
+.ced2 .ced-s{border:1px solid rgba(255,255,255,.06);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border-radius:22px;padding:20px 22px}
+.ced2 .ced-s>h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted)}.ced2 .ced-s>h4 .i{width:14px;height:14px}
+.ced2 .ced-b>.ced-s:only-child>h4{display:none}
+.ced2 .ob-l{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 7px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted)}.ced2 .ob-l small{letter-spacing:0;text-transform:none;font-weight:500;opacity:.75}
+.ced2 .ob-i,.ced2 .txt{border-radius:14px}
+.ced2 .ced-idf{display:grid;grid-template-columns:1fr 1fr;gap:20px 18px;align-content:start}.ced2 .ced-idf>h4{display:none}
+.ced-f{min-width:0}.ced-w2{grid-column:1/-1}
+.ced2 .ced-idf textarea{min-height:104px;height:104px;resize:none}
+.ced2 .ced-id{display:block}
+.ced2 .ob-at{display:flex;align-items:center;gap:8px}.ced2 .ob-at span{opacity:.6}
+.ced-p{grid-column:3;grid-row:1;padding:20px 22px!important;gap:14px!important;justify-content:flex-start!important}
+.ced-ph{display:flex;align-items:center;justify-content:space-between}.ced-ph small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.ced-live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}.ced-live i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.15);animation:agxP 1.8s ease-in-out infinite}
+.ced2 .ced-pw{flex:1;display:flex;align-items:center;min-height:0}.ced2 .ced-pw .ob-card{width:100%;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.ced-vw{width:100%;justify-content:center;height:42px}
+.ced-sv{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--muted)}.ced-sv .i{width:13px;height:13px;color:#4ade80}
+.ced2 .ced-b.ced-ani{animation:ctup .3s both cubic-bezier(.2,.9,.25,1)}
+@media(max-width:1500px){.ced.ced2{grid-template-columns:78px minmax(0,1fr) 340px}.cedn-i div,.cedn-k{display:none}.cedn-i{justify-content:center;padding:8px}}
+.ced2 .ced-s #obq,.ced2 .ced-s #cedq{width:100%;max-width:none;box-sizing:border-box}
+body.dsm .cedn,body.dsm .ced2 .ced-s{background:var(--mpanel)}body.dsm .cedn-i.on{background:#f2f2f5}
 /* Mi perfil: inicio a pantalla completa */
 #view.pfh-full>.stack{height:100%}
 .pfh-hit{flex-direction:column;gap:8px}
@@ -13657,12 +13691,12 @@ function pfBig(){const p=PFX(),L=lvlOf(),hit=GA.filter(a=>(ST.gach||{})[a[0]]).l
 /* ---- tarjeta pública: editor en la misma pestaña ---- */
 function cedInit(){const p=ST.prof;if(!p)return false;if(!W||!W.inline){W={inline:1,edit:true,step:-1,q:'',q2:'',gp:'',hT:true,lockH:true,d:p};p.genres=p.genres||[];p.fav=p.fav||[];p.av=p.av||{k:'knight',c:0};p.ban=p.ban||{k:'g',i:0};p.bd=(p.bd||'').slice(-5)}return true}
 function cedView(){if(!cedInit())return `<div class="ced-no card rise" style="--i:1"><h3>Todavía no creaste tu perfil</h3><p class="sub0">Armalo en un minuto y después editás todo desde acá.</p><button class="hm-go" data-a="obedit">Crear mi perfil</button></div>`;
-  return `<div class="ced rise" style="--i:1"><aside class="card ced-p"><small class="mut">Así te ven tus amigos</small><div id="cedp" class="ced-pw">${pcard(W.d)}</div></aside><div class="ced-r" id="cedr">${cedSecs()}</div></div>`}
+  return `<div class="ced ced2 rise" style="--i:1"><div class="ced-r" id="cedr">${cedSecs()}</div><aside class="card ced-p"><div class="ced-ph"><small>Vista previa</small><span class="ced-live"><i></i>Así te ven tus amigos</span></div><div id="cedp" class="ced-pw">${pcard(W.d)}</div><button class="hm-go hm-gh ced-vw" data-a="pfview">${ic('eye')} Ver como amigo</button><p class="ced-sv">${ic('check')} Los cambios se guardan solos</p></aside></div>`}
 function cedSecs(){const d=W.d,mes=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  const id=`<section class="ced-s"><h4>${ic('edit')} Identidad</h4><label class="ob-l">Tu nombre</label><input class="txt ob-i" id="ob-name" maxlength="20" placeholder="Cómo te llamás" value="${esc(d.name)}">
-   <label class="ob-l">Tu usuario <small>(no se puede cambiar)</small></label><div class="ob-at"><span>@</span><input class="txt ob-i" value="${esc(d.handle)}" readonly disabled></div>
-   <label class="ob-l">Una frase sobre vos</label><textarea class="txt ob-i" id="ob-bio" maxlength="140" rows="2" placeholder="Ej: Platino o nada.">${esc(d.bio||'')}</textarea>
-   <label class="ob-l">Cumpleaños</label><div style="display:flex;gap:10px"><select class="txt ob-i" id="ob-bdd" style="flex:1"><option value="">Día</option>${Array.from({length:31},(_,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${(d.bd||'').slice(3)===v?'selected':''}>${i+1}</option>`}).join('')}</select><select class="txt ob-i" id="ob-bdm" style="flex:2"><option value="">Mes</option>${mes.map((m,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${(d.bd||'').slice(0,2)===v?'selected':''}>${m}</option>`}).join('')}</select></div></section>`;
+  const id=`<section class="ced-s ced-idf"><h4>${ic('edit')} Identidad</h4><div class="ced-f"><label class="ob-l">Tu nombre</label><input class="txt ob-i" id="ob-name" maxlength="20" placeholder="Cómo te llamás" value="${esc(d.name)}"></div>
+   <div class="ced-f"><label class="ob-l">Tu usuario <small>(no se puede cambiar)</small></label><div class="ob-at"><span>@</span><input class="txt ob-i" value="${esc(d.handle)}" readonly disabled></div></div>
+   <div class="ced-f ced-w2"><label class="ob-l">Una frase sobre vos <small id="ob-cnt">${(d.bio||'').length}/140</small></label><textarea class="txt ob-i" id="ob-bio" maxlength="140" rows="3" placeholder="Ej: Platino o nada.">${esc(d.bio||'')}</textarea></div>
+   <div class="ced-f ced-w2"><label class="ob-l">Cumpleaños</label><div style="display:flex;gap:10px"><select class="txt ob-i" id="ob-bdd" style="flex:1"><option value="">Día</option>${Array.from({length:31},(_,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${(d.bd||'').slice(3)===v?'selected':''}>${i+1}</option>`}).join('')}</select><select class="txt ob-i" id="ob-bdm" style="flex:2"><option value="">Mes</option>${mes.map((m,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${(d.bd||'').slice(0,2)===v?'selected':''}>${m}</option>`}).join('')}</select></div></div></section>`;
   const av=`<section class="ced-s"><h4>${ic('star')} Avatar</h4><div class="ob-avg">
    <button class="ob-avt ${d.av.k==='img'?'on':''}" data-a="obpic">${d.pic?`<div class="pav" style="width:56px;height:56px"><img src="${d.pic}" alt=""></div>`:`<div class="ob-plus">${ic('plus')}</div>`}<span>Tu foto</span></button>
    ${ST.avc?`<button class="ob-avt ${d.av.k==='custom'?'on':''}" data-a="obav" data-k="custom">${avHTML({av:{k:'custom',c:0}},56)}<span>Mi Winter</span></button>`:''}<button class="ob-avt ${d.av.k==='letter'?'on':''}" data-a="obav" data-k="letter">${avHTML({name:d.name,av:{k:'letter',c:d.av.c}},56)}<span>Inicial</span></button>
@@ -13683,9 +13717,9 @@ function cedSecs(){const d=W.d,mes=['Enero','Febrero','Marzo','Abril','Mayo','Ju
   const ax=`<section class="ced-s w set ced-aj ced-ax"><h4>${ic('gear')} Efectos, sonido y arranque</h4><div class="sgrid">${ajR[1]}</div></section>`;
   const CT=[['id','Identidad','edit',id],['im','Imagen','star',av+ban],['ty','Jugador','compass',ty],['fav','Favoritos','crown',fv],['aj','Estilo','flake',aj],['ti','Título','crown',ti],['ax','Extras','gear',ax]];
   if(!CT.some(x=>x[0]===S.ced))S.ced='id';
-  const ix=CT.findIndex(x=>x[0]===S.ced),nav=`<nav class="cedt">${CT.map(([k,l,i],n)=>`<button class="stab ced-n ${k===S.ced?'on':''}" data-a="cedt" data-v="${k}" title="${l}"><i>${n+1}</i><span>${l}</span></button>`).join('')}</nav>`,
-   ft=`<div class="ced-ft"><button class="hm-go hm-gh" data-a="cedm" data-v="-1" ${ix===0?'disabled':''}>← Anterior</button><span>${ix+1} de ${CT.length}</span><button class="hm-go" data-a="cedm" data-v="1">${ix===CT.length-1?'Listo':'Siguiente →'}</button></div>`;
-  return nav+`<div class="ced-b ced-${S.ced}">${CT[ix][3]}</div>`+ft}
+  const HN={id:['Identidad','Cómo te ven: nombre, frase y cumpleaños.'],im:['Imagen','Tu foto o avatar y la portada de tu tarjeta.'],ty:['Jugador','Tu estilo de juego y los géneros que más te gustan.'],fav:['Favoritos','Los cinco juegos que mostrás en tu tarjeta.'],aj:['Estilo','Marco del avatar, efecto del nombre y saludo.'],ti:['Título','El título que aparece junto a tu nombre.'],ax:['Extras','Efectos, sonido y arranque del launcher.']};
+  const ix=CT.findIndex(x=>x[0]===S.ced),nav=`<nav class="cedn"><small class="cedn-k">Editar tarjeta</small>${CT.map(([k,l,i])=>`<button class="cedn-i ${k===S.ced?'on':''}" data-a="cedt" data-v="${k}"><em>${ic(i)}</em><div><b>${l}</b><span>${HN[k][0]===l?HN[k][1].split(':')[0].replace(/\.$/,''):''}</span></div></button>`).join('')}</nav>`;
+  return nav+`<div class="ced-w"><header class="ced-h"><h3>${HN[S.ced][0]}</h3><p>${HN[S.ced][1]}</p></header><div class="ced-b ced-${S.ced}">${CT[ix][3]}</div></div>`}
 function cedLists(){const mk=(q,act,on)=>{const t=(q||'').toLowerCase().trim();return G.filter(g=>!t||srHas(g.name,t)).sort((a,b)=>b.hours-a.hours).slice(0,40).map(g=>`<button class="ob-gr ${on(g)?'on':''}" data-a="${act}" data-id="${g.id}">${thumb(g)}<b>${esc(g.name)}</b><small>${fh(g.hours)}</small></button>`).join('')||'<div class="empty">No hay coincidencias.</div>'};
   const b=$('#obl');if(b)b.innerHTML=mk(W.q,'obgsel',g=>W.d.ban.k==='game'&&W.d.ban.id===g.id);const f=$('#cedfl');if(f)f.innerHTML=mk(W.q2,'obfav',g=>W.d.fav.includes(g.id))}
 function cedRef(){const r=$('#cedr');if(!r)return;r.innerHTML=cedSecs();cedLists();cedPrev()}
@@ -13693,7 +13727,7 @@ function cedPrev(){const e=$('#cedp');if(e)e.innerHTML=pcard(W.d);const d=W.d;
   if(d.banBlob){artPut('p:banner',d.banBlob).catch(()=>{});if(ART['p:banner'])URL.revokeObjectURL(ART['p:banner']);ART['p:banner']=d.banUrl;d.banBlob=null;d.banUrl=''}
   if(d.name&&d.name.trim())ST.name=d.name.trim();clearTimeout(W.sv);W.sv=setTimeout(()=>{try{save()}catch(e){}},300)}
 document.addEventListener('input',e=>{if(!W||!W.inline)return;const t=e.target,d=W.d;
-  if(t.id==='ob-name')d.name=t.value;else if(t.id==='ob-bio')d.bio=t.value;
+  if(t.id==='ob-name')d.name=t.value;else if(t.id==='ob-bio'){d.bio=t.value;const c=document.getElementById('ob-cnt');if(c)c.textContent=t.value.length+'/140'}
   else if(t.id==='ob-bdd'||t.id==='ob-bdm'){const a=$('#ob-bdd').value,m=$('#ob-bdm').value;d.bd=a&&m?m+'-'+a:''}
   else if(t.id==='obq'){W.q=t.value;cedLists();return}else if(t.id==='cedq'){W.q2=t.value;cedLists();return}else return;
   const p=$('#cedp');if(p)p.innerHTML=pcard(d);cedPrev()});
