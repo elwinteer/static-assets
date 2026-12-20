@@ -7111,6 +7111,28 @@ body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 .pt-ck{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.4);animation:svPop .4s both cubic-bezier(.34,1.8,.5,1)}.pt-ck svg{width:12px;height:12px}
 .pt-lk{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.35)}.pt-lk svg{width:10px;height:10px}
 .pt-mi{gap:9px!important}.pt-mf .hm-go{padding:7px 20px!important}.pt-pbg{background:rgba(255,255,255,.16)!important}
+
+/* Mascota v3 */
+.pt-mi{padding:16px 20px!important}
+.pt-mh{align-items:center}.pt-mh>div{display:flex;flex-direction:column;gap:3px}.pt-mh>div>small i{font-style:normal;color:#fff;padding:1px 8px;margin-left:4px;border-radius:999px;background:rgba(var(--argb),.3);letter-spacing:0}
+.pt-mh>div>b{font-size:17px}.pt-mh .pt-pbg{margin:5px 0 0!important}.pt-mt{font-size:12.5px;color:var(--muted)}.pt-mt b{display:inline;font-size:13px;color:#fff}
+.pt-mh .hm-go,.pt-mh .pt-ok{flex:none}
+.pt-cht{display:flex;flex-direction:column;gap:2px}.pt-cht h3{margin:0!important}.pt-cht small{font-size:12px;color:var(--muted)}
+.pt-kb{-webkit-mask:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);padding-top:12px!important;padding-bottom:18px}
+.pt-sh{position:sticky;top:-12px;z-index:3;padding:8px 0 6px;margin:0 0 6px!important}
+.pt-ai{position:relative;background:radial-gradient(circle at 50% 35%,rgba(var(--argb),.28),rgba(255,255,255,.05) 70%)!important}
+.pt .pt-a.on .pt-ai{box-shadow:0 0 0 2px var(--a),0 0 22px rgba(var(--argb),.5)}
+.pt .pt-a.on small{color:#fff;font-weight:700}
+.pt-dog{filter:drop-shadow(0 22px 22px rgba(0,0,0,.45))}
+.pt-dog::before{content:'';position:absolute;left:50%;top:58%;width:340px;height:340px;transform:translate(-50%,-50%);border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(255,236,200,.42),transparent 68%);animation:ptsp2 5s ease-in-out infinite}
+@keyframes ptsp2{50%{opacity:.6;transform:translate(-50%,-50%) scale(1.07)}}
+.pt-nm{padding:14px 24px!important;gap:24px!important}.pt-nm h2{font-size:26px!important;letter-spacing:-.01em}
+.pt-xpw{min-width:240px!important}.pt-xpw .pt-xp i{position:relative;box-shadow:0 0 12px rgba(var(--argb),.7)}.pt-xpw>small{font-size:11.5px!important}
+.pt-lv{box-shadow:0 0 0 4px rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.45),0 0 24px rgba(var(--argb),.45)!important}
+.pt-bub{box-shadow:0 14px 34px rgba(0,0,0,.38),0 0 0 4px rgba(255,255,255,.18)!important;animation:gfu .6s both cubic-bezier(.2,.9,.25,1) .15s,ptfb 4.5s ease-in-out 1s infinite}
+@keyframes ptfb{50%{transform:translateY(-5px)}}
+.pt-tabs button.on{box-shadow:0 6px 16px rgba(var(--argb),.35)}
+.pt-np .pt-pb i{transform-origin:left;animation:gbw 1.1s cubic-bezier(.2,.9,.25,1) .5s both}
 </style>
 </head>
 <body>
@@ -16118,7 +16140,7 @@ const PCHOP={name:'Chop',coat:7,ear:'down',pat:'none',photo:'',bd:'05-11',acc:''
 function petInner(){const p=petCur();if(!p)return '';petBdCheck(p);const m=petMood(p),L=pLvl(p),w=petWalks(p),td=(ST.log||{})[today()]||0,goalOk=td>=1,claimed=p.gd===pTK(),MD=PMOOD[m],d=petDay(p),LM=petLim(p),bg=bgOk(p,p.bg||'casa')?(p.bg||'casa'):'casa',tab=(S.petTab==='casas'?'ropa':S.petTab)||'ropa',cur=(L-1)*(L-1)*20,nx=L*L*20,list=PETS();
   const lv=[...Object.values(PACC).map(v=>v[1]),...PBG.map(b=>b[2])].filter(x=>x>L),nl=lv.length?Math.min(...lv):0;
   const nn=nl?Object.values(PACC).filter(v=>v[1]===nl).map(v=>v[0]).join(' · '):'';
-  const ropaI=[['',['Sin ropa',0,'']],...Object.entries(PACC)].map(([k,[nm0,lv2,tg]],ix)=>{const nm=k===''?'Sin ropa':'Ropa '+String(ix).padStart(2,'0'),ok=L>=lv2,on=(p.acc||'')===k;return {ok,h:`<button class="pt-a ${on?'on':''} ${ok?'':'lock'}" style="--i:${Math.min(ix,16)}" data-a="petacc" data-k="${k}" title="${nm}"><span class="pt-ai">${k===''?'<i>∅</i>':petSVG({...p,photo:''},'happy',{size:58,acc:k})}</span><b>${nm}</b>${ok?`<small>${tg==='fun'?'😂 Gracioso':tg==='cool'?'😎 Cool':'Al natural'}</small>`:`<small class="pt-lk">${ic('lock')}Nivel ${lv2}</small>`}${on?`<i class="pt-ck">${ic('check')}</i>`:''}</button>`}});
+  const ropaI=[['',['Sin ropa',0,'']],...Object.entries(PACC)].map(([k,[nm0,lv2,tg]],ix)=>{const nm=k===''?'Sin ropa':'Ropa '+String(ix).padStart(2,'0'),ok=L>=lv2,on=(p.acc||'')===k;return {ok,h:`<button class="pt-a ${on?'on':''} ${ok?'':'lock'}" style="--i:${Math.min(ix,16)}" data-a="petacc" data-k="${k}" title="${nm}"><span class="pt-ai">${k===''?'<i>∅</i>':petSVG({...p,photo:''},'happy',{size:58,acc:k})}</span><b>${nm}</b>${ok?`<small>${on?'Puesta':tg==='fun'?'😂 Gracioso':tg==='cool'?'😎 Cool':'Al natural'}</small>`:`<small class="pt-lk">${ic('lock')}Nivel ${lv2}</small>`}${on?`<i class="pt-ck">${ic('check')}</i>`:''}</button>`}});
   const rOk=ropaI.filter(x=>x.ok),rNo=ropaI.filter(x=>!x.ok);
   const ropa=`<div class="pt-sh">Disponibles<em>${rOk.length-1}</em></div><div class="pt-ac">${rOk.map(x=>x.h).join('')}</div>${rNo.length?`<div class="pt-sh">Por desbloquear<em>${rNo.length}</em></div><div class="pt-ac">${rNo.map(x=>x.h).join('')}</div>`:''}`;
   /* las miniaturas de casitas solo se arman si se muestran (antes se dibujaban todas cada vez, aunque esa pestaña no estuviera abierta) */
@@ -16135,11 +16157,11 @@ function petInner(){const p=petCur();if(!p)return '';petBdCheck(p);const m=petMo
     <div id="petfx" class="pt-fx"></div>
     <div class="pt-bub" data-a="petchat" title="Tocá para que te cuente algo">${esc(S.petMsg||petSay(p))}</div>
     <div class="pt-dog ${m}" data-a="petpat" title="Acariciar">${petSVG(p,m,{size:290,body:1})}</div>
-    <div class="pt-floor pf-${bg}"><div class="pt-nm"><div><h2>${esc(p.name)}</h2><small>${petBd(p)?'🎂 ¡Hoy cumple! · ':''}Nivel ${L}</small></div><div class="pt-xpw"><div class="pt-xp"><i style="--w:${pLvlPct(p)}%"></i></div><small>${Math.round((p.xp||0)-cur)} / ${nx-cur} XP</small></div></div></div>
+    <div class="pt-floor pf-${bg}"><div class="pt-nm"><div><h2>${esc(p.name)}</h2><small>${petBd(p)?'🎂 ¡Hoy cumple! · ':''}Nivel ${L}</small></div><div class="pt-xpw"><div class="pt-xp"><i style="--w:${pLvlPct(p)}%"></i></div><small>${Math.round((p.xp||0)-cur)} / ${nx-cur} XP · faltan ${Math.max(0,Math.ceil(nx-(p.xp||0)))} para el nivel ${L+1}</small></div></div></div>
    </section>
    <div class="pt-side">
-    <section class="card pt-c pt-mi ${claimed?'ok':''}"><div class="pt-mh"><u>${ic('trophy')}</u><div><small>Misión de hoy</small><b>Jugá 1 hora hoy</b></div><em class="pt-rw">+30 XP</em></div><div class="pt-pb pt-pbg"><i style="--w:${Math.min(td,1)*100}%"></i></div><div class="pt-mf"><span>${claimed?'¡Cumplida! Vuelve mañana.':`<b>${Math.min(td,1).toFixed(1)}</b> / 1 h`}</span>${claimed?`<span class="pt-ok">${ic('check')}Reclamada</span>`:`<button class="hm-go ${goalOk?'rdy':'dis'}" data-a="petgoal">Reclamar</button>`}</div></section>
-    <section class="card pt-k"><div class="pt-ch"><h3>Personalizar</h3><div class="seg pt-tabs"><button data-a="pettab" data-v="ropa" class="${tab==='ropa'?'on':''}">👕 Ropa <small>${nA}/${Object.keys(PACC).length}</small></button><button data-a="pettab" data-v="pelaje" class="${tab==='pelaje'?'on':''}">🎨 Pelaje</button><button data-a="pettab" data-v="datos" class="${tab==='datos'?'on':''}">⚙ Datos</button></div></div>
+    <section class="card pt-c pt-mi ${claimed?'ok':''}"><div class="pt-mh"><u>${ic('trophy')}</u><div><small>Misión de hoy · <i>+30 XP</i></small><b>Jugá 1 hora hoy</b><div class="pt-pb pt-pbg"><i style="--w:${Math.min(td,1)*100}%"></i></div><span class="pt-mt">${claimed?'¡Cumplida! Vuelve mañana.':`<b>${Math.min(td,1).toFixed(1)}</b> / 1 h`}</span></div>${claimed?`<span class="pt-ok">${ic('check')}Reclamada</span>`:`<button class="hm-go ${goalOk?'rdy':'dis'}" data-a="petgoal">Reclamar</button>`}</div></section>
+    <section class="card pt-k"><div class="pt-ch"><div class="pt-cht"><h3>Personalizar</h3><small>${tab=='ropa'?'Puesto: '+((p.acc||'')===''?'Sin ropa':'Ropa '+String(Object.keys(PACC).indexOf(p.acc)+1).padStart(2,'0')):tab==='pelaje'?'Raza y color de pelaje':'Nombre, foto y más'}</small></div><div class="seg pt-tabs"><button data-a="pettab" data-v="ropa" class="${tab==='ropa'?'on':''}">👕 Ropa <small>${nA}/${Object.keys(PACC).length}</small></button><button data-a="pettab" data-v="pelaje" class="${tab==='pelaje'?'on':''}">🎨 Pelaje</button><button data-a="pettab" data-v="datos" class="${tab==='datos'?'on':''}">⚙ Datos</button></div></div>
      ${tab==='datos'||tab==='pelaje'?'':(nl&&nn?`<div class="pt-np"><div class="pt-npi">${Object.entries(PACC).filter(([k,v])=>v[1]===nl).slice(0,3).map(([k])=>`<span>${petSVG({...p,photo:''},'happy',{size:50,acc:k})}</span>`).join('')}</div><div class="pt-npt"><small>Próximo premio · Nivel ${nl}</small><b>${nn}</b><div class="pt-pb"><i style="--w:${pLvlPct(p)}%"></i></div><small>Nivel ${L} · ${Math.round((p.xp||0)-cur)} / ${nx-cur} XP</small></div></div>`:'<p class="sub0 pt-next">¡Desbloqueaste todos los premios de nivel! 👑</p>')}
      <div class="pt-kb">${tab==='casas'?`<div class="pt-bgg">${casas}</div>`:tab==='pelaje'?pel:tab==='datos'?dat:ropa}</div></section>
    </div>
