@@ -6155,6 +6155,24 @@ body.dsm .hm-go{background:#fff!important;background-image:none!important;color:
 body.dsm .hm-go.hm-gh,body.dsm .h2-c .hm-go{background:transparent!important;color:var(--text)!important;border:1px solid var(--mline2)!important}
 body.dsm .seg{background:transparent!important;border:1px solid var(--mline)!important}
 body.dsm .seg .on,body.dsm .seg button.on{background:#fff!important;color:#111!important}
+/* Información: dos columnas más anchas */
+.tin:has(>.inf2){display:flex;flex-direction:column}
+.inf.inf2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)!important;flex:1;min-height:0;align-items:stretch!important;margin-bottom:8px}
+.inf.inf2>.inf-c,.inf.inf2 .inf-s>.inf-c{height:auto!important;max-height:none!important;min-height:0!important;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+@media(max-width:1400px){.inf.inf2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}}
+.hlc{display:flex;flex-direction:column;gap:12px}.hlc .hact{margin-top:auto}
+/* botón Jugar del diseño nuevo: tecla sólida, sin degradado */
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play{height:60px;padding:0 30px 0 10px;gap:14px;border-radius:18px;background:#f4f4f6;color:#0e0e12;font-size:19px;font-weight:700;letter-spacing:-.01em;border:0;
+  box-shadow:0 4px 0 #a9a9b4,0 14px 30px -6px rgba(0,0,0,.55);transform:translateY(-2px);transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .14s cubic-bezier(.2,.8,.2,1),background-color .2s;animation:none}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play::after{display:none}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play>.i{width:40px;height:40px;padding:12px;box-sizing:border-box;border-radius:12px;background:#0e0e12;color:#fff;fill:currentColor;stroke:none;flex:none;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:hover{background:#fff;transform:translateY(-3px);box-shadow:0 5px 0 #a9a9b4,0 18px 34px -6px rgba(0,0,0,.6)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:hover>.i{transform:scale(1.07)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:active{transform:translateY(2px);box-shadow:0 0 0 #a9a9b4,0 6px 14px -4px rgba(0,0,0,.5);transition-duration:.06s}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run{background:#17171c;color:#fff;box-shadow:0 4px 0 #050507,inset 0 0 0 1px rgba(255,255,255,.14),0 14px 30px -6px rgba(0,0,0,.55)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run>.i{background:#fff;color:#0e0e12}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.off{filter:none;opacity:.55}
+body.dsn .detail.done:not(.cp77):not([class*="egg-"]) .play>.i{background:#f5b032;color:#2a1a00}
 /* pestaña Logros con la lista de la tienda */
 .tin:has(>.ach3){display:flex;flex-direction:column}
 .ach2.solo{grid-template-columns:1fr!important}.ach3.solo{grid-template-columns:1fr!important}
@@ -6789,7 +6807,7 @@ async function plHltb(){if(!WN||!winteerNative.playniteHltb)return 0;
   const r=await winteerNative.playniteHltb();if(!r||!r.list.length)return 0;
   const M={};r.list.forEach(x=>{M[nrm(x.n)]=x});let n=0;
   G.forEach(g=>{if(g.hl&&(g.hl.m||g.hl.e||g.hl.c))return;const x=M[nrm(g.name.replace(/[™®©]/g,''))];if(x){g.hl={m:x.m,e:x.e,c:x.c};g.hlt=Date.now();n++}});try{autoDoneAll()}catch(e){}
-  if(n){save();if(S.view==='games'&&S.tab==='info'&&$('#tabc'))renderTab()}return n}
+  if(n){save();if(S.view==='games'&&(S.tab==='info'||S.tab==='ach')&&$('#tabc'))renderTab()}return n}
 async function hltbFor(g){const r=await winteerNative.hltb({name:g.name,app:g.app||0});
   /* falló la consulta (sin internet, sitio caído): no cuenta como "no encontrado"; se reintenta en una hora */
   if(r&&r.error){g.hlte=Date.now();return -1}g.hlt=Date.now();delete g.hlte;
@@ -6816,15 +6834,16 @@ function infoHTML(g){
   else if(!i){c1=IFAIL.has(g.id)?`<p class="desc dim">No se pudo cargar la información. Revisá tu internet.</p><button class="b2 g sm" data-a="inforetry">Reintentar</button>`:`<p class="desc dim"><span class="spin"></span> Buscando información…</p>`;c2='<p class="desc dim">—</p>'}
   else if(g.mdesc){c1=`${shortDesc(g.mdesc,700).map((p,k)=>`<p class="desc ${k?'':'lead'}">${esc(p)}</p>`).join('')}<button class="b2 g sm" data-a="mdesc" data-id="${g.id}" style="margin-top:10px">Editar descripción</button>`;c2='<p class="desc dim">—</p>'}
   else if(i.none||!i.d){const n=(ST.igtry||{})[g.id]||0;c1=`<p class="desc dim">IGDB no tiene información de este juego.</p>${n>=3?`<button class="b2 g sm" data-a="mdesc" data-id="${g.id}" style="margin-top:10px">Escribir descripción a mano</button>`:`<button class="b2 g sm" data-a="infoagain" data-id="${g.id}" style="margin-top:10px">Buscar de nuevo${n?' ('+n+'/3)':''}</button>`}`;c2='<p class="desc dim">—</p>'}
-  else{c1=`${shortDesc(i.d,420).map((p,k)=>`<p class="desc ${k?'':'lead'}">${esc(p)}</p>`).join('')}`;
+  else{c1=`${shortDesc(i.d,900).map((p,k)=>`<p class="desc ${k?'':'lead'}">${esc(p)}</p>`).join('')}`;
     const so=a=>a&&a.length?a.map(([n,u])=>`<a target="_blank" rel="noopener" href="${esc(u)}">${n}</a>`).join(''):'';
     const grp=(t,a)=>a&&a.length?`<div class="fr"><small>${t}</small>${a.map(x=>`<div class="org"><b>${esc(x.n)}</b>${x.s.length?`<div class="so">${so(x.s)}</div>`:''}</div>`).join('')}</div>`:'';
     c2=(i.gen&&i.gen.length?`<div class="fr w"><small>Géneros</small><div class="gen">${i.gen.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:'')+grp(i.dev.length>1?'Desarrolladores':'Desarrollador',i.dev)+grp(i.pub.length>1?'Distribuidoras':'Distribuidora',i.pub)+(i.gl&&i.gl.length?`<div class="fr w"><small>Enlaces del juego</small><div class="so">${so(i.gl)}</div></div>`:'')||'<p class="desc dim">Sin datos de estudio.</p>'}
+  return `<div class="inf inf2"><div class="inf-m inf-c"><div class="lbl">Descripción</div>${c1}</div><aside class="inf-s"><section class="inf-c">${c2}</section></aside></div>`}
+function hlHTML(g){const hl=g.hl||{};
   const c3=HL.map(([k,l,col])=>{const v=parseFloat(hl[k]);const ok=v>0,p=ok?Math.min(100,(g.hours||0)/v*100):0;
     return `<div class="hm" style="--c:${col}"><div class="hh"><span>${l}</span><b>${ok?(v%1?v.toFixed(1):v)+' h':'—'}</b></div><div class="hb"><i style="width:${p}%"></i></div></div>`}).join('');
-  return `<div class="inf"><div class="inf-m inf-c"><div class="lbl">Descripción</div>${c1}</div><aside class="inf-s"><section class="inf-c">${c2}</section>
-    <section class="inf-c"><div class="inf-h"><span>Duración</span><em>HowLongToBeat</em></div>${c3}<div class="hn">${HL.some(([k])=>parseFloat(hl[k])>0)?'La barra muestra cuánto jugaste vs. esa duración.':(window.winteerNative?(g.hlt?'No se encontró este juego en HowLongToBeat. Podés cargar las horas a mano:':'Buscando en HowLongToBeat…'):'HowLongToBeat no permite leer sus datos desde un archivo local. Cargalos una vez:')}</div>
-    ${!HL.some(([k])=>parseFloat(hl[k])>0)&&window.winteerNative?'<div class="hact"><button class="b2 g sm" data-a="hltbgo" data-id="'+g.id+'">Buscar de nuevo</button></div>':''}</div></section></aside></div>`}
+  return `<div class="inf-h"><span>Duración</span><em>HowLongToBeat</em></div>${c3}<div class="hn">${HL.some(([k])=>parseFloat(hl[k])>0)?'La barra muestra cuánto jugaste vs. esa duración.':(window.winteerNative?(g.hlt?'No se encontró este juego en HowLongToBeat. Podés cargar las horas a mano:':'Buscando en HowLongToBeat…'):'HowLongToBeat no permite leer sus datos desde un archivo local. Cargalos una vez:')}</div>
+    ${!HL.some(([k])=>parseFloat(hl[k])>0)&&window.winteerNative?'<div class="hact"><button class="b2 g sm" data-a="hltbgo" data-id="'+g.id+'">Buscar de nuevo</button></div>':''}`}
 let SHL=[],SHI=0,SHG='';
 async function shFill(id){SHG=id;let l=[];try{l=await winteerNative.shots(id)}catch(e){}SHL=l;const el=$('#shg')||$('#vshg');if(!el||(S.sel!==id&&S.vsel!==id))return;const n=$('#shn');if(n)n.textContent=l.length?l.length+(l.length===1?' elemento':' elementos'):'Capturas';
   el.innerHTML=l.length?l.map((x,i)=>`<div class="shc ${x.clip?'clp':''}" data-a="shview" data-i="${i}"><img loading="lazy" decoding="async" src="${x.thumb}" alt="" onerror="this.style.visibility='hidden'">${x.clip?'<i class="shpl"></i>':''}</div>`).join(''):`<div class="shempty"><svg class="i" viewBox="0 0 24 24" style="width:34px;height:34px;opacity:.5"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Todavía no hay capturas</b><span>Abrí el juego desde WINTER y apretá ${esc((BGC&&BGC.shotKey)||'F12')}.</span></div>`}
@@ -6843,9 +6862,9 @@ function renderTab(){
   $('.tabs').innerHTML=tb('info','Información')+tb('ach','Logros')+(WN&&(!isSteamG(g)||BGC.stCap)?tb('shots','Capturas'):'')+(WN&&!isSteamG(g)&&!vIs(g)?tb('tm','Partidas'):'')+(WN&&g.emu?tb('emu','Emulador'):'')+tb('rv','Diario')+(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq)?tb('mods','Mods'):'')+(DSN()?`<i class="tsp"></i><button class="tab tact" data-a="edit" title="Editar"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TBI.edit}</svg></button>`:'');
   {const dt=$('#detail');if(dt)dt.classList.toggle('modsfull',S.tab==='mods'&&(pzOf(g)||mcOf(g)||!!(window.winteerNative&&winteerNative.mioReq)))}
   let h='';
-  if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if(S.tab==='info'&&S.sel===id&&$('#tabc'))renderTab()})}}
+  if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if((S.tab==='info'||S.tab==='ach')&&S.sel===id&&$('#tabc'))renderTab()})}}
   else if(S.tab==='ach'){
-    const lgh=lgHTML(g);h=lgh?`<div class="ach3 solo"><div class="inf-c lg">${lgh}</div></div>`:`<div class="ach2 solo"><div class="inf-c">${rankHTML(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
+    const lgh=lgHTML(g);h=lgh?`<div class="ach3"><div class="inf-c lg">${lgh}</div><div class="ach2 ach2v"><div class="inf-c hlc">${hlHTML(g)}</div></div></div>`:`<div class="ach2"><div class="inf-c">${rankHTML(g)}</div><div class="inf-c hlc">${hlHTML(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
   }else if(S.tab==='mods'&&(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq))){
     h=pzOf(g)?pzHTML(g):mcOf(g)?mcHTML(g):srcHTML(g);
   }else if(S.tab==='shots'&&WN&&(!isSteamG(g)||BGC.stCap)){
@@ -6862,7 +6881,7 @@ function renderTab(){
       <button class="ghost" style="margin-top:22px;display:block" data-a="delm">Quitar de la biblioteca</button></div>
       <div><div class="lbl">Rango</div><div class="rl" style="--c:${rk===4?'#ffd66b':'#a5d8ff'}"><div class="mi">${ic(RK[rk][2])}</div><div><b style="font-size:15px;font-weight:600">${RK[rk][0]}</b><small style="display:block;color:var(--muted);font-size:12px">${RK[rk][1]}</small></div></div><div class="pb" style="margin:10px 0 8px"><i style="width:${nx.p}%"></i></div><p class="hint2" style="margin-top:0">${nx.t}</p></div></div>`;
   }
-  if(S.tab==='info'&&window.winteerNative&&!(g.hl&&parseFloat(g.hl.m)>0)&&!g.hlt&&!(g.hlte&&Date.now()-g.hlte<36e5)&&!HPEND[g.id]){const id=g.id;HPEND[id]=1;hltbFor(g).catch(()=>{g.hlte=Date.now()}).finally(()=>{delete HPEND[id];if(S.tab==='info'&&S.sel===id&&$('#tabc'))renderTab()})}
+  if((S.tab==='info'||S.tab==='ach')&&window.winteerNative&&!(g.hl&&parseFloat(g.hl.m)>0)&&!g.hlt&&!(g.hlte&&Date.now()-g.hlte<36e5)&&!HPEND[g.id]){const id=g.id;HPEND[id]=1;hltbFor(g).catch(()=>{g.hlte=Date.now()}).finally(()=>{delete HPEND[id];if((S.tab==='info'||S.tab==='ach')&&S.sel===id&&$('#tabc'))renderTab()})}
   el.innerHTML=`<div class="tin">${DSN()&&TBH[S.tab]?`<div class="tbh">${TBH[S.tab]}</div>`:''}${h}</div>`;
   const n=$('#notes');if(n)n.addEventListener('input',e=>{g.notes=e.target.value;clearTimeout(save.t);save.t=setTimeout(save,400)});
 }
