@@ -995,7 +995,7 @@ select option{background:#1a1628;color:#fff}
 @media(max-width:1100px){}
 .it{height:48px;box-sizing:border-box;flex:none;contain:layout style paint;padding:6px 10px;gap:11px;border-radius:12px;transition:background .15s}
 .it:hover{transform:none}
-.it .th{width:32px;height:32px;border-radius:7px;box-shadow:none;background:transparent;outline:1px solid rgba(255,255,255,.3);outline-offset:-1px}
+.it .th{width:32px;height:32px;border-radius:7px;box-shadow:none;background:transparent}
 .it .th img{image-rendering:auto}
 .it b{font-size:13.5px;-webkit-line-clamp:1}.it span{font-size:11.5px}
 .list{gap:1px}
@@ -2511,7 +2511,7 @@ body.light .bdg{background:rgba(0,0,0,.08)}body.light .bdg.ok{color:#047857}
 body.light .hz,body.light .bar,body.light .tp .tr,body.light .hi-pb,body.light .sp-bar{background:rgba(0,0,0,.1)}
 body.light .gring{background:conic-gradient(var(--a2) calc(var(--p)*1%),rgba(0,0,0,.12) 0)}
 body.light .stab:hover,body.light .tp:hover,body.light .mn:hover,body.light .it:hover,body.light .wg:hover{background:rgba(0,0,0,.06)}
-body.light .hi-ci{background:rgba(0,0,0,.08)}body.light .it .th{background:transparent;outline-color:rgba(0,0,0,.28)}
+body.light .hi-ci{background:rgba(0,0,0,.08)}body.light .it .th{background:transparent}
 body.light .dy-mh,body.light .edtabs,body.light .edf,body.light .hi-cat{border-color:rgba(0,0,0,.12)}
 body.light .pf-fv.empty,body.light .dy-lc.new,body.light .ob-plus,body.light .ob-sl{border-color:rgba(0,0,0,.24)}
 body.light .stat,body.light .eng div,body.light .er,body.light .now{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
@@ -6184,12 +6184,23 @@ body.dsm .media::after{background:rgba(0,0,0,.35)!important}
 body.dsm .pav{background:var(--mpanel2)!important}
 body.dsm .hdi.fi{background:var(--mpanel2)!important}
 /* movimiento: suave y corto, sin rebotes */
-body.dsm .nav a .i,body.dsm .it,body.dsm .tab,body.dsm button,body.dsm .sv-fc,body.dsm .sgp,body.dsm .fr-ib{transition:background-color .22s var(--mease),color .18s var(--mease),border-color .22s var(--mease),opacity .22s var(--mease)!important;transform:none!important}
-body.dsm .sgp img,body.dsm .sgp{transition:opacity .25s var(--mease)!important}
-body.dsm #view>*{animation:dsmIn .32s var(--mease) both!important}
-body.dsm #tabc>.tin{animation:dsmIn .26s var(--mease) both!important}
-body.dsm .svpv{transition:opacity .2s var(--mease)!important}
-@keyframes dsmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body.dsm{--mease:cubic-bezier(.25,.1,.25,1);--mout:cubic-bezier(.16,1,.3,1)}
+body.dsm .nav a,body.dsm .nav a .i,body.dsm .nav a span,body.dsm .it,body.dsm .tab,body.dsm button,body.dsm .b2,body.dsm .hm-go,body.dsm .sv-fc,body.dsm .fr-ib,body.dsm .row,body.dsm .card,body.dsm .stab,body.dsm input,body.dsm .seg>*,body.dsm .sgpg i,body.dsm a{transition:background-color .2s var(--mease),color .2s var(--mease),border-color .2s var(--mease),opacity .2s var(--mease)!important;transform:none!important}
+body.dsm button:active,body.dsm .b2:active,body.dsm .hm-go:active,body.dsm .it:active{opacity:.72!important;transition-duration:.06s!important}
+body.dsm .it:hover:not(.sel),body.dsm .row:hover,body.dsm .stab:hover:not(.on){background:rgba(255,255,255,.035)!important}
+body.dsm .sgp{transition:border-color .25s var(--mease)!important;transform:none!important}
+body.dsm .sgp img,body.dsm .sgp .sgpo{transition:opacity .3s var(--mease)!important;transform:none!important}
+body.dsm .sgp:hover img{opacity:.82}
+body.dsm .sgp:hover{border-color:rgba(255,255,255,.22)!important}
+body.dsm #ind,body.dsm .ind{transition:transform .32s var(--mout),height .32s var(--mout),opacity .2s var(--mease)!important}
+body.dsm #dtt{background:#1b1b1f!important;border:1px solid var(--mline2)!important;box-shadow:none!important;backdrop-filter:none!important;transition:opacity .16s var(--mease),transform .22s var(--mout)!important}
+body.dsm #view>*{animation:dsmIn .34s var(--mout) both!important}
+body.dsm #tabc>.tin{animation:dsmFade .24s var(--mease) both!important}
+body.dsm .svpv,body.dsm .avs-st img,body.dsm .avs-st svg{transition:opacity .4s var(--mease)!important}
+body.dsm .sv-msgs>*:last-child,body.dsm .msg:last-child{animation:dsmFade .2s var(--mease) both!important}
+body.dsm .spin,body.dsm .busy svg,body.dsm .upd[data-s=checking] .upd-rg{animation:spin .9s linear infinite!important}
+@keyframes dsmIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes dsmFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){body.dsm #view>*,body.dsm #tabc>.tin{animation:none!important}}
 body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 </style>
