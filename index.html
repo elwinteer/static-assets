@@ -6318,6 +6318,14 @@ body.dsm .sc2-f button.on{background:#fff!important;color:#111!important}
 .pfa-ai{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.pfa-ai b{font-size:15px}.pfa-ai small{font-size:12.5px;color:var(--muted)}
 .pfa-ab{display:flex;gap:8px;flex-wrap:wrap}
 body.dsm .pfa-ic.on,body.dsm .pfa-l .i{color:#fff}
+/* Social sin Winters: amigos a la izquierda, chat a la derecha */
+.sv-g.sv-nw{grid-template-columns:340px minmax(0,1fr)!important}
+.sv-side{display:flex;flex-direction:column;min-height:0;gap:12px;padding:16px 14px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+body.dsm .sv-side{background:var(--mpanel)!important;border:1px solid var(--mline)!important;border-radius:12px!important}
+.sv-sh{display:flex;align-items:baseline;justify-content:space-between;padding:4px 4px 0}.sv-sh b{font-size:20px;font-weight:700}.sv-sh small{font-size:12.5px;color:var(--muted)}
+.sv-fr.sv-frv{display:flex!important;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto;grid-template-columns:none!important;padding:2px 4px 6px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.sv-fr.sv-frv>*{flex:none;min-height:118px}
+.sv-nw .sv-r{min-height:0;display:flex;flex-direction:column}.sv-nw .sv-bt{flex:1;min-height:0}
 /* pestaña Logros con la lista de la tienda */
 .tin:has(>.ach3){display:flex;flex-direction:column}
 .ach2.solo{grid-template-columns:1fr!important}.ach3.solo{grid-template-columns:1fr!important}
@@ -18518,7 +18526,7 @@ function svWinter(){const SL=svSlides(),cur=Math.min(S.svRot||0,SL.length-1);
   return `<div class="sv-w sv-rot" data-a="pvopen"${DSN()?'':' title="Ver perfiles"'}>${SL.map((x,i)=>`<div class="sv-sl ${i===cur?'on':''}" data-k="${x.k}">${x.h}<div class="sv-wb"><div class="sv-wn"><div class="pf-av">${x.av}</div><div><b>${esc(x.n)}</b><small>${esc(x.s)}</small></div></div>${x.k==='me'?`<div class="sv-xp"><i style="width:${x.pc}%"></i></div>`:''}</div></div>`).join('')}<span class="sv-vp">${ic('profile')} Ver perfiles</span>${SL.length>1?`<div class="sv-dots">${SL.map((x,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>`:''}</div>`}
 let SVROT=null;function svRotStart(){clearInterval(SVROT);SVROT=setInterval(()=>{const w=document.querySelector('.sv-rot');if(!w){clearInterval(SVROT);return}if(w.matches(':hover'))return;const sl=[...w.querySelectorAll('.sv-sl')];if(sl.length<2)return;const i=sl.findIndex(x=>x.classList.contains('on')),n=(i+1)%sl.length;sl.forEach((x,k)=>x.classList.toggle('on',k===n));w.querySelectorAll('.sv-dots i').forEach((x,k)=>x.classList.toggle('on',k===n));S.svRot=n},6000)}
 function svHome(){const f=FR();if(!S.frSel||!f.list.includes(S.frSel)){const u=f.list.find(c=>(f.un[c]||0)>0)||f.list.find(c=>f.c[c]&&frOnl(f.c[c]))||f.list[0];S.frSel=u||null}
-  return `<div class="stack svh"><div class="sv-g">${DSN()?`<div class="svlc">${svWinter()}<button class="sved" data-a="ptab" data-v="av">${ic('edit')}<span>Editar perfil</span></button></div>`:svWinter()}<div class="sv-r"><div class="sv-fr">${svCards()}</div><div class="sv-bt"><section class="sv-chat" id="fr-main">${svChatHTML()}</section></div></div></div></div>`}
+  return `<div class="stack svh"><div class="sv-g sv-nw"><aside class="sv-side"><div class="sv-sh"><b>Amigos</b><small>${Object.keys((FR()||{}).c||{}).length} en tu lista</small></div><div class="sv-fr sv-frv">${svCards()}</div></aside><div class="sv-r"><div class="sv-bt"><section class="sv-chat" id="fr-main">${svChatHTML()}</section></div></div></div></div>`}
 V.friends=()=>{S.fpLast=null;const f=FR(),ok=fbOn();frCode();S.frTab=S.frTab||'chat';
   if(!S.frX&&!S.frSet)return svHomeV();
   if(Date.now()-(f.lastSync||0)>20000)setTimeout(()=>{frPub();frSync();frUnread()},60);
