@@ -6198,7 +6198,17 @@ body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run>.i{animation:plLive 1
 @keyframes plRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 @keyframes plLive{0%,100%{opacity:1}50%{opacity:.45}}
 body.perf .play,body.perf .play *,body.nomo .play,body.nomo .play *,body.perf .play::before,body.nomo .play::before{animation:none!important}
+body.perf .play.start::before,body.nomo .play.start::before{display:none!important}
+@media (prefers-reduced-motion:reduce){.play.start::before{display:none!important}}
 @media (prefers-reduced-motion:reduce){.play,.play *,.play::before{animation:none!important}}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run.start{animation:plBurst .9s cubic-bezier(.2,.8,.2,1),plBreath 2.6s .9s ease-in-out infinite}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run.start::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#f4f4f6;transform-origin:right center;animation:plWipe .7s .05s cubic-bezier(.7,0,.2,1) both;pointer-events:none;z-index:2}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run.start>.i{animation:plStopIn .6s .35s cubic-bezier(.3,1.5,.5,1) both}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run.start>span{animation:plTxtIn .5s .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes plWipe{0%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes plBurst{0%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 0 rgba(255,255,255,.45)}100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 22px rgba(255,255,255,0)}}
+@keyframes plStopIn{0%{opacity:0;transform:scale(.2) rotate(-90deg)}100%{opacity:1;transform:none}}
+@keyframes plTxtIn{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}
 /* instalando o actualizando en la tienda */
 .play.inst{cursor:default}
 .play .pl-sp{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;opacity:.85;animation:spin .9s linear infinite;position:relative;z-index:1}
@@ -6821,7 +6831,7 @@ function renderDetail0(swap=true){
     <div class="dtop">${eg?`<div class="eghud">${EGH[eg]}</div>`:''}${cp?'<div class="cphud"><i></i>NIGHT CITY // CONEXIÓN ESTABLECIDA<b>_</b><em id="cpclk"></em></div>':''}<button class="chip btn2" data-a="gcard" data-id="${g.id}" style="margin-right:8px">${ic('star')} Tarjeta</button><button class="chip btn2" data-a="edit">${ic('edit')} Editar</button></div>
     <div class="logo"><img src="${art.logo(g)}" data-txt="${esc(g.name)}" alt="${esc(g.name)}"></div>
     <div class="tool">
-      <button class="play ${run?'run':''}${lostG(g)&&!run?' off':''}${!run&&dlOf(g)?(' inst'+(dlOf(g).p<0?' ind':'')):''}" data-a="play" data-dl="${!run&&dlOf(g)?1:''}" style="--p:${(dlOf(g)&&dlOf(g).p>0?dlOf(g).p:0)}%">${!run&&dlOf(g)?'<i class="pl-sp"></i>':ic(run?'stop':'play')}<span id="pl">${run?elapsed():dlOf(g)?plDl(dlOf(g)):(lostG(g)?'No instalado':!canPlay(g)?(isEpicG(g)?'Instalar en Epic':isXbG(g)?'Instalar en Xbox':'Instalar en Steam'):cp?'Entrar a Night City':eg?EGP[eg]:'Jugar')}</span></button>
+      <button class="play ${run?'run':''}${run&&S.plStart&&Date.now()-S.plStart<900?' start':''}${lostG(g)&&!run?' off':''}${!run&&dlOf(g)?(' inst'+(dlOf(g).p<0?' ind':'')):''}" data-a="play" data-dl="${!run&&dlOf(g)?1:''}" style="--p:${(dlOf(g)&&dlOf(g).p>0?dlOf(g).p:0)}%">${!run&&dlOf(g)?'<i class="pl-sp"></i>':ic(run?'stop':'play')}<span id="pl">${run?elapsed():dlOf(g)?plDl(dlOf(g)):(lostG(g)?'No instalado':!canPlay(g)?(isEpicG(g)?'Instalar en Epic':isXbG(g)?'Instalar en Xbox':'Instalar en Steam'):cp?'Entrar a Night City':eg?EGP[eg]:'Jugar')}</span></button>
       <div class="info">${ic('clock')}<div><small>Tiempo jugado</small><b>${fh(g.hours)}</b></div></div>
       <div class="info">${ic('cal')}<div><small>Última vez</small><b>${g.last||'—'}</b></div></div>
       ${lgChip(g)||(!manualOk(g)?`<div class="info" title="Se marca solo al llegar a ${fh(hlm(g))} (HowLongToBeat)">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></div>`:`<button class="info infb" data-a="donem" title="${g.status==='Terminado'?'Editar fecha o quitar completado':'Marcar como completado'}">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></button>`)}
@@ -7873,7 +7883,7 @@ const A={
       toast(`Sesión guardada: ${Math.max(1,Math.round(h*60))} min`)}
     else if(S.playing){toast('Ya hay un juego en curso: detenelo primero')}
     else if(!canPlay(g)){if(isEpicG(g)){toast('No está instalado. Abriendo Epic Games…');const u=(g.uri||'').replace(/([?&])action=[^&]*/,'$1action=install').replace(/&silent=true/,'');location.href=/action=install/.test(u)?u:(u?u+(u.includes('?')?'&':'?')+'action=install':'com.epicgames.launcher://store');detEpicLater()}else if(isXbG(g)){toast('No está instalado. Abriendo Microsoft Store…');location.href=(g.uri&&/^ms-windows-store:/.test(g.uri))?g.uri:'ms-windows-store://pdp/?PFN='+encodeURIComponent(g.id.slice(3));detXboxLater()}else{toast('No está instalado. Abriendo la instalación en Steam…');location.href='steam://install/'+g.app}return}
-    else{if(stOf(g)==='Sin estado'&&g.hours>0)ST.rescued=(ST.rescued||0)+1;S.playing={id:g.id,t:Date.now()};toast(isCP(g)?'Despertá, samurái. Tenemos una ciudad que quemar.':egK(g)?EGT[egK(g)]:'Abriendo '+g.name+'…');launchGame(g)}
+    else{if(stOf(g)==='Sin estado'&&g.hours>0)ST.rescued=(ST.rescued||0)+1;S.playing={id:g.id,t:Date.now()};S.plStart=Date.now();setTimeout(()=>{const b=$('.detail .play.start');if(b)b.classList.remove('start')},1400);toast(isCP(g)?'Despertá, samurái. Tenemos una ciudad que quemar.':egK(g)?EGT[egK(g)]:'Abriendo '+g.name+'…');launchGame(g)}
     renderList();renderDetail(false)},
   addexe:()=>{modal(`<div class="ax-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 12.5h4M9 10.5v4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18" cy="13.5" r=".6" fill="currentColor"/></svg></div>
     <h3>Agregar un juego</h3><p class="ax-s">De cualquier otra tienda o carpeta</p>
