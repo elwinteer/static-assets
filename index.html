@@ -7628,6 +7628,30 @@ function acFx(){if(document.getElementById('acfx'))return;const st=document.crea
 @keyframes acfPop{0%{opacity:0;transform:translateY(18px) scale(.9)}60%{transform:translateY(-3px) scale(1.02)}100%{opacity:1;transform:none}}
 @keyframes acfSk{0%{background-position:-200px 0}100%{background-position:200px 0}}
 @keyframes acfGlow{0%,100%{box-shadow:0 0 0 0 #4ade8040}50%{box-shadow:0 0 0 6px #4ade8000}}
+
+/* Aviso obligatorio de Google */
+.pfh-gg{color:#e8e8ee!important;background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important}.pfh-gg svg{width:13px;height:13px}
+.agx{position:relative;display:grid;grid-template-columns:1fr 1.05fr;width:min(940px,94vw);min-height:540px;border-radius:30px;overflow:hidden;background:#0d0e14;border:1px solid rgba(255,255,255,.09);box-shadow:0 40px 120px rgba(0,0,0,.6);animation:agxIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes agxIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.agx-l{position:relative;overflow:hidden;background:#111}
+.agx-st{position:absolute;inset:0}.agx-st>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important}.agx-st svg{width:100%;height:100%}.agx-st>.avx{z-index:1}
+.agx-l::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,14,20,.95),transparent 40%),linear-gradient(270deg,rgba(13,14,20,.9),transparent 35%);pointer-events:none;z-index:2}
+.agx-who{position:absolute;left:26px;bottom:24px;z-index:3;display:flex;flex-direction:column}.agx-who b{font-size:24px;font-weight:800}.agx-who span{font-size:13px;color:#b9bcc8}
+.agx-r{display:flex;flex-direction:column;justify-content:center;padding:44px 46px}
+.agx-ey{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#fbbf24}.agx-ey span{width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.18);animation:agxP 1.8s ease-in-out infinite}
+@keyframes agxP{50%{box-shadow:0 0 0 7px rgba(251,191,36,0)}}
+.agx-r h2{margin:12px 0 0;font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
+.agx-r>p{margin:12px 0 0;font-size:14.5px;line-height:1.5;color:#a9adba}
+.agx ul{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.agx li{display:flex;gap:13px;align-items:flex-start;animation:agxL .5s cubic-bezier(.2,.8,.2,1) both}@keyframes agxL{from{opacity:0;transform:translateX(10px)}}
+.agx li i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:#e8e8ee}.agx li i svg{width:17px;height:17px}
+.agx li b{display:block;font-size:14px}.agx li span{display:block;font-size:12.5px;color:#9a9eab;margin-top:1px}
+.agx-go{margin-top:28px;height:52px;border:0;border-radius:15px;background:#fff;color:#1f1f1f;font:inherit;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;box-shadow:0 10px 30px rgba(255,255,255,.12);transition:transform .2s,box-shadow .2s}
+.agx-go:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(255,255,255,.2)}.agx-go:active{transform:scale(.98)}.agx-go svg{width:20px;height:20px}.agx-go[disabled]{opacity:.85;cursor:default;transform:none}
+.agx-sp{width:16px;height:16px;border-radius:50%;border:2.5px solid #ccc;border-top-color:#1f1f1f;animation:agxS .8s linear infinite}@keyframes agxS{to{transform:rotate(360deg)}}
+.agx-ft{margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#7f8391}
+.agx-ft button{border:0;background:none;color:#9a9eab;font:inherit;font-size:12px;cursor:pointer;padding:4px 0}.agx-ft button:hover{color:#fff;text-decoration:underline}
+.agx .ac-err{margin-top:16px}
 .acf{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:radial-gradient(60% 50% at 50% 0%,#7dd3fc26,transparent 70%),radial-gradient(50% 50% at 90% 100%,#a78bfa26,transparent 70%),#05060af2;backdrop-filter:blur(14px);animation:acfIn .4s ease both;overflow:hidden}
 .acf.out{animation:acfOut .28s ease both}
 .acf .sn{position:absolute;top:0;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:0;filter:blur(.4px);animation:acfFall var(--t) linear var(--d) infinite;pointer-events:none}
@@ -7699,16 +7723,15 @@ window.addEventListener('online',()=>{if(document.getElementById('acgate')&&!ACG
 /* Pop-up obligatorio: vincular la cuenta de Google (no se puede saltear) */
 let ACG=false,ACGB=false;
 function acGateHtml(msg){
-  const row=(ic,tn,t,x,d)=>'<div class="ac-row" style="animation-delay:'+d+'s">'+acTile(ic,tn)+'<div><b>'+t+'</b><span class="t">'+x+'</span></div></div>',hd=(t,d)=>'<div class="ac-hd" style="animation-delay:'+d+'s">'+t+'</div>';
-  return '<div class="acc" role="dialog" style="width:min(620px,94vw)"><div class="hd" style="text-align:left;display:flex;gap:16px;align-items:center"><div class="ac-badge" style="margin:0;flex:none;width:58px;height:58px"><i></i><i></i><b style="inset:4px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+ACI.shield+'</svg></b></div><div><div class="ey">Un solo paso · menos de un minuto</div><h2 style="margin:4px 0 0;font-size:25px">Vinculá tu cuenta de Google</h2></div></div>'
-  +'<p style="margin:14px 0 0;color:#aab2c2;line-height:1.5">WINTER guarda tu progreso en tu propia cuenta, así nunca lo perdés.</p>'
-  +hd('Qué se guarda',.25)+row('clock','sky','Tus horas y todos tus juegos','Incluso los que ya no tenés instalados.',.3)+row('trophy','amber','Logros, hitos, sagas y récords','Más la ropa de tu Winter.',.38)
-  +hd('Por qué es obligatorio',.5)+row('restore','green','Cambiás de PC y todo vuelve','Si formateás o se rompe el disco, entrás con Google y recuperás todo. Hoy esos datos viven solo en esta máquina.',.55)
-  +row('lock','vio','Más seguro a largo plazo','Google protege el acceso con verificación en dos pasos y WINTER nunca ve tu contraseña. Solo tu cuenta puede leer y escribir tu copia; hoy tu perfil se identifica apenas por el código de amigo.',.63)
-  +row('phone','pink','Una cuenta para todo','La misma sirve en WINTER Lite del celular y con tus amigos.',.71)
-  +'<div class="ac-steps"><div class="s"><i>1</i>Se abre el navegador</div><div class="l"></div><div class="s"><i>2</i>Elegís tu cuenta</div><div class="l"></div><div class="s"><i>3</i>Tocás vincular</div></div>'
+  const p=(()=>{try{return PR()||{}}catch(e){return {}}})(),L=(()=>{try{return lvlOf()}catch(e){return {l:1}}})(),nm=esc(p.name||(()=>{try{return UN()}catch(e){return ''}})()||'Tu perfil');
+  const st=(()=>{try{return avStage({mini:1})}catch(e){return ''}})();
+  const li=(ic,t,x,d)=>'<li style="animation-delay:'+d+'s"><i>'+(ACI[ic]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ACI[ic]+'</svg>':'')+'</i><div><b>'+t+'</b><span>'+x+'</span></div></li>';
+  return '<div class="agx" role="dialog"><div class="agx-l"><div class="agx-st">'+st+'</div><div class="agx-who"><b>'+nm+'</b><span>Nivel '+L.l+'</span></div></div>'
+  +'<div class="agx-r"><div class="agx-ey"><span></span>Paso obligatorio</div><h2>Conectá WINTER<br>con tu cuenta de Google</h2><p>Para usar el launcher es necesario vincular una cuenta. Tu progreso queda guardado y protegido.</p>'
+  +'<ul>'+li('restore','Tu progreso, siempre a salvo','Horas, logros, hitos y tu Winter se guardan en la nube.',.25)+li('clock','Cambiás de PC y todo vuelve','Si formateás, entrás con Google y recuperás todo.',.32)+li('lock','Acceso seguro','Verificación en dos pasos de Google. WINTER nunca ve tu contraseña.',.39)+'</ul>'
   +(msg?'<div class="ac-err">'+esc(msg)+'</div>':'')
-  +'<div class="ac-btns"><button class="ac-go" data-a="acgin" style="animation-delay:1.25s"'+(ACGB?' disabled':'')+'>'+(ACGB?'Esperando a Google en el navegador…':msg?'Reintentar con Google':'Vincular con Google')+'</button><button class="ac-go g" data-a="acgquit" style="animation-delay:1.3s">Cerrar WINTER</button></div></div>'}
+  +'<button class="agx-go" data-a="acgin"'+(ACGB?' disabled':'')+'>'+(ACGB?'<span class="agx-sp"></span>Esperando a Google en el navegador…':GLOGO+(msg?'Reintentar con Google':'Continuar con Google'))+'</button>'
+  +'<div class="agx-ft"><span>Se abre el navegador para elegir la cuenta.</span><button data-a="acgquit">Cerrar WINTER</button></div></div></div>'}
 function acGateShow(msg){acFx();
   let g=document.getElementById('acgate'),fresh=!g;
   if(!g){g=document.createElement('div');g.id='acgate';g.className='acf';g.style.zIndex='2147483647';
@@ -9882,7 +9905,7 @@ function rvTabHTML(g){const l=rvOfX(g.id),inWl=WL().includes(g.id),last=l[0];
   return `<div class="rsw"><div class="inf-c rs-m">${main}</div><aside class="inf-c rs-n"><div class="rs-nh"><b>Notas personales</b><small>Solo las ves vos</small></div><textarea id="notes" placeholder="Algo que quieras recordar de este juego…">${esc(g.notes||'')}</textarea>
     ${VW()||(g.hours||0)>0||l.length?'':`<button class="rs-wl ${inWl?'on':''}" data-a="wltog" data-id="${g.id}">${ic(inWl?'check':'star')}<span>${inWl?'En tu lista de pendientes':'Agregar a pendientes'}</span></button>`}</aside></div>`}
 Object.assign(A,{
- pfcard:a=>{if(!cedInit()){A.obedit&&A.obedit(a);return}W.step=+a.dataset.s||0;S.ptab='card';go('profile')},pfview:()=>{S.pvSel='me';go('profiles')},pfgame:a=>{S.sel=a.dataset.id;S.tab='info';go('games')},
+ pfcard:a=>{if(!cedInit()){A.obedit&&A.obedit(a);return}W.step=+a.dataset.s||0;S.ced=({0:'id',1:'im',2:'im',5:'fav'})[+a.dataset.s||0]||'id';S.ptab='card';go('profile')},pfview:()=>{S.pvSel='me';go('profiles')},pfgame:a=>{S.sel=a.dataset.id;S.tab='info';go('games')},
  shflt:a=>{S.shf=a.dataset.v;const el=$('#shg');if(el)sc2Draw(el,SHL)}, rvnew:a=>rvEdit(a&&a.dataset&&a.dataset.id||''),rvq:a=>{rvEdit(a.dataset.id);setTimeout(()=>{try{RE.rate=+a.dataset.v;rvDraw()}catch(e){}},30)},rvedit:a=>{$$('.rvdm').forEach(m=>m.remove());rvEdit('',a.dataset.id)},rvx:()=>rvClose(),
  rvview:a=>rvView(a.dataset.id),rvgame:a=>{const e=rvLastX(a.dataset.id);if(e)rvView(e.id);else rvEdit(a.dataset.id)},
  rvpick:a=>{RE.gid=a.dataset.id;RE.pick=false;const g=gmX(RE.gid);RE.replay=!!(g&&rvOfX(g.id).length);if(g&&g.status==='Terminado')RE.done=false;rvDraw()},
@@ -13456,7 +13479,7 @@ function pfHome2(){const p=PR()||{},L=lvlOf(),pe=(()=>{try{return petCur()}catch
   return `<div class="pfh rise" style="--i:1"><div class="pfh-glow">${banHTML(p)}</div>
    <div class="pfh-ban">${banHTML(p)}<div class="pfh-bsh"></div><button class="pfh-cb" data-a="pfcard" data-s="2">${ic('img')} Cambiar portada</button><button class="pfh-vw" data-a="pfview">${ic('eye')} Ver como amigo</button></div>
    <div class="pfh-id"><div class="pfh-av" style="--p:${Math.round(L.pct)}">${avHTML(p,118)}<b class="pfh-lv">${L.l}</b><button class="pfh-cam" data-a="pfcard" data-s="1" title="Cambiar foto">${ic('img')}</button></div>
-    <div class="pfh-nm"><button class="pfh-name" data-a="pfcard" data-s="0" title="Editar nombre y descripción"><b>${esc(p.name||UN()||'Tu perfil')}</b>${ic('edit')}</button><small>@${esc(p.handle||'usuario')}${bdT?' · 🎂 '+bdT:''}</small>${p.bio?`<p class="pfh-bio">${esc(p.bio)}</p>`:''}<div class="pfh-lvl"><span>Nivel ${L.l}${(()=>{try{const t=rwTitle()||L.t;return t?' · '+esc(t):''}catch(e){return ''}})()}</span><i style="--w:${Math.round(L.pct)}%"></i>${sig?`<button class="pfh-ok" data-a="ptab" data-v="acc">${ic('lock')} Protegido</button>`:`<button class="pfh-pr" data-a="ptab" data-v="acc">${ic('lock')} Proteger con Google</button>`}</div></div>
+    <div class="pfh-nm"><button class="pfh-name" data-a="pfcard" data-s="0" title="Editar nombre y descripción"><b>${esc(p.name||UN()||'Tu perfil')}</b>${ic('edit')}</button><small>@${esc(p.handle||'usuario')}${bdT?' · 🎂 '+bdT:''}</small>${p.bio?`<p class="pfh-bio">${esc(p.bio)}</p>`:''}<div class="pfh-lvl"><span>Nivel ${L.l}${(()=>{try{const t=rwTitle()||L.t;return t?' · '+esc(t):''}catch(e){return ''}})()}</span><i style="--w:${Math.round(L.pct)}%"></i>${sig?`<button class="pfh-ok pfh-gg" data-a="ptab" data-v="acc" title="Cuenta y seguridad">${GLOGO}<span>${esc((ACC&&ACC.email)||'Cuenta de Google')}</span></button>`:`<button class="pfh-pr" data-a="ptab" data-v="acc">${ic('lock')} Proteger con Google</button>`}</div></div>
     <div class="pfh-st2"><span><b>${hrs}</b><i>horas</i></span><span><b>${ach}</b><i>logros</i></span><span><b>${hit}</b><i>hitos</i></span><span><b>${G.length}</b><i>juegos</i></span></div></div>
    <div class="pfh-g3">${winter}${pet}<div class="pfh-side">
     ${lastG?`<div class="pfh-box pfh-now"><div class="pfh-np">${gPoster(lastG)}</div><div><small>Último juego</small><b>${esc(lastG.name)}</b><i>${fh(+lastG.hours||0)} en total</i></div><button class="pfh-pl" data-a="pfgame" data-id="${lastG.id}" title="Ver en la biblioteca">${ic('play')}</button></div>`:''}
