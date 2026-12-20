@@ -6478,6 +6478,19 @@ body.dsm .pfa3-g b{background:none;color:#f2f2f5}
 .pfa3-bk>.pfa3-n{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
 .pfa3-bl{margin-bottom:10px}
 .pfa3-lc .pfa3-bt{padding-top:2px}
+@property --pp{syntax:'<number>';inherits:false;initial-value:0}
+.pfa3-ring{--pp:var(--p);background:conic-gradient(var(--c) calc(var(--pp)*1%),rgba(255,255,255,.1) 0);animation:pfaRing 1.2s cubic-bezier(.2,.8,.2,1) .15s both}
+@keyframes pfaRing{from{--pp:0}}
+body.perf .pfa3-ring,body.nomo .pfa3-ring{animation:none}
+.pfa3-ck li.ok>i{animation:pfaPop .5s cubic-bezier(.3,1.6,.5,1) .5s both}@keyframes pfaPop{from{transform:scale(0)}}
+.pfa3-fx{box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.pfa3-ht h2{background:linear-gradient(180deg,#fff,#d4d6e0);-webkit-background-clip:text;background-clip:text;color:transparent}body.dsm .pfa3-ht h2{background:none;color:#f2f2f5}
+.pfa3-k2{letter-spacing:.14em}
+.pfa3-sub{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);font-size:11px}
+.pfa3-ok{padding:3px 9px;border-radius:999px;background:rgba(74,222,128,.1)}
+.pfa3-code{background:linear-gradient(180deg,#fff,#c9cbd6);-webkit-background-clip:text;background-clip:text;color:transparent}body.dsm .pfa3-code{background:none;color:#f2f2f5}
+.pfa3-row i{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.04))}
+.pfa3-bt .b2,.pfa3-acc .pfa-ab .b2{transition:transform .15s,background-color .2s}.pfa3-bt .b2:hover,.pfa3-acc .pfa-ab .b2:hover{transform:translateY(-1px)}.pfa3-bt .b2:active,.pfa3-acc .pfa-ab .b2:active{transform:scale(.97)}
 #view.dsp>.stack:has(>.pfa3){height:100%;display:flex;flex-direction:column}
 body.dsm .pfa3-hero,body.dsm .pfa3-hero.on{background:var(--mpanel)}body.dsm .pfa3-ring::before{background:var(--mpanel)}body.dsm .pfa3-acc .b2:not(.g){background:#f2f2f5!important;color:#111!important}
 /* Cuenta y seguridad: sección propia */
@@ -13585,11 +13598,11 @@ function pfAccHTML(){const p=PR()||{},sig=!!(ACC&&ACC.signed),bk=ST.bk||{};
   const ck=[[sig,'Cuenta de Google vinculada',sig?'Tu perfil se identifica con tu cuenta.':'Vinculala para no perder nada.',sig?'':'acin','Vincular'],
     [fresh,'Copia en la nube al día',fresh?'Última: '+acAgo(last)+'.':sig?'Hace más de un día que no se sincroniza.':'Se activa al vincular la cuenta.',sig&&!fresh?'acsync':'','Sincronizar'],
     [!!(bk.on&&bk.dir),'Copia local automática',bk.on&&bk.dir?(bk.last?'Última: '+new Date(bk.last).toLocaleDateString('es-AR',{day:'numeric',month:'long'})+'.':'Activa, esperando la primera.'):'Un archivo semanal con tus partidas.',bk.on&&bk.dir?'':(bk.dir?'bkauto':'bkpick'),bk.dir?'Activar':'Elegir carpeta'],
-    [cloudDir,'Copia local en la nube',cloudDir?'La carpeta está en la nube.':'Mejor en Google Drive: te sigue a cualquier PC.',cloudDir?'':'bkpick','Elegir carpeta']];
+    [cloudDir,'Copia local en la nube',cloudDir?'La carpeta está en la nube.':bk.dir?'Mejor en Google Drive: te sigue a cualquier PC.':'Se completa al elegir la carpeta.',cloudDir||!bk.dir?'':'bkpick','Cambiar carpeta']];
   const okN=ck.filter(c=>c[0]).length,lv=okN===4?['Máxima','#4ade80']:okN>=3?['Alta','#4ade80']:okN>=2?['Media','#fbbf24']:['Baja','#f87171'];
   const st=(fn,n)=>{let c=0,a=0;try{G.filter(fn).forEach(g=>{c++;a+=(ACHL[g.id]&&ACHL[g.id].u)||0})}catch(e){}return [c,a]};
   const tn=[['Steam',st(g=>isSteamG(g)),'steam','<path d="M12 3a9 9 0 1 0 8.9 10.3l-4.8-2a3.1 3.1 0 1 1-1.9-2.8l2.4-3.5A9 9 0 0 0 12 3z"/>'],['Epic Games',st(g=>isEpicG(g)),'epic','<path d="M6 3h12v14l-6 4-6-4zM9.5 8h5M9.5 11.5h5M9.5 8v5"/>'],['Xbox',st(g=>isXbG(g)),'xbox','<circle cx="12" cy="12" r="9"/><path d="M7.5 7.5c2 1.8 3 3.2 4.5 4.8 1.5-1.6 2.5-3 4.5-4.8M7 17c1.2-2.6 3.2-4.6 5-6 1.8 1.4 3.8 3.4 5 6"/>']];
-  if(sig)setTimeout(pfaBk,0);
+  if(sig)setTimeout(pfaBk,0);setTimeout(pfaCount,60);
   return `<div class="pfa pfa3 rise" style="--i:1">
    <section class="pfa3-c pfa3-hero ${sig?'on':''}"><div class="pfa3-top"><div class="pfa3-ring" style="--p:${okN*25};--c:${lv[1]}"><b>${okN}<i>/4</i></b></div><div class="pfa3-ht"><small style="color:${lv[1]}">Protección ${lv[0]}</small><h2>${sig?(okN===4?'Tu perfil está a salvo':'Tu perfil está protegido'):'Protegé tu perfil'}</h2><p>${sig?'Se respalda solo cada 10 minutos y al cerrar WINTER.':'Vinculalo a tu cuenta de Google para respaldarlo y recuperarlo en cualquier PC.'}</p></div></div><ul class="pfa3-ck">${ck.map(c=>`<li class="${c[0]?'ok':''}"><i>${c[0]?SV('<path d="m5 12.5 4.5 4.5L19 7.5"/>'):''}</i><b>${c[1]}</b><span>${c[2]}</span>${c[3]?`<button class="pfa3-fx" data-a="${c[3]}">${c[4]}</button>`:''}</li>`).join('')}</ul></section>
    <section class="pfa3-c pfa3-acc"><small class="pfa2-k">Cuenta vinculada</small><div class="pfa-r" id="pfacb">${pfAccFoot()}</div></section>
@@ -13603,6 +13616,7 @@ function pfAccHTML(){const p=PR()||{},sig=!!(ACC&&ACC.signed),bk=ST.bk||{};
    </div>
    <section class="pfa3-c pfa3-bk"><div class="pfa3-h"><small class="pfa2-k">Copias anteriores</small><span class="pfa3-sub">Últimas 5 versiones</span></div><div id="pfabk" class="pfa3-bl">${sig?'<div class="ac-sk"></div><div class="ac-sk"></div><div class="ac-sk"></div>':'<p class="pfa3-n">Aparecen cuando vinculás tu cuenta.</p>'}</div><p class="pfa3-n">Restaurar reemplaza tus datos actuales por los de esa copia.</p></section>
   </div>`}
+function pfaCount(){if(document.body.classList.contains('perf')||document.body.classList.contains('nomo'))return;document.querySelectorAll('.pfa3-g b').forEach(e=>{const t=e.textContent.trim();if(!/^\d+$/.test(t))return;const n=+t;if(n<2)return;const t0=performance.now(),d=900;const f=now=>{const k=Math.min(1,(now-t0)/d),v=1-Math.pow(1-k,3);e.textContent=Math.round(n*v);if(k<1)requestAnimationFrame(f);else e.textContent=n};e.textContent=0;requestAnimationFrame(f)})}
 function pfaBk(){const b=document.getElementById('pfabk');if(!b||b.dataset.ld)return;b.dataset.ld=1;acBkList().then(L=>{const x=document.getElementById('pfabk');if(!x)return;x.innerHTML=L.length?L.map((c,k)=>`<div class="pfa3-bi${k===0?' f':''}"><i></i><div><b>${acAgo(c.ts).replace(/^hace /,'Hace ')}${k===0?'<em>Más reciente</em>':''}</b><span>${new Date(c.ts).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</span></div><button class="b2 g sm" data-a="acrest" data-s="${c.i}">Restaurar</button></div>`).join(''):'<p class="pfa3-n">Todavía no hay copias. Se crean solas al sincronizar.</p>'}).catch(()=>{const x=document.getElementById('pfabk');if(x)x.innerHTML='<p class="pfa3-n">No se pudieron cargar las copias.</p>'})}
 const GLOGO='<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
 function pfAccFoot(){if(!window.winteerNative||!winteerNative.acctStatus)return '<p class="pfa-n">Disponible en la app de escritorio.</p>';if(!ACC)return '<p class="pfa-n"><span class="spin"></span> Cargando…</p>';
