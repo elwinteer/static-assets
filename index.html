@@ -7852,6 +7852,7 @@ const A={
     btn.disabled=false;btn.textContent=t0;
     if(r&&r.cancel){if(lab)lab.textContent='Cancelaste el inicio de sesión.';return}
     if(!r||!r.ok){if(lab)lab.textContent='No se pudo: '+((r&&r.err)||'error');acctDiag(s,r);return}
+    setTimeout(()=>{try{Object.keys(LGE).forEach(x=>delete LGE[x]);achSyncFor(G.filter(x=>s==='epic'?isEpicG(x):s==='steam'?isSteamG(x):isXbG(x)),1)}catch(e){}},1500);
     if(s==='steam'){const ds=ts=>new Date(ts*1000).toLocaleDateString('es-AR');let add=0,upd=0;
       for(const x of r.list){let g=G.find(q=>q.app!=null&&String(q.app)===String(x.appid));
         if(g){if(x.min/60>g.hours)g.hours=x.min/60;if(x.last&&!g.last)g.last=ds(x.last);upd++}
@@ -15425,8 +15426,7 @@ function lgHTML(g){
   if(!WN||!window.winteerNative||!winteerNative.achGet)return null;
   const d=achDesc(g);if(!d)return null;
   const e=LGE[g.id],sum=ACHL[g.id];
-  if(d.k==='xb'&&!ACHX.xb&&!e)return `<div class="lg-e">${ic('trophy')}<div><b>Logros de Xbox</b><small>Conectá tu cuenta de Microsoft una vez y los logros se actualizan solos.</small></div><button class="hm-go" data-a="lgcon" data-id="xb">Conectar</button></div>`;
-  if(d.k==='ep'&&!ACHX.ep&&!e)return `<div class="lg-e">${ic('trophy')}<div><b>Logros de Epic Games</b><small>Conectá tu cuenta de Epic una vez y los logros se actualizan solos.</small></div><button class="hm-go" data-a="lgcon" data-id="ep">Conectar</button></div>`;
+  if((d.k==='xb'&&!ACHX.xb||d.k==='ep'&&!ACHX.ep)&&!e)return '';
   if(e===undefined||(LGP[g.id]&&!e))return d.k==='emu'&&!sum?'':`<div class="lg-e lg-ld"><i class="spin"></i><div><b>Buscando logros…</b></div></div>`;
   if(!e||!Array.isArray(e.list)||!e.list.length)return d.k==='emu'?'':`<div class="lg-e">${ic('trophy')}<div><b>Sin logros</b><small>Este juego no tiene logros en ${LGSRC[d.k==='xb'?'xbox':d.k==='ep'?'epic':'steam']}, o todavía no hay datos de tu cuenta.</small></div></div>`;
   const L=e.list,u=L.filter(a=>a.u).length,pc=Math.round(u/L.length*100),SS=new Set(e.story||[]);
@@ -15439,8 +15439,6 @@ function lgHTML(g){
     <div class="lg-pb"><i style="width:${pc}%"></i></div>
     <div class="lg-l">${ord.map(row).join('')}</div>`;
 }
-Object.assign(A,{lgcon:async a=>{const k=a.dataset.id;a.disabled=true;a.textContent='Conectando…';let r=null;try{r=await winteerNative.achConnect(k)}catch(e){}
-  if(r&&r.ok){ACHX[k]=true;toast('Cuenta conectada');const g=gm(S.sel);Object.keys(LGE).forEach(x=>delete LGE[x]);await achSyncFor(G.filter(x=>k==='xb'?isXbG(x):isEpicG(x)),1);if(g)renderTab()}else{a.disabled=false;a.textContent='Conectar';toast('No se pudo conectar la cuenta')}}});
 /* ===== retos propios ===== */
 const CG=()=>(ST.cg=ST.cg||{});
 const cgOf=id=>CG()[id]||[];
