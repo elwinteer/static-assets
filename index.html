@@ -6878,6 +6878,77 @@ body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 .pcob-w{display:flex;align-items:center;gap:12px;margin:0 0 14px}.pcob-w .pf-ob{flex:1;margin:0;min-width:0}.obm{flex-wrap:wrap;margin-bottom:14px}.obm button{flex:1 1 auto;white-space:nowrap}
 .ced-ob .txt{width:100%;box-sizing:border-box;margin-bottom:12px}
 .ced2 .ced-b.ced-sm,.ced2 .ced-b.ced-ty{display:flex;flex-direction:column;gap:14px}.ced2 .ced-b.ced-sm>.ced-s,.ced2 .ced-b.ced-ty>.ced-s{flex:none}
+
+/* Plantillas elaboradas */
+.ob-card[class*="tp-"]{position:relative}
+.tp-cl{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 30px 70px rgba(0,0,0,.5)!important}
+.tp-cl .pf-ban{-webkit-mask-image:linear-gradient(#000 70%,rgba(0,0,0,.55));mask-image:linear-gradient(#000 70%,rgba(0,0,0,.55))}
+/* Neón */
+.ob-card.tp-ne{box-shadow:0 0 0 1px rgba(var(--argb),.95),0 0 30px rgba(var(--argb),.5),inset 0 0 36px rgba(var(--argb),.14)!important}
+.tp-ne .ob-ci h2{text-shadow:0 0 14px rgba(var(--argb),.95);letter-spacing:.03em}
+.tp-ne .ob-ci .pf-av .pav{box-shadow:0 0 0 3px #05060d,0 0 0 5px rgb(var(--argb)),0 0 22px rgba(var(--argb),.9)}
+.tp-ne .pf-ban{filter:saturate(1.35) contrast(1.15)}.tp-ne .pf-ban::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px);z-index:2}
+.tp-ne .pf-ch,.tp-ne .pf-th span{background:transparent!important;box-shadow:inset 0 0 0 1px rgba(var(--argb),.85),0 0 10px rgba(var(--argb),.35)!important;text-transform:uppercase;letter-spacing:.07em;font-size:10px;color:var(--text)}
+.tp-ne .pf-ob{background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgb(var(--argb)),0 0 20px rgba(var(--argb),.45)}
+.tp-ne .pf-qa>div{background:rgba(0,0,0,.5);border-radius:6px;box-shadow:inset 3px 0 0 rgb(var(--argb)),0 0 14px rgba(var(--argb),.2)}
+.tp-ne .ob-fv img{box-shadow:0 0 0 1px rgba(var(--argb),.7),0 0 14px rgba(var(--argb),.4)}
+/* Espacial */
+.tp-es .ob-ci h2{text-shadow:0 0 18px rgba(196,181,253,.8)}
+.tp-es .ob-ci .pf-av .pav{box-shadow:0 0 0 3px #0b0a24,0 0 0 4px rgba(255,255,255,.5),0 0 26px rgba(var(--argb),.8)}
+.tp-es .pf-ban::after{content:'';position:absolute;inset:0;z-index:2;background:radial-gradient(70% 100% at 85% 0,rgba(var(--argb),.5),transparent 70%),radial-gradient(1.6px 1.6px at 14% 28%,#fff,transparent),radial-gradient(1px 1px at 46% 62%,#fff,transparent),radial-gradient(1.6px 1.6px at 74% 34%,#fff,transparent),radial-gradient(1px 1px at 32% 82%,#fff,transparent),radial-gradient(1.2px 1.2px at 92% 70%,#fff,transparent)}
+.tp-es .pf-ch{background:rgba(255,255,255,.09)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important;color:#e8e4ff}
+.tp-es .pf-ob{border-radius:99px 20px 20px 99px;background:linear-gradient(100deg,rgba(var(--argb),.45),rgba(10,8,36,.5));padding-left:5px}.tp-es .pf-ob img{border-radius:99px 12px 12px 99px;width:84px}
+.tp-es .pf-qa>div{background:rgba(255,255,255,.06);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);border-radius:18px}
+.tp-es .ob-fv img{border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.15)}
+/* Aurora */
+.ob-card.tp-aurora{}
+.tp-au.cbg-aurora{background-size:220% 220%,220% 220%,auto!important;animation:tpau 14s ease-in-out infinite alternate}
+@keyframes tpau{to{background-position:100% 100%,0 0,0 0}}
+.tp-au{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 30px 70px rgba(0,0,0,.45)!important}
+.tp-au .ob-ci h2{text-shadow:0 2px 18px rgba(125,211,252,.55)}
+.tp-au .pf-ban{-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.tp-au .ob-ci .pf-av .pav{box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 30px rgba(125,211,252,.6)}
+.tp-au .pf-ob,.tp-au .pf-qa>div,.tp-au .ob-fl>div,.tp-au .pf-th span{backdrop-filter:blur(12px);background:rgba(255,255,255,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important}
+.tp-au .pf-ch{background:rgba(255,255,255,.14)!important;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+.tp-au .ob-fv img{border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+/* Arcade */
+.ob-card.tp-ar{border-radius:6px!important;box-shadow:0 0 0 3px rgb(var(--argb)),7px 7px 0 3px rgba(var(--argb),.4)!important;font-family:ui-monospace,Consolas,'Courier New',monospace}
+.tp-ar::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 4px)}
+.tp-ar .ob-ci h2{text-transform:uppercase;letter-spacing:.06em;font-size:20px;text-shadow:3px 3px 0 rgba(var(--argb),.75)}
+.tp-ar .pf-ban{border-bottom:3px solid rgb(var(--argb))}
+.tp-ar .ob-ci .pf-av .pav{box-shadow:0 0 0 3px #0b0b10,0 0 0 6px rgb(var(--argb)),5px 5px 0 6px rgba(0,0,0,.5);border-radius:6px}
+.tp-ar .pf-ch,.tp-ar .pf-th span{border-radius:0!important;background:rgb(var(--argb))!important;color:#0b0b10!important;font-weight:800;text-transform:uppercase;font-size:10px;box-shadow:3px 3px 0 rgba(0,0,0,.55)!important}
+.tp-ar .pf-th span b,.tp-ar .pf-th span svg{color:#0b0b10}
+.tp-ar .pf-ch.pl{background:transparent!important;color:rgb(var(--argb))!important;box-shadow:inset 0 0 0 2px rgb(var(--argb))!important}
+.tp-ar .pf-ob{border-radius:0;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 3px rgb(var(--argb)),5px 5px 0 rgba(var(--argb),.35)}.tp-ar .pf-ob img{border-radius:0}
+.tp-ar .pf-qa>div{border-radius:0;background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 2px rgba(var(--argb),.8)}
+.tp-ar .ob-fv img,.tp-ar .ob-fl img,.tp-ar .ob-fl>div{border-radius:0;box-shadow:0 0 0 2px rgb(var(--argb))}
+/* Cine */
+.ob-card.tp-ci{box-shadow:inset 0 0 0 1px rgba(var(--argb),.6),0 24px 60px rgba(0,0,0,.6)!important}
+.tp-ci .ob-ci h2{font-family:Georgia,'Times New Roman',serif;font-size:26px;letter-spacing:.01em}.tp-ci .ob-ci small{letter-spacing:.06em}
+.tp-ci .pf-ban{filter:saturate(.8) contrast(1.1)}.tp-ci .pf-ban::before,.tp-ci .pf-ban::after{content:'';position:absolute;left:0;right:0;height:16px;background:#000;z-index:3}.tp-ci .pf-ban::before{top:0}.tp-ci .pf-ban::after{bottom:0}
+.tp-ci .ob-ci .pf-av .pav{box-shadow:0 0 0 3px #000,0 0 0 4px rgba(var(--argb),.9)}
+.tp-ci .pf-bio{font-family:Georgia,serif;font-style:italic;opacity:.92;font-size:14px}
+.tp-ci .pf-ch,.tp-ci .pf-th span{background:transparent!important;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(var(--argb),.65)!important;text-transform:uppercase;letter-spacing:.14em;font-size:9.5px;color:var(--text)}
+.tp-ci .pf-ob{border-radius:3px;background:#000;box-shadow:inset 0 0 0 1px rgba(var(--argb),.7)}.tp-ci .pf-ob img{border-radius:2px;width:112px;height:50px}.tp-ci .pf-obt small{letter-spacing:.22em}.tp-ci .pf-obt b{font-family:Georgia,serif;font-size:15px}
+.tp-ci .pf-qa>div{border-radius:0;background:transparent;box-shadow:inset 2px 0 0 rgb(var(--argb));padding-left:14px}.tp-ci .pf-qa p{font-family:Georgia,serif;font-style:italic}
+.tp-ci .ob-fv img,.tp-ci .ob-fl img{border-radius:2px;box-shadow:0 0 0 1px rgba(var(--argb),.55),0 8px 20px rgba(0,0,0,.6)}
+/* Malla */
+.tp-ma .ob-ci h2{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.tp-ma .pf-ban{-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.tp-ma .ob-ci .pf-av .pav{box-shadow:0 0 0 4px rgba(255,255,255,.9),0 12px 28px rgba(0,0,0,.5)}
+.tp-ma .pf-ch,.tp-ma .pf-th span{background:linear-gradient(135deg,rgba(var(--argb),.95),rgba(244,114,182,.85))!important;color:#fff!important;box-shadow:0 6px 14px rgba(0,0,0,.3)!important;font-weight:700}
+.tp-ma .pf-ch.pl{background:rgba(255,255,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)!important}
+.tp-ma .pf-ob,.tp-ma .pf-qa>div,.tp-ma .ob-fl>div{background:rgba(255,255,255,.13);backdrop-filter:blur(14px);border-radius:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.tp-ma .pf-ob img{border-radius:18px}
+.tp-ma .ob-fv img{border-radius:18px;box-shadow:0 12px 26px rgba(0,0,0,.45)}
+/* Minimal */
+.ob-card.tp-mi{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important}
+.tp-mi .pf-ban{filter:grayscale(.9) brightness(.7)}
+.tp-mi .ob-ci h2{font-size:20px;font-weight:600}.tp-mi .ob-ci .pf-av .pav{box-shadow:0 0 0 3px #0e0e12}
+.tp-mi .pf-chips{gap:0}.tp-mi .pf-ch,.tp-mi .pf-th span{background:transparent!important;box-shadow:none!important;padding:4px 10px 4px 0;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.tp-mi .pf-ch+.pf-ch::before{content:'/';margin-right:10px;opacity:.35}
+.tp-mi .pf-ob{background:none;box-shadow:none;border-radius:0;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);padding:10px 0;margin-left:20px;margin-right:20px}.tp-mi .pf-ob img{border-radius:3px}.tp-mi .pf-obt small{color:var(--muted);filter:none}
+.tp-mi .pf-qa>div{background:none;border-radius:0;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.tp-mi .ob-fv img,.tp-mi .ob-fl img,.tp-mi .ob-fl>div{border-radius:3px}.tp-mi .ob-fl>div{background:none;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}
 </style>
 </head>
 <body>
@@ -8728,7 +8799,7 @@ const CBG=[['glass','Vidrio'],['solid','Sólida'],['aurora','Aurora'],['grid','C
  PLY=['Completista','Casual','Noctámbulo','Competitivo','Cooperativo','Explorador','Speedrunner','Coleccionista','Narrativo','Sin spoilers','Perfeccionista','Rejugador'],
  QAQ=['El juego que más me costó terminar','El final que nunca olvido','Un juego que todos deberían probar','Mi mejor momento jugando','El juego al que siempre vuelvo','Mi joya escondida','El juego que me hizo llorar','Con quién me gustaría jugar'],
  CBL=[['bio','Frase','Tu frase bajo el nombre'],['chips','Estilo y géneros','Tipo de jugador, rasgos y géneros'],['ob','Obsesión del momento','El juego que destacás'],['qa','Preguntas','Tus respuestas cortas'],['fav','Favoritos','Tu top 5 de juegos'],['hitos','Hitos','Tus mejores logros'],['stats','Estadísticas','Horas, juegos e hitos totales']],
- TPL=[['Clásica','Vidrio y colores del launcher',-1,'glass','r','row'],['Neón','Cuadrícula y esquinas rectas',1,'grid','sq','row'],['Espacial','Cielo de estrellas',0,'stars','r','row'],['Aurora','Luces suaves',2,'aurora','r','row'],['Arcade','Retro, recto y en lista',7,'grid','sq','list'],['Cine','Oscura y sólida',5,'solid','r','row'],['Malla','Degradado vivo',4,'mesh','r','row'],['Minimal','Sólida, recta y en lista',6,'solid','sq','list']],
+ TPL=[['Clásica','Vidrio y colores del launcher',-1,'glass','r','row','cl'],['Neón','Brillo, líneas de escaneo y bordes de neón',1,'grid','sq','row','ne'],['Espacial','Estrellas, nebulosa y halo luminoso',0,'stars','r','row','es'],['Aurora','Vidrio esmerilado y luces en movimiento',2,'aurora','r','row','au'],['Arcade','Retro: bordes gruesos, píxeles y sombras duras',7,'grid','sq','list','ar'],['Cine','Barras de película y tipografía de cartel',5,'solid','r','row','ci'],['Malla','Degradado vivo con etiquetas de color',4,'mesh','r','row','ma'],['Minimal','Sobria: líneas finas y blanco y negro',6,'solid','sq','list','mi']],
  UPI='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',DNI='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 function pcSh(p){return Object.assign({bio:1,chips:1,ob:1,qa:1,fav:1,hitos:1,stats:0},p.sh||{})}
@@ -8741,7 +8812,7 @@ function pcard(p){const L=lvlOf(),g=(p.fav||[]).map(gm).filter(Boolean),c=p.ct||
   const stt=sh.stats?`<div class="pf-sts"><span><b>${Math.round(totalH()).toLocaleString('es-AR')}</b>horas</span><span><b>${G.length}</b>juegos</span><span><b>${(()=>{try{return gaN()}catch(e){return 0}})()}</b>hitos</span></div>`:'';
   const fv=!sh.fav?'':p.fl==='list'?`<div class="ob-fl">${[0,1,2,3,4].map(i=>g[i]?`<div><i>${i+1}</i><img src="${art.grid(g[i])}" data-fb="${art.wide(g[i])}" alt=""><b>${esc(g[i].name)}</b></div>`:'').join('')}</div>`:`<div class="ob-fv">${[0,1,2,3,4].map(i=>g[i]?`<img src="${art.grid(g[i])}" data-fb="${art.wide(g[i])}" alt="">`:'<i></i>').join('')}</div>`;
   const bl={bio:sh.bio&&p.bio?`<p class="pf-bio">${esc(p.bio)}</p>`:'',chips:sh.chips?`<div class="pf-chips">${chipsP(p)}</div>${(p.pl||[]).length?`<div class="pf-chips pl">${p.pl.map(x=>`<span class="pf-ch pl">${esc(x)}</span>`).join('')}</div>`:''}`:'',ob:sh.ob?pcOb(p):'',qa:sh.qa?pcQa(p.qa):'',fav:fv,hitos:th,stats:stt};
-  return `<div class="ob-card cbg-${c.bg||'glass'}${c.rad==='sq'?' csq':''}"${ac?` style="--argb:${hexRgb(ac)}"`:''}><div class="pf-ban sm">${banHTML(p)}<div class="pf-bshade"></div></div><div class="ob-ci"><div class="pf-av">${avHTML(p,88)}<span class="pf-lv">${L.l}</span></div><div><h2>${esc(p.name||'Tu nombre')}</h2><small>@${esc(p.handle||'usuario')} · Nivel ${L.l} · ${rwTitle()||L.t}</small></div></div>
+  return `<div class="ob-card cbg-${c.bg||'glass'}${c.rad==='sq'?' csq':''}${c.tp?' tp-'+c.tp:''}"${ac?` style="--argb:${hexRgb(ac)}"`:''}><div class="pf-ban sm">${banHTML(p)}<div class="pf-bshade"></div></div><div class="ob-ci"><div class="pf-av">${avHTML(p,88)}<span class="pf-lv">${L.l}</span></div><div><h2>${esc(p.name||'Tu nombre')}</h2><small>@${esc(p.handle||'usuario')} · Nivel ${L.l} · ${rwTitle()||L.t}</small></div></div>
   ${pcOrd(p).map(k=>bl[k]||'').join('')}</div>`}
 
 /* ---- asistente de perfil ---- */
@@ -13922,7 +13993,7 @@ function cedSecs(){const d=W.d,mes=['Enero','Febrero','Marzo','Abril','Mayo','Ju
   const qas=`<section class="ced-s ced-qa"><h4>${ic('edit')} Preguntas</h4><p class="ced-nt">Elegí hasta 2 y respondé en una línea.</p><div class="qal">${QAQ.map((q,i)=>{const x=(d.qa||[]).find(y=>y.q===i);return `<div class="qar ${x?'on':''}"><button data-a="cedqa" data-i="${i}"><i>${x?ES_OK:''}</i><b>${q}</b></button>${x?`<input class="txt ob-i" id="qa-a-${i}" maxlength="90" placeholder="Tu respuesta" value="${esc(x.a||'')}">`:''}</div>`}).join('')}</div></section>`;
   const pls=`<section class="ced-s"><h4>${ic('bolt')} Cómo jugás</h4><p class="ced-nt">Elegí hasta 4 rasgos que te definen.</p><div class="chips">${PLY.map(x=>`<button class="cp ${(d.pl||[]).includes(x)?'on':''}" data-a="cedpl" data-v="${x}">${x}</button>`).join('')}</div></section>`;
   const ct=d.ct||{},sh=pcSh(d);
-  const tpg=`<section class="ced-s"><h4>${ic('wrapped')} Plantillas</h4><p class="ced-nt">Un look completo con un clic. Después lo podés ajustar.</p><div class="tpg">${TPL.map((t,i)=>{const o={acc:t[2],bg:t[3],rad:t[4]},on=(ct.acc==null?-1:ct.acc)===t[2]&&(ct.bg||'glass')===t[3]&&(ct.rad||'r')===t[4]&&(d.fl||'row')===t[5];return `<button class="tpt ${on?'on':''}" data-a="cedtpl" data-i="${i}"><div class="tpv">${pcard({...d,ct:o,fl:t[5]})}</div><b>${t[0]}</b><small>${t[1]}</small></button>`}).join('')}</div></section>`;
+  const tpg=`<section class="ced-s"><h4>${ic('wrapped')} Plantillas</h4><p class="ced-nt">Un look completo con un clic. Después lo podés ajustar.</p><div class="tpg">${TPL.map((t,i)=>{const o={acc:t[2],bg:t[3],rad:t[4],tp:t[6]},on=ct.tp===t[6]&&(ct.acc==null?-1:ct.acc)===t[2]&&(ct.bg||'glass')===t[3]&&(ct.rad||'r')===t[4]&&(d.fl||'row')===t[5];return `<button class="tpt ${on?'on':''}" data-a="cedtpl" data-i="${i}"><div class="tpv">${pcard({...d,ct:o,fl:t[5]})}</div><b>${t[0]}</b><small>${t[1]}</small></button>`}).join('')}</div></section>`;
   const tema=tpg+`<section class="ced-s"><h4>${ic('edit')} Ajuste fino · Color</h4><div class="cols cols-ct"><div class="col ${ct.acc>=0?'':'on'} col-auto" data-a="ctacc" data-i="-1" title="Automático"><i>A</i></div>${AVC.map((c,i)=>`<div class="col ${ct.acc===i?'on':''}" style="background:linear-gradient(135deg,${c[1]},${c[0]})" data-a="ctacc" data-i="${i}"></div>`).join('')}</div></section>
    <section class="ced-s"><h4>${ic('img')} Fondo</h4><div class="cbgs">${CBG.map(([k,n])=>`<button class="cbgt ${(ct.bg||'glass')===k?'on':''}" data-a="ctbg" data-v="${k}"><div class="cbgp cbg-${k}"></div><b>${n}</b></button>`).join('')}</div></section>
    <section class="ced-s ced-tm2"><div class="tm2"><div><h4>${ic('star')} Esquinas</h4><div class="seg"><button class="${ct.rad==='sq'?'':'on'}" data-a="ctrad" data-v="r">Redondeadas</button><button class="${ct.rad==='sq'?'on':''}" data-a="ctrad" data-v="sq">Rectas</button></div></div>
@@ -14083,7 +14154,7 @@ function hasPlay(y){try{if(Object.keys(ST.log||{}).some(k=>k.startsWith(y+'-')&&
 function gyBoot(){const y=gyYear();if(y&&!GY()[y]&&!S.gyShown&&hasPlay(y)){S.gyShown=1;setTimeout(()=>gyAsk(y),1200)}}
 Object.assign(A,{
  esk:a=>{S.esk=a.dataset.v;cedRef()},
- cedtpl:a=>{const t=TPL[+a.dataset.i];if(!t)return;W.d.ct={...(W.d.ct||{}),acc:t[2],bg:t[3],rad:t[4]};W.d.fl=t[5];cedRef()},
+ cedtpl:a=>{const t=TPL[+a.dataset.i];if(!t)return;W.d.ct={...(W.d.ct||{}),acc:t[2],bg:t[3],rad:t[4],tp:t[6]};W.d.fl=t[5];cedRef()},
  cedpl:a=>{const d=W.d,v=a.dataset.v;d.pl=d.pl||[];const i=d.pl.indexOf(v);if(i>=0)d.pl.splice(i,1);else if(d.pl.length<4)d.pl.push(v);else{toast('Podés elegir hasta 4 rasgos');return}cedRef()},
  cedob:a=>{const d=W.d,id=a.dataset.id;d.ob=d.ob&&d.ob.id===id?{t:d.ob.t||'ob'}:{id,t:(d.ob&&d.ob.t)||'ob'};cedRef()},
  cedobt:a=>{const d=W.d;d.ob={...(d.ob||{}),t:a.dataset.v};cedRef()},
