@@ -6547,6 +6547,25 @@ body.dsm .pfa3-hero,body.dsm .pfa3-hero.on{background:var(--mpanel)}body.dsm .pf
 .ced2 .ced-b.ced-ani{animation:ctup .3s both cubic-bezier(.2,.9,.25,1)}
 @media(max-width:1500px){.ced.ced2{grid-template-columns:78px minmax(0,1fr) 340px}.cedn-i div,.cedn-k{display:none}.cedn-i{justify-content:center;padding:8px}}
 .ced2 .ced-s #obq,.ced2 .ced-s #cedq{width:100%;max-width:none;box-sizing:border-box}
+.ced2 .ced-b{display:flex;flex-direction:column;gap:14px}.ced2 .ced-b>.ced-s{flex:1 1 auto;min-height:0}.ced2 .ced-b.ced-id>.ced-s,.ced2 .ced-b.ced-im>.ced-s{flex:none}
+.ced2 .ced-b.ced-im{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr;align-items:start}.ced2 .ced-im>.ced-s:first-child{grid-row:span 2;align-self:stretch}.ced2 .ced-im>.ced-s{flex:none}.ced2 .ced-im .ob-avg{grid-template-columns:repeat(5,1fr)!important}
+.ced2 .ced-im>.ced-s:last-child{align-self:stretch}.ced2 .ced-im .ob-gl{flex:1;max-height:none;min-height:0;overflow:auto;scrollbar-width:none}
+.ced2 .ced-aj>.sgrid{grid-template-columns:1fr!important;gap:0;flex:1;align-content:start}
+.ced2 .ced-aj .row{background:none!important;border:0!important;border-radius:0;padding:16px 0!important;gap:10px!important;border-bottom:1px solid rgba(255,255,255,.06)}
+.ced2 .ced-aj .row:last-child{border-bottom:0}
+.ced2 .ced-aj .row>*{margin:0!important}.ced2 .ced-aj .row .seg,.ced2 .ced-aj .row .chips{width:100%;justify-content:flex-start!important}
+.ced2 .ced-aj .row small,.ced2 .ced-aj .row .sub0{font-size:12px!important;opacity:.65}
+.ced2 .ced-aj .row .cp,.ced2 .ced-aj .row .seg button{padding:7px 14px!important;font-size:13px!important}
+.ced2 .ced-ax>.sgrid{grid-template-columns:1fr 1fr!important;gap:0 36px}
+.ced2 .ced-fav .ob-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:6px 0 16px}.ced2 .ced-fav .ob-sl{width:auto;max-width:none;aspect-ratio:2/3;position:relative;border-radius:14px;overflow:hidden}
+.ced2 .ced-fav .ob-sl:not(.on){border:1.5px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.03);display:grid;place-items:center}.ced2 .ced-fav .ob-sl i{font-style:normal;font-size:26px;font-weight:800;opacity:.35}
+.ced2 .ced-fav .ob-sl.on::after{content:"Quitar";position:absolute;inset:auto 0 0;padding:22px 0 8px;text-align:center;font-size:11px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.8));opacity:0;transition:opacity .2s}.ced2 .ced-fav .ob-sl.on:hover::after{opacity:1}
+.ced2 .ced-fav .ob-sl.on span{display:none}
+.ced2 .ced-fav .ob-gl{flex:1;min-height:0;overflow:auto;margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.ced2 .ced-ty .ob-ty{grid-template-columns:repeat(3,1fr)}.ced2 .ced-ty .chips{gap:8px}
+.cedn-i.on{transform:translateX(2px)}.ced2 .cedn-i{position:relative}
+.ced2 .ced-aj .rwg{justify-content:flex-start!important;width:100%;flex-wrap:wrap}
+.ced2 .ced-ty .ob-l{margin-top:24px}
 body.dsm .cedn,body.dsm .ced2 .ced-s{background:var(--mpanel)}body.dsm .cedn-i.on{background:#f2f2f5}
 /* Mi perfil: inicio a pantalla completa */
 #view.pfh-full>.stack{height:100%}
@@ -13691,7 +13710,7 @@ function pfBig(){const p=PFX(),L=lvlOf(),hit=GA.filter(a=>(ST.gach||{})[a[0]]).l
 /* ---- tarjeta pública: editor en la misma pestaña ---- */
 function cedInit(){const p=ST.prof;if(!p)return false;if(!W||!W.inline){W={inline:1,edit:true,step:-1,q:'',q2:'',gp:'',hT:true,lockH:true,d:p};p.genres=p.genres||[];p.fav=p.fav||[];p.av=p.av||{k:'knight',c:0};p.ban=p.ban||{k:'g',i:0};p.bd=(p.bd||'').slice(-5)}return true}
 function cedView(){if(!cedInit())return `<div class="ced-no card rise" style="--i:1"><h3>Todavía no creaste tu perfil</h3><p class="sub0">Armalo en un minuto y después editás todo desde acá.</p><button class="hm-go" data-a="obedit">Crear mi perfil</button></div>`;
-  return `<div class="ced ced2 rise" style="--i:1"><div class="ced-r" id="cedr">${cedSecs()}</div><aside class="card ced-p"><div class="ced-ph"><small>Vista previa</small><span class="ced-live"><i></i>Así te ven tus amigos</span></div><div id="cedp" class="ced-pw">${pcard(W.d)}</div><button class="hm-go hm-gh ced-vw" data-a="pfview">${ic('eye')} Ver como amigo</button><p class="ced-sv">${ic('check')} Los cambios se guardan solos</p></aside></div>`}
+  setTimeout(()=>{try{cedLists()}catch(e){}},0);return `<div class="ced ced2 rise" style="--i:1"><div class="ced-r" id="cedr">${cedSecs()}</div><aside class="card ced-p"><div class="ced-ph"><small>Vista previa</small><span class="ced-live"><i></i>Así te ven tus amigos</span></div><div id="cedp" class="ced-pw">${pcard(W.d)}</div><button class="hm-go hm-gh ced-vw" data-a="pfview">${ic('eye')} Ver como amigo</button><p class="ced-sv">${ic('check')} Los cambios se guardan solos</p></aside></div>`}
 function cedSecs(){const d=W.d,mes=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const id=`<section class="ced-s ced-idf"><h4>${ic('edit')} Identidad</h4><div class="ced-f"><label class="ob-l">Tu nombre</label><input class="txt ob-i" id="ob-name" maxlength="20" placeholder="Cómo te llamás" value="${esc(d.name)}"></div>
    <div class="ced-f"><label class="ob-l">Tu usuario <small>(no se puede cambiar)</small></label><div class="ob-at"><span>@</span><input class="txt ob-i" value="${esc(d.handle)}" readonly disabled></div></div>
