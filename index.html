@@ -6177,6 +6177,28 @@ body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run>.i{width:14px;height:
 @keyframes plBreath{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 0 0 6px rgba(255,255,255,.05)}}
 body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.off{filter:none;opacity:.5}
 body.dsn .detail.done:not(.cp77):not([class*="egg-"]) .play:not(.run):not(.inst)>.i{color:#c98410}
+/* botón Jugar: animaciones */
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play>span{animation:plIn .5s cubic-bezier(.2,.8,.2,1) both}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play>.i{animation:plIcIn .6s .12s cubic-bezier(.3,1.4,.5,1) both}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:not(.run):not(.inst):hover>.i{animation:plNudge .9s cubic-bezier(.3,.7,.3,1) infinite}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:not(.run):not(.inst):not(.off):hover{animation:plRing 1.6s cubic-bezier(.2,.8,.2,1) infinite}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.lau>.i{animation:plLaunch .7s cubic-bezier(.5,0,.2,1) both}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.lau>span{animation:plTxt .7s cubic-bezier(.2,.8,.2,1) both}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.pop{animation:plPop .6s cubic-bezier(.3,1.5,.5,1) both}
+.play .plr{position:absolute;border-radius:50%;background:rgba(0,0,0,.14);transform:translate(-50%,-50%) scale(0);pointer-events:none;animation:plRip .65s cubic-bezier(.2,.8,.2,1) forwards}
+.play.run .plr,.play.inst .plr{background:rgba(255,255,255,.2)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run>.i{animation:plLive 1.6s ease-in-out infinite}
+@keyframes plIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes plIcIn{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
+@keyframes plNudge{0%,100%{transform:translateX(2px) scale(1.08)}50%{transform:translateX(5px) scale(1.08)}}
+@keyframes plRing{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35),0 14px 30px -10px rgba(0,0,0,.65)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0),0 14px 30px -10px rgba(0,0,0,.65)}}
+@keyframes plLaunch{0%{transform:none;opacity:1}45%{transform:translateX(22px) scale(.8);opacity:0}46%{transform:translateX(-14px) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+@keyframes plTxt{0%{transform:none}35%{transform:translateX(4px);opacity:.6}100%{transform:none;opacity:1}}
+@keyframes plPop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes plRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes plLive{0%,100%{opacity:1}50%{opacity:.45}}
+body.perf .play,body.perf .play *,body.nomo .play,body.nomo .play *,body.perf .play::before,body.nomo .play::before{animation:none!important}
+@media (prefers-reduced-motion:reduce){.play,.play *,.play::before{animation:none!important}}
 /* instalando o actualizando en la tienda */
 .play.inst{cursor:default}
 .play .pl-sp{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;opacity:.85;animation:spin .9s linear infinite;position:relative;z-index:1}
@@ -6475,10 +6497,12 @@ async function docRun(g,since){if(!(window.winteerNative&&winteerNative.docScan)
   try{const r=await winteerNative.docScan({since:since||0,exe:g.exe||'',steam:isSteamG(g)});if(!r||!r.ok||!r.list.length||$('.modal'))return;
     const ago=t=>new Date(t).toLocaleString('es-AR',{hour:'2-digit',minute:'2-digit'}),seen=new Set();
     modal(`<h3>Por qué se cerró ${esc(g.name)}</h3><p class="hint2">Windows anotó estos errores justo cuando el juego se cerró.</p>${r.list.filter(it=>{const k=(it.mod||'')+it.code;if(seen.has(k))return false;seen.add(k);return true}).slice(0,2).map(it=>{const e=docExplain(g,it);return `<div class="inf-c" style="margin-top:12px;text-align:left"><small style="color:var(--muted)">${ago(it.t)} · ${esc(it.app)}${it.mod?' · '+esc(it.mod):''}${it.code?' · '+esc(it.code):''}</small><p style="margin:6px 0 10px">${esc(e.t)}</p><div class="chips">${e.fx.map(k=>`<button class="cp" data-a="docfix" data-k="${k}" data-id="${g.id}">${k==='validate'?'Verificar archivos en Steam':DOCF[k][0]}</button>`).join('')}</div></div>`}).join('')}<div class="bs"><button class="b2" data-a="close">Cerrar</button></div>`)}catch(e){}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.detail .play');if(!b||document.body.classList.contains('nomo'))return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,o=document.createElement('i');o.className='plr';o.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left}px;top:${e.clientY-r.top}px`;b.appendChild(o);setTimeout(()=>o.remove(),700);
+  if(!b.classList.contains('run')&&!b.classList.contains('inst')&&!b.classList.contains('off')){b.classList.remove('lau');void b.offsetWidth;b.classList.add('lau');setTimeout(()=>b.classList.remove('lau'),800)}},true);
 let STDL={};
 function dlSet(d){const o={};for(const k in STDL)if(/^ep_/.test(k))o[k]=STDL[k];for(const a in (d||{}))o['g'+a]=d[a];const ch=JSON.stringify(o)!==JSON.stringify(STDL);STDL=o;if(ch)plRefresh()}
 const dlOf=g=>g?(STDL[g.id]||(isSteamG(g)?STDL['g'+g.app]:null)):null;
-function plRefresh(){try{if(S.view!=='games')return;const g=gm(S.sel),b=$('.detail .play[data-a="play"]');if(!g||!b)return;const d=dlOf(g),on=!!d&&!b.classList.contains('run');if(on!==(b.dataset.dl==='1')){renderDetail(false);return}if(on){b.style.setProperty('--p',(d.p>0?d.p:0)+'%');b.classList.toggle('ind',d.p<0);const l=$('#pl');if(l)l.textContent=plDl(d)}}catch(e){}}
+function plRefresh(){try{if(S.view!=='games')return;const g=gm(S.sel),b=$('.detail .play[data-a="play"]');if(!g||!b)return;const d=dlOf(g),on=!!d&&!b.classList.contains('run');if(on!==(b.dataset.dl==='1')){renderDetail(false);if(!on)setTimeout(()=>{const n=$('.detail .play[data-a="play"]');if(n){n.classList.add('pop');setTimeout(()=>n.classList.remove('pop'),700)}},30);return}if(on){b.style.setProperty('--p',(d.p>0?d.p:0)+'%');b.classList.toggle('ind',d.p<0);const l=$('#pl');if(l)l.textContent=plDl(d)}}catch(e){}}
 const plDl=d=>(d.upd?'Actualizando':'Instalando')+(d.p>=0?' · '+d.p+' %':'…')+(d.pause?' (en pausa)':'');
 setInterval(()=>{try{if(document.hidden||S.view!=='games'||S.playing)return;const g=gm(S.sel);if(!g)return;if(isSteamG(g)&&(dlOf(g)||!instOf(g)))detInst(true);else if(isEpicG(g)&&(dlOf(g)||!instOf(g)))detEpic(true)}catch(e){}},5000);
 let DETN=0;async function detInst(force){if(!(window.winteerNative&&winteerNative.installed))return null;if(!force&&Date.now()-DETN<8000)return null;DETN=Date.now();
