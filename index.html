@@ -6391,44 +6391,65 @@ body.dsm .pfsh-bk{background:transparent;border-color:var(--mline2)}
 
 
 /* Cuenta y seguridad v3 */
-.pfa.pfa3{max-width:none;width:100%;margin:0;flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:auto auto 1fr;gap:14px}
-.pfa3-c{border-radius:22px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);padding:22px 24px;min-height:0;display:flex;flex-direction:column}
-.pfa3-hero{grid-column:1/3;flex-direction:row;align-items:center;gap:22px;background:linear-gradient(120deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
-.pfa3-hero.on{background:linear-gradient(120deg,rgba(74,222,128,.09),rgba(255,255,255,.02) 60%)}
-.pfa3-hero .pfa2-sh{margin:0;flex:none}
-.pfa3-ht small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#fbbf24}.pfa3-hero.on .pfa3-ht small{color:#4ade80}
-.pfa3-ht h2{margin:6px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em}.pfa3-ht p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
-.pfa3-acc{grid-column:3;grid-row:1/2;justify-content:space-between;gap:12px}
+.pfa.pfa3{max-width:none;width:100%;margin:0;flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:14px}
+.pfa3-c{border-radius:22px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);padding:20px 22px;min-height:0;display:flex;flex-direction:column}
+.pfa3-col{display:flex;flex-direction:column;gap:14px;min-height:0}.pfa3-col>.pfa3-c{flex:1}
+.pfa3-hero{grid-column:1/3;padding:20px 24px;background:linear-gradient(120deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+.pfa3-hero.on{background:linear-gradient(120deg,rgba(74,222,128,.08),rgba(255,255,255,.02) 60%)}
+.pfa3-ring{position:relative;flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.1) 0);display:grid;place-items:center;transition:background .6s}
+.pfa3-ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#0f1015}
+.pfa3-ring b{position:relative;font-size:28px;font-weight:800;letter-spacing:-.02em}.pfa3-ring b i{font-style:normal;font-size:15px;font-weight:600;color:var(--muted)}
+.pfa3-ht{min-width:0;flex:1}
+.pfa3-ht small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.pfa3-ht h2{margin:6px 0 0;font-size:25px;font-weight:800;letter-spacing:-.02em}.pfa3-ht p{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
+.pfa3-ck{list-style:none;margin:0;padding:0;flex:1.5;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pfa3-ck li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);min-width:0}
+.pfa3-ck li>i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:grid;place-items:center}.pfa3-ck li.ok>i{background:#4ade80;border-color:#4ade80;color:#0b0d12}.pfa3-ck li>i .i{width:13px;height:13px;stroke-width:3}
+.pfa3-ck li>div{flex:1;min-width:0}.pfa3-ck b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pfa3-ck span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfa3-fx{flex:none;border:0;border-radius:9px;background:#fff;color:#111;font:inherit;font-size:11.5px;font-weight:700;padding:6px 10px;cursor:pointer;transition:transform .15s}.pfa3-fx:hover{transform:translateY(-1px)}
+.pfa3-hero{flex-direction:column;align-items:stretch;gap:18px}
+.pfa3-top{display:flex;align-items:center;gap:22px}
+.pfa3-ck{flex:none;grid-template-columns:repeat(4,1fr)}
+.pfa3-ck li{display:grid;grid-template-columns:22px 1fr;grid-template-rows:auto auto auto;column-gap:10px;row-gap:3px;align-items:start;padding:12px 14px;align-content:start}
+.pfa3-ck li>i{grid-row:1/3}.pfa3-ck li>b{grid-column:2;white-space:normal;line-height:1.25}.pfa3-ck li>span{grid-column:2;white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pfa3-ck li .pfa3-fx{grid-column:2;justify-self:start;margin-top:6px}
+.pfa.pfa3{grid-template-rows:auto minmax(0,1fr)}
+.pfa3-hero{padding:18px 22px;gap:14px}.pfa3-ring{width:76px;height:76px}.pfa3-ring::before{inset:6px}.pfa3-ring b{font-size:23px}.pfa3-ht h2{font-size:23px}
+.pfa3-ck li{padding:10px 12px}.pfa3-ck li>span{-webkit-line-clamp:2}.pfa3-ck li .pfa3-fx{margin-top:4px;padding:5px 9px}
+.pfa3-acc{justify-content:flex-start;gap:14px}.pfa3-acc .pfa-a{margin-top:auto}
+.pfa3-c{padding:16px 20px}.pfa3-col{gap:12px}
+.pfa3-g{gap:6px;margin-top:10px}.pfa3-g>div{padding:10px 12px;gap:4px}.pfa3-g b{font-size:21px}
+.pfa3-n{margin:8px 0 0;font-size:12px}
+.pfa3-st .pfa3-row{padding:8px 12px}.pfa3-row i{width:34px;height:34px}.pfa3-st{gap:8px}
+.pfa3-col>.pfa3-c{flex:1 1 auto;min-height:0}
+.pfa3-acc{grid-column:3;justify-content:space-between;gap:12px}
 .pfa3-acc .pfa-r{margin:0;padding:0;background:none;border:0}
 .pfa3-acc .pfa-a{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.pfa3-acc .pfa-ai{flex:1;min-width:0}.pfa3-acc .pfa-ai small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfa3-acc .pfa-ab{width:100%;display:flex;gap:6px}.pfa3-acc .pfa-ab .b2{flex:1;height:36px;padding:0 8px}
-.pfa3-cl{grid-column:1;grid-row:2/4}
+.pfa3-acc [data-a=acbk]{display:none}
 .pfa3-h{display:flex;align-items:center;justify-content:space-between}
 .pfa3-ok{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#4ade80}.pfa3-ok .i{width:14px;height:14px}
 .pfa3-sub{font-size:12px;color:var(--muted)}
-.pfa3-g{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.pfa3-g>div{border-radius:16px;background:rgba(255,255,255,.04);padding:16px 18px;display:flex;flex-direction:column;justify-content:flex-end}
-.pfa3-g b{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}.pfa3-g span{margin-top:6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.pfa3-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.pfa3-g>div{border-radius:14px;background:rgba(255,255,255,.04);padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.pfa3-g b{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1}.pfa3-g span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfa3-n{margin:12px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
-.pfa3-id{grid-column:2;grid-row:2/4;gap:12px}
-.pfa3-row{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:rgba(255,255,255,.04)}
-.pfa3-row i{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.07)}.pfa3-row i .i{width:20px;height:20px}
-.pfa3-row>div{flex:1;min-width:0}.pfa3-row b{display:block;font-size:16px}.pfa3-row span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.pfa3-st,.pfa3-id{gap:10px}
+.pfa3-row{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:15px;background:rgba(255,255,255,.04)}
+.pfa3-row i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07)}.pfa3-row i .i{width:19px;height:19px}
+.pfa3-row>div{flex:1;min-width:0}.pfa3-row b{display:block;font-size:15px}.pfa3-row span{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfa3-code{font-family:ui-monospace,Consolas,monospace;letter-spacing:.12em}
-.pfa3-bk{grid-column:3;grid-row:2/4}
+.pfa3-lc{gap:12px}
+.pfa3-bt{display:flex;gap:6px;margin-top:auto}.pfa3-bt .b2{flex:1;height:36px}
+.pfa3-bk{grid-column:3}
 .pfa3-bl{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:14px;scrollbar-width:none}
 .pfa3-bl .ac-sk{height:58px;border-radius:14px}
 .pfa3-bi{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04)}
 .pfa3-bi>i{flex:none;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}.pfa3-bi.f>i{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.15)}
 .pfa3-bi>div{flex:1;min-width:0}.pfa3-bi b{display:flex;align-items:center;gap:8px;font-size:14px}.pfa3-bi em{font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#4ade80}
 .pfa3-bi span{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pfa3-acc [data-a=acbk]{display:none}
-.pfa3-hero.on .pfa2-sh{color:#4ade80}
-.pfa3-lc{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06)}
-.pfa3-rw span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pfa3-bt{display:flex;gap:6px}.pfa3-bt .b2{flex:1;height:36px}
 #view.dsp>.stack:has(>.pfa3){height:100%;display:flex;flex-direction:column}
-body.dsm .pfa3-hero,body.dsm .pfa3-hero.on{background:var(--mpanel)}body.dsm .pfa3-acc .b2:not(.g){background:#f2f2f5!important;color:#111!important}
+body.dsm .pfa3-hero,body.dsm .pfa3-hero.on{background:var(--mpanel)}body.dsm .pfa3-ring::before{background:var(--mpanel)}body.dsm .pfa3-acc .b2:not(.g){background:#f2f2f5!important;color:#111!important}
 /* Cuenta y seguridad: sección propia */
 .pfa.pfa2{max-width:none;width:100%;margin:0;flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr;gap:16px;height:100%}
 .pfa2>section{border-radius:24px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);padding:34px 36px;display:flex;flex-direction:column;min-height:0}
@@ -13524,19 +13545,32 @@ function avLite(){const s=$('#avst');if(!s||!$('#avbody'))return avRef();const c
   g.querySelectorAll('.avi').forEach(e=>{const id=e.dataset.id;if(cur[c]===id&&!S.avp){e.classList.add('on');const p=e.querySelector('.avi-p');if(p)p.insertAdjacentHTML('beforeend','<i class="avi-ck">✓</i>')}else if(S.avp&&S.avp.c===c&&S.avp.id===id)e.classList.add('pv')});
   const w=$('.av-sw');if(w){const colk={top:'topc',bot:'botc',hat:'hatc',glass:'glassc',shoes:'shoesc',back:'backc',hand:'handc'}[c]||'';w.innerHTML=colk?(NOCOL.has(cur[c])?`<div class="avcol"><span>Color</span><em class="avnc">Este objeto conserva su color original</em></div>`:avColUI(colk,cur)):''}}
 function avRef(soloCuerpo){const s=$('#avst'),b=$('#avbody');if(!s||!b)return;const sc=($('#view')||{}).scrollTop;if(!soloCuerpo)s.innerHTML=avStage();b.innerHTML=avBody();if($('#view'))$('#view').scrollTop=sc}
-function pfAccHTML(){const p=PR()||{},sig=!!(ACC&&ACC.signed);
+function pfAccHTML(){const p=PR()||{},sig=!!(ACC&&ACC.signed),bk=ST.bk||{};
   const SV=d=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   let ach=0;try{for(const k in ACHL)ach+=ACHL[k].u||0}catch(e){}
   const hit=(()=>{try{return gaN()}catch(e){return 0}})(),cos=(()=>{try{return avAll().filter(([k,it])=>avOk(it)).length}catch(e){return 0}})(),pe=(()=>{try{return petCur()}catch(e){return null}})();
+  const code=(()=>{try{return frCode()}catch(e){return '—'}})();
   const sc=(n,l)=>`<div><b>${n}</b><span>${l}</span></div>`;
-  const code=(()=>{try{return frCode()}catch(e){return '—'}})(),bk=ST.bk||{};
+  const last=(ACC&&(ACC.last||ACT))||0,fresh=sig&&last&&Date.now()-last<864e5,cloudDir=!!(bk.dir&&/google|drive|mi unidad|my drive|onedrive|dropbox/i.test(bk.dir));
+  const ck=[[sig,'Cuenta de Google vinculada',sig?'Tu perfil se identifica con tu cuenta.':'Vinculala para no perder nada.',sig?'':'acin','Vincular'],
+    [fresh,'Copia en la nube al día',fresh?'Última: '+acAgo(last)+'.':sig?'Hace más de un día que no se sincroniza.':'Se activa al vincular la cuenta.',sig&&!fresh?'acsync':'','Sincronizar'],
+    [!!(bk.on&&bk.dir),'Copia local automática',bk.on&&bk.dir?(bk.last?'Última: '+new Date(bk.last).toLocaleDateString('es-AR',{day:'numeric',month:'long'})+'.':'Activa, esperando la primera.'):'Un archivo semanal con tus partidas.',bk.on&&bk.dir?'':(bk.dir?'bkauto':'bkpick'),bk.dir?'Activar':'Elegir carpeta'],
+    [cloudDir,'Copia local en la nube',cloudDir?'La carpeta está en la nube.':'Mejor en Google Drive: te sigue a cualquier PC.',cloudDir?'':'bkpick','Elegir carpeta']];
+  const okN=ck.filter(c=>c[0]).length,lv=okN===4?['Máxima','#4ade80']:okN>=3?['Alta','#4ade80']:okN>=2?['Media','#fbbf24']:['Baja','#f87171'];
+  const st=(fn,n)=>{let c=0,a=0;try{G.filter(fn).forEach(g=>{c++;a+=(ACHL[g.id]&&ACHL[g.id].u)||0})}catch(e){}return [c,a]};
+  const tn=[['Steam',st(g=>isSteamG(g)),'steam','<path d="M12 3a9 9 0 1 0 8.9 10.3l-4.8-2a3.1 3.1 0 1 1-1.9-2.8l2.4-3.5A9 9 0 0 0 12 3z"/>'],['Epic Games',st(g=>isEpicG(g)),'epic','<path d="M6 3h12v14l-6 4-6-4zM9.5 8h5M9.5 11.5h5M9.5 8v5"/>'],['Xbox',st(g=>isXbG(g)),'xbox','<circle cx="12" cy="12" r="9"/><path d="M7.5 7.5c2 1.8 3 3.2 4.5 4.8 1.5-1.6 2.5-3 4.5-4.8M7 17c1.2-2.6 3.2-4.6 5-6 1.8 1.4 3.8 3.4 5 6"/>']];
   if(sig)setTimeout(pfaBk,0);
   return `<div class="pfa pfa3 rise" style="--i:1">
-   <section class="pfa3-c pfa3-hero ${sig?'on':''}"><div class="pfa2-sh">${SV('<path d="M12 3.2 5 6v5.4c0 4.3 2.9 8 7 9.4 4.1-1.4 7-5.1 7-9.4V6z"/><path d="m9.2 12.2 2 2 3.8-4"/>')}</div><div class="pfa3-ht"><small>${sig?'Protegido':'Sin proteger'}</small><h2>${sig?'Tu perfil está a salvo':'Protegé tu perfil'}</h2><p>${sig?'Vinculado a tu cuenta de Google. Se respalda solo cada 10 minutos y al cerrar WINTER.':'Vinculalo a tu cuenta de Google para respaldarlo y recuperarlo en cualquier PC.'}</p></div></section>
+   <section class="pfa3-c pfa3-hero ${sig?'on':''}"><div class="pfa3-top"><div class="pfa3-ring" style="--p:${okN*25};--c:${lv[1]}"><b>${okN}<i>/4</i></b></div><div class="pfa3-ht"><small style="color:${lv[1]}">Protección ${lv[0]}</small><h2>${sig?(okN===4?'Tu perfil está a salvo':'Tu perfil está protegido'):'Protegé tu perfil'}</h2><p>${sig?'Se respalda solo cada 10 minutos y al cerrar WINTER.':'Vinculalo a tu cuenta de Google para respaldarlo y recuperarlo en cualquier PC.'}</p></div></div><ul class="pfa3-ck">${ck.map(c=>`<li class="${c[0]?'ok':''}"><i>${c[0]?SV('<path d="m5 12.5 4.5 4.5L19 7.5"/>'):''}</i><b>${c[1]}</b><span>${c[2]}</span>${c[3]?`<button class="pfa3-fx" data-a="${c[3]}">${c[4]}</button>`:''}</li>`).join('')}</ul></section>
    <section class="pfa3-c pfa3-acc"><small class="pfa2-k">Cuenta vinculada</small><div class="pfa-r" id="pfacb">${pfAccFoot()}</div></section>
-   <section class="pfa3-c pfa3-cl"><div class="pfa3-h"><small class="pfa2-k">Qué se guarda en la nube</small>${sig?`<span class="pfa3-ok">${SV('<path d="m5 12.5 4.5 4.5L19 7.5"/>')} Al día</span>`:''}</div><div class="pfa3-g">${sc(G.length,'juegos')}${sc(Math.round(totalH()),'horas')}${sc(ach,'logros')}${sc(hit,'hitos')}${sc(cos,'cosméticos')}${sc(pe?'Nv '+pLvl(pe):'—',pe?esc(pe.name):'mascota')}</div><p class="pfa3-n">También tus reseñas, notas, sagas, favoritos y ajustes. Lo que está instalado en esta PC no se sube.</p></section>
-   <section class="pfa3-c pfa3-id"><small class="pfa2-k">Tu identidad</small><div class="pfa3-row"><i>${SV('<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7"/>')}</i><div><b>@${esc(p.handle||'usuario')}</b><span>Usuario único, asociado a tu cuenta</span></div></div><div class="pfa3-row"><i>${SV('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 12h8M8 15h5"/>')}</i><div><b class="pfa3-code">${esc(code)}</b><span>Código de amigo</span></div><button class="b2 g sm" data-a="frcopy">Copiar</button></div>
-    <div class="pfa3-lc"><div class="pfa3-h"><small class="pfa2-k">Copia local en esta PC</small><button class="sw ${bk.on?'on':''}" data-a="bkauto" title="Copia semanal automática"></button></div><div class="pfa3-row pfa3-rw"><i>${SV('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>')}</i><div><b>${bk.last?'Última: '+new Date(bk.last).toLocaleDateString('es-AR',{day:'numeric',month:'long'}):'Sin copias locales'}</b><span>${bk.dir?esc(bk.dir):'Elegí una carpeta, mejor si es de Google Drive.'}</span></div></div><p class="pfa3-n" style="margin-top:0">Un archivo semanal con todo tu progreso y las partidas guardadas de tus juegos. Se restaura sin internet.</p><div class="pfa3-bt"><button class="b2 g sm" data-a="bknow">Copiar ahora</button><button class="b2 g sm" data-a="bkrest">Restaurar</button><button class="b2 g sm" data-a="bkpick">Carpeta</button></div></div></section>
+   <div class="pfa3-col">
+    <section class="pfa3-c"><div class="pfa3-h"><small class="pfa2-k">Qué se guarda en la nube</small>${sig?`<span class="pfa3-ok">${SV('<path d="m5 12.5 4.5 4.5L19 7.5"/>')} ${fresh?'Al día':'Pendiente'}</span>`:''}</div><div class="pfa3-g">${sc(G.length,'juegos')}${sc(Math.round(totalH()),'horas')}${sc(ach,'logros')}${sc(hit,'hitos')}${sc(cos,'cosméticos')}${sc(pe?'Nv '+pLvl(pe):'—',pe?esc(pe.name):'mascota')}</div><p class="pfa3-n">También reseñas, notas, sagas, favoritos y ajustes. Lo instalado en esta PC no se sube.</p></section>
+    <section class="pfa3-c pfa3-st"><small class="pfa2-k">Tiendas conectadas</small>${tn.map(([n,[c,a],k,d])=>`<div class="pfa3-row"><i>${SV(d)}</i><div><b>${n}</b><span>${c?c+' juegos · '+a+' logros':'Sin juegos importados'}</span></div><button class="b2 g sm" data-a="acct" data-s="${k}">${c?'Actualizar':'Conectar'}</button></div>`).join('')}</section>
+   </div>
+   <div class="pfa3-col">
+    <section class="pfa3-c pfa3-id"><small class="pfa2-k">Tu identidad</small><div class="pfa3-row"><i>${SV('<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7"/>')}</i><div><b>@${esc(p.handle||'usuario')}</b><span>Usuario único, asociado a tu cuenta</span></div></div><div class="pfa3-row"><i>${SV('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 12h8M8 15h5"/>')}</i><div><b class="pfa3-code">${esc(code)}</b><span>Código de amigo</span></div><button class="b2 g sm" data-a="frcopy">Copiar</button></div></section>
+    <section class="pfa3-c pfa3-lc"><div class="pfa3-h"><small class="pfa2-k">Copia local en esta PC</small><button class="sw ${bk.on?'on':''}" data-a="bkauto" title="Copia semanal automática"></button></div><div class="pfa3-row pfa3-rw"><i>${SV('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>')}</i><div><b>${bk.last?'Última: '+new Date(bk.last).toLocaleDateString('es-AR',{day:'numeric',month:'long'}):'Sin copias locales'}</b><span>${bk.dir?esc(bk.dir):'Elegí una carpeta, mejor si es de Google Drive.'}</span></div></div><p class="pfa3-n" style="margin:0">Un archivo semanal con tu progreso y las partidas guardadas de tus juegos. Se restaura sin internet.</p><div class="pfa3-bt"><button class="b2 g sm" data-a="bknow">Copiar ahora</button><button class="b2 g sm" data-a="bkrest">Restaurar</button><button class="b2 g sm" data-a="bkpick">Carpeta</button></div></section>
+   </div>
    <section class="pfa3-c pfa3-bk"><div class="pfa3-h"><small class="pfa2-k">Copias anteriores</small><span class="pfa3-sub">Últimas 5 versiones</span></div><div id="pfabk" class="pfa3-bl">${sig?'<div class="ac-sk"></div><div class="ac-sk"></div><div class="ac-sk"></div>':'<p class="pfa3-n">Aparecen cuando vinculás tu cuenta.</p>'}</div><p class="pfa3-n">Restaurar reemplaza tus datos actuales por los de esa copia.</p></section>
   </div>`}
 function pfaBk(){const b=document.getElementById('pfabk');if(!b||b.dataset.ld)return;b.dataset.ld=1;acBkList().then(L=>{const x=document.getElementById('pfabk');if(!x)return;x.innerHTML=L.length?L.map((c,k)=>`<div class="pfa3-bi${k===0?' f':''}"><i></i><div><b>${acAgo(c.ts).replace(/^hace /,'Hace ')}${k===0?'<em>Más reciente</em>':''}</b><span>${new Date(c.ts).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</span></div><button class="b2 g sm" data-a="acrest" data-s="${c.i}">Restaurar</button></div>`).join(''):'<p class="pfa3-n">Todavía no hay copias. Se crean solas al sincronizar.</p>'}).catch(()=>{const x=document.getElementById('pfabk');if(x)x.innerHTML='<p class="pfa3-n">No se pudieron cargar las copias.</p>'})}
