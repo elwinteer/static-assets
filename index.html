@@ -6951,9 +6951,15 @@ body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 .tp-mi .ob-fv img,.tp-mi .ob-fl img,.tp-mi .ob-fl>div{border-radius:3px}.tp-mi .ob-fl>div{background:none;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}
 
 /* Tarjeta de amigo */
-.fp2-cardw{display:flex;justify-content:center;padding:6px 0 18px}.fp2-cardw .ob-card{width:100%;max-width:460px}.fp2-cardw .pf-ban.sm{height:140px}
+.fp2-lc{display:none}
+.fr-prof.fp2.on-tar{grid-template-columns:440px minmax(0,1fr)!important}
+.fp2.on-tar .fp2-sg{display:none}
+.fp2.on-tar .fp2-lc{display:block;height:100%;min-height:0;overflow-y:auto;scrollbar-width:none;padding:8px;margin:-8px;box-sizing:content-box}.fp2-lc::-webkit-scrollbar{display:none}
+.fp2-lc .ob-card{max-width:none;width:100%;margin:0}.fp2-lc .pf-ban.sm{height:140px}
+.fp2.on-tar .fp2-ban,.fp2.on-tar .fp2-bio{display:none}.fp2.on-tar .fp2-hero{background:rgba(255,255,255,.04)}.fp2.on-tar .fp2-hc{padding:16px 22px}
 .frc .pf-av::before,.frc .pf-av::after{display:none!important}
 .frc .ob-ci h2{background:none!important;animation:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text)!important}
+@media(max-width:1000px){.fr-prof.fp2.on-tar{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -19088,7 +19094,7 @@ function frMainHTML(){if(!S.frX&&S.view==='friends'&&!(typeof BP!=='undefined'&&
    <div class="fr-ha"><button class="fr-ib ${S.frCl===c?'on':''}" data-a="frcl" title="Llamadas">${ic('clock')}</button>${fbOn()?`<button class="fr-ib fr-call" data-a="frcall" title="Llamar a ${esc(d.name)}">${ic('phone')}<span>Llamar</span></button>`:''}${tab==='chat'&&(frCh(c).pins||[]).length?`<button class="fr-ib fr-pb ${S.frPinF?'on':''}" data-a="frpf" title="${S.frPinF?'Volver a todos los mensajes':'Ver mensajes fijados'}">${ic('pin')}<i>${(frCh(c).pins||[]).length}</i></button>`:''}</div>
 </div>
    ${tab==='chat'?`${S.frCl===c?frCallsHTML(c):''}<div class="fr-msgs ${S.frCl===c?'frhide':''}" id="fr-msgs">${frChatHTML(c)}</div><div class="fr-bw ${S.frCl===c?'frhide':''}"><div id="fr-bar">${frBarHTML(c)}</div><div class="fr-send"><button class="fr-ab" data-a="frimg" title="Enviar una foto">${ic('img')}<span>Foto</span></button><button class="fr-ab" data-a="frgm" data-v="rec" title="Recomendarle un juego con una nota">${ic('star')}<span>Recomendar</span></button><button class="fr-ab" data-a="frgm" data-v="inv" title="Invitarlo a jugar">${ic('games')}<span>Invitar</span></button><button class="fr-ab" data-a="x4menu" title="Coop: pasarle mods o el mundo a tu amigo">${ic('friends')}<span>Coop</span></button><textarea id="fr-txt" rows="1" maxlength="500" placeholder="Escribile a ${esc(d.name)}…"></textarea><button class="hm-go" data-a="frsend" title="Enviar">${'➤'}</button></div></div>`:frProfHTML(c,d,m)}`}
-const FP_T=[['tar','Tarjeta'],['res','Resumen'],['gus','Gustos'],['com','En común'],['cal','Llamadas'],['hit','Hitos'],['rev','Reseñas']];
+const FP_T=[['res','Resumen'],['gus','Gustos'],['com','En común'],['cal','Llamadas'],['hit','Hitos'],['rev','Reseñas']];
 function frAgoL(d){return frOnl(d)?(d.ic?'En llamada':'En línea'):d.gone?'Dejó de compartir':d.seen?'Visto '+frAgo(d.seen):'Desconectado'}
 function frMyGen(){const c={};G.forEach(g=>tagsOf(g).forEach(t=>c[t]=(c[t]||0)+1));return new Set([...Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>frN(x[0])),...((PR()||{}).genres||[]).map(frN)])}
 function frCmp(d){const myN=new Set(G.map(g=>frN(g.name))),mp=PR()||{},mg=(mp.genres||[]).map(x=>String(x)),fg=(d.genres||[]).map(x=>String(x));
@@ -19142,9 +19148,8 @@ function frCallsTab(c,d){const me=c==='me',F=FR().c,all=ST.calls||[],L=(me?all.s
 function frCardHTML(d,m){const x=d.x||{},top=(d.top||[]).map(q=>G.find(y=>frN(y.name)===frN(q.n))||svGm(q.n,q.a)).filter(Boolean);
   const F={l:d.lv||1,title:d.lt||'',g:top,hl:(x.hl||[]).map(h=>[0,h.n,'',h.i,h.r]),st:{h:d.h||0,n:d.n||0,ga:d.ga||0},av:frAv(d,m,88),ban:frBan(d,m),
    chips:`${x.ty?`<span class="pf-ch t">${esc(x.ty)}</span>`:''}${(d.genres||[]).slice(0,5).map(g=>`<span class="pf-ch">${esc(g)}</span>`).join('')}`,ob:x.ob?pcOb({ob:{t:x.ob.t}},svGm(x.ob.n,x.ob.a)):''};
-  return `<div class="fp2-cardw">${pcard({name:d.name,handle:d.handle,bio:x.nb?'':d.bio,ct:x.ct,sh:x.sh,ord:x.ord,fl:x.fl,pl:x.pl,qa:x.qa},F)}</div>`}
-function frPBody(c,d,m){const mine=new Map(G.map(g=>[frN(g.name),g])),t=S.fpT||'tar',x=frCmp(d);
-  if(t==='tar')return frCardHTML(d,m);
+  return `${pcard({name:d.name,handle:d.handle,bio:x.nb?'':d.bio,ct:x.ct,sh:x.sh,ord:x.ord,fl:x.fl,pl:x.pl,qa:x.qa},F)}`}
+function frPBody(c,d,m){const mine=new Map(G.map(g=>[frN(g.name),g])),t=S.fpT||'res',x=frCmp(d);
   if(t==='res'){
    const top=(d.top||[]).map((q,i)=>{const g=mine.get(frN(q.n)),gc=g||(q.a?{id:'f'+q.a,app:q.a,name:q.n}:null);return `<div class="fp2-t" style="--i:${i}" title="${esc(q.n)}">${frCover(gc,q.n)}<span>${i+1}</span><em>${esc(q.n)}<small>${q.h||0} h${g?' · lo tenés':''}</small></em></div>`}).join('');
    const n=d.n||0,avg=n?Math.round((d.h||0)/n*10)/10:0,pc=n?Math.round(100*(d.d||0)/n):0,tp=(d.top||[]).slice().sort((p,q)=>(q.h||0)-(p.h||0)),mx=Math.max(1,(tp[0]||{}).h||1);
@@ -19183,8 +19188,8 @@ function frProfHTML(c,d,m){const th=d.th||{},st=th.rgb?`--a:${th.a};--a2:${th.a2
   const x=d.avx&&typeof d.avx==='object'?avNorm(d.avx):null,bg=x?avItem('bg',x.bg):null,pt=d.pet&&d.pet.n?{...d.pet,name:d.pet.n,photo:'',ear:d.pet.ear||'down',pat:d.pet.pat||'none'}:null;
   let pm='';try{if(pt)pm=petSVG(pt,'',{size:150,body:true})}catch(e){pm=''}
   const stage=`<div class="fq-st fp2-sg"><div class="fq-bg" style="background:${bg?bg[4]:'linear-gradient(160deg,rgba(var(--argb),.35),#0c0a16)'}">${bg?bgSc(d.avx&&d.avx.bg||x.bg,pt):''}</div>${x?avSVG(x,{cls:'avx-st'}):`<div class="fq-big">${frAv(d,m,150)}</div>`}${pt&&!(x&&x.bg==='w11')?`<div class="fq-pet">${pm}<span><b>${esc(pt.name)}</b> · Nivel ${Math.floor(Math.sqrt((pt.xp||0)/20))+1}</span></div>`:''}<div class="fq-lv">${d.lv||1}<small>Nivel</small></div></div>`;
-  const TB=c==='me'?FP_T.filter(x=>x[0]!=='com'):FP_T;S.fpT=S.fpT||'tar';if(!TB.some(x=>x[0]===S.fpT))S.fpT='tar';const still=S.fpLast===c;S.fpLast=c;
-  return `<div class="fr-prof fp2${still?' still':''}${c==='me'?' pv-self':''}" style="${st}"><div class="fp2-l">${stage}</div><div class="fp2-r">${frHero(c,d,m)}
+  const TB=c==='me'?FP_T.filter(x=>x[0]!=='com'):FP_T;S.fpT=S.fpT||'res';if(!TB.some(x=>x[0]===S.fpT))S.fpT='res';const still=S.fpLast===c;S.fpLast=c;
+  return `<div class="fr-prof fp2${S.fpT==='res'?' on-tar':''}${still?' still':''}${c==='me'?' pv-self':''}" style="${st}"><div class="fp2-l">${stage}<div class="fp2-lc">${frCardHTML(d,m)}</div></div><div class="fp2-r">${frHero(c,d,m)}
    <div class="fp2-tb" id="fp-tb" style="--n:${TB.length};--k:${Math.max(0,TB.findIndex(x=>x[0]===S.fpT))}"><i></i>${TB.map(([k,l])=>`<button class="${S.fpT===k?'on':''}" data-a="fptab" data-v="${k}">${l}</button>`).join('')}</div><div class="fp2-body" id="fp-body">${frPBody(c,d,m)}</div></div></div>`}
 const frOn=()=>S.view==='friends'||(typeof BP!=='undefined'&&!!BP&&BP.sec==='friends');
 function frRender(){if(BP&&BP.sec==='friends'){bpFrPaint();return}const el=$('#view');if(!el||S.view!=='friends')return;const mp=$('#fr-main'),keep=$('#fr-txt')&&$('#fr-txt').value;if(mp){mp.innerHTML=frMainHTML();frList();frWire()}else go('friends');const t=$('#fr-txt');if(t&&keep)t.value=keep}
@@ -19246,7 +19251,7 @@ V.friends=()=>{S.fpLast=null;const f=FR(),ok=fbOn();frCode();S.frTab=S.frTab||'c
     <div class="fr-li" id="fr-li">${frListHTML()}</div></aside><section class="fr-main" id="fr-main">${frMainHTML()}</section></div></div>`};
 Object.assign(A,{
  frsel:a=>{const c=a.dataset.id;S.frSel=c;S.frCl=null;S.frTab=S.frTab||'chat';const f=FR();f.sn[c]=Date.now();f.un[c]=0;save();frRender();frLoadM(c).then(()=>{if(S.frSel===c)frRender()});frChatPull(c).then(ch=>{if(ch)frChatDraw(c);frRead(c)})},
- fptab:a=>{S.fpT=a.dataset.v;const b=$('#fp-body');if(!b)return;const rt=document.querySelector('.fp2');if(rt)rt.classList.remove('still');document.querySelectorAll('#fp-tb button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.fpT));{const tb=$('#fp-tb'),TB=S.view==='profiles'&&S.pvSel==='me'?FP_T.filter(q=>q[0]!=='com'):FP_T;if(tb)tb.style.setProperty('--k',Math.max(0,TB.findIndex(q=>q[0]===S.fpT)))}const f=FR(),c=S.view==='profiles'?(S.pvSel||'me'):S.frSel,o=c==='me'?pvSelf():null,d=o?o.d:f.c[c];b.innerHTML=frPBody(c,d,o?o.m:((FRM[c]||{}).d||{}));b.classList.remove('in');void b.offsetWidth;b.classList.add('in');frProfFx()},
+ fptab:a=>{S.fpT=a.dataset.v;const b=$('#fp-body');if(!b)return;const rt=document.querySelector('.fp2');if(rt){rt.classList.remove('still');rt.classList.toggle('on-tar',S.fpT==='res')}document.querySelectorAll('#fp-tb button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.fpT));{const tb=$('#fp-tb'),TB=S.view==='profiles'&&S.pvSel==='me'?FP_T.filter(q=>q[0]!=='com'):FP_T;if(tb)tb.style.setProperty('--k',Math.max(0,TB.findIndex(q=>q[0]===S.fpT)))}const f=FR(),c=S.view==='profiles'?(S.pvSel||'me'):S.frSel,o=c==='me'?pvSelf():null,d=o?o.d:f.c[c];b.innerHTML=frPBody(c,d,o?o.m:((FRM[c]||{}).d||{}));b.classList.remove('in');void b.offsetWidth;b.classList.add('in');frProfFx()},
  fpar:a=>{S.fpAr=S.fpAr===a.dataset.v?'':a.dataset.v;S.fpAm=0;A.fptab({dataset:{v:'hit'}})},
  fpam:()=>{S.fpAm=!S.fpAm;A.fptab({dataset:{v:'hit'}})},
  frtab:a=>{S.frTab=a.dataset.v;if(S.frRp)delete S.frRp[S.frSel];frRender()},
