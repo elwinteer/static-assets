@@ -6954,12 +6954,17 @@ body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 .fp2-lc{display:none}
 .fr-prof.fp2.on-tar{grid-template-columns:440px minmax(0,1fr)!important}
 .fp2.on-tar .fp2-sg{display:none}
-.fp2.on-tar .fp2-lc{display:block;height:100%;min-height:0;overflow-y:auto;scrollbar-width:none;padding:8px;margin:-8px;box-sizing:content-box}.fp2-lc::-webkit-scrollbar{display:none}
-.fp2-lc .ob-card{max-width:none;width:100%;margin:0}.fp2-lc .pf-ban.sm{height:140px}
+.fp2.on-tar .fp2-lc{display:flex;flex-direction:column;height:100%;min-height:0;overflow-y:auto;scrollbar-width:none;padding:6px;box-sizing:border-box}.fp2-lc::-webkit-scrollbar{display:none}
+.fp2-lc .ob-card{max-width:none;width:100%;margin:0;flex:1 0 auto}.fp2-lc .pf-ban.sm{height:140px}
 .fp2.on-tar .fp2-ban,.fp2.on-tar .fp2-bio{display:none}.fp2.on-tar .fp2-hero{background:rgba(255,255,255,.04)}.fp2.on-tar .fp2-hc{padding:16px 22px}
 .frc .pf-av::before,.frc .pf-av::after{display:none!important}
 .frc .ob-ci h2{background:none!important;animation:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text)!important}
 @media(max-width:1000px){.fr-prof.fp2.on-tar{grid-template-columns:1fr!important}}
+
+/* Perfil: el selector flota abajo y el contenido ocupa todo el alto */
+.pvv:not(.dsp){gap:0}.pvv:not(.dsp) .pf-hint{display:none}
+.pvv:not(.dsp) .pv-dock{position:absolute;left:0;right:0;bottom:8px;width:max-content;margin:0 auto;z-index:30}
+.pvv:not(.dsp) .fp2-body{padding-bottom:84px}
 </style>
 </head>
 <body>
