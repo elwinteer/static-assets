@@ -6949,6 +6949,11 @@ body.dsn .lgm.lib .detail.modsfull .gl.panel{height:auto!important}
 .tp-mi .pf-ob{background:none;box-shadow:none;border-radius:0;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);padding:10px 0;margin-left:20px;margin-right:20px}.tp-mi .pf-ob img{border-radius:3px}.tp-mi .pf-obt small{color:var(--muted);filter:none}
 .tp-mi .pf-qa>div{background:none;border-radius:0;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .tp-mi .ob-fv img,.tp-mi .ob-fl img,.tp-mi .ob-fl>div{border-radius:3px}.tp-mi .ob-fl>div{background:none;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}
+
+/* Tarjeta de amigo */
+.fp2-cardw{display:flex;justify-content:center;padding:6px 0 18px}.fp2-cardw .ob-card{width:100%;max-width:460px}.fp2-cardw .pf-ban.sm{height:140px}
+.frc .pf-av::before,.frc .pf-av::after{display:none!important}
+.frc .ob-ci h2{background:none!important;animation:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text)!important}
 </style>
 </head>
 <body>
@@ -8807,12 +8812,12 @@ function pcOrd(p){const D=['bio','chips','ob','qa','fav','hitos','stats'],o=(p.o
 function pcOb(p,gg){const o=p.ob;if(!o)return '';const g=gg||(o.id&&gm(o.id));if(!g)return '';const m=(OBM.find(x=>x[0]===o.t)||OBM[0])[1];return `<div class="pf-ob"><img src="${art.wide(g)}" data-fb="${art.grid(g)}" alt=""><div class="pf-obt"><small>${m}</small><b>${esc(g.name)}</b>${g.hours>0?`<span>${fh(g.hours)} jugadas</span>`:''}</div></div>`}
 function pcQa(l){const q=(l||[]).filter(x=>x&&x.a&&String(x.a).trim()&&QAQ[x.q]);return q.length?`<div class="pf-qa">${q.map(x=>`<div><small>${esc(QAQ[x.q])}</small><p>${esc(x.a)}</p></div>`).join('')}</div>`:''}
 function pcHit(p){try{const un=a=>(ST.gach||{})[a[0]];if(p.hs&&p.hs.length)return p.hs.map(id=>GA.find(a=>a[0]===id)).filter(a=>a&&un(a)).slice(0,3);return topHL()}catch(e){return[]}}
-function pcard(p){const L=lvlOf(),g=(p.fav||[]).map(gm).filter(Boolean),c=p.ct||{},sh=pcSh(p),ac=c.acc>=0&&AVC[c.acc]?AVC[c.acc][0]:'';
-  const hl=sh.hitos?pcHit(p):[],th=hl.length?`<div class="pf-th"><small>Mejores hitos</small><div>${hl.map(a=>`<span style="--rc:${RCOL[a[4]]||'#9aa3b5'}">${hic(a[3])}<b>${esc(a[1])}</b></span>`).join('')}</div></div>`:'';
-  const stt=sh.stats?`<div class="pf-sts"><span><b>${Math.round(totalH()).toLocaleString('es-AR')}</b>horas</span><span><b>${G.length}</b>juegos</span><span><b>${(()=>{try{return gaN()}catch(e){return 0}})()}</b>hitos</span></div>`:'';
+function pcard(p,F){const L=F?{l:F.l}:lvlOf(),g=F?F.g:(p.fav||[]).map(gm).filter(Boolean),c=p.ct||{},sh=pcSh(p),ac=c.acc>=0&&AVC[c.acc]?AVC[c.acc][0]:'',S3=F?F.st:{h:totalH(),n:G.length,ga:(()=>{try{return gaN()}catch(e){return 0}})()};
+  const hl=sh.hitos?(F?F.hl:pcHit(p)):[],th=hl.length?`<div class="pf-th"><small>Mejores hitos</small><div>${hl.map(a=>`<span style="--rc:${RCOL[a[4]]||'#9aa3b5'}">${hic(a[3])}<b>${esc(a[1])}</b></span>`).join('')}</div></div>`:'';
+  const stt=sh.stats&&S3?`<div class="pf-sts"><span><b>${Math.round(S3.h).toLocaleString('es-AR')}</b>horas</span><span><b>${S3.n}</b>juegos</span><span><b>${S3.ga}</b>hitos</span></div>`:'';
   const fv=!sh.fav?'':p.fl==='list'?`<div class="ob-fl">${[0,1,2,3,4].map(i=>g[i]?`<div><i>${i+1}</i><img src="${art.grid(g[i])}" data-fb="${art.wide(g[i])}" alt=""><b>${esc(g[i].name)}</b></div>`:'').join('')}</div>`:`<div class="ob-fv">${[0,1,2,3,4].map(i=>g[i]?`<img src="${art.grid(g[i])}" data-fb="${art.wide(g[i])}" alt="">`:'<i></i>').join('')}</div>`;
-  const bl={bio:sh.bio&&p.bio?`<p class="pf-bio">${esc(p.bio)}</p>`:'',chips:sh.chips?`<div class="pf-chips">${chipsP(p)}</div>${(p.pl||[]).length?`<div class="pf-chips pl">${p.pl.map(x=>`<span class="pf-ch pl">${esc(x)}</span>`).join('')}</div>`:''}`:'',ob:sh.ob?pcOb(p):'',qa:sh.qa?pcQa(p.qa):'',fav:fv,hitos:th,stats:stt};
-  return `<div class="ob-card cbg-${c.bg||'glass'}${c.rad==='sq'?' csq':''}${c.tp?' tp-'+c.tp:''}"${ac?` style="--argb:${hexRgb(ac)}"`:''}><div class="pf-ban sm">${banHTML(p)}<div class="pf-bshade"></div></div><div class="ob-ci"><div class="pf-av">${avHTML(p,88)}<span class="pf-lv">${L.l}</span></div><div><h2>${esc(p.name||'Tu nombre')}</h2><small>@${esc(p.handle||'usuario')} · Nivel ${L.l} · ${rwTitle()||L.t}</small></div></div>
+  const bl={bio:sh.bio&&p.bio?`<p class="pf-bio">${esc(p.bio)}</p>`:'',chips:sh.chips?`<div class="pf-chips">${F?F.chips:chipsP(p)}</div>${(p.pl||[]).length?`<div class="pf-chips pl">${p.pl.map(x=>`<span class="pf-ch pl">${esc(x)}</span>`).join('')}</div>`:''}`:'',ob:sh.ob?(F?F.ob:pcOb(p)):'',qa:sh.qa?pcQa(p.qa):'',fav:fv,hitos:th,stats:stt};
+  return `<div class="ob-card${F?' frc':''} cbg-${c.bg||'glass'}${c.rad==='sq'?' csq':''}${c.tp?' tp-'+c.tp:''}"${ac?` style="--argb:${hexRgb(ac)}"`:''}><div class="pf-ban sm">${F?F.ban:banHTML(p)}<div class="pf-bshade"></div></div><div class="ob-ci"><div class="pf-av">${F?F.av:avHTML(p,88)}<span class="pf-lv">${L.l}</span></div><div><h2>${esc(p.name||'Tu nombre')}</h2><small>@${esc(p.handle||'usuario')} · Nivel ${L.l} · ${F?F.title:(rwTitle()||L.t)}</small></div></div>
   ${pcOrd(p).map(k=>bl[k]||'').join('')}</div>`}
 
 /* ---- asistente de perfil ---- */
@@ -18900,7 +18905,7 @@ function frSnap(){const p=PR()||{},l=lvlOf(),f=FR(),pl=S.playing&&gm(S.playing.i
   const cs=getComputedStyle(document.body),rk={l:0,e:1,r:2,c:3};
   const ac=f.ac?GA.filter(a=>(ST.gach||{})[a[0]]).sort((x,y)=>rk[x[4]]-rk[y[4]]||ST.gach[y[0]]-ST.gach[x[0]]).slice(0,80).map(a=>({n:a[1],d:(a[2]||'').slice(0,90),i:a[3],r:a[4]})):[];
   const rv=f.rv?RV().filter(r=>r.text||r.head).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40).map(r=>{const g=gm(r.gid);return{g:g?g.name:'',r:r.rate||0,h:(r.head||'').slice(0,80),t:(r.text||'').slice(0,320),s:r.spoil?1:0,ts:r.ts||0}}).filter(x=>x.g):[];
-  const px=(()=>{const o={},sh=pcSh(p);if(sh.ob&&p.ob&&p.ob.id){const g=gm(p.ob.id);if(g)o.ob={n:g.name,a:g.app||0,t:p.ob.t||'ob'}}if(sh.chips&&(p.pl||[]).length)o.pl=p.pl.slice(0,4);if(sh.qa){const q=(p.qa||[]).filter(x=>x&&x.a&&String(x.a).trim()&&QAQ[x.q]).slice(0,2).map(x=>({q:x.q,a:String(x.a).slice(0,90)}));if(q.length)o.qa=q}if(!sh.bio)o.nb=1;return o})();
+  const px=(()=>{const o={},sh=pcSh(p);if(sh.ob&&p.ob&&p.ob.id){const g=gm(p.ob.id);if(g)o.ob={n:g.name,a:g.app||0,t:p.ob.t||'ob'}}if(sh.chips&&(p.pl||[]).length)o.pl=p.pl.slice(0,4);if(sh.qa){const q=(p.qa||[]).filter(x=>x&&x.a&&String(x.a).trim()&&QAQ[x.q]).slice(0,2).map(x=>({q:x.q,a:String(x.a).slice(0,90)}));if(q.length)o.qa=q}if(!sh.bio)o.nb=1;o.ct=p.ct?{acc:p.ct.acc,bg:p.ct.bg,rad:p.ct.rad,tp:p.ct.tp}:undefined;o.ord=pcOrd(p);o.sh=sh;o.fl=p.fl||'row';if(p.type)o.ty=p.type;if(sh.hitos)o.hl=pcHit(p).map(a=>({n:a[1],i:a[3],r:a[4]}));return o})();
   return{x:px,name:p.name||UN(),handle:p.handle||hnd(p.name||UN()),bio:(p.bio||'').slice(0,200),genres:(p.genres||[]).slice(0,6),av:{k:av.k,c:av.c||0},avx:av.k==='custom'?avNorm(p.avx||ST.avc):undefined,ban:{k:bn.k,i:bn.i||0,n:bg?bg.name:''},th:{a:cs.getPropertyValue('--a').trim(),a2:cs.getPropertyValue('--a2').trim(),rgb:cs.getPropertyValue('--argb').trim()},
    pet:(()=>{try{const q=petCur();if(!q)return undefined;const o={n:q.name,coat:q.coat||0,ear:q.ear||'down',pat:q.pat||'none',xp:q.xp||0};if(q.ccol)o.ccol=q.ccol;if(q.acc)o.acc=q.acc;if(q.bd)o.bd=q.bd;return o}catch(e){return undefined}})(),lv:l.l,lt:rwTitle()||l.t,h:Math.round(totalH()),n:G.length,d:doneN(),ga:gaN(),top,ac,rv,now:frNow().n,na:frNow().t?frNow().t+CLKO:0,dnd:0,cl:1,ic:(typeof CL!=='undefined'&&CL&&CL.t0)?1:0,lib:f.lib?G.map(g=>g.name).join('\n'):'',lc:f.lib?G.filter(g=>!g.hide&&x8Coop(g)).map(g=>g.name).join('\n'):'',seen:f.inv?0:nowS(),v:2}}
 async function frMedia(){const p=PR()||{},f=FR(),bu=p.ban&&p.ban.k==='img'?(p.banUrl||ART['p:banner']):'',ax=ST.avc?JSON.stringify(ST.avc):'',pq=(()=>{try{return petCur()}catch(e){return null}})(),pk=pq?[pq.name,pq.coat,pq.ccol,pq.acc,pq.ear,pq.pat,pq.bd].join('~'):'',sig=(p.pic?p.pic.length:0)+'|'+(bu||'')+'|'+ax+'|'+pk;
@@ -19083,7 +19088,7 @@ function frMainHTML(){if(!S.frX&&S.view==='friends'&&!(typeof BP!=='undefined'&&
    <div class="fr-ha"><button class="fr-ib ${S.frCl===c?'on':''}" data-a="frcl" title="Llamadas">${ic('clock')}</button>${fbOn()?`<button class="fr-ib fr-call" data-a="frcall" title="Llamar a ${esc(d.name)}">${ic('phone')}<span>Llamar</span></button>`:''}${tab==='chat'&&(frCh(c).pins||[]).length?`<button class="fr-ib fr-pb ${S.frPinF?'on':''}" data-a="frpf" title="${S.frPinF?'Volver a todos los mensajes':'Ver mensajes fijados'}">${ic('pin')}<i>${(frCh(c).pins||[]).length}</i></button>`:''}</div>
 </div>
    ${tab==='chat'?`${S.frCl===c?frCallsHTML(c):''}<div class="fr-msgs ${S.frCl===c?'frhide':''}" id="fr-msgs">${frChatHTML(c)}</div><div class="fr-bw ${S.frCl===c?'frhide':''}"><div id="fr-bar">${frBarHTML(c)}</div><div class="fr-send"><button class="fr-ab" data-a="frimg" title="Enviar una foto">${ic('img')}<span>Foto</span></button><button class="fr-ab" data-a="frgm" data-v="rec" title="Recomendarle un juego con una nota">${ic('star')}<span>Recomendar</span></button><button class="fr-ab" data-a="frgm" data-v="inv" title="Invitarlo a jugar">${ic('games')}<span>Invitar</span></button><button class="fr-ab" data-a="x4menu" title="Coop: pasarle mods o el mundo a tu amigo">${ic('friends')}<span>Coop</span></button><textarea id="fr-txt" rows="1" maxlength="500" placeholder="Escribile a ${esc(d.name)}…"></textarea><button class="hm-go" data-a="frsend" title="Enviar">${'➤'}</button></div></div>`:frProfHTML(c,d,m)}`}
-const FP_T=[['res','Resumen'],['gus','Gustos'],['com','En común'],['cal','Llamadas'],['hit','Hitos'],['rev','Reseñas']];
+const FP_T=[['tar','Tarjeta'],['res','Resumen'],['gus','Gustos'],['com','En común'],['cal','Llamadas'],['hit','Hitos'],['rev','Reseñas']];
 function frAgoL(d){return frOnl(d)?(d.ic?'En llamada':'En línea'):d.gone?'Dejó de compartir':d.seen?'Visto '+frAgo(d.seen):'Desconectado'}
 function frMyGen(){const c={};G.forEach(g=>tagsOf(g).forEach(t=>c[t]=(c[t]||0)+1));return new Set([...Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>frN(x[0])),...((PR()||{}).genres||[]).map(frN)])}
 function frCmp(d){const myN=new Set(G.map(g=>frN(g.name))),mp=PR()||{},mg=(mp.genres||[]).map(x=>String(x)),fg=(d.genres||[]).map(x=>String(x));
@@ -19101,7 +19106,7 @@ function frHero(c,d,m){const mine=new Map(G.map(g=>[frN(g.name),g])),g0=d.now&&m
   return `<section class="fp2-hero"><div class="fp2-ban">${frBan(d,m)}<i></i></div>
    <div class="fp2-hc"><div class="fp2-hl"><div class="fp2-nm"><h2>${esc(d.name)}</h2><span class="fp2-pr ${on?'on':''}"><i></i>${pl?'Jugando '+esc(d.now):esc(frAgoL(d))}</span></div>
    <div class="fp2-sb">${d.handle?`<span>@${esc(d.handle)}</span>`:''}<em>Nivel ${d.lv||1}${d.lt?' · '+esc(d.lt):''}</em></div>
-   ${d.bio&&!(d.x&&d.x.nb)?`<p class="fp2-bio">${esc(d.bio)}</p>`:''}${d.x&&d.x.ob?pcOb({ob:{t:d.x.ob.t}},svGm(d.x.ob.n,d.x.ob.a)):''}${d.x&&d.x.pl&&d.x.pl.length?`<div class="pf-chips pl" style="padding:10px 0 0">${d.x.pl.map(x=>`<span class="pf-ch pl">${esc(x)}</span>`).join('')}</div>`:''}${d.x&&d.x.qa?pcQa(d.x.qa):''}</div>
+   ${d.bio&&!(d.x&&d.x.nb)?`<p class="fp2-bio">${esc(d.bio)}</p>`:''}</div>
    <div class="fp2-hr"><div class="fp2-ac"><button class="fp2-b p" data-a="frtab" data-v="chat">Escribirle</button>${fbOn()?`<button class="fp2-b" data-a="frcall">${ic('phone')}Llamar</button>`:''}</div></div></div></section>`}
 function frStats(d){const n=d.n||0,dn=d.d||0,pc=n?Math.round(100*dn/n):0;
   const T=[['Horas jugadas',d.h||0,Math.round(totalH()),'clock'],['Juegos',n,GP().length,'games'],['Completados',dn,doneN(),'check'],['Hitos',d.ga||0,gaN(),'trophy'],['Nivel',d.lv||1,lvlOf().l,'bolt']];
@@ -19134,7 +19139,12 @@ function frCallsTab(c,d){const me=c==='me',F=FR().c,all=ST.calls||[],L=(me?all.s
   const TG=clTog(0,me?'':c).list.map(([id,h])=>[gm(id),h]).filter(x=>x[0]&&x[1]>=.02).slice(0,5),tgm=TG.length?TG[0][1]:1,
     tgh=TG.length?`<div class="fp2-sec"><h4>${me?'Juegos que más jugaste en llamada':'Juegos que más jugaron juntos'}</h4><div class="fpc-gm">${TG.map(([g,h],i)=>`<div data-a="open" data-id="${g.id}" style="--i:${i}"><em>${i+1}</em><span class="fpc-gi">${thumb(g)}</span><div><div class="fpc-gr"><b>${esc(g.name)}</b><span>${h>=1?h.toFixed(1).replace('.',',')+' h':Math.max(1,Math.round(h*60))+' min'}</span></div><div class="fpc-gp"><i style="--w:${Math.max(6,h/tgm*100)}%"></i></div></div></div>`).join('')}</div></div>`:'';
    return `<div class="fpc"><div class="fp2-st fpc-st">${hero}${sc}</div><div class="fp2-2">${bars}${side}</div>${tgh}<div class="fp2-sec"><h4>Historial</h4><div class="fpc-l">${rows}</div></div></div>`}
-function frPBody(c,d,m){const mine=new Map(G.map(g=>[frN(g.name),g])),t=S.fpT||'res',x=frCmp(d);
+function frCardHTML(d,m){const x=d.x||{},top=(d.top||[]).map(q=>G.find(y=>frN(y.name)===frN(q.n))||svGm(q.n,q.a)).filter(Boolean);
+  const F={l:d.lv||1,title:d.lt||'',g:top,hl:(x.hl||[]).map(h=>[0,h.n,'',h.i,h.r]),st:{h:d.h||0,n:d.n||0,ga:d.ga||0},av:frAv(d,m,88),ban:frBan(d,m),
+   chips:`${x.ty?`<span class="pf-ch t">${esc(x.ty)}</span>`:''}${(d.genres||[]).slice(0,5).map(g=>`<span class="pf-ch">${esc(g)}</span>`).join('')}`,ob:x.ob?pcOb({ob:{t:x.ob.t}},svGm(x.ob.n,x.ob.a)):''};
+  return `<div class="fp2-cardw">${pcard({name:d.name,handle:d.handle,bio:x.nb?'':d.bio,ct:x.ct,sh:x.sh,ord:x.ord,fl:x.fl,pl:x.pl,qa:x.qa},F)}</div>`}
+function frPBody(c,d,m){const mine=new Map(G.map(g=>[frN(g.name),g])),t=S.fpT||'tar',x=frCmp(d);
+  if(t==='tar')return frCardHTML(d,m);
   if(t==='res'){
    const top=(d.top||[]).map((q,i)=>{const g=mine.get(frN(q.n)),gc=g||(q.a?{id:'f'+q.a,app:q.a,name:q.n}:null);return `<div class="fp2-t" style="--i:${i}" title="${esc(q.n)}">${frCover(gc,q.n)}<span>${i+1}</span><em>${esc(q.n)}<small>${q.h||0} h${g?' · lo tenés':''}</small></em></div>`}).join('');
    const n=d.n||0,avg=n?Math.round((d.h||0)/n*10)/10:0,pc=n?Math.round(100*(d.d||0)/n):0,tp=(d.top||[]).slice().sort((p,q)=>(q.h||0)-(p.h||0)),mx=Math.max(1,(tp[0]||{}).h||1);
@@ -19173,7 +19183,7 @@ function frProfHTML(c,d,m){const th=d.th||{},st=th.rgb?`--a:${th.a};--a2:${th.a2
   const x=d.avx&&typeof d.avx==='object'?avNorm(d.avx):null,bg=x?avItem('bg',x.bg):null,pt=d.pet&&d.pet.n?{...d.pet,name:d.pet.n,photo:'',ear:d.pet.ear||'down',pat:d.pet.pat||'none'}:null;
   let pm='';try{if(pt)pm=petSVG(pt,'',{size:150,body:true})}catch(e){pm=''}
   const stage=`<div class="fq-st fp2-sg"><div class="fq-bg" style="background:${bg?bg[4]:'linear-gradient(160deg,rgba(var(--argb),.35),#0c0a16)'}">${bg?bgSc(d.avx&&d.avx.bg||x.bg,pt):''}</div>${x?avSVG(x,{cls:'avx-st'}):`<div class="fq-big">${frAv(d,m,150)}</div>`}${pt&&!(x&&x.bg==='w11')?`<div class="fq-pet">${pm}<span><b>${esc(pt.name)}</b> · Nivel ${Math.floor(Math.sqrt((pt.xp||0)/20))+1}</span></div>`:''}<div class="fq-lv">${d.lv||1}<small>Nivel</small></div></div>`;
-  const TB=c==='me'?FP_T.filter(x=>x[0]!=='com'):FP_T;S.fpT=S.fpT||'res';if(!TB.some(x=>x[0]===S.fpT))S.fpT='res';const still=S.fpLast===c;S.fpLast=c;
+  const TB=c==='me'?FP_T.filter(x=>x[0]!=='com'):FP_T;S.fpT=S.fpT||'tar';if(!TB.some(x=>x[0]===S.fpT))S.fpT='tar';const still=S.fpLast===c;S.fpLast=c;
   return `<div class="fr-prof fp2${still?' still':''}${c==='me'?' pv-self':''}" style="${st}"><div class="fp2-l">${stage}</div><div class="fp2-r">${frHero(c,d,m)}
    <div class="fp2-tb" id="fp-tb" style="--n:${TB.length};--k:${Math.max(0,TB.findIndex(x=>x[0]===S.fpT))}"><i></i>${TB.map(([k,l])=>`<button class="${S.fpT===k?'on':''}" data-a="fptab" data-v="${k}">${l}</button>`).join('')}</div><div class="fp2-body" id="fp-body">${frPBody(c,d,m)}</div></div></div>`}
 const frOn=()=>S.view==='friends'||(typeof BP!=='undefined'&&!!BP&&BP.sec==='friends');
