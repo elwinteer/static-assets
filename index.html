@@ -6157,6 +6157,8 @@ body.dsm .seg{background:transparent!important;border:1px solid var(--mline)!imp
 body.dsm .seg .on,body.dsm .seg button.on{background:#fff!important;color:#111!important}
 /* pestaña Logros con la lista de la tienda */
 .tin:has(>.ach3){display:flex;flex-direction:column}
+.ach2.solo{grid-template-columns:1fr!important}
+.ach3 .ach2v{grid-template-rows:1fr!important}.ach3 .ach2v>.inf-c{height:100%}.ach3 .ach2v .rk{height:100%;display:flex;flex-direction:column;justify-content:space-between}
 .ach3{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:16px;flex:1;min-height:0;margin-bottom:8px}
 .ach3 .rk-t b{font-size:18px!important;white-space:nowrap}.ach3 .rk-t small{white-space:nowrap}.ach3 .rk-t span{font-size:12.5px}.ach3 .rk-ic{width:44px!important;height:44px!important;border-radius:14px!important}.ach3 .rk-h{gap:12px!important}.ach3 .rk-nt{display:none}.ach3 .rk-ft{margin-top:12px!important}.ach3 .ach2v>.inf-c{padding:14px 16px!important}.ach3 .ach2v .cg-l{min-height:40px}
 .ach3>.inf-c.lg{display:flex;flex-direction:column;min-height:0;padding:18px 20px!important;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);overflow:hidden}
@@ -6751,7 +6753,7 @@ function renderDetail0(swap=true){
       <button class="play ${run?'run':''}${lostG(g)&&!run?' off':''}" data-a="play">${ic(run?'stop':'play')}<span id="pl">${run?elapsed():(lostG(g)?'No instalado':!canPlay(g)?(isEpicG(g)?'Instalar en Epic':isXbG(g)?'Instalar en Xbox':'Instalar en Steam'):cp?'Entrar a Night City':eg?EGP[eg]:'Jugar')}</span></button>
       <div class="info">${ic('clock')}<div><small>Tiempo jugado</small><b>${fh(g.hours)}</b></div></div>
       <div class="info">${ic('cal')}<div><small>Última vez</small><b>${g.last||'—'}</b></div></div>
-      ${!manualOk(g)?`<div class="info" title="Se marca solo al llegar a ${fh(hlm(g))} (HowLongToBeat)">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></div>`:`<button class="info infb" data-a="donem" title="${g.status==='Terminado'?'Editar fecha o quitar completado':'Marcar como completado'}">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></button>`}
+      ${lgChip(g)||(!manualOk(g)?`<div class="info" title="Se marca solo al llegar a ${fh(hlm(g))} (HowLongToBeat)">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></div>`:`<button class="info infb" data-a="donem" title="${g.status==='Terminado'?'Editar fecha o quitar completado':'Marcar como completado'}">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></button>`)}
       ${g.rate?`<div class="info">${ic('star')}<div><small>Mi nota</small><b style="color:#ffd66b;letter-spacing:2px">${'★'.repeat(g.rate)}</b></div></div>`:''}${g.size?`<div class="info">${ic('hash')}<div><small>Tamaño</small><b>${g.size}</b></div></div>`:''}</div>
     <div class="gl panel"><div class="tabs"></div><div id="tabc"></div></div></div>`;
   renderTab();
@@ -6843,7 +6845,7 @@ function renderTab(){
   let h='';
   if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if(S.tab==='info'&&S.sel===id&&$('#tabc'))renderTab()})}}
   else if(S.tab==='ach'){
-    const lgh=lgHTML(g);h=lgh?`<div class="ach3"><div class="inf-c lg">${lgh}</div><div class="ach2 ach2v"><div class="inf-c">${rankHTML(g,1)}</div><div class="inf-c">${cgHTML(g)}</div></div></div>`:`<div class="ach2"><div class="inf-c">${rankHTML(g)}</div><div class="inf-c">${cgHTML(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
+    const lgh=lgHTML(g);h=lgh?`<div class="ach3"><div class="inf-c lg">${lgh}</div><div class="ach2 ach2v"><div class="inf-c">${rankHTML(g,1)}</div></div></div>`:`<div class="ach2 solo"><div class="inf-c">${rankHTML(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
   }else if(S.tab==='mods'&&(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq))){
     h=pzOf(g)?pzHTML(g):mcOf(g)?mcHTML(g):srcHTML(g);
   }else if(S.tab==='shots'&&WN&&(!isSteamG(g)||BGC.stCap)){
@@ -6852,7 +6854,6 @@ function renderTab(){
   }else if(S.tab==='emu'&&WN&&g.emu){h=emTabHTML(g)
   }else if(S.tab==='rv'){
     h=rvTabHTML(g)+`<div class="nt"><div class="lbl">Notas</div><textarea id="notes" rows="3" placeholder="Algo que quieras recordar de este juego…">${esc(g.notes||'')}</textarea></div>`;
-  }else if(S.tab==='cg'){h=cgHTML(g)
   }else if(S.tab==='notes'){
     h=`<textarea id="notes" style="width:100%;height:100%;min-height:140px;resize:none;background:var(--card2);border:0;outline:0;border-radius:12px;padding:12px;color:var(--text);font-family:inherit;font-size:14px" placeholder="Escribí lo que quieras recordar de este juego…">${esc(g.notes||'')}</textarea>`;
   }else{
@@ -8218,6 +8219,7 @@ function achDesc(g){if(!g||vIs(g))return null;if(isSteamG(g))return {id:g.id,k:'
   if(g.exe&&!g.emu&&!g.uri&&!g.shellApp)return {id:g.id,k:'emu',exe:g.exe};return null}
 function achLive(){if(ACHLV)return ACHLV;const o={};G.forEach(g=>{const a=ACHL[g.id];if(a&&a.d&&Object.keys(a.d).length)o[achK(g)]=a.d});return ACHLV=o}
 function achApply(r,quiet){if(!r||!r.ok)return;ACHL=Object.assign({},ACHL,r.sum||{});ACHX={xb:!!r.xb,ep:!!r.ep};ACHLV=null;let n=0;G.forEach(g=>{n+=autoDone(g,0)});if(n)save();
+  if(S.view==='games'){try{const g=gm(S.sel),a=g&&ACHL[g.id],c=$('#lgc');if(a&&a.t>0){if(c)c.textContent=a.u+' / '+a.t;else if(quiet&&$('.detail'))renderDetail(false)}}catch(e){}}
   if(!quiet&&S.view==='games'){try{const g=gm(S.sel);if(n)renderList();if(g&&S.tab==='ach'&&$('#tabc'))renderTab();else if(n)renderDetail(false)}catch(e){}}}
 async function achSyncFor(list,quiet){if(!WN||!winteerNative.achSync)return;const l=list.map(achDesc).filter(Boolean);if(!l.length)return;try{achApply(await winteerNative.achSync(l),quiet)}catch(e){}}
 if(WN&&window.winteerNative&&winteerNative.achCached){setTimeout(async()=>{try{achApply(await winteerNative.achCached(),1)}catch(e){}},900);setTimeout(()=>{ACHSY=Date.now();achSyncFor(G)},25000);setInterval(()=>{if(!S.playing){ACHSY=Date.now();achSyncFor(G,1)}},3*36e5)}
@@ -15414,6 +15416,7 @@ function hallSting(){if(ST.hsnd===false)return;try{HAC=HAC||new (window.AudioCon
 function seaBoot(){const k=seaNow();seaApply();if(!k||window.SEA_DEV)return;ST.seaT=ST.seaT||{};const key=k+new Date().getFullYear();if(ST.seaT[key])return;ST.seaT[key]=1;save();if(k==='xmas')xmasJingle();if(k==='hall')hallSting();if(k==='bday')bdJingle();toast(k==='bday'?'🎂 ¡Feliz cumpleaños, '+(((PR()||{}).name)||ST.name||'')+'! Hoy WINTER festeja con vos':SEAS[k][1]+(SEFE.includes(k)?' Llegó '+SEAS[k][0]+': WINTER se vistió para la ocasión':' Empieza '+SEAS[k][0]+': un detalle de estación esta semana'))}
 
 const _sv=A.sv;A.sv=a=>{_sv(a);if(a.dataset.k==='sea'){seaApply();initSnow()}};
+function lgChip(g){if(!WN)return '';const a=ACHL[g.id];if(!a||!(a.t>0))return '';return `<button class="info infb lgc" data-a="tab" data-id="ach" title="Ver logros">${ic('trophy')}<div><small>Logros</small><b id="lgc">${a.u} / ${a.t}</b></div></button>`}
 /* ===== pestaña Logros: lista real de la tienda ===== */
 const LGE={},LGP={};
 const LGSRC={steam:'Steam',xbox:'Xbox',epic:'Epic Games',cat:'Catálogo'};
@@ -15457,10 +15460,6 @@ Object.assign(A,{
  cgt:a=>{const l=cgOf(S.sel),x=l.find(y=>y.i===a.dataset.id);if(!x)return;x.d=x.d?0:Date.now();if(x.d){toast('¡Reto cumplido! '+x.t);if(l.length>=3&&l.every(y=>y.d))toast('¡Cumpliste todos los retos de este juego!')}save();renderTab()},
  cgx:a=>{const l=cgOf(S.sel);CG()[S.sel]=l.filter(y=>y.i!==a.dataset.id);save();renderTab()}
 });
-[[1,'Mi propio reto','Cumplí tu primer reto personalizado','trophy','c'],[5,'Autodesafío','Cumplí 5 retos propios','trophy','c'],[15,'Retador','Cumplí 15 retos propios','trophy','r'],[40,'Maestro de retos','Cumplí 40 retos propios','trophy','e'],[100,'Leyenda de los retos','Cumplí 100 retos propios','trophy','l']].forEach(([n,a,b,i,r])=>H('cg_d'+n,a,b,i,r,'Logros',()=>cgDone(),n));
-[[1,'Inventor de desafíos','Creá tu primer reto','edit','c'],[10,'Mente retorcida','Creá 10 retos propios','edit','r'],[50,'Game designer','Creá 50 retos propios','edit','e']].forEach(([n,a,b,i,r])=>H('cg_c'+n,a,b,i,r,'Logros',()=>cgAll(),n));
-H('cg_full','Misión cumplida','Cumplí todos los retos de un juego (mínimo 3)','crown','e','Logros',()=>cgFull(),1);
-H('cg_full3','Perfeccionista serial','Cumplí todos los retos de 3 juegos','crown','l','Logros',()=>cgFull(),3);
 /* ===== tarjeta coleccionable ===== */
 async function cardShare(id){const g=gm(id||S.sel);if(!g)return;toast('Armando la tarjeta…');hcnt('card');
   const rk=rankOf(g),col=['#64748b','#94a3b8','#38bdf8','#a78bfa','#fbbf24'][rk],col2=['#334155','#64748b','#0ea5e9','#7c3aed','#f59e0b'][rk];
