@@ -16512,8 +16512,8 @@ function lgChip(g){if(!WN)return '';const a=ACHL[g.id];if(!a||!(a.t>0))return ''
 /* ===== pestaña Logros: lista real de la tienda ===== */
 const LGE={},LGP={};
 const LGSRC={steam:'Steam',xbox:'Xbox',epic:'Epic Games',cat:'Catálogo'};
-function lgLoad(g){const id=g.id;if(LGP[id])return;const a=ACHL[id],stale=!a||Date.now()-(a.ts||0)>6e5;
-  if(LGE[id]&&!stale)return;LGP[id]=1;
+function lgLoad(g){const id=g.id;if(LGP[id])return;const a=ACHL[id],ts=Math.max(a&&a.ts||0,LGE[id+':t']||0),stale=Date.now()-ts>6e5;
+  if(LGE[id]!==undefined&&!stale)return;LGP[id]=1;
   (async()=>{try{if(stale&&achDesc(g)){const r=await winteerNative.achSync([Object.assign(achDesc(g),{force:1})]);achApply(r,1)}const r=await winteerNative.achGet(id);LGE[id]=r&&r.ok?r.e:false}catch(e){LGE[id]=false}
     delete LGP[id];LGE[id+':t']=Date.now();if(S.view==='games'&&S.sel===id&&S.tab==='ach'&&$('#tabc'))renderTab()})()}
 function lgDate(t){return new Date(t*1000).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'})}
