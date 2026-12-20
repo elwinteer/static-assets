@@ -6161,18 +6161,41 @@ body.dsm .seg .on,body.dsm .seg button.on{background:#fff!important;color:#111!i
 .inf.inf2>.inf-c,.inf.inf2 .inf-s>.inf-c{height:auto!important;max-height:none!important;min-height:0!important;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
 @media(max-width:1400px){.inf.inf2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}}
 .hlc{display:flex;flex-direction:column;gap:12px}.hlc .hact{margin-top:auto}
-/* botón Jugar del diseño nuevo: tecla sólida, sin degradado */
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play{height:60px;padding:0 30px 0 10px;gap:14px;border-radius:18px;background:#f4f4f6;color:#0e0e12;font-size:19px;font-weight:700;letter-spacing:-.01em;border:0;
-  box-shadow:0 4px 0 #a9a9b4,0 14px 30px -6px rgba(0,0,0,.55);transform:translateY(-2px);transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .14s cubic-bezier(.2,.8,.2,1),background-color .2s;animation:none}
+/* botón Jugar del diseño nuevo: minimalista, sólido, animaciones suaves */
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play{position:relative;overflow:hidden;height:58px;padding:0 30px 0 24px;gap:12px;border-radius:16px;border:0;background:#f4f4f6;color:#0d0d10;font-size:18px;font-weight:650;letter-spacing:-.01em;
+  box-shadow:0 0 0 0 rgba(255,255,255,0),0 10px 26px -10px rgba(0,0,0,.6);transform:none;animation:none;transition:background-color .25s ease,box-shadow .35s cubic-bezier(.2,.8,.2,1),transform .18s cubic-bezier(.2,.8,.2,1),color .25s ease}
 body.dsn .detail:not(.cp77):not([class*="egg-"]) .play::after{display:none}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play>.i{width:40px;height:40px;padding:12px;box-sizing:border-box;border-radius:12px;background:#0e0e12;color:#fff;fill:currentColor;stroke:none;flex:none;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:hover{background:#fff;transform:translateY(-3px);box-shadow:0 5px 0 #a9a9b4,0 18px 34px -6px rgba(0,0,0,.6)}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:hover>.i{transform:scale(1.07)}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:active{transform:translateY(2px);box-shadow:0 0 0 #a9a9b4,0 6px 14px -4px rgba(0,0,0,.5);transition-duration:.06s}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run{background:#17171c;color:#fff;box-shadow:0 4px 0 #050507,inset 0 0 0 1px rgba(255,255,255,.14),0 14px 30px -6px rgba(0,0,0,.55)}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run>.i{background:#fff;color:#0e0e12}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.off{filter:none;opacity:.55}
-body.dsn .detail.done:not(.cp77):not([class*="egg-"]) .play>.i{background:#f5b032;color:#2a1a00}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play>.i{width:17px;height:17px;flex:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play>span{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:hover{background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.12),0 14px 30px -10px rgba(0,0,0,.65)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:hover>.i{transform:translateX(3px) scale(1.08)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:hover>span{transform:translateX(2px)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:active{transform:scale(.97);transition-duration:.08s}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);animation:plBreath 2.6s ease-in-out infinite}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run:hover{background:rgba(255,255,255,.13)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run>.i{width:14px;height:14px}
+@keyframes plBreath{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 0 0 6px rgba(255,255,255,.05)}}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.off{filter:none;opacity:.5}
+body.dsn .detail.done:not(.cp77):not([class*="egg-"]) .play:not(.run):not(.inst)>.i{color:#c98410}
+/* instalando o actualizando en la tienda */
+.play.inst{cursor:default}
+.play .pl-sp{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;opacity:.85;animation:spin .9s linear infinite;position:relative;z-index:1}
+.play.inst>span{position:relative;z-index:1;font-variant-numeric:tabular-nums}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.inst{background:rgba(255,255,255,.07);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.inst:hover{background:rgba(255,255,255,.1)}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.inst:hover>span,body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.inst:active{transform:none}
+.play.inst::before{content:"";position:absolute;inset:0;width:var(--p,0%);background:rgba(255,255,255,.14);transition:width .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.play.inst.ind::before{width:35%;animation:plInd 1.6s ease-in-out infinite}
+@keyframes plInd{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+body.dsm .play.inst,body.dsm .play.run{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important}
+body.dsm .play.inst::before{background:rgba(255,255,255,.12)!important}
+body.dsm .play .pl-sp{animation:spin .9s linear infinite!important}
+body.dsm .play.inst.ind::before{animation:plInd 1.6s ease-in-out infinite!important}
+.lg-pb:has(+.hlm){margin-bottom:0}.hlm{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:14px 2px 14px;font-size:12.5px;color:var(--muted)}
+.hlm>.i{width:14px;height:14px;opacity:.7}.hlm>span{font-weight:600;color:var(--muted);margin-right:-4px}
+.hlm b{font-weight:500;color:var(--muted)}.hlm b em{font-style:normal;font-weight:650;color:rgba(255,255,255,.88);margin-left:3px}
+.hlm small{margin-left:auto;font-size:11px;opacity:.6}
+.ach2.solo .hlm{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
 /* pestaña Logros con la lista de la tienda */
 .tin:has(>.ach3){display:flex;flex-direction:column}
 .ach2.solo{grid-template-columns:1fr!important}.ach3.solo{grid-template-columns:1fr!important}
@@ -6452,8 +6475,14 @@ async function docRun(g,since){if(!(window.winteerNative&&winteerNative.docScan)
   try{const r=await winteerNative.docScan({since:since||0,exe:g.exe||'',steam:isSteamG(g)});if(!r||!r.ok||!r.list.length||$('.modal'))return;
     const ago=t=>new Date(t).toLocaleString('es-AR',{hour:'2-digit',minute:'2-digit'}),seen=new Set();
     modal(`<h3>Por qué se cerró ${esc(g.name)}</h3><p class="hint2">Windows anotó estos errores justo cuando el juego se cerró.</p>${r.list.filter(it=>{const k=(it.mod||'')+it.code;if(seen.has(k))return false;seen.add(k);return true}).slice(0,2).map(it=>{const e=docExplain(g,it);return `<div class="inf-c" style="margin-top:12px;text-align:left"><small style="color:var(--muted)">${ago(it.t)} · ${esc(it.app)}${it.mod?' · '+esc(it.mod):''}${it.code?' · '+esc(it.code):''}</small><p style="margin:6px 0 10px">${esc(e.t)}</p><div class="chips">${e.fx.map(k=>`<button class="cp" data-a="docfix" data-k="${k}" data-id="${g.id}">${k==='validate'?'Verificar archivos en Steam':DOCF[k][0]}</button>`).join('')}</div></div>`}).join('')}<div class="bs"><button class="b2" data-a="close">Cerrar</button></div>`)}catch(e){}}
+let STDL={};
+function dlSet(d){const o={};for(const k in STDL)if(/^ep_/.test(k))o[k]=STDL[k];for(const a in (d||{}))o['g'+a]=d[a];const ch=JSON.stringify(o)!==JSON.stringify(STDL);STDL=o;if(ch)plRefresh()}
+const dlOf=g=>g?(STDL[g.id]||(isSteamG(g)?STDL['g'+g.app]:null)):null;
+function plRefresh(){try{if(S.view!=='games')return;const g=gm(S.sel),b=$('.detail .play[data-a="play"]');if(!g||!b)return;const d=dlOf(g),on=!!d&&!b.classList.contains('run');if(on!==(b.dataset.dl==='1')){renderDetail(false);return}if(on){b.style.setProperty('--p',(d.p>0?d.p:0)+'%');b.classList.toggle('ind',d.p<0);const l=$('#pl');if(l)l.textContent=plDl(d)}}catch(e){}}
+const plDl=d=>(d.upd?'Actualizando':'Instalando')+(d.p>=0?' · '+d.p+' %':'…')+(d.pause?' (en pausa)':'');
+setInterval(()=>{try{if(document.hidden||S.view!=='games'||S.playing)return;const g=gm(S.sel);if(!g)return;if(isSteamG(g)&&(dlOf(g)||!instOf(g)))detInst(true);else if(isEpicG(g)&&(dlOf(g)||!instOf(g)))detEpic(true)}catch(e){}},5000);
 let DETN=0;async function detInst(force){if(!(window.winteerNative&&winteerNative.installed))return null;if(!force&&Date.now()-DETN<8000)return null;DETN=Date.now();
-  try{const r=await winteerNative.installed(ST.steamDir||'');if(!r||!r.ok)return null;const set=new Set(r.apps);let ch=0;G.forEach(g=>{if(!isSteamG(g))return;const v=set.has(g.app);if(!!g.inst!==v){g.inst=v||undefined;ch++}});if(ch){save();try{if(S.view==='games'){renderList();renderDetail(false)}else if(S.view==='home'||S.view==='settings'||S.view==='stats')go(S.view)}catch(e){}}return set}catch(e){return null}}
+  try{const r=await winteerNative.installed(ST.steamDir||'');if(!r||!r.ok)return null;const set=new Set(r.apps);dlSet(r.dl);let ch=0;G.forEach(g=>{if(!isSteamG(g))return;const v=set.has(g.app);if(!!g.inst!==v){g.inst=v||undefined;ch++}});if(ch){save();try{if(S.view==='games'){renderList();renderDetail(false)}else if(S.view==='home'||S.view==='settings'||S.view==='stats')go(S.view)}catch(e){}}return set}catch(e){return null}}
 let FGN=0;async function detOwn(force){if(!(window.winteerNative&&winteerNative.findGames))return;if(!force&&Date.now()-FGN<60000)return;FGN=Date.now();
   try{const L=G.filter(g=>g.instM===undefined&&!isSteamG(g)&&!isEpicG(g)&&!isXbG(g)&&!g.uri&&!g.shellApp&&g.name);
    if(!L.length)return;const r=await winteerNative.findGames({games:L.map(g=>({id:g.id,t:g.name||'',exe:g.exe||''}))});if(!Array.isArray(r))return;let ch=0;
@@ -6462,7 +6491,7 @@ let FGN=0;async function detOwn(force){if(!(window.winteerNative&&winteerNative.
 let XBN=0;function detXboxLater(){[30000,90000,240000].forEach(t=>setTimeout(()=>detXbox(true),t))}
 async function detXbox(force){if(!(window.winteerNative&&winteerNative.scanXbox))return;if(!force&&Date.now()-XBN<90000)return;if(!G.some(isXbG))return;XBN=Date.now();try{const r=await winteerNative.scanXbox();if(!r||!r.found)return;const m={};(r.list||[]).forEach(x=>m[x.id]=x);let ch=0;G.forEach(g=>{if(!isXbG(g))return;const x=m[g.id],v=!!x;if(!!g.inst!==v){g.inst=v||undefined;ch++}if(x){if(x.exe&&g.xdet!==x.exe){g.xdet=x.exe;ch++}if(x.exe&&!g.xexe&&g.exe!==x.exe){g.exe=x.exe;ch++}if(x.shellApp&&g.shellApp!==x.shellApp){g.shellApp=x.shellApp;ch++}if(x.dir&&g.xdir!==x.dir){g.xdir=x.dir;ch++}if(g.uri&&/^ms-windows-store:/.test(g.uri)){delete g.uri;ch++}}else if(!g.uri){g.uri='ms-windows-store://pdp/?PFN='+encodeURIComponent(g.id.slice(3));ch++}});if(ch){save();try{if(S.view==='games'){renderList();renderDetail(false)}}catch(e){}}}catch(e){}}
 function detEpicLater(){[20000,60000,180000].forEach(t=>setTimeout(()=>detEpic(true),t))}
-var EPN=0;async function detEpic(force){if(!(window.winteerNative&&winteerNative.scanEpic))return;if(!G.some(isEpicG))return;if(!force&&Date.now()-EPN<60000)return;EPN=Date.now();try{const r=await winteerNative.scanEpic();if(!r||!r.found)return;const m={};(r.list||[]).forEach(x=>m[x.id]=x);let ch=0;G.forEach(g=>{if(!isEpicG(g))return;const x=m[g.id],v=!!x;if(!!g.inst!==v){g.inst=v||undefined;ch++}if(x){if(x.exe&&g.exe!==x.exe){g.exe=x.exe;ch++}if(x.uri&&g.uri!==x.uri){g.uri=x.uri;ch++}}});if(ch){save();try{if(S.view==='games'){renderList();renderDetail(false)}}catch(e){}}}catch(e){}}
+var EPN=0;async function detEpic(force){if(!(window.winteerNative&&winteerNative.scanEpic))return;if(!G.some(isEpicG))return;if(!force&&Date.now()-EPN<60000)return;EPN=Date.now();try{const r=await winteerNative.scanEpic();if(!r||!r.found)return;const m={};Object.keys(STDL).forEach(k=>{if(/^ep_/.test(k))delete STDL[k]});(r.list||[]).forEach(x=>{if(x.inc)STDL[x.id]={p:-1};else m[x.id]=x});let ch=0;G.forEach(g=>{if(!isEpicG(g))return;const x=m[g.id],v=!!x;if(!!g.inst!==v){g.inst=v||undefined;ch++}if(x){if(x.exe&&g.exe!==x.exe){g.exe=x.exe;ch++}if(x.uri&&g.uri!==x.uri){g.uri=x.uri;ch++}}});if(ch){save();try{if(S.view==='games'){renderList();renderDetail(false)}}catch(e){}};plRefresh()}catch(e){}}
 /* el juego no llegó a abrirse (se movió de carpeta, falta el archivo): se desmarca al instante, sin sumar tiempo */
 function launchFail(id){try{if(S.playing&&S.playing.id===id&&!S.playing.auto){S.playing=null;try{localStorage.removeItem('winteer_pp')}catch(e){}renderList();renderDetail(false)}toast('No se pudo abrir el juego. Verificá que siga en su carpeta')}catch(e){}}
 function launchGame(g,sw){if(!sw)hcnt('play');
@@ -6768,7 +6797,7 @@ function renderDetail0(swap=true){
     <div class="dtop">${eg?`<div class="eghud">${EGH[eg]}</div>`:''}${cp?'<div class="cphud"><i></i>NIGHT CITY // CONEXIÓN ESTABLECIDA<b>_</b><em id="cpclk"></em></div>':''}<button class="chip btn2" data-a="gcard" data-id="${g.id}" style="margin-right:8px">${ic('star')} Tarjeta</button><button class="chip btn2" data-a="edit">${ic('edit')} Editar</button></div>
     <div class="logo"><img src="${art.logo(g)}" data-txt="${esc(g.name)}" alt="${esc(g.name)}"></div>
     <div class="tool">
-      <button class="play ${run?'run':''}${lostG(g)&&!run?' off':''}" data-a="play">${ic(run?'stop':'play')}<span id="pl">${run?elapsed():(lostG(g)?'No instalado':!canPlay(g)?(isEpicG(g)?'Instalar en Epic':isXbG(g)?'Instalar en Xbox':'Instalar en Steam'):cp?'Entrar a Night City':eg?EGP[eg]:'Jugar')}</span></button>
+      <button class="play ${run?'run':''}${lostG(g)&&!run?' off':''}${!run&&dlOf(g)?(' inst'+(dlOf(g).p<0?' ind':'')):''}" data-a="play" data-dl="${!run&&dlOf(g)?1:''}" style="--p:${(dlOf(g)&&dlOf(g).p>0?dlOf(g).p:0)}%">${!run&&dlOf(g)?'<i class="pl-sp"></i>':ic(run?'stop':'play')}<span id="pl">${run?elapsed():dlOf(g)?plDl(dlOf(g)):(lostG(g)?'No instalado':!canPlay(g)?(isEpicG(g)?'Instalar en Epic':isXbG(g)?'Instalar en Xbox':'Instalar en Steam'):cp?'Entrar a Night City':eg?EGP[eg]:'Jugar')}</span></button>
       <div class="info">${ic('clock')}<div><small>Tiempo jugado</small><b>${fh(g.hours)}</b></div></div>
       <div class="info">${ic('cal')}<div><small>Última vez</small><b>${g.last||'—'}</b></div></div>
       ${lgChip(g)||(!manualOk(g)?`<div class="info" title="Se marca solo al llegar a ${fh(hlm(g))} (HowLongToBeat)">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></div>`:`<button class="info infb" data-a="donem" title="${g.status==='Terminado'?'Editar fecha o quitar completado':'Marcar como completado'}">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></button>`)}
@@ -6839,6 +6868,8 @@ function infoHTML(g){
     const grp=(t,a)=>a&&a.length?`<div class="fr"><small>${t}</small>${a.map(x=>`<div class="org"><b>${esc(x.n)}</b>${x.s.length?`<div class="so">${so(x.s)}</div>`:''}</div>`).join('')}</div>`:'';
     c2=(i.gen&&i.gen.length?`<div class="fr w"><small>Géneros</small><div class="gen">${i.gen.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:'')+grp(i.dev.length>1?'Desarrolladores':'Desarrollador',i.dev)+grp(i.pub.length>1?'Distribuidoras':'Distribuidora',i.pub)+(i.gl&&i.gl.length?`<div class="fr w"><small>Enlaces del juego</small><div class="so">${so(i.gl)}</div></div>`:'')||'<p class="desc dim">Sin datos de estudio.</p>'}
   return `<div class="inf inf2"><div class="inf-m inf-c"><div class="lbl">Descripción</div>${c1}</div><aside class="inf-s"><section class="inf-c">${c2}</section></aside></div>`}
+function hlMini(g){const hl=g.hl||{},v=HL.map(([k,l])=>[l.replace('Principal + extras','Con extras').replace('Completista / platino','Completista'),parseFloat(hl[k])]).filter(x=>x[1]>0);if(!v.length)return '';
+  return `<div class="hlm">${ic('clock')}<span>Duración</span>${v.map(([l,x])=>`<b>${l} <em>${x%1?x.toFixed(1):x} h</em></b>`).join('')}<small>HowLongToBeat</small></div>`}
 function hlHTML(g){const hl=g.hl||{};
   const c3=HL.map(([k,l,col])=>{const v=parseFloat(hl[k]);const ok=v>0,p=ok?Math.min(100,(g.hours||0)/v*100):0;
     return `<div class="hm" style="--c:${col}"><div class="hh"><span>${l}</span><b>${ok?(v%1?v.toFixed(1):v)+' h':'—'}</b></div><div class="hb"><i style="width:${p}%"></i></div></div>`}).join('');
@@ -6864,7 +6895,7 @@ function renderTab(){
   let h='';
   if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if((S.tab==='info'||S.tab==='ach')&&S.sel===id&&$('#tabc'))renderTab()})}}
   else if(S.tab==='ach'){
-    const lgh=lgHTML(g);h=lgh?`<div class="ach3"><div class="inf-c lg">${lgh}</div><div class="ach2 ach2v"><div class="inf-c hlc">${hlHTML(g)}</div></div></div>`:`<div class="ach2"><div class="inf-c">${rankHTML(g)}</div><div class="inf-c hlc">${hlHTML(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
+    const lgh=lgHTML(g);h=lgh?`<div class="ach3 solo"><div class="inf-c lg">${lgh}</div></div>`:`<div class="ach2 solo"><div class="inf-c">${rankHTML(g)}${hlMini(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
   }else if(S.tab==='mods'&&(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq))){
     h=pzOf(g)?pzHTML(g):mcOf(g)?mcHTML(g):srcHTML(g);
   }else if(S.tab==='shots'&&WN&&(!isSteamG(g)||BGC.stCap)){
@@ -7809,6 +7840,8 @@ const A={
   sgdb:a=>{ST.useSgdb=!ST.useSgdb;a.classList.toggle('on');if(ST.useSgdb&&!ST.key)toast('Pegá primero tu API key de SteamGridDB');save()},
   play:()=>{
     const g=gm(S.sel);
+    if(g&&dlOf(g)&&!(S.playing&&S.playing.id===g.id)){const d=dlOf(g);toast(plDl(d));if(isSteamG(g))location.href='steam://open/downloads';else if(isEpicG(g))location.href='com.epicgames.launcher://store/library';return}
+    if(g&&!canPlay(g)&&(isSteamG(g)||isEpicG(g)))setTimeout(()=>{isSteamG(g)?detInst(true):detEpic(true)},6000);
     if(g&&lostG(g)&&!S.forceLost&&!(S.playing&&S.playing.id===g.id)){modal(`<div class="lmi">${ic('folder')}</div><h3>${esc(g.name)}</h3><p class="lms">No está instalado en tu PC</p><button class="lmo pri" data-a="lostcat" data-id="${g.id}"><i>${ic('search')}</i><span><b>Buscarlo en el Catálogo</b><small>Encontralo y descargalo desde el Catálogo</small></span><em>›</em></button><button class="lmo" data-a="lostexe" data-id="${g.id}"><i>${ic('folder')}</i><span><b>Ya lo tengo</b><small>Indicá dónde está el archivo para jugarlo</small></span><em>›</em></button><button class="lmo" data-a="lostgo" data-id="${g.id}"><i>${ic('play')}</i><span><b>Intentar abrirlo igual</b><small>Probar abrirlo con la ruta guardada</small></span><em>›</em></button><button class="lmc" data-a="mclose">Cancelar</button>`,'lm');return}
     if(swOf(g)&&canPlay(g)&&!(S.playing&&S.playing.id===g.id)){toast('Abriendo '+g.name+'…');launchGame(g,1);return}
     if(S.playing&&S.playing.id===g.id){const h=Math.max(0,((S.playing.end||Date.now())-S.playing.t)/3600000),d=new Date(Math.min(Date.now(),S.playing.end||Date.now()));
@@ -7856,7 +7889,7 @@ const A={
   bknow:async()=>{if(!ST.bk||!ST.bk.dir){toast('Primero elegí una carpeta');return}await lsvSync(true,true);const r=await doBackup();let ok=0;if(r&&winteerNative.tmSnap){const c=tmCfg();for(const id of Object.keys(c.g)){const q=c.g[id],g=gm(id);if(!g||!q.paths||!q.paths.length)continue;try{const t=await winteerNative.tmSnap({id:g.id,name:g.name,paths:q.paths,dir:c.dir,label:'Manual',keep:c.keep,force:true});if(t&&t.ok)ok++}catch(e){}}}
     toast(r?'Copia guardada en tu carpeta'+(ok?' y partidas de '+ok+' juego'+(ok===1?'':'s'):''):'No se pudo guardar la copia')},
   impstore:async a=>{const s=a.dataset.s,lab=$('#imp-'+(s==='epic'?'ep':'xb'));a.textContent='Buscando…';
-    const r=await (s==='epic'?winteerNative.scanEpic():winteerNative.scanXbox());a.textContent='Importar';
+    const r=await (s==='epic'?winteerNative.scanEpic():winteerNative.scanXbox());if(r&&r.list)r.list=r.list.filter(x=>!x.inc);a.textContent='Importar';
     if(!r.found){if(lab)lab.textContent=s==='epic'?'No se encontró el launcher de Epic en esta PC.':'No se pudo leer los juegos de Xbox.';toast(s==='epic'?'No se encontró Epic Games':'No se encontraron juegos de Xbox');return}
     const have=new Set(G.map(g=>nrm(g.name))),ids=new Set(G.map(g=>g.id));let n=0;
     for(const x of r.list){if(ids.has(x.id)||have.has(nrm(x.name)))continue;
@@ -7879,7 +7912,7 @@ const A={
         else{GPUSH({id:'g'+x.appid,app:x.appid,name:x.name,hours:x.min/60,status:'',last:x.last?ds(x.last):'',notes:''});add++}}
       save();const msg=`${add} juegos nuevos${r.fam?' (con '+r.fam+' de Préstamo familiar)':''} · ${upd} ya estaban`;if(lab)lab.textContent=msg;toast(msg);
       if(add){setTimeout(()=>{try{autoSg();autoInfo()}catch(e){}},500)}go('settings');return}
-    let inst={};try{const sc=await (s==='epic'?winteerNative.scanEpic():winteerNative.scanXbox());(sc.list||[]).forEach(x=>inst[x.id]=x)}catch(e){}
+    let inst={};try{const sc=await (s==='epic'?winteerNative.scanEpic():winteerNative.scanXbox());(sc.list||[]).forEach(x=>{if(!x.inc)inst[x.id]=x})}catch(e){}
     const have=new Set(G.map(g=>nrm(g.name))),ids=new Set(G.map(g=>g.id));let n=0,up=0;
     for(const x of r.list){const ix=inst[x.id];
       if(ids.has(x.id)){const g=G.find(q=>q.id===x.id);if(g&&x.img&&!g.wimg&&!g.app){g.wimg=x.img;up++}continue}
@@ -8354,7 +8387,7 @@ function scanBadge(){const a=$('.nav a[data-v="games"]');if(!a)return;const n=G.
 async function autoScan(force){if(!WN||autoScan.b)return;const now=Date.now();if(!force&&ST.scanT&&now-ST.scanT<6*36e5)return;autoScan.b=1;const ln=$('#scl');if(ln)ln.classList.add('on');
   try{const seen=new Set(ST.scanSeen||[]),have=new Set([...G,...((ST.vlt&&ST.vlt.g)||[])].map(g=>nrm(g.name))),ids=new Set([...G,...((ST.vlt&&ST.vlt.g)||[])].map(g=>g.id)),hasApp=new Set([...G,...((ST.vlt&&ST.vlt.g)||[])].map(g=>g.app).filter(Boolean)),found=[];let n=0;
     try{const r=await winteerNative.installed(ST.steamDir||'');if(r&&r.ok&&r.list)for(const x of r.list){found.push('g'+x.app);if(!x.n||SCSKIP.test(x.n)||hasApp.has(x.app)||seen.has('g'+x.app)||ids.has('g'+x.app))continue;GPUSH({id:'g'+x.app,app:x.app,name:x.n,hours:0,status:'',last:'',notes:'',inst:true,isNew:now});ids.add('g'+x.app);have.add(nrm(x.n));n++}}catch(e){}
-    for(const s of ['epic','xbox']){try{const r=await (s==='epic'?winteerNative.scanEpic():winteerNative.scanXbox());if(!r||!r.found)continue;for(const x of (r.list||[])){found.push(x.id);if(seen.has(x.id)||ids.has(x.id)||have.has(nrm(x.name)))continue;const g={id:x.id,app:0,name:x.name,hours:0,status:'',last:'',notes:'',inst:true,tags:[s==='epic'?'Epic Games':'Xbox'],isNew:now};if(x.exe)g.exe=x.exe;if(x.uri)g.uri=x.uri;if(x.shellApp)g.shellApp=x.shellApp;if(x.dir)g.xdir=x.dir;if(x.size)g.size=x.size;G.push(g);ids.add(x.id);have.add(nrm(x.name));n++;try{wpImg(g)}catch(e){}}}catch(e){}}
+    for(const s of ['epic','xbox']){try{const r=await (s==='epic'?winteerNative.scanEpic():winteerNative.scanXbox());if(!r||!r.found)continue;for(const x of (r.list||[])){if(x.inc)continue;found.push(x.id);if(seen.has(x.id)||ids.has(x.id)||have.has(nrm(x.name)))continue;const g={id:x.id,app:0,name:x.name,hours:0,status:'',last:'',notes:'',inst:true,tags:[s==='epic'?'Epic Games':'Xbox'],isNew:now};if(x.exe)g.exe=x.exe;if(x.uri)g.uri=x.uri;if(x.shellApp)g.shellApp=x.shellApp;if(x.dir)g.xdir=x.dir;if(x.size)g.size=x.size;G.push(g);ids.add(x.id);have.add(nrm(x.name));n++;try{wpImg(g)}catch(e){}}}catch(e){}}
     ST.scanSeen=[...new Set([...(ST.scanSeen||[]),...found])].slice(-3000);ST.scanT=Date.now();save();scanBadge();
     if(n){try{if(S.view==='games')renderList();else if(S.view==='home')go('home')}catch(e){}setTimeout(()=>{try{autoSg();autoInfo()}catch(e){}},500)}
   }finally{autoScan.b=0;setTimeout(()=>{const l=$('#scl');if(l)l.classList.remove('on')},600)}}
@@ -15460,6 +15493,7 @@ function lgHTML(g){
   return `<div class="lg-h"><div class="lg-rg" style="--p:${pc}"><b>${pc}<small>%</small></b></div><div class="lg-ht"><b>${u} de ${L.length} logros</b><small>${LGSRC[e.src]||''}${e.partial?' · lista parcial':''}</small></div>
     ${so?`<div class="lg-sc ${so.u?'on':''}">${ic(so.u?'check':'clock')}<span>${so.u?'Historia completada':'Historia pendiente'}</span></div>`:''}</div>
     <div class="lg-pb"><i style="width:${pc}%"></i></div>
+    ${hlMini(g)}
     <div class="lg-l">${ord.map(row).join('')}</div>`;
 }
 /* ===== retos propios ===== */

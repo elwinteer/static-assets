@@ -215,9 +215,23 @@ function installDir(appid, steamDir) {
 }
 function installedApps(steamDir) {
   const libs = steamLibs(steamDir), set = []; let ok = false;
-  const list = [];
-  for (const l of libs) { try { for (const f of fs.readdirSync(path.join(l, 'steamapps'))) { ok = true; const x = /^appmanifest_(\d+)\.acf$/.exec(f); if (x) { set.push(+x[1]); try { const t = fs.readFileSync(path.join(l, 'steamapps', f), 'utf8'), nm = /"name"\s+"([^"]+)"/.exec(t); if (nm) list.push({ app: +x[1], n: nm[1] }); } catch (e) {} } } } catch (e) {} }
-  return { ok, apps: set, list };
+  const list = [], dl = {};
+  const num = (t, k) => { const m = new RegExp('"' + k + '"\\s+"(\\d+)"', 'i').exec(t); return m ? +m[1] : 0; };
+  for (const l of libs) {
+    try {
+      for (const f of fs.readdirSync(path.join(l, 'steamapps'))) {
+        ok = true; const x = /^appmanifest_(\d+)\.acf$/.exec(f); if (!x) continue;
+        let t = ''; try { t = fs.readFileSync(path.join(l, 'steamapps', f), 'utf8'); } catch (e) {}
+        const fl = num(t, 'StateFlags'), inst = !t || !/"StateFlags"/i.test(t) || !!(fl & 4);
+        const toDl = num(t, 'BytesToDownload'), done = num(t, 'BytesDownloaded'), toSt = num(t, 'BytesToStage'), st = num(t, 'BytesStaged');
+        const busy = !!(fl & 1024) || (!inst && (toDl > 0 || !!(fl & 2)));
+        if (inst) set.push(+x[1]);
+        if (busy) { const tot = toDl + toSt, cur = Math.min(done, toDl) + Math.min(st, toSt); dl[x[1]] = { p: tot > 0 ? Math.max(0, Math.min(99, Math.floor(cur / tot * 100))) : -1, upd: inst ? 1 : 0, pause: !(fl & 1024) ? 1 : 0 }; }
+        const nm = /"name"\s+"([^"]+)"/.exec(t); if (nm && inst) list.push({ app: +x[1], n: nm[1] });
+      }
+    } catch (e) {}
+  }
+  return { ok, apps: set, list, dl };
 }
 let bgForGame = false;
 function backFromGame() { if (bgForGame) { bgForGame = false; showWin(); } }
@@ -2530,6 +2544,7 @@ function scanEpic() {
     try {
       const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8').replace(/^\uFEFF/, ''));
       if (!j.DisplayName || !j.AppName) continue;
+      if (j.bIsIncompleteInstall) { out.push({ id: 'ep_' + j.AppName, name: j.DisplayName, inc: 1 }); continue; }
       if (j.MainGameAppName && j.MainGameAppName !== j.AppName) continue;
       if ((j.AppCategories || []).length && !(j.AppCategories || []).includes('games')) continue;
       const exe = j.LaunchExecutable ? path.join(j.InstallLocation || '', j.LaunchExecutable) : '';
