@@ -6155,6 +6155,39 @@ body.dsm .hm-go{background:#fff!important;background-image:none!important;color:
 body.dsm .hm-go.hm-gh,body.dsm .h2-c .hm-go{background:transparent!important;color:var(--text)!important;border:1px solid var(--mline2)!important}
 body.dsm .seg{background:transparent!important;border:1px solid var(--mline)!important}
 body.dsm .seg .on,body.dsm .seg button.on{background:#fff!important;color:#111!important}
+/* pestaña Logros con la lista de la tienda */
+.tin:has(>.ach3){display:flex;flex-direction:column}
+.ach3{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:16px;flex:1;min-height:0;margin-bottom:8px}
+.ach3 .rk-t b{font-size:18px!important;white-space:nowrap}.ach3 .rk-t small{white-space:nowrap}.ach3 .rk-t span{font-size:12.5px}.ach3 .rk-ic{width:44px!important;height:44px!important;border-radius:14px!important}.ach3 .rk-h{gap:12px!important}.ach3 .rk-nt{display:none}.ach3 .rk-ft{margin-top:12px!important}.ach3 .ach2v>.inf-c{padding:14px 16px!important}.ach3 .ach2v .cg-l{min-height:40px}
+.ach3>.inf-c.lg{display:flex;flex-direction:column;min-height:0;padding:18px 20px!important;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);overflow:hidden}
+.ach3 .ach2v{overflow-y:auto;scrollbar-width:none;grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr);height:100%!important;margin:0!important;min-height:0}
+.lg-h{display:flex;align-items:center;gap:14px}
+.lg-rg{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative}
+.lg-rg::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a2,#fff) calc(var(--p)*1%),rgba(255,255,255,.09) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+.lg-rg b{position:relative;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}.lg-rg small{font-size:10px;opacity:.7;margin-left:1px}
+.lg-ht{display:flex;flex-direction:column;gap:2px;min-width:0}.lg-ht b{font-size:17px;font-weight:650}.lg-ht small{font-size:12.5px;color:var(--muted)}
+.lg-sc{margin-left:auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.12);color:var(--muted);white-space:nowrap}
+.lg-sc .i{width:15px;height:15px}.lg-sc.on{color:#4ade80;border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.lg-pb{height:4px;border-radius:4px;background:rgba(255,255,255,.07);margin:14px 0 12px;overflow:hidden;flex:none}.lg-pb i{display:block;height:100%;border-radius:4px;background:var(--a2,#fff)}
+.lg-l{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.lg-i{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid transparent}
+.lg-i.st{border-color:rgba(255,255,255,.12)}
+.lg-im{width:40px;height:40px;border-radius:9px;overflow:hidden;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.05);color:var(--muted)}
+.lg-im img{width:100%;height:100%;object-fit:cover}.lg-im .i{width:18px;height:18px}
+.lg-i:not(.u) .lg-im img{filter:grayscale(1);opacity:.45}
+.lg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lg-tx b{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-tx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-i:not(.u) .lg-tx b{color:rgba(255,255,255,.62)}
+.lg-tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted);flex:none}
+.lg-i em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;flex:none}
+.lg-e{display:flex;align-items:center;gap:14px;padding:6px 2px}.lg-e>.i{width:26px;height:26px;color:var(--muted);flex:none}
+.lg-e>div{flex:1;display:flex;flex-direction:column;gap:3px}.lg-e b{font-size:15px}.lg-e small{font-size:12.5px;color:var(--muted)}
+.lg-ld .spin{flex:none}
+@media(max-width:1250px){.ach3{grid-template-columns:1fr;height:auto}.ach3>.inf-c.lg{max-height:520px}}
+body.dsm .ach3 .lg-rg::before{display:block!important;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.09) 0)!important}
+body.dsm .lg-pb i{background:#fff}body.dsm .lg-i{background:transparent;border-color:var(--mline)}body.dsm .lg-sc.on{color:#fff;border-color:rgba(255,255,255,.35);background:transparent}
+body.dsm .ach3>.inf-c.lg{background:var(--mpanel)!important;border:1px solid var(--mline)!important;border-radius:12px!important}
 /* minimalista: sin brillos ni degradados */
 body.dsm{--gl:none}
 body.dsm *{-webkit-text-fill-color:currentColor!important}
@@ -6478,8 +6511,10 @@ function applyPrefs(){const b=document.body.classList;b.toggle('nokb',!P_('kb',t
 const ACHT0={"35140":{"2026-09-16":5,"2026-09-19":1},"1091500":{"2025-12-12":1,"2025-12-16":2,"2025-12-30":3,"2026-01-02":3,"2026-01-20":2,"2026-02-09":1,"2026-02-05":1,"2026-02-04":5,"2026-01-18":2,"2026-01-21":6,"2026-01-09":4,"2026-01-08":5,"2026-01-11":1,"2026-02-03":3,"2026-01-22":5,"2026-01-25":1,"2026-01-26":4,"2026-02-06":2,"2026-02-07":1,"2026-01-19":4,"2026-02-08":1},"207610":{"2025-02-25":3,"2025-04-05":5,"2025-04-06":10,"2025-04-07":1,"2025-04-08":5,"2025-04-10":16,"2025-08-09":8},"731490":{"2026-10-11":7},"3946950":{"2026-08-31":15},"282070":{"2026-03-08":3,"2026-03-19":4,"2026-03-11":2,"2026-03-07":1},"255710":{"2025-10-20":6,"2026-03-25":3,"2026-03-24":1,"2026-03-26":2,"2026-03-18":1},"952060":{"2026-02-15":9,"2026-02-16":9},"1749630":{"2023-05-16":2},"2637940":{"2026-01-24":21,"2026-01-29":12,"2026-01-30":15,"2026-02-02":14},"1174180":{"2026-03-28":1,"2026-02-09":1,"2026-04-18":1,"2026-04-22":1,"2026-04-23":1,"2026-04-24":2,"2026-04-27":1,"2026-04-29":10,"2026-05-01":2,"2026-04-28":1,"2026-04-20":1,"2026-04-19":2,"2026-04-25":2,"2026-10-02":1},"12360":{"2026-10-02":4,"2026-10-01":2,"2026-09-25":3,"2026-10-03":1,"2026-09-27":1},"1332720":{"2026-10-06":3},"431960":{"2025-08-08":13,"2023-06-26":1,"2024-03-23":1,"2025-03-02":1,"2025-04-13":1},"379720":{"2026-08-24":1,"2026-09-28":1},"883710":{"2025-12-29":4,"2026-01-05":8,"2026-01-06":4,"2026-01-23":2},"311210":{"2026-07-11":1},"413150":{"2026-04-01":2,"2026-04-09":1,"2026-04-10":2,"2026-04-11":1,"2026-03-31":1},"239140":{"2025-07-05":6},"3240220":{"2026-09-01":6},"1888930":{"2025-09-06":6,"2025-08-28":3,"2025-08-29":1,"2025-08-30":2,"2025-09-04":2},"3405340":{"2026-03-14":16,"2026-03-19":4,"2026-03-15":24},"2218460":{"2026-07-10":2},"271590":{"2026-07-12":2},"1238840":{"2026-09-15":6,"2026-09-12":1,"2026-09-02":2},"1089980":{"2026-10-11":9},"1551360":{"2026-08-30":3,"2026-09-08":1,"2026-08-31":9,"2026-09-02":7,"2026-09-10":1},"322170":{"2023-05-02":72,"2023-06-29":3,"2023-07-20":4,"2024-01-01":4,"2024-01-08":2,"2023-12-20":3,"2026-02-21":32,"2026-01-08":5},"21690":{"2026-02-17":7,"2026-10-05":2,"2026-02-21":4,"2026-10-14":2,"2026-02-26":7,"2026-10-15":3,"2026-03-27":2,"2026-10-16":3,"2026-10-04":1,"2026-10-17":1},"690790":{"2025-12-26":1,"2025-11-06":1,"2026-01-04":1,"2026-02-11":2,"2025-11-13":2},"2138720":{"2025-12-20":1,"2025-09-28":13,"2025-12-23":3,"2026-02-12":2,"2025-12-22":3,"2026-01-03":3,"2026-07-12":2,"2026-01-31":2,"2026-09-13":5,"2026-01-25":1,"2025-12-21":1,"2025-12-24":1},"3354750":{"2025-09-16":3,"2025-09-18":2,"2025-09-26":3,"2025-10-06":1,"2025-10-13":3,"2025-11-18":1,"2025-09-24":2,"2025-09-25":1,"2025-09-30":1,"2025-09-17":1,"2025-09-28":1},"377160":{"2026-10-01":1},"1659040":{"2026-10-05":1},"221040":{"2026-07-10":1},"730":{"2023-06-06":1,"2025-02-16":1}};
 /* ese cache es de la biblioteca original: en otra instalación (sin esos juegos) no se usa */
 let ACHT_ON=false,ACHT_N=-1;function achOn(){try{if(ACHT_N!==G.length){ACHT_N=G.length;const fx=WFIX[2026].concat(WFIX[2025]);ACHT_ON=fx.filter(grp=>grp.some(a=>G.some(g=>g.app===a||g.id===a||(a==='xfifa16'&&g.wpt==='FIFA 16')))).length>=5}}catch(e){ACHT_N=-1;return false}return ACHT_ON}
-const ACHT=new Proxy(ACHT0,{get(t,k){return achOn()?t[k]:undefined},ownKeys(t){return achOn()?Reflect.ownKeys(t):[]},getOwnPropertyDescriptor(t,k){return achOn()?Reflect.getOwnPropertyDescriptor(t,k):undefined}});
-const achLast=g=>{const d=ACHT[g.app];if(!d)return 0;const k=Object.keys(d).sort().pop();return k?new Date(k+'T12:00:00').getTime():0};
+function achK(g){return g?(isSteamG(g)?String(g.app):g.id):''}
+const _achV=k=>{try{const l=achLive();if(l[k])return l[k]}catch(e){}return achOn()?ACHT0[k]:undefined};
+const ACHT=new Proxy({},{get(t,k){return typeof k==='string'?_achV(k):undefined},has(t,k){return _achV(k)!==undefined},ownKeys(){let l={};try{l=achLive()}catch(e){}return [...new Set([...Object.keys(l),...(achOn()?Object.keys(ACHT0):[])])]},getOwnPropertyDescriptor(t,k){const v=_achV(k);return v===undefined?undefined:{value:v,enumerable:true,configurable:true}}});
+const achLast=g=>{const d=ACHT[achK(g)];if(!d)return 0;const k=Object.keys(d).sort().pop();return k?new Date(k+'T12:00:00').getTime():0};
 const doneDate=g=>g.doneAt||achLast(g)||lastTs(g);
 /* biblioteca leída de los archivos locales de Steam (juego, horas, última vez, instalado, tamaño) */
 const PRE=[];
@@ -6808,7 +6843,7 @@ function renderTab(){
   let h='';
   if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if(S.tab==='info'&&S.sel===id&&$('#tabc'))renderTab()})}}
   else if(S.tab==='ach'){
-    h=`<div class="ach2"><div class="inf-c">${rankHTML(g)}</div><div class="inf-c">${cgHTML(g)}</div></div>`+(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');
+    const lgh=lgHTML(g);h=lgh?`<div class="ach3"><div class="inf-c lg">${lgh}</div><div class="ach2 ach2v"><div class="inf-c">${rankHTML(g,1)}</div><div class="inf-c">${cgHTML(g)}</div></div></div>`:`<div class="ach2"><div class="inf-c">${rankHTML(g)}</div><div class="inf-c">${cgHTML(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
   }else if(S.tab==='mods'&&(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq))){
     h=pzOf(g)?pzHTML(g):mcOf(g)?mcHTML(g):srcHTML(g);
   }else if(S.tab==='shots'&&WN&&(!isSteamG(g)||BGC.stCap)){
@@ -6822,7 +6857,7 @@ function renderTab(){
     h=`<textarea id="notes" style="width:100%;height:100%;min-height:140px;resize:none;background:var(--card2);border:0;outline:0;border-radius:12px;padding:12px;color:var(--text);font-family:inherit;font-size:14px" placeholder="Escribí lo que quieras recordar de este juego…">${esc(g.notes||'')}</textarea>`;
   }else{
     const nx=rankNext(g),rk=rankOf(g);
-    h=`<div class="two"><div><div class="lbl">Estado</div>${!manualOk(g)?'':`<div class="chips"><button class="cp done-b ${g.status==='Terminado'?'on':''}" data-a="status" data-id="Terminado">${ic('trophy')} Completado</button></div>`}<p class="hint2">Ahora: <b>${stOf(g)}</b>. ${!manualOk(g)?`Se marca como completado solo al llegar a ${fh(hlm(g))}, la duración de HowLongToBeat. Los demás estados se calculan según cuándo jugaste por última vez.`:'El resto de los estados se calcula solo según cuándo jugaste por última vez; lo podés marcar como completado a mano (no tiene horas de HowLongToBeat, o ya las pasaste antes de que existiera el marcado automático).'}</p>
+    h=`<div class="two"><div><div class="lbl">Estado</div>${!manualOk(g)?'':`<div class="chips"><button class="cp done-b ${g.status==='Terminado'?'on':''}" data-a="status" data-id="Terminado">${ic('trophy')} Completado</button></div>`}<p class="hint2">Ahora: <b>${stOf(g)}</b>. ${achStoryOf(g)?`Se marca como completado al desbloquear el logro de final de la historia. Los demás estados se calculan según cuándo jugaste por última vez.`:!manualOk(g)?`Se marca como completado solo al llegar a ${fh(hlm(g))}, la duración de HowLongToBeat. Los demás estados se calculan según cuándo jugaste por última vez.`:'El resto de los estados se calcula solo según cuándo jugaste por última vez; lo podés marcar como completado a mano (no tiene horas de HowLongToBeat, o ya las pasaste antes de que existiera el marcado automático).'}</p>
       <button class="ghost" style="margin-top:22px;display:block" data-a="delm">Quitar de la biblioteca</button></div>
       <div><div class="lbl">Rango</div><div class="rl" style="--c:${rk===4?'#ffd66b':'#a5d8ff'}"><div class="mi">${ic(RK[rk][2])}</div><div><b style="font-size:15px;font-weight:600">${RK[rk][0]}</b><small style="display:block;color:var(--muted);font-size:12px">${RK[rk][1]}</small></div></div><div class="pb" style="margin:10px 0 8px"><i style="width:${nx.p}%"></i></div><p class="hint2" style="margin-top:0">${nx.t}</p></div></div>`;
   }
@@ -6944,7 +6979,7 @@ const MN=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic
 const yOf=t=>t?new Date(t).getFullYear():0;
 function wrapYears(){const cy=new Date().getFullYear(),y=new Set([cy]);
   Object.keys(ST.log||{}).forEach(k=>y.add(+k.split('-')[0]));Object.keys(ST.gl||{}).forEach(k=>y.add(+k.split('-')[0]));
-  G.forEach(g=>{if(lastTs(g))y.add(yOf(lastTs(g)));if(g.doneAt)y.add(yOf(g.doneAt))});G.forEach(g=>{const o=ACHT[g.app];if(o)Object.keys(o).forEach(k=>y.add(+k.slice(0,4)))});
+  G.forEach(g=>{if(lastTs(g))y.add(yOf(lastTs(g)));if(g.doneAt)y.add(yOf(g.doneAt))});G.forEach(g=>{const o=ACHT[achK(g)];if(o)Object.keys(o).forEach(k=>y.add(+k.slice(0,4)))});
   return [...y].filter(x=>x>=2005&&x<=cy).sort((a,b)=>a-b)}
 const WFIX={2025:[[730],[3354750],[3164500],[1888930],[207610,261030,536220,866800]],2026:[[1091500],['xfifa16'],[1174180],[12210],[1222670]]};
 /* géneros del resumen anual: solo 5 grandes, con respaldo en los datos del juego */
@@ -6954,7 +6989,7 @@ function wrapData(y,q){q=q||0;const inQ=m=>!q||(m>=(q-1)*3+1&&m<=q*3),inP=t=>t&&
   for(const k in L){const [Y,M]=k.split('-').map(Number);if(Y!==y||!inQ(M)||!(L[k]>0))continue;tot+=L[k];month[M-1]+=L[k];days.push(dayN(k))}
   for(const k in GL){const kk=k.split('-');if(+kk[0]!==y||!inQ(+kk[1]))continue;for(const id in GL[k])per[id]=(per[id]||0)+GL[k][id]}
   let pool=Object.entries(per).filter(e=>gm(e[0])).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>[gm(e[0]),e[1]]),fb=false;
-  const aDays=new Set(),aG={};let ach=0;G.forEach(g=>{const o=ACHT[g.app];if(!o)return;for(const k in o)if(+k.slice(0,4)===y&&inQ(+k.slice(5,7))){aDays.add(k);aG[g.id]=(aG[g.id]||0)+o[k];ach+=o[k]}});
+  const aDays=new Set(),aG={};let ach=0;G.forEach(g=>{const o=ACHT[achK(g)];if(!o)return;for(const k in o)if(+k.slice(0,4)===y&&inQ(+k.slice(5,7))){aDays.add(k);aG[g.id]=(aG[g.id]||0)+o[k];ach+=o[k]}});
   const inY=GP().filter(g=>inP(lastTs(g))||aG[g.id]);
   if(!pool.length){fb=true;pool=inY.filter(g=>g.hours>0).sort((a,b)=>(aG[b.id]||0)-(aG[a.id]||0)||b.hours-a.hours).slice(0,5).map(g=>[g,g.hours]).sort((a,b)=>b[1]-a[1])}
   /* el top fijo de 2025/2026 vale solo si la biblioteca tiene esos juegos (en otra instalación se usa el cálculo normal) */
@@ -7757,7 +7792,7 @@ const A={
     if(g&&lostG(g)&&!S.forceLost&&!(S.playing&&S.playing.id===g.id)){modal(`<div class="lmi">${ic('folder')}</div><h3>${esc(g.name)}</h3><p class="lms">No está instalado en tu PC</p><button class="lmo pri" data-a="lostcat" data-id="${g.id}"><i>${ic('search')}</i><span><b>Buscarlo en el Catálogo</b><small>Encontralo y descargalo desde el Catálogo</small></span><em>›</em></button><button class="lmo" data-a="lostexe" data-id="${g.id}"><i>${ic('folder')}</i><span><b>Ya lo tengo</b><small>Indicá dónde está el archivo para jugarlo</small></span><em>›</em></button><button class="lmo" data-a="lostgo" data-id="${g.id}"><i>${ic('play')}</i><span><b>Intentar abrirlo igual</b><small>Probar abrirlo con la ruta guardada</small></span><em>›</em></button><button class="lmc" data-a="mclose">Cancelar</button>`,'lm');return}
     if(swOf(g)&&canPlay(g)&&!(S.playing&&S.playing.id===g.id)){toast('Abriendo '+g.name+'…');launchGame(g,1);return}
     if(S.playing&&S.playing.id===g.id){const h=Math.max(0,((S.playing.end||Date.now())-S.playing.t)/3600000),d=new Date(Math.min(Date.now(),S.playing.end||Date.now()));
-      g.hours+=h;try{autoDone(g,1)}catch(e){}const dsp=daySplit(S.playing.t,S.playing.end||Date.now(),h);dsp.forEach(([k,x])=>{ST.log[k]=(ST.log[k]||0)+x});try{(ST.ses=ST.ses||[]).push({g:g.id,s:S.playing.t,h:+h.toFixed(3)});if(ST.ses.length>1500)ST.ses=ST.ses.slice(-1500)}catch(e){}{ST.gl=ST.gl||{};dsp.forEach(([tk,x])=>{ST.gl[tk]=ST.gl[tk]||{};ST.gl[tk][g.id]=(ST.gl[tk][g.id]||0)+x})}g.last=d.toLocaleDateString('es-AR');S.playing=null;save();try{localStorage.removeItem('winteer_pp')}catch(e){}
+      g.hours+=h;try{autoDone(g,1)}catch(e){}try{const _g=g;setTimeout(()=>achSyncFor([Object.assign({},_g,{})]),9000)}catch(e){}const dsp=daySplit(S.playing.t,S.playing.end||Date.now(),h);dsp.forEach(([k,x])=>{ST.log[k]=(ST.log[k]||0)+x});try{(ST.ses=ST.ses||[]).push({g:g.id,s:S.playing.t,h:+h.toFixed(3)});if(ST.ses.length>1500)ST.ses=ST.ses.slice(-1500)}catch(e){}{ST.gl=ST.gl||{};dsp.forEach(([tk,x])=>{ST.gl[tk]=ST.gl[tk]||{};ST.gl[tk][g.id]=(ST.gl[tk][g.id]||0)+x})}g.last=d.toLocaleDateString('es-AR');S.playing=null;save();try{localStorage.removeItem('winteer_pp')}catch(e){}
       toast(`Sesión guardada: ${Math.max(1,Math.round(h*60))} min`)}
     else if(S.playing){toast('Ya hay un juego en curso: detenelo primero')}
     else if(!canPlay(g)){if(isEpicG(g)){toast('No está instalado. Abriendo Epic Games…');const u=(g.uri||'').replace(/([?&])action=[^&]*/,'$1action=install').replace(/&silent=true/,'');location.href=/action=install/.test(u)?u:(u?u+(u.includes('?')?'&':'?')+'action=install':'com.epicgames.launcher://store');detEpicLater()}else if(isXbG(g)){toast('No está instalado. Abriendo Microsoft Store…');location.href=(g.uri&&/^ms-windows-store:/.test(g.uri))?g.uri:'ms-windows-store://pdp/?PFN='+encodeURIComponent(g.id.slice(3));detXboxLater()}else{toast('No está instalado. Abriendo la instalación en Steam…');location.href='steam://install/'+g.app}return}
@@ -8173,8 +8208,20 @@ function mqRefresh(){const e=$('#mqx');if(!e||S.view!=='home')return;const sig=m
 setInterval(()=>{try{mqRefresh()}catch(e){}},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mqRefresh()}catch(e){}});
 
 /* ---------- completado automático (HowLongToBeat) ---------- */
-const hlm=g=>parseFloat((g.hl||{}).m)||0,manualOk=g=>!(hlm(g)>0);
-function autoDone(g,live){if(!g||g.status==='Terminado')return 0;const m=hlm(g);if(!(m>0)||!((g.hours||0)>=m))return 0;g.status='Terminado';g.doneAt=live?Date.now():(lastTs(g)||Date.now());if(live){try{celebrate(g)}catch(e){}}return 1}
+/* ===== logros de las tiendas (Steam, Xbox, Epic, Catálogo) ===== */
+let ACHL={},ACHX={xb:false,ep:false},ACHLV=null,ACHSY=0;
+const achStore=g=>!!(g&&(isSteamG(g)||isEpicG(g)||isXbG(g)));
+const achStoryOf=g=>{if(!achStore(g))return null;const a=ACHL[g.id];return a&&a.s?a:null};
+function achDesc(g){if(!g||vIs(g))return null;if(isSteamG(g))return {id:g.id,k:'steam',app:g.app,pl:(g.hours||0)>0||!!g.last};if(isXbG(g))return {id:g.id,k:'xb',pfn:g.id.slice(3)};
+  if(isEpicG(g)){const m=/apps\/([^?]+)/.exec(g.uri||'');let ns='';try{ns=decodeURIComponent(m?m[1]:'').split(':')[0]}catch(e){}return ns?{id:g.id,k:'ep',ns}:null}
+  if(g.exe&&!g.emu&&!g.uri&&!g.shellApp)return {id:g.id,k:'emu',exe:g.exe};return null}
+function achLive(){if(ACHLV)return ACHLV;const o={};G.forEach(g=>{const a=ACHL[g.id];if(a&&a.d&&Object.keys(a.d).length)o[achK(g)]=a.d});return ACHLV=o}
+function achApply(r,quiet){if(!r||!r.ok)return;ACHL=Object.assign({},ACHL,r.sum||{});ACHX={xb:!!r.xb,ep:!!r.ep};ACHLV=null;let n=0;G.forEach(g=>{n+=autoDone(g,0)});if(n)save();
+  if(!quiet&&S.view==='games'){try{const g=gm(S.sel);if(n)renderList();if(g&&S.tab==='ach'&&$('#tabc'))renderTab();else if(n)renderDetail(false)}catch(e){}}}
+async function achSyncFor(list,quiet){if(!WN||!winteerNative.achSync)return;const l=list.map(achDesc).filter(Boolean);if(!l.length)return;try{achApply(await winteerNative.achSync(l),quiet)}catch(e){}}
+if(WN&&window.winteerNative&&winteerNative.achCached){setTimeout(async()=>{try{achApply(await winteerNative.achCached(),1)}catch(e){}},900);setTimeout(()=>{ACHSY=Date.now();achSyncFor(G)},25000);setInterval(()=>{if(!S.playing){ACHSY=Date.now();achSyncFor(G,1)}},3*36e5)}
+const hlm=g=>parseFloat((g.hl||{}).m)||0,manualOk=g=>!(hlm(g)>0)&&!achStoryOf(g);
+function autoDone(g,live){if(!g||g.status==='Terminado')return 0;const sa=achStoryOf(g);if(sa){if(!sa.st)return 0;g.status='Terminado';g.doneAt=sa.st>1?sa.st*1000:(lastTs(g)||Date.now());if(sa.st>1&&Date.now()-sa.st*1000<2*864e5){try{celebrate(g)}catch(e){}}return 1}const m=hlm(g);if(!(m>0)||!((g.hours||0)>=m))return 0;g.status='Terminado';g.doneAt=live?Date.now():(lastTs(g)||Date.now());if(live){try{celebrate(g)}catch(e){}}return 1}
 function autoDoneAll(){let n=0;G.forEach(g=>{n+=autoDone(g)});if(n){save();try{if(S.view==='games'){renderList();renderDetail(false)}}catch(e){}}return n}
 setTimeout(()=>{try{autoDoneAll()}catch(e){}},1800);setInterval(()=>{try{autoDoneAll()}catch(e){}},60000);
 /* ---------- pestañas de grupo (Biblioteca / Progreso) ---------- */
@@ -9574,7 +9621,7 @@ const HPTS={c:10,r:25,e:50,l:100,m:2000};
 function hcCalc(){const pl=GP().filter(g=>g.hours>0),rv=RV(),txt=rv.filter(r=>r.text),gn=new Set(),gh={},pm={};
   pl.forEach(g=>genresOf(g).forEach(t=>{gn.add(t);gh[t]=(gh[t]||0)+g.hours}));
   GP().filter(g=>g.status==='Terminado').forEach(g=>{const t=doneDate(g);if(t){const d=new Date(t),k=d.getFullYear()+'-'+d.getMonth();pm[k]=(pm[k]||0)+1}});
-  let ach=0;const myApps=new Set(G.map(g=>String(g.app||'')).filter(Boolean));for(const k in ACHT)if(myApps.has(k))for(const d in ACHT[k])ach+=ACHT[k][d];
+  let ach=0;const myApps=new Set(G.map(g=>achK(g)).filter(Boolean));for(const k in ACHT)if(myApps.has(k))for(const d in ACHT[k])ach+=ACHT[k][d];
   const lv=lvlOf();
   HC={done:doneN(),h:totalH(),played:pl.length,maxH:GP().reduce((m,g)=>Math.max(m,g.hours||0),0),streak:streakAll(),days:Object.keys(ST.log||{}).filter(k=>ST.log[k]>0).length,
    rv:rv.length,txt:txt.length,words:txt.reduce((s,r)=>s+r.text.split(/\s+/).length,0),shots:rv.reduce((s,r)=>s+(r.files||[]).length,0),genres:gn.size,gh,ach,
@@ -9615,7 +9662,7 @@ GA.forEach(a=>{const m={first:['Finales','done',1],d5:['Finales','done',5],d10:[
  ['pf','Bienvenido','Creá tu perfil','star','c','Perfil','prof',1],['fv4','Cuatro grandes','Elegí tus 4 favoritos','crown','c','Perfil','fav',4],['edit3','Perfeccionista','Editá tu perfil 3 veces','edit','c','Perfil',()=>(HC.cnt.edit||0),3],
  ['lv5','Nivel 5','Llegá al nivel 5','bolt','c','Perfil','lvl',5],['lv10','Nivel 10','Llegá al nivel 10','bolt','r','Perfil','lvl',10],['lv20','Nivel 20','Llegá al nivel 20','bolt','e','Perfil','lvl',20],['lv30','Nivel 30','Llegá al nivel 30','bolt','l','Perfil','lvl',30],
  ['wr1','Sorpresa de fin de ciclo','Abrí tu primer Wrapped','flake','r','Perfil','wseen',1],['wr4','Memorias de invierno','Abrí 4 Wrapped','flake','e','Perfil','wseen',4],['day','Modo día','Probá el tema claro','flake','c','Perfil','light',1],
- ['ac25','Cazador de logros','Sumá 25 logros de Steam','trophy','c','Logros','ach',25],['ac100','Cazador experto','Sumá 100 logros de Steam','trophy','r','Logros','ach',100],['ac500','Cazador de élite','Sumá 500 logros de Steam','trophy','e','Logros','ach',500],['ac1000','Cazador legendario','Sumá 1000 logros de Steam','trophy','l','Logros','ach',1000],
+ ['ac25','Cazador de logros','Sumá 25 logros','trophy','c','Logros','ach',25],['ac100','Cazador experto','Sumá 100 logros','trophy','r','Logros','ach',100],['ac500','Cazador de élite','Sumá 500 logros','trophy','e','Logros','ach',500],['ac1000','Cazador legendario','Sumá 1000 logros','trophy','l','Logros','ach',1000],
  ['hi10','Coleccionista de hitos','Desbloqueá 10 hitos','crown','r','Logros','hitos',10],['hi25','Medalla de hielo','Desbloqueá 25 hitos','crown','e','Logros','hitos',25],['hi50','Maestro de hitos','Desbloqueá 50 hitos','crown','l','Logros','hitos',50],
  ['sl1','Primer disparo','Lanzá un juego desde WINTER','play','c','Secretos',()=>(HC.cnt.play||0),1],['sl50','Lanzador','Lanzá 50 juegos desde WINTER','play','r','Secretos',()=>(HC.cnt.play||0),50],
  ['rl10','El indeciso','Usá ¿Qué juego hoy? 10 veces','flake','c','Secretos',()=>(HC.cnt.roll||0),10,1],['bp1','Sofá y mando','Abrí el Modo consola','play','c','Secretos',()=>(HC.cnt.bp||0),1,1],
@@ -9666,7 +9713,7 @@ ser('Perfil','lvl','bolt',t=>'Llegá al nivel '+t,[[2,'Subiendo','c'],[3,'Tercer
 ser('Perfil','wseen','flake',t=>'Abrí '+t+' Wrapped',[[2,'Segunda memoria','c'],[8,'Memorias de dos años','l']]);
 ser('Perfil','fav','crown',t=>'Elegí '+t+' favoritos',[[1,'Primer favorito','c'],[2,'Dúo ganador','c']]);
 ser('Perfil','edit','edit',t=>'Editá tu perfil '+t+' veces',[[1,'Primer retoque','c'],[10,'Imposible de conformar','r']].map(x=>x),0);
-ser('Logros','ach','trophy',t=>'Sumá '+f(t)+' logros de Steam',[[10,'Diez logros','c'],[50,'Cincuenta logros','c'],[250,'Cazador de trofeos','r'],[750,'Gran cazador','e'],[2000,'Cazador supremo','l'],[3000,'Tres mil logros','l']]);
+ser('Logros','ach','trophy',t=>'Sumá '+f(t)+' logros',[[10,'Diez logros','c'],[50,'Cincuenta logros','c'],[250,'Cazador de trofeos','r'],[750,'Gran cazador','e'],[2000,'Cazador supremo','l'],[3000,'Tres mil logros','l']]);
 ser('Logros','hitos','crown',t=>'Desbloqueá '+t+' hitos',[[5,'Primeras medallas','c'],[75,'Maestro de medallas','l'],[100,'Cien hitos','l'],[150,'Ciento cincuenta hitos','l'],[200,'Doscientos hitos','l']]);
 ser('Logros','pts','crown',t=>'Juntá '+f(t)+' puntos de hitos',[[250,'Primeros puntos','c'],[1000,'Mil puntos','r'],[2500,'Dos mil quinientos','e'],[5000,'Cinco mil puntos','l'],[8000,'Ocho mil puntos','l']]);
 ser('Secretos',()=>(HC.cnt.play||0),'play',t=>'Lanzá '+t+' juegos desde WINTER',[[5,'Primeras jugadas','c'],[10,'Diez lanzamientos','c'],[100,'Cien lanzamientos','e'],[250,'Doscientos cincuenta','e'],[500,'Quinientos','l'],[1000,'Mil lanzamientos','l']],1);
@@ -9726,7 +9773,7 @@ S_('Diario','rv','diary',t=>'Hacé '+t+' entradas',[[10,'Diez recuerdos','c'],[5
 S_('Diario','txt','edit',t=>'Escribí '+t+' reseñas',[[25,'Veinticinco reseñas','r'],[50,'Medio centenar de reseñas','e'],[150,'Ciento cincuenta reseñas','l'],[200,'Doscientas reseñas','l'],[300,'Trescientas reseñas','l'],[500,'Quinientas reseñas','l']]);
 S_('Diario','words','edit',t=>'Escribí '+f(t)+' palabras en tus reseñas',[[100,'Un párrafo','c'],[1000,'Una página','c'],[10000,'Un capítulo','r'],[100000,'Tesis doctoral','l'],[250000,'Saga literaria','l'],[500000,'Enciclopedia propia','l']]);
 S_('Perfil','lvl','bolt',t=>'Llegá al nivel '+t,[[5,'Quinto escalón','c'],[10,'Nivel 10','c'],[20,'Nivel 20','r'],[30,'Nivel 30','e'],[60,'Nivel 60','l'],[75,'Nivel 75','l'],[90,'Nivel 90','l'],[99,'Casi en la cima','l']]);
-S_('Logros','ach','trophy',t=>'Sumá '+f(t)+' logros de Steam',[[100,'Cien logros','c'],[500,'Quinientos logros','r'],[1000,'Mil logros','e'],[1500,'Mil quinientos logros','e'],[4000,'Cuatro mil logros','l'],[5000,'Cinco mil logros','l'],[7500,'Siete mil quinientos logros','l'],[10000,'Diez mil logros','l']]);
+S_('Logros','ach','trophy',t=>'Sumá '+f(t)+' logros',[[100,'Cien logros','c'],[500,'Quinientos logros','r'],[1000,'Mil logros','e'],[1500,'Mil quinientos logros','e'],[4000,'Cuatro mil logros','l'],[5000,'Cinco mil logros','l'],[7500,'Siete mil quinientos logros','l'],[10000,'Diez mil logros','l']]);
 S_('Logros','hitos','crown',t=>'Desbloqueá '+t+' hitos',[[10,'Diez hitos','c'],[25,'Veinticinco hitos','c'],[50,'Medio centenar de hitos','r'],[250,'Doscientos cincuenta hitos','l'],[300,'Trescientos hitos','l'],[400,'Cuatrocientos hitos','l'],[500,'Quinientos hitos','l'],[600,'Seiscientos hitos','l'],[750,'Setecientos cincuenta hitos','l']]);
 S_('Logros','pts','crown',t=>'Juntá '+f(t)+' puntos de hitos',[[100,'Cien puntos','c'],[500,'Quinientos puntos','c'],[10000,'Diez mil puntos','l'],[15000,'Quince mil puntos','l'],[20000,'Veinte mil puntos','l'],[30000,'Treinta mil puntos','l'],[40000,'Cuarenta mil puntos','l']]);
 const SE=(k,ic_,fmt,a)=>S_('Secretos',()=>(HC.cnt[k]||0),ic_,fmt,a,1);
@@ -9852,7 +9899,7 @@ Z('Diario','rated','star',t=>'Calificá '+t+' juegos',[[250,'Tribunal supremo','
 Z('Diario','low','star',t=>'Dale 1.5 estrellas o menos a '+t+' juegos',[[15,'Crítico implacable','e'],[30,'Terror de los desarrolladores','l']]);
 Z('Perfil','lvl','bolt',t=>'Llegá al nivel '+t,[[60,'Nivel 60','l'],[70,'Nivel 70','l'],[80,'Nivel 80','l'],[90,'Nivel 90','l'],[100,'Nivel 100','l']]);
 Z('Perfil','wseen','flake',t=>'Abrí '+t+' Wrapped',[[12,'Doce memorias','l'],[16,'Cuatro años de memorias','l']]);
-Z('Logros','ach','trophy',t=>'Sumá '+f(t)+' logros de Steam',[[4000,'Cuatro mil logros','l'],[5000,'Cinco mil logros','l'],[7500,'Siete mil quinientos logros','l'],[10000,'Diez mil logros','l']]);
+Z('Logros','ach','trophy',t=>'Sumá '+f(t)+' logros',[[4000,'Cuatro mil logros','l'],[5000,'Cinco mil logros','l'],[7500,'Siete mil quinientos logros','l'],[10000,'Diez mil logros','l']]);
 Z('Logros','hitos','crown',t=>'Desbloqueá '+t+' hitos',[[250,'Doscientos cincuenta hitos','l'],[300,'Trescientos hitos','l'],[400,'Cuatrocientos hitos','l'],[450,'Casi todo','l'],[500,'Quinientos hitos','l']]);
 Z('Logros','pts','crown',t=>'Juntá '+f(t)+' puntos de hitos',[[12000,'Doce mil puntos','l'],[15000,'Quince mil puntos','l'],[20000,'Veinte mil puntos','l'],[25000,'Veinticinco mil puntos','l'],[30000,'Treinta mil puntos','l']]);
 Z('Secretos',()=>(HC.cnt.play||0),'play',t=>'Lanzá '+f(t)+' juegos desde WINTER',[[1500,'Mil quinientos lanzamientos','l'],[2500,'Dos mil quinientos','l'],[5000,'Cinco mil lanzamientos','l']],1);
@@ -13839,7 +13886,7 @@ function ydItems(){const now=new Date(),t0=new Date(now.getFullYear(),now.getMon
   G.forEach(g=>{const f=fav.has(g.id),i=INFO[g.id];
     if(i&&i.rel){const a=ann(i.rel*1000);if(a.yrs>=1)out.push({k:'rel',g,f,days:a.days,yrs:a.yrs})}
     if(g.doneAt){const a=ann(g.doneAt);if(a.yrs>=1)out.push({k:'done',g,f,days:a.days,yrs:a.yrs})}
-    const o=ACHT[g.app];if(o){const ks=Object.keys(o).sort();if(ks[0]){const a=ann(new Date(ks[0]+'T12:00:00').getTime());if(a.yrs>=1)out.push({k:'ach',g,f,days:a.days,yrs:a.yrs})}}});
+    const o=ACHT[achK(g)];if(o){const ks=Object.keys(o).sort();if(ks[0]){const a=ann(new Date(ks[0]+'T12:00:00').getTime());if(a.yrs>=1)out.push({k:'ach',g,f,days:a.days,yrs:a.yrs})}}});
   try{RV().forEach(r=>{const g=gm(r.gid);if(!g)return;const a=ann(r.ts);if(a.yrs>=1)out.push({k:'rv',g,f:fav.has(g.id),days:a.days,yrs:a.yrs})})}catch(e){}
   const sc=x=>(x.f?100:0)+(x.k==='rel'?10:x.k==='done'?8:x.k==='rv'?6:4);
   const today=out.filter(x=>x.days===0).sort((a,b)=>sc(b)-sc(a)).slice(0,3);
@@ -15366,6 +15413,34 @@ function hallSting(){if(ST.hsnd===false)return;try{HAC=HAC||new (window.AudioCon
 function seaBoot(){const k=seaNow();seaApply();if(!k||window.SEA_DEV)return;ST.seaT=ST.seaT||{};const key=k+new Date().getFullYear();if(ST.seaT[key])return;ST.seaT[key]=1;save();if(k==='xmas')xmasJingle();if(k==='hall')hallSting();if(k==='bday')bdJingle();toast(k==='bday'?'🎂 ¡Feliz cumpleaños, '+(((PR()||{}).name)||ST.name||'')+'! Hoy WINTER festeja con vos':SEAS[k][1]+(SEFE.includes(k)?' Llegó '+SEAS[k][0]+': WINTER se vistió para la ocasión':' Empieza '+SEAS[k][0]+': un detalle de estación esta semana'))}
 
 const _sv=A.sv;A.sv=a=>{_sv(a);if(a.dataset.k==='sea'){seaApply();initSnow()}};
+/* ===== pestaña Logros: lista real de la tienda ===== */
+const LGE={},LGP={};
+const LGSRC={steam:'Steam',xbox:'Xbox',epic:'Epic Games',cat:'Catálogo'};
+function lgLoad(g){const id=g.id;if(LGP[id])return;const a=ACHL[id],stale=!a||Date.now()-(a.ts||0)>6e5;
+  if(LGE[id]&&!stale)return;LGP[id]=1;
+  (async()=>{try{if(stale&&achDesc(g)){const r=await winteerNative.achSync([Object.assign(achDesc(g),{force:1})]);achApply(r,1)}const r=await winteerNative.achGet(id);LGE[id]=r&&r.ok?r.e:false}catch(e){LGE[id]=false}
+    delete LGP[id];LGE[id+':t']=Date.now();if(S.view==='games'&&S.sel===id&&S.tab==='ach'&&$('#tabc'))renderTab()})()}
+function lgDate(t){return new Date(t*1000).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'})}
+function lgHTML(g){
+  if(!WN||!window.winteerNative||!winteerNative.achGet)return null;
+  const d=achDesc(g);if(!d)return null;
+  const e=LGE[g.id],sum=ACHL[g.id];
+  if(d.k==='xb'&&!ACHX.xb&&!e)return `<div class="lg-e">${ic('trophy')}<div><b>Logros de Xbox</b><small>Conectá tu cuenta de Microsoft una vez y los logros se actualizan solos.</small></div><button class="hm-go" data-a="lgcon" data-id="xb">Conectar</button></div>`;
+  if(d.k==='ep'&&!ACHX.ep&&!e)return `<div class="lg-e">${ic('trophy')}<div><b>Logros de Epic Games</b><small>Conectá tu cuenta de Epic una vez y los logros se actualizan solos.</small></div><button class="hm-go" data-a="lgcon" data-id="ep">Conectar</button></div>`;
+  if(e===undefined||(LGP[g.id]&&!e))return d.k==='emu'&&!sum?'':`<div class="lg-e lg-ld"><i class="spin"></i><div><b>Buscando logros…</b></div></div>`;
+  if(!e||!Array.isArray(e.list)||!e.list.length)return d.k==='emu'?'':`<div class="lg-e">${ic('trophy')}<div><b>Sin logros</b><small>Este juego no tiene logros en ${LGSRC[d.k==='xb'?'xbox':d.k==='ep'?'epic':'steam']}, o todavía no hay datos de tu cuenta.</small></div></div>`;
+  const L=e.list,u=L.filter(a=>a.u).length,pc=Math.round(u/L.length*100),SS=new Set(e.story||[]);
+  const so=achStore(g)&&e.story&&e.story.length?(L.find(a=>SS.has(a.id)&&a.u)||L.find(a=>a.id===e.story[0])):null;
+  const ord=[...L.filter(a=>a.u).sort((a,b)=>(b.t||0)-(a.t||0)),...L.filter(a=>!a.u).sort((a,b)=>(b.p||0)-(a.p||0))];
+  const row=a=>{const hid=a.h&&!a.u,st=SS.has(a.id)&&achStore(g),img=a.u?a.ic:(a.icg||a.ic);
+    return `<div class="lg-i ${a.u?'u':''} ${st?'st':''}"><div class="lg-im">${img?`<img src="${esc(wi(img))}" loading="lazy" alt="">`:ic(a.u?'trophy':'lock')}</div><div class="lg-tx"><b>${hid?'Logro oculto':esc(a.n)}${st?`<span class="lg-tag">Final de la historia</span>`:''}</b><small>${hid?'Se revela al desbloquearlo.':esc(a.d||'')}</small></div><em>${a.u?(a.t>0?lgDate(a.t):'Desbloqueado'):(typeof a.p==='number'?a.p.toLocaleString('es-AR')+' %':'')}</em></div>`};
+  return `<div class="lg-h"><div class="lg-rg" style="--p:${pc}"><b>${pc}<small>%</small></b></div><div class="lg-ht"><b>${u} de ${L.length} logros</b><small>${LGSRC[e.src]||''}${e.partial?' · lista parcial':''}</small></div>
+    ${so?`<div class="lg-sc ${so.u?'on':''}">${ic(so.u?'check':'clock')}<span>${so.u?'Historia completada':'Historia pendiente'}</span></div>`:''}</div>
+    <div class="lg-pb"><i style="width:${pc}%"></i></div>
+    <div class="lg-l">${ord.map(row).join('')}</div>`;
+}
+Object.assign(A,{lgcon:async a=>{const k=a.dataset.id;a.disabled=true;a.textContent='Conectando…';let r=null;try{r=await winteerNative.achConnect(k)}catch(e){}
+  if(r&&r.ok){ACHX[k]=true;toast('Cuenta conectada');const g=gm(S.sel);Object.keys(LGE).forEach(x=>delete LGE[x]);await achSyncFor(G.filter(x=>k==='xb'?isXbG(x):isEpicG(x)),1);if(g)renderTab()}else{a.disabled=false;a.textContent='Conectar';toast('No se pudo conectar la cuenta')}}});
 /* ===== retos propios ===== */
 const CG=()=>(ST.cg=ST.cg||{});
 const cgOf=id=>CG()[id]||[];
@@ -18521,12 +18596,12 @@ function stMap(){
   ${zones.length?`<div class="x8z"><b>Zonas vacías con juegos que ya tenés</b>${zones.map(([n,h,l])=>`<div><span>${esc(n)}<small>${h>0?fh(h):'nunca probado'}</small></span><span class="x8zg">${l.slice(0,3).map(g=>`<button class="cp" data-a="open" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</span></div>`).join('')}</div>`:''}`}
 
 /* ---------- 7 · tu década en juegos ---------- */
-function x8Year(g){const a=ACHT[g.app];let best=0;if(a){const by={};for(const k in a){const y=+String(k).slice(0,4);if(y>1990)by[y]=(by[y]||0)+a[k]}let m=0;for(const y in by)if(by[y]>m){m=by[y];best=+y}}return best||yOf(g.doneAt)||yOf(lastTs(g))||0}
+function x8Year(g){const a=ACHT[achK(g)];let best=0;if(a){const by={};for(const k in a){const y=+String(k).slice(0,4);if(y>1990)by[y]=(by[y]||0)+a[k]}let m=0;for(const y in by)if(by[y]>m){m=by[y];best=+y}}return best||yOf(g.doneAt)||yOf(lastTs(g))||0}
 function stDec(){
   const by={};GP().filter(g=>!g.hide&&g.hours>0).forEach(g=>{const y=x8Year(g);if(y>=2000&&y<=new Date().getFullYear())(by[y]=by[y]||[]).push(g)});
   const ys=Object.keys(by).map(Number).sort((a,b)=>b-a);
-  if(!ys.length)return '<div class="empty">Se arma con tus logros de Steam, las fechas de completado y la última vez que jugaste cada juego.</div>';
-  return `<p class="hint2" style="margin:0 0 10px">${ys[ys.length-1]}–${ys[0]}. El año de cada juego sale de tus logros de Steam, de cuando lo completaste y de la última vez que lo jugaste.</p>
+  if(!ys.length)return '<div class="empty">Se arma con tus logros, las fechas de completado y la última vez que jugaste cada juego.</div>';
+  return `<p class="hint2" style="margin:0 0 10px">${ys[ys.length-1]}–${ys[0]}. El año de cada juego sale de tus logros, de cuando lo completaste y de la última vez que lo jugaste.</p>
   <div class="x8dec">${ys.slice(0,12).map(y=>{const l=by[y].sort((a,b)=>b.hours-a.hours),h=l.reduce((t,g)=>t+(+g.hours||0),0);
     return `<div class="x8y"><div class="x8yl"><b>${y}</b><small>${l.length} ${l.length===1?'juego':'juegos'} · ${fh(h)}</small></div><div class="x8yg">${l.slice(0,3).map((g,i)=>`<button class="x8yc ${i?'':'top'}" data-a="open" data-id="${g.id}" title="${esc(g.name)}"><img src="${art.grid(g)}" data-fb="${art.wide(g)}" alt=""><span>${esc(g.name)}<small>${fh(g.hours)}</small></span></button>`).join('')}</div></div>`}).join('')}</div>`}
 

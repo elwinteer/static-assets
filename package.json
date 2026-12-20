@@ -34,6 +34,7 @@
       "preload.js",
       "dl.js",
       "src.js",
+      "ach.js",
       "bt.js",
       "spotify.js",
       "overlay.tpl.html",

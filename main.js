@@ -2235,10 +2235,12 @@ function playniteHltb() {
 /* ===== cuentas: Epic y Xbox (importar biblioteca completa) ===== */
 const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 const EPIC_UA = 'UELauncher/11.0.1-14907503+++Portal+Release-Live Windows/10.0.19041.1.256.64bit';
-function loginWin(url, check, title) {
+function loginWin(url, check, title, opt) {
+  opt = opt || {};
   return new Promise((resolve) => {
     let done = false;
-    const w = new BrowserWindow({ width: 540, height: 780, autoHideMenuBar: true, title: title || 'Iniciar sesión', backgroundColor: '#111111', webPreferences: { partition: 'wt-login-' + Date.now(), contextIsolation: true, nodeIntegration: false } });
+    const w = new BrowserWindow({ width: 540, height: 780, show: !opt.silent, autoHideMenuBar: true, title: title || 'Iniciar sesión', backgroundColor: '#111111', webPreferences: { partition: opt.part || ('wt-login-' + Date.now()), contextIsolation: true, nodeIntegration: false } });
+    if (opt.silent) setTimeout(() => fin(null), opt.timeout || 15000);
     w.webContents.setUserAgent(UA_CHROME);
     const fin = (v) => { if (done) return; done = true; try { if (!w.isDestroyed()) w.destroy(); } catch (e) {} resolve(v); };
     const probe = async (u) => { if (done) return; try { const r = await check(u, w); if (r) fin(r); } catch (e) {} };
@@ -2258,19 +2260,23 @@ async function jreq(u, o) {
 const EP_ID = '34a02cf8f4414e29b15921876da36f9a', EP_SEC = 'daafbccc737745039dffe53d94fc76cf';
 const EP_REDIR = 'https://www.epicgames.com/id/api/redirect?clientId=' + EP_ID + '&responseType=code';
 const EP_LOGIN = 'https://www.epicgames.com/id/login?redirectUrl=' + encodeURIComponent(EP_REDIR);
+function epCode(silent) {
+  return loginWin(EP_LOGIN, async (u, w) => {
+    if (!/epicgames\.com\/id\/api\/redirect/.test(u)) return null;
+    const t = await w.webContents.executeJavaScript('document.body ? document.body.innerText : ""');
+    try { const j = JSON.parse(t); return j.authorizationCode || null; } catch (e) { return null; }
+  }, 'Epic Games · Iniciar sesión', { part: 'persist:wt-epic', silent });
+}
 async function epicImport(o) {
   const diag = [];
   let code = ((o && o.code) || '').trim();
   if (code) { try { const j = JSON.parse(code); code = j.authorizationCode || code; } catch (e) {} code = code.replace(/^["'\s]+|["'\s]+$/g, ''); }
   if (!code) {
-    code = await loginWin(EP_LOGIN, async (u, w) => {
-      if (!/epicgames\.com\/id\/api\/redirect/.test(u)) return null;
-      const t = await w.webContents.executeJavaScript('document.body ? document.body.innerText : ""');
-      try { const j = JSON.parse(t); return j.authorizationCode || null; } catch (e) { return null; }
-    }, 'Epic Games · Iniciar sesión');
+    code = await epCode(false);
     if (!code) return { ok: false, cancel: true };
   }
   const tok = await jreq('https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'basic ' + Buffer.from(EP_ID + ':' + EP_SEC).toString('base64'), 'user-agent': EPIC_UA }, body: 'grant_type=authorization_code&token_type=eg1&code=' + encodeURIComponent(code) });
+  try { if (tok.json && tok.json.refresh_token) acctPut('ep', { rt: tok.json.refresh_token, acc: tok.json.account_id }); } catch (e) {}
   diag.push('token ' + tok.status);
   if (!tok.ok || !tok.json || !tok.json.access_token) return { ok: false, err: 'Epic no aceptó el inicio de sesión (el código vence rápido, probá de nuevo).', diag: diag.join(' | ') + ' ' + tok.text };
   const H = { authorization: 'bearer ' + tok.json.access_token, 'user-agent': EPIC_UA };
@@ -2365,9 +2371,10 @@ async function steamImport() {
 const XB_ID = '000000004C12AE6F';
 const XB_REDIR = 'https://login.live.com/oauth20_desktop.srf';
 const XB_LOGIN = 'https://login.live.com/oauth20_authorize.srf?client_id=' + XB_ID + '&redirect_uri=' + encodeURIComponent(XB_REDIR) + '&response_type=token&display=touch&scope=' + encodeURIComponent('service::user.auth.xboxlive.com::MBI_SSL') + '&locale=es';
+function xbLoginUrl(silent) { return loginWin(XB_LOGIN, async (u) => { if (u.indexOf(XB_REDIR) === 0 && /access_token=/.test(u)) return u; return null; }, 'Xbox · Iniciar sesión', { part: 'persist:wt-xbox', silent }); }
 async function xboxImport() {
   const diag = [];
-  const tokUrl = await loginWin(XB_LOGIN, async (u) => { if (u.indexOf(XB_REDIR) === 0 && /access_token=/.test(u)) return u; return null; }, 'Xbox · Iniciar sesión');
+  const tokUrl = await xbLoginUrl(false);
   if (!tokUrl) return { ok: false, cancel: true };
   const m = /access_token=([^&]+)/.exec(tokUrl); if (!m) return { ok: false, err: 'Microsoft no devolvió el acceso.', diag: tokUrl.slice(0, 120) };
   const access = decodeURIComponent(m[1]);
@@ -2384,6 +2391,7 @@ async function xboxImport() {
   const xui = xs.json && xs.json.DisplayClaims && xs.json.DisplayClaims.xui && xs.json.DisplayClaims.xui[0];
   if (!xs.ok || !xs.json || !xs.json.Token || !xui) return { ok: false, err: 'No se pudo autorizar tu cuenta de Xbox (puede que no tenga perfil de Xbox creado).', diag: diag.join(' | ') + ' ' + xs.text };
   const auth = 'XBL3.0 x=' + xui.uhs + ';' + xs.json.Token;
+  try { XBA = { auth, xid: xui.xid, exp: Date.parse(xs.json.NotAfter) || Date.now() + 36e5 }; acctPut('xb', { on: 1 }); } catch (e) {}
   const ident = xui.xid ? 'xuid(' + xui.xid + ')' : 'me';
   const th = await jreq('https://titlehub.xboxlive.com/users/' + ident + '/titles/titlehistory/decoration/detail,image,scid?maxItems=2000', { headers: { authorization: auth, 'x-xbl-contract-version': '2', 'accept-language': 'es-AR', accept: 'application/json' } });
   diag.push('titlehub ' + th.status);
@@ -2402,6 +2410,118 @@ async function xboxImport() {
   if (!out.length) return { ok: false, err: 'Tu cuenta de Xbox no tiene juegos de PC en su historial.', diag: diag.join(' | ') };
   return { ok: true, list: out, diag: diag.join(' | ') };
 }
+/* ===== logros de todas las plataformas ===== */
+const ACH = require('./ach.js');
+const ACCTF = path.join(app.getPath('userData'), 'cuentas-logros.json');
+function acctAll() { try { return JSON.parse(fs.readFileSync(ACCTF, 'utf8')) || {}; } catch (e) { return {}; } }
+function acctGet(k) { const j = acctAll()[k]; if (!j) return null; const o = Object.assign({}, j); if (o.rt) { try { const { safeStorage } = require('electron'); o.rt = o.enc ? safeStorage.decryptString(Buffer.from(o.rt, 'base64')) : Buffer.from(o.rt, 'base64').toString('utf8'); } catch (e) { o.rt = ''; } } return o; }
+function acctPut(k, v) {
+  const all = acctAll(); if (!v) { delete all[k]; } else { const o = Object.assign({}, v); if (o.rt) { let enc = false, b = ''; try { const { safeStorage } = require('electron'); if (safeStorage.isEncryptionAvailable()) { b = safeStorage.encryptString(o.rt).toString('base64'); enc = true; } } catch (e) {} o.rt = enc ? b : Buffer.from(o.rt).toString('base64'); o.enc = enc; } all[k] = o; }
+  try { fs.writeFileSync(ACCTF, JSON.stringify(all)); } catch (e) {}
+}
+let XBA = null, EPA = null;
+async function xbAuth(interactive) {
+  if (XBA && XBA.exp - Date.now() > 6e5) return XBA;
+  const st = acctGet('xb'); if (!st && !interactive) return null;
+  let u = await xbLoginUrl(true); if (!u && interactive) u = await xbLoginUrl(false);
+  const m = u && /access_token=([^&]+)/.exec(u); if (!m) return null;
+  const access = decodeURIComponent(m[1]), J = { 'content-type': 'application/json', accept: 'application/json' };
+  let ut = null;
+  for (const pre of ['t=', 'd=']) { const r = await jreq('https://user.auth.xboxlive.com/user/authenticate', { method: 'POST', headers: { ...J, 'x-xbl-contract-version': '1' }, body: JSON.stringify({ Properties: { AuthMethod: 'RPS', SiteName: 'user.auth.xboxlive.com', RpsTicket: pre + access }, RelyingParty: 'http://auth.xboxlive.com', TokenType: 'JWT' }) }); if (r.ok && r.json && r.json.Token) { ut = r.json.Token; break; } }
+  if (!ut) return null;
+  const xs = await jreq('https://xsts.auth.xboxlive.com/xsts/authorize', { method: 'POST', headers: { ...J, 'x-xbl-contract-version': '1' }, body: JSON.stringify({ Properties: { UserTokens: [ut], SandboxId: 'RETAIL' }, RelyingParty: 'http://xboxlive.com', TokenType: 'JWT' }) });
+  const xui = xs.json && xs.json.DisplayClaims && xs.json.DisplayClaims.xui && xs.json.DisplayClaims.xui[0];
+  if (!xs.ok || !xui || !xui.xid) return null;
+  XBA = { auth: 'XBL3.0 x=' + xui.uhs + ';' + xs.json.Token, xid: xui.xid, exp: Date.parse(xs.json.NotAfter) || Date.now() + 36e5 };
+  acctPut('xb', { on: 1 });
+  return XBA;
+}
+async function epAuth(interactive) {
+  if (EPA && EPA.exp - Date.now() > 3e5) return EPA;
+  const B = { 'content-type': 'application/x-www-form-urlencoded', authorization: 'basic ' + Buffer.from(EP_ID + ':' + EP_SEC).toString('base64'), 'user-agent': EPIC_UA };
+  const TU = 'https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token';
+  const st = acctGet('ep'); let tok = null;
+  if (st && st.rt) { const r = await jreq(TU, { method: 'POST', headers: B, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(st.rt) + '&token_type=eg1' }); if (r.ok && r.json && r.json.access_token) tok = r.json; }
+  if (!tok && (st || interactive)) { let code = await epCode(true); if (!code && interactive) code = await epCode(false); if (code) { const r = await jreq(TU, { method: 'POST', headers: B, body: 'grant_type=authorization_code&code=' + encodeURIComponent(code) + '&token_type=eg1' }); if (r.ok && r.json && r.json.access_token) tok = r.json; } }
+  if (!tok) return null;
+  acctPut('ep', { rt: tok.refresh_token, acc: tok.account_id });
+  EPA = { tok: tok.access_token, acc: tok.account_id, exp: Date.parse(tok.expires_at) || Date.now() + 7e6 };
+  return EPA;
+}
+const ACHF = path.join(app.getPath('userData'), 'logros.json');
+let ACHC = null;
+function achLoad() { if (!ACHC) { try { ACHC = JSON.parse(fs.readFileSync(ACHF, 'utf8')) || {}; } catch (e) { ACHC = {}; } ACHC.g = ACHC.g || {}; ACHC.pct = ACHC.pct || {}; } return ACHC; }
+let achSaveT = null;
+function achSave() { clearTimeout(achSaveT); achSaveT = setTimeout(() => { try { const f = ACHF + '.tmp'; fs.writeFileSync(f, JSON.stringify(ACHC)); fs.renameSync(f, ACHF); } catch (e) {} }, 800); }
+async function achPct(app) {
+  const C = achLoad(), c = C.pct[app];
+  if (c && Date.now() - c.ts < 7 * 864e5) return c.p;
+  try { const r = await jreq('https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=' + app, { timeout: 12000 }); const l = r.json && r.json.achievementpercentages && r.json.achievementpercentages.achievements; if (Array.isArray(l)) { const p = {}; l.forEach((x) => { p[x.name] = Math.round(parseFloat(x.percent) * 10) / 10; }); C.pct[app] = { ts: Date.now(), p }; achSave(); return p; } } catch (e) {}
+  return c ? c.p : null;
+}
+function achSum(e) {
+  if (!e || !Array.isArray(e.list)) return null;
+  const d = {}; let u = 0, st = 0;
+  for (const a of e.list) if (a.u) { u++; if (a.t > 0) { const k = new Date(a.t * 1000); const ds = k.getFullYear() + '-' + String(k.getMonth() + 1).padStart(2, '0') + '-' + String(k.getDate()).padStart(2, '0'); d[ds] = (d[ds] || 0) + 1; } }
+  const S = new Set(e.story || []);
+  for (const a of e.list) if (S.has(a.id) && a.u) { st = a.t > 0 ? a.t : (st || 1); break; }
+  return { src: e.src, u, t: e.list.length, s: (e.story || [])[0] || '', st, d, ts: e.ts };
+}
+async function achOne(g, ctx) {
+  const C = achLoad(), old = C.g[g.id];
+  let e = null;
+  if (g.k === 'steam') {
+    const root = STEAM_REG || (process.platform === 'win32' ? 'C:\\Program Files (x86)\\Steam' : '');
+    const r = root ? ACH.steamLocal(fs, path, root, String(g.app), ctx.acc && ctx.acc.acc) : null;
+    if (r && r.local && r.list.length) e = { src: 'steam', app: g.app, list: r.list };
+    else if (ctx.acc && (g.pl || g.force) && (g.force || !old || Date.now() - (old.ts || 0) > 864e5)) {
+      try { const rr = await nfetch('https://steamcommunity.com/profiles/' + ctx.acc.id64 + '/stats/' + g.app + '/achievements/?xml=1&l=latam', { timeout: 12000 }); const l = ACH.steamXml(await rr.text()); if (l.length) e = { src: 'steam', app: g.app, list: l }; } catch (err) {}
+      if (!e && r && r.list.length) e = { src: 'steam', app: g.app, list: r.list };
+    } else if (old) return old;
+  } else if (g.k === 'emu' && g.exe) {
+    const r = ACH.emuLocal(fs, path, process.env, g.exe);
+    if (r && r.list && r.list.length) e = { src: 'cat', app: r.app, list: r.list, partial: r.partial };
+  } else if (g.k === 'xb') {
+    const t = ctx.xbt && ctx.xbt[g.pfn]; if (!t || !t.titleId) return old || null;
+    if (old && old.cur === t.cur && !g.force) return old;
+    const r = await jreq('https://achievements.xboxlive.com/users/xuid(' + ctx.xb.xid + ')/achievements?titleId=' + t.titleId + '&maxItems=1000', { headers: { authorization: ctx.xb.auth, 'x-xbl-contract-version': '2', 'accept-language': 'es-AR', accept: 'application/json' }, timeout: 15000 });
+    if (r.ok && r.json) { const l = ACH.xbList(r.json); if (l.length) e = { src: 'xbox', list: l, cur: t.cur }; }
+  } else if (g.k === 'ep' && g.ns) {
+    if (old && !g.force && Date.now() - (old.ts || 0) < 6 * 36e5) return old;
+    const q = async (query, variables) => { for (const u of ['https://store.epicgames.com/graphql', 'https://graphql.epicgames.com/graphql']) { try { const r = await jreq(u, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'bearer ' + ctx.ep.tok, 'user-agent': UA_CHROME }, body: JSON.stringify({ query, variables }), timeout: 15000 }); if (r.ok && r.json && r.json.data) return r.json; } catch (err) {} } return null; };
+    const sj = await q(ACH.EPQ_SCHEMA, { sandboxId: g.ns, locale: 'es-MX' });
+    if (sj) { const uj = await q(ACH.EPQ_USER, { epicAccountId: ctx.ep.acc, sandboxId: g.ns }); const l = ACH.epList(sj, uj); if (l.length) e = { src: 'epic', list: l }; }
+  }
+  if (!e) return old || null;
+  let pct = null;
+  if (e.app) { pct = await achPct(e.app); if (pct) e.list.forEach((a) => { if (typeof pct[a.id] === 'number') a.p = pct[a.id]; }); }
+  e.story = ACH.storyPick(e.list, pct) || [];
+  e.ts = Date.now();
+  C.g[g.id] = e; achSave();
+  return e;
+}
+let achBusy = null;
+async function achSync(list) {
+  if (achBusy) { try { await achBusy; } catch (e) {} }
+  const run = (async () => {
+    const C = achLoad(), ctx = {};
+    const root = STEAM_REG || (await steamRegLoad().catch(() => '')) || (process.platform === 'win32' ? 'C:\\Program Files (x86)\\Steam' : '');
+    ctx.acc = root ? ACH.steamAccount(fs, path, root) : null;
+    if (list.some((g) => g.k === 'xb')) {
+      try {
+        ctx.xb = await xbAuth(false);
+        if (ctx.xb) { const th = await jreq('https://titlehub.xboxlive.com/users/xuid(' + ctx.xb.xid + ')/titles/titlehistory/decoration/achievement?maxItems=2000', { headers: { authorization: ctx.xb.auth, 'x-xbl-contract-version': '2', accept: 'application/json' }, timeout: 15000 }); ctx.xbt = {}; ((th.json && th.json.titles) || []).forEach((t) => { if (t.pfn) ctx.xbt[t.pfn] = { titleId: t.titleId, cur: t.achievement ? t.achievement.currentAchievements : -1 }; }); }
+      } catch (e) {}
+    }
+    if (list.some((g) => g.k === 'ep')) { try { ctx.ep = await epAuth(false); } catch (e) {} }
+    const out = {}; let i = 0;
+    const work = async () => { while (i < list.length) { const g = list[i++]; if ((g.k === 'xb' && !ctx.xb) || (g.k === 'ep' && !ctx.ep)) { const o = C.g[g.id]; if (o) out[g.id] = achSum(o); continue; } try { const e = await achOne(g, ctx); if (e) out[g.id] = achSum(e); } catch (err) {} } };
+    await Promise.all([work(), work(), work(), work()]);
+    return { ok: true, sum: out, xb: !!acctGet('xb'), ep: !!acctGet('ep') };
+  })();
+  achBusy = run; try { return await run; } finally { if (achBusy === run) achBusy = null; }
+}
+function achCached() { const C = achLoad(), out = {}; for (const id in C.g) { const s = achSum(C.g[id]); if (s) out[id] = s; } return { ok: true, sum: out, xb: !!acctGet('xb'), ep: !!acctGet('ep') }; }
 function scanEpic() {
   const out = [], dir = path.join(process.env.ProgramData || 'C:\\ProgramData', 'Epic', 'EpicGamesLauncher', 'Data', 'Manifests');
   let files = []; try { files = fs.readdirSync(dir); } catch (e) { return { found: false, list: [] }; }
@@ -4225,6 +4345,10 @@ app.whenReady().then(() => {
   ipcMain.handle('scanEpic', async () => { try { return scanEpic(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('epicImport', async (_e, o) => { try { return await epicImport(o); } catch (e) { return { ok: false, err: 'Error inesperado con Epic', diag: String(e && e.message || e) }; } });
   ipcMain.handle('steamImport', async () => { try { return await steamImport(); } catch (e) { return { ok: false, err: 'Error inesperado con Steam', diag: String(e && e.message || e) }; } });
+  ipcMain.handle('achSync', async (_e, l) => { try { return await achSync(Array.isArray(l) ? l.slice(0, 3000) : []); } catch (e) { return { ok: false }; } });
+  ipcMain.handle('achCached', async () => { try { return achCached(); } catch (e) { return { ok: false }; } });
+  ipcMain.handle('achGet', async (_e, id) => { try { const e = achLoad().g[String(id)]; return e ? { ok: true, e } : { ok: false }; } catch (e) { return { ok: false }; } });
+  ipcMain.handle('achConnect', async (_e, k) => { try { const r = k === 'xb' ? await xbAuth(true) : k === 'ep' ? await epAuth(true) : null; return { ok: !!r }; } catch (e) { return { ok: false }; } });
   ipcMain.handle('xboxImport', async () => { try { return await xboxImport(); } catch (e) { return { ok: false, err: 'Error inesperado con Xbox', diag: String(e && e.message || e) }; } });
   ipcMain.handle('scanXbox', async () => { try { return await scanXbox(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('pickDir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Elegí la carpeta para las copias', properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? '' : r.filePaths[0]; });

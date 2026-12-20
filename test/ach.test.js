@@ -1,0 +1,77 @@
+const test = require('node:test'), assert = require('node:assert');
+const fs = require('fs'), path = require('path'), os = require('os');
+const A = require('../ach.js');
+
+/* arma KeyValues binario como lo escribe Steam */
+function kv(o) {
+  const parts = [];
+  const s = (t) => parts.push(Buffer.from(t + '\0', 'utf8'));
+  const w = (obj) => {
+    for (const k in obj) {
+      const v = obj[k];
+      if (v && typeof v === 'object') { parts.push(Buffer.from([0])); s(k); w(v); parts.push(Buffer.from([8])); }
+      else if (typeof v === 'number') { parts.push(Buffer.from([2])); s(k); const b = Buffer.alloc(4); b.writeInt32LE(v); parts.push(b); }
+      else { parts.push(Buffer.from([1])); s(k); s(String(v)); }
+    }
+  };
+  w(o); parts.push(Buffer.from([8]));
+  return Buffer.concat(parts);
+}
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ach-'));
+
+test('Steam: esquema + progreso locales', () => {
+  const root = tmp(), st = path.join(root, 'appcache', 'stats'); fs.mkdirSync(st, { recursive: true });
+  fs.writeFileSync(path.join(st, 'UserGameStatsSchema_570.bin'), kv({ 570: { gamename: 'X', stats: { 1: { type: 4, bits: {
+    0: { name: 'ACH_A', bit: 0, display: { name: { english: 'First', latam: 'Primero' }, desc: { english: 'Do it' }, hidden: 0, icon: 'a.jpg', icon_gray: 'ag.jpg' } },
+    1: { name: 'ACH_END', bit: 1, display: { name: { english: 'The End' }, desc: { english: 'Complete the story' }, hidden: '1', icon: 'b.jpg' } },
+    2: { name: 'ACH_C', bit: 2, display: { name: 'Third', desc: 'x' } } } } } } }));
+  fs.writeFileSync(path.join(st, 'UserGameStats_123_570.bin'), kv({ cache: { crc: 5, 1: { data: 3, AchievementTimes: { 0: 1700000000, 1: 1700100000 } } } }));
+  const r = A.steamLocal(fs, path, root, '570', '123');
+  assert.equal(r.list.length, 3);
+  assert.deepEqual(r.list.map((a) => [a.id, a.u, a.t]), [['ACH_A', 1, 1700000000], ['ACH_END', 1, 1700100000], ['ACH_C', 0, 0]]);
+  assert.equal(r.list[0].n, 'Primero');
+  assert.equal(r.list[1].h, 1);
+  assert.match(r.list[0].ic, /apps\/570\/a\.jpg$/);
+  assert.equal((A.storyPick(r.list)||[])[0], 'ACH_END');
+});
+
+test('Steam: cuenta reciente', () => {
+  const root = tmp(); fs.mkdirSync(path.join(root, 'config'));
+  fs.writeFileSync(path.join(root, 'config', 'loginusers.vdf'), '"users"\n{\n "76561197960265851"\n {\n "AccountName" "a"\n "MostRecent" "0"\n }\n "76561198000000000"\n {\n "MostRecent" "1"\n }\n}');
+  assert.deepEqual(A.steamAccount(fs, path, root), { id64: '76561198000000000', acc: String(76561198000000000n - 76561197960265728n) });
+});
+
+test('Steam: perfil público xml', () => {
+  const x = A.steamXml('<achievements><achievement closed="1"><iconClosed><![CDATA[c.jpg]]></iconClosed><iconOpen>o.jpg</iconOpen><name><![CDATA[Fin]]></name><apiname>END</apiname><description>Beat the game</description><unlockTimestamp>1600000000</unlockTimestamp></achievement><achievement closed="0"><name>B</name><apiname>B</apiname><description>y</description></achievement></achievements>');
+  assert.deepEqual(x.map((a) => [a.id, a.n, a.u, a.t]), [['END', 'Fin', 1, 1600000000], ['B', 'B', 0, 0]]);
+});
+
+test('Catálogo: appid, esquema y desbloqueos del emulador', () => {
+  const d = tmp(), A_ = tmp(), P = tmp(); fs.mkdirSync(path.join(d, 'bin', 'steam_settings'), { recursive: true });
+  fs.writeFileSync(path.join(d, 'bin', 'steam_settings', 'steam_appid.txt'), '1091500\n');
+  fs.writeFileSync(path.join(d, 'bin', 'steam_settings', 'achievements.json'), JSON.stringify([{ name: 'A1', displayName: { english: 'Start' }, description: 'x', hidden: '0', icon: 'h.jpg' }, { name: 'A2', displayName: 'Credits', description: 'Watch the credits roll', hidden: 1 }, { name: 'A3', displayName: 'Hard', description: 'Finish the game on Very Hard' }]));
+  fs.mkdirSync(path.join(A_, 'Goldberg SteamEmu Saves', '1091500'), { recursive: true });
+  fs.writeFileSync(path.join(A_, 'Goldberg SteamEmu Saves', '1091500', 'achievements.json'), JSON.stringify({ A2: { earned: true, earned_time: 1650000000 } }));
+  fs.mkdirSync(path.join(P, 'Documents', 'OnlineFix', '1091500', 'Stats'), { recursive: true });
+  fs.writeFileSync(path.join(P, 'Documents', 'OnlineFix', '1091500', 'Stats', 'Achievements.ini'), '[A1]\nachieved=true\ntimestamp=1640000000\n');
+  const r = A.emuLocal(fs, path, { APPDATA: A_, PUBLIC: P }, path.join(d, 'bin', 'game.exe'));
+  assert.equal(r.app, '1091500');
+  assert.deepEqual(r.list.map((a) => [a.id, a.u, a.t]), [['A1', 1, 1640000000], ['A2', 1, 1650000000], ['A3', 0, 0]]);
+  assert.equal((A.storyPick(r.list)||[])[0], 'A2');
+});
+
+test('Xbox y Epic: formato', () => {
+  const x = A.xbList({ achievements: [{ id: '1', name: 'Fin', description: 'Completaste la historia', lockedDescription: '?', progressState: 'Achieved', progression: { timeUnlocked: '2025-01-01T00:00:00Z' }, mediaAssets: [{ type: 'Icon', url: 'u' }], rarity: { currentPercentage: 30 } }, { id: '2', name: 'B', progressState: 'NotStarted', lockedDescription: 'L' }] });
+  assert.deepEqual(x.map((a) => [a.id, a.u, a.t, a.d]), [['1', 1, 1735689600, 'Completaste la historia'], ['2', 0, 0, 'L']]);
+  const e = A.epList({ data: { Achievement: { productAchievementsRecordBySandbox: { achievements: [{ achievement: { name: 'a', unlockedDisplayName: 'A', unlockedDescription: 'Beat the final boss', hidden: false, unlockedIconLink: 'i', rarity: { percent: 40 } } }, { achievement: { name: 'b', lockedDisplayName: 'B?', unlockedDisplayName: 'B' } }] } } } }, { data: { PlayerAchievement: { playerAchievementGameRecordsBySandbox: { records: [{ playerAchievements: [{ playerAchievement: { achievementName: 'a', unlocked: true, unlockDate: '2024-01-01T00:00:00Z' } }] }] } } } });
+  assert.deepEqual(e.map((a) => [a.id, a.n, a.u]), [['a', 'A', 1], ['b', 'B?', 0]]);
+});
+
+test('Historia: casos reales y descartes', () => {
+  const L = (...a) => a.map(([n, d, p], i) => ({ id: 'a' + i, n, d, p }));
+  assert.equal((A.storyPick(L(['Choom', 'Meet Jackie', 60], ['The Star', 'Complete the main story', 25], ['Legend', 'Finish the game on Very Hard', 3], ['All', 'Unlock all achievements', 1]))||[])[0], 'a1');
+  assert.equal((A.storyPick(L(['Tarnished', 'Begin', 99], ['Elden Lord', 'Achieved the "Elden Lord" ending', 20], ['Age of the Stars', 'Achieved the "Age of the Stars" ending', 10], ['x', 'y', 5]))||[])[0], 'a1');
+  assert.equal((A.storyPick(L(['Uno', 'Termina el capítulo 1', 80], ['Fin', 'Completa la historia principal', 30], ['Sin morir', 'Termina el juego sin morir', 2]))||[])[0], 'a1');
+  assert.equal(A.storyPick(L(['A', 'Score 100 goals', 10], ['B', 'Win a match', 80], ['C', 'Play online', 30])), null);
+  assert.equal((A.storyPick(L(['A', 'Complete the game on any difficulty', 35], ['B', 'Complete the game on Hard', 9], ['C', 'x', 1]))||[])[0], 'a0');
+});
