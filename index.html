@@ -6157,7 +6157,7 @@ body.dsm .seg{background:transparent!important;border:1px solid var(--mline)!imp
 body.dsm .seg .on,body.dsm .seg button.on{background:#fff!important;color:#111!important}
 /* pestaña Logros con la lista de la tienda */
 .tin:has(>.ach3){display:flex;flex-direction:column}
-.ach2.solo{grid-template-columns:1fr!important}
+.ach2.solo{grid-template-columns:1fr!important}.ach3.solo{grid-template-columns:1fr!important}
 .ach3 .ach2v{grid-template-rows:1fr!important}.ach3 .ach2v>.inf-c{height:100%}.ach3 .ach2v .rk{height:100%;display:flex;flex-direction:column;justify-content:space-between}
 .ach3{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:16px;flex:1;min-height:0;margin-bottom:8px}
 .ach3 .rk-t b{font-size:18px!important;white-space:nowrap}.ach3 .rk-t small{white-space:nowrap}.ach3 .rk-t span{font-size:12.5px}.ach3 .rk-ic{width:44px!important;height:44px!important;border-radius:14px!important}.ach3 .rk-h{gap:12px!important}.ach3 .rk-nt{display:none}.ach3 .rk-ft{margin-top:12px!important}.ach3 .ach2v>.inf-c{padding:14px 16px!important}.ach3 .ach2v .cg-l{min-height:40px}
@@ -6845,7 +6845,7 @@ function renderTab(){
   let h='';
   if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if(S.tab==='info'&&S.sel===id&&$('#tabc'))renderTab()})}}
   else if(S.tab==='ach'){
-    const lgh=lgHTML(g);h=lgh?`<div class="ach3"><div class="inf-c lg">${lgh}</div><div class="ach2 ach2v"><div class="inf-c">${rankHTML(g,1)}</div></div></div>`:`<div class="ach2 solo"><div class="inf-c">${rankHTML(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
+    const lgh=lgHTML(g);h=lgh?`<div class="ach3 solo"><div class="inf-c lg">${lgh}</div></div>`:`<div class="ach2 solo"><div class="inf-c">${rankHTML(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
   }else if(S.tab==='mods'&&(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq))){
     h=pzOf(g)?pzHTML(g):mcOf(g)?mcHTML(g):srcHTML(g);
   }else if(S.tab==='shots'&&WN&&(!isSteamG(g)||BGC.stCap)){
