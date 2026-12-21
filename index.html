@@ -8136,6 +8136,11 @@ body.dsm .sg2.sg2in .sg2-play{animation:enUp .7s .6s var(--mout) both}
 body.dsm .sg2.sg2in .sg2-hh,body.dsm .sg2.sg2in .sg2-ac{animation:enUp .7s .8s var(--mout) both}
 /* Hitos: al terminar la entrada no se vuelve a animar */
 body.dsm .hi:not(.hiin) .hi2,body.dsm .hi:not(.hiin) .dy-fb,body.dsm .hi:not(.hiin) #hgrid{animation:none!important}
+/* Rendimiento en Personalizar Winter: el fondo animado y las miniaturas animadas se dibujan en su propia capa, así no obligan a redibujar el resto en cada cuadro */
+.avl .avs-bg{will-change:transform;contain:strict}
+.avl .avs-st{contain:paint}
+.avi-p:has(animate,animateTransform,animateMotion,set){will-change:transform}
+.avl .avs-st .avx-st{will-change:transform}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
@@ -15065,8 +15070,15 @@ function avCheck(){const all=avAll(),lv=lvlOf().l,pl=avPetLv(),okF=it=>{const r=
   const okL=all.filter(([c,it])=>okF(it));if(!ST.avn){ST.avn=okL.map(([c,it])=>c+':'+it[0]);return}
   const have=new Set(ST.avn),nw=okL.filter(([c,it])=>!have.has(c+':'+it[0]));if(!nw.length)return;ST.avn.push(...nw.map(([c,it])=>c+':'+it[0]));
   const b=nw.sort((x,y)=>y[1][2]-x[1][2])[0];toast(`${b[0]==='suit'?'Conjunto nuevo':'Cosmético nuevo'}: ${avNm(b[0],b[1])} (${AVR[b[1][2]][0]})${nw.length>1?' y '+(nw.length-1)+' más':''} · Perfil`)}
-function avStage(o){o=o||{};const v=avView(),bg=avItem('bg',v.bg)[4],p=(()=>{try{return petCur()}catch(e){return null}})(),it=S.avp?avItem(S.avp.c,S.avp.id):null;
-  return `<div class="avs-bg" style="background:${bg}">${bgSc(v.bg,p)}</div>${avSVG(v,{cls:'avx-st'})}
+function avStage(o){o=o||{};const v=avView(),bg=avItem('bg',v.bg)[4],p=(()=>{try{return petCur()}catch(e){return null}})();
+  return `<div class="avs-bg" style="background:${bg}">${bgSc(v.bg,p)}</div>${avStageFg(o,v,p)}`}
+/* Rendimiento: el fondo del escenario puede pesar varios MB de SVG. Al cambiar ropa, color o pelo solo se reemplaza el Winter; el fondo se reconstruye únicamente si cambió. */
+const avBgKey=(v,p)=>v.bg+'|'+(p?(p.id||p.name||'')+'|'+(p.pre||''):'');
+function avStageUpd(){const s=$('#avst');if(!s)return;if(!$('#avbody'))return void(s.innerHTML=avStage());const v=avView(),p=(()=>{try{return petCur()}catch(e){return null}})(),k=avBgKey(v,p),bg=s.firstElementChild;
+  if(!bg||!bg.classList.contains('avs-bg')||s.dataset.bk!==k){s.innerHTML=avStage();s.dataset.bk=k;return}
+  while(bg.nextSibling)bg.nextSibling.remove();bg.insertAdjacentHTML('afterend',avStageFg({},v,p))}
+function avStageFg(o,v,p){const it=S.avp?avItem(S.avp.c,S.avp.id):null;
+  return `${avSVG(v,{cls:'avx-st'})}
   <div class="avs-pet" ${o.pet==='face'?'':'hidden'}>${p?`<span class="avs-pf">${petFace(p,112)}</span><b>${esc(p.name)}</b><small>Nivel ${pLvl(p)}</small>`:`<button class="avs-ad" data-a="go" data-v="pet">${ic('pet')}<span>Adoptá una mascota</span></button>`}</div>
   ${it?`<div class="avs-pv"><b>Vista previa · ${esc(avNm(S.avp.c,it))}</b><span>Se desbloquea con ${avLbl(it)}</span><button data-a="avnp">Quitar</button></div>`:''}`}
 /* Miniaturas de fondo ya horneadas (220x220 JPG). Se usan solas si el largo del fondo coincide; si un fondo cambia o es nuevo, se genera la miniatura al vuelo como antes. */
@@ -15091,7 +15103,7 @@ function avCard(c,it,cur){const ok=avOk(it),on=cur[c]===it[0]&&!S.avp,pv=S.avp&&
 function avColUI(k,cur){const v=cur[k],hex=v==null?'':cvx(v),orig=(k==='topc'||k==='botc')?'':`<button class="${v==null?'on':''} avo" title="Original" data-a="avcol" data-k="${k}" data-v="">${ic('x')}</button>`;
   return `<div class="avcol"><span>Color</span>${orig}${AVCL.map((x,i)=>`<button class="${v===i?'on':''}" style="background:${x[0]}" title="${x[1]}" data-a="avcol" data-k="${k}" data-v="${i}"></button>`).join('')}<button class="avwb ${S.avw===k?'on':''}" title="Rueda de color" data-a="avwheel" data-k="${k}"></button></div>${S.avw===k?`<div class="avwp" data-k="${k}"><div class="avwheel"><i style="left:50%;top:50%"></i></div><div class="avwr"><label>Brillo</label><input type="range" class="avwv" min="15" max="100" value="${S.avwv||100}"><label>Hex</label><input type="text" class="avhex" maxlength="7" value="${hex}" placeholder="#rrggbb"></div></div>`:''}`}
 function avBody(){const cur=avCur(),G=AVGR.find(x=>x[0]===S.avg)||AVGR[0],cats=G[2],c=cats.includes(S.avcat)?S.avcat:cats[0],d=AVD[c],F='all';
-  const tot=avAll(),have=tot.filter(([k,it])=>avOk(it)).length,rc=AVR.map((r,i)=>[r,tot.filter(([k,it])=>it[2]===i&&avOk(it)).length,tot.filter(([k,it])=>it[2]===i).length]);
+  const tot=avAll(),have=tot.filter(([k,it])=>avOk(it)).length;
   const grp=AVGR.map(g=>{const n=g[2].reduce((q,k)=>q+avList(k).filter(avOk).length,0),m=g[2].reduce((q,k)=>q+avList(k).length,0);return `<button class="avg ${g[0]===G[0]?'on':''}" data-a="avgrp" data-v="${g[0]}"><i class="avg-i">${({head:PFI.u,cloth:PFI.w,acc:ic('crown'),scene:ic('img')})[g[0]]}</i>${g[1]}<small>${n}/${m}</small></button>`}).join('');
   const chips=cats.length>1?cats.map(k=>{const l=avList(k),n=l.filter(avOk).length;return `<button class="cp ${k===c?'on':''}" data-a="avcat" data-v="${k}">${AVD[k].n} <small>${n}/${l.length}</small></button>`}).join(''):'';
   const colk={top:'topc',bot:'botc',hat:'hatc',glass:'glassc',shoes:'shoesc',back:'backc',hand:'handc'}[c]||'',sw=colk?(NOCOL.has(cur[c])?`<div class="avcol"><span>Color</span><em class="avnc">Este objeto conserva su color original</em></div>`:avColUI(colk,cur)):'';
@@ -15101,18 +15113,18 @@ function avBody(){const cur=avCur(),G=AVGR.find(x=>x[0]===S.avg)||AVGR[0],cats=G
   const pager=np>1?`<div class="av-pg"><button data-a="avpg" data-v="-1" ${pg?'':'disabled'}>← Anterior</button><span>Página ${pg+1} de ${np} · ${nI} en total</span><button data-a="avpg" data-v="1" ${pg>=np-1?'disabled':''}>Siguiente →</button></div>`:'';
   return `<div class="av-top"><span class="av-tt"><b>${have}</b> de ${tot.length} cosméticos desbloqueados</span><span class="av-cb"><i style="width:${Math.round(have/tot.length*100)}%"></i></span><em>${Math.round(have/tot.length*100)}%</em></div>
   ${G[0]==='head'?`<div class="avgs avgn"><span class="mut">Cuerpo</span><div class="avseg sm"><button class="avg ${cur.g==='f'?'':'on'}" data-a="avgen" data-v="m">Hombre</button><button class="avg ${cur.g==='f'?'on':''}" data-a="avgen" data-v="f">Mujer</button></div></div>`:''}<div class="av-hd"><div class="avgs avseg">${grp}</div>${chips?`<div class="chips av-cats">${chips}</div>`:''}</div><div class="av-sw" style="display:contents">${sw}</div><div class="av-grid" data-k="${c}">${items.map(it=>avCard(c,it,cur)).join('')||'<p class="mut">No hay nada para mostrar con este filtro.</p>'}</div>${pager}`}
-(()=>{let drag=null;const setC=(k,hex,keep)=>{if(k==='petcc'){const p=petCur();if(p){p.ccol=hex;const d=$('.pt-dog');if(d)d.innerHTML=petSVG(p,petMood(p),{size:290,body:1});const h=$('.avhex');if(h&&!keep)h.value=hex;if(!drag)save()}return}if(!drag||!drag.pu){avPush();if(drag)drag.pu=1}else{}ST.avc=avCur();ST.avc[k]=hex;S.avp=null;const s=$('#avst');if(s)s.innerHTML=avStage();const h=$('.avhex');if(h&&!keep)h.value=hex;if(!drag)avSync()};
+(()=>{let drag=null;const setC=(k,hex,keep)=>{if(k==='petcc'){const p=petCur();if(p){p.ccol=hex;const d=$('.pt-dog');if(d)d.innerHTML=petSVG(p,petMood(p),{size:290,body:1});const h=$('.avhex');if(h&&!keep)h.value=hex;if(!drag)save()}return}if(!drag||!drag.pu){avPush();if(drag)drag.pu=1}else{}ST.avc=avCur();ST.avc[k]=hex;S.avp=null;avStageUpd();const h=$('.avhex');if(h&&!keep)h.value=hex;if(!drag)avSync()};
  const hv=()=>+(($('.avwv')||{}).value||100)/100,pick=(w,e)=>{const r=w.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,R=r.width/2,d=Math.min(1,Math.hypot(x,y)/R),h=(Math.atan2(y,x)*180/Math.PI+90+360)%360,dot=w.querySelector('i');const kk=Math.hypot(x,y)/R>1?R/Math.hypot(x,y):1;dot.style.left=(50+x/R*kk*50)+'%';dot.style.top=(50+y/R*kk*50)+'%';S.avh=h;S.avs=d;setC(w.parentNode.dataset.k,hsv2hex(h,d,hv()))};
  document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.avwheel');if(!w)return;drag=w;try{w.setPointerCapture(e.pointerId)}catch(_){}pick(w,e)});
- document.addEventListener('pointermove',e=>{if(drag)pick(drag,e)});
- document.addEventListener('pointerup',()=>{if(drag){drag=null;avSync()}});
+ let pmE=null,pmR=0;document.addEventListener('pointermove',e=>{if(!drag)return;pmE=e;if(pmR)return;pmR=requestAnimationFrame(()=>{pmR=0;if(drag&&pmE)pick(drag,pmE)})});
+ document.addEventListener('pointerup',()=>{if(drag){if(pmR){cancelAnimationFrame(pmR);pmR=0;if(pmE)pick(drag,pmE)}drag=null;avSync()}});
  document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('avwv')){S.avwv=+t.value;const p=t.closest('.avwp');setC(p.dataset.k,hsv2hex(S.avh==null?0:S.avh,S.avs==null?0:S.avs,t.value/100))}});
  document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('avhex')&&/^#[0-9a-f]{6}$/i.test(t.value.trim())){const k=t.closest('.avwp').dataset.k;setC(k,t.value.trim().toLowerCase(),1)}})})();
-function avLite(){const s=$('#avst');if(!s||!$('#avbody'))return avRef();const cur=avCur(),g=$('.av-grid');s.innerHTML=avStage();if(!g)return avRef();const c=g.dataset.k;
+function avLite(){const s=$('#avst');if(!s||!$('#avbody'))return avRef();const cur=avCur(),g=$('.av-grid');avStageUpd();if(!g)return avRef();const c=g.dataset.k;
   g.querySelectorAll('.avi.on,.avi.pv').forEach(e=>{e.classList.remove('on','pv');const k=e.querySelector('.avi-ck');if(k)k.remove()});
   g.querySelectorAll('.avi').forEach(e=>{const id=e.dataset.id;if(cur[c]===id&&!S.avp){e.classList.add('on');const p=e.querySelector('.avi-p');if(p)p.insertAdjacentHTML('beforeend','<i class="avi-ck">✓</i>')}else if(S.avp&&S.avp.c===c&&S.avp.id===id)e.classList.add('pv')});
   const w=$('.av-sw');if(w){const colk={top:'topc',bot:'botc',hat:'hatc',glass:'glassc',shoes:'shoesc',back:'backc',hand:'handc'}[c]||'';w.innerHTML=colk?(NOCOL.has(cur[c])?`<div class="avcol"><span>Color</span><em class="avnc">Este objeto conserva su color original</em></div>`:avColUI(colk,cur)):''}}
-function avRef(soloCuerpo){const s=$('#avst'),b=$('#avbody');if(!s||!b)return;const sc=($('#view')||{}).scrollTop;if(!soloCuerpo)s.innerHTML=avStage();b.innerHTML=avBody();if($('#view'))$('#view').scrollTop=sc}
+function avRef(soloCuerpo){const s=$('#avst'),b=$('#avbody');if(!s||!b)return;const sc=($('#view')||{}).scrollTop;if(!soloCuerpo)avStageUpd();b.innerHTML=avBody();if($('#view'))$('#view').scrollTop=sc}
 function pfAccHTML(){const p=PR()||{},sig=!!(ACC&&ACC.signed),bk=ST.bk||{};
   const SV=d=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   let ach=0;try{for(const k in ACHL)ach+=ACHL[k].u||0}catch(e){}
@@ -15311,11 +15323,11 @@ Object.assign(A,{
   avPush();ST.avc=avCur();ST.avc[c]=id;if(['top','bot','shoes','back','hat','glass','hand','hair'].includes(c))ST.avc.suit='cj0';S.avp=null;avSync();avLite()},
  avpg:a=>{const c=S.avcat||(AVGR.find(x=>x[0]===S.avg)||AVGR[0])[2][0],k=($('.av-grid')||{dataset:{}}).dataset.k||c;S.avpg=S.avpg||{};S.avpg[k]=(S.avpg[k]||0)+ +a.dataset.v;avRef();const v=$('#view');if(v&&$('.av-hd'))$('.av-hd').scrollIntoView({block:'start'})},
  avcol:a=>{avPush();ST.avc=avCur();ST.avc[a.dataset.k]=a.dataset.v===''?null:+a.dataset.v;S.avp=null;avSync();avRef()},
- avwheel:a=>{S.avw=S.avw===a.dataset.k?null:a.dataset.k;avRef()},
+ avwheel:a=>{S.avw=S.avw===a.dataset.k?null:a.dataset.k;const w=$('.av-sw');if(!w)return avRef();w.innerHTML=avColUI(a.dataset.k,avCur())},
  avnp:()=>{S.avp=null;avRef()},
  avrand:()=>{if(S.avBusy)return;S.avBusy=1;avPush();const rnd=()=>{const n={};for(const c of AVCATS){const l=avList(c).filter(avOk);n[c]=l.length?l[Math.floor(Math.random()*l.length)][0]:(avCur()||{})[c]}n.g=avCur().g;n.topc=Math.floor(Math.random()*AVCL.length);n.botc=Math.floor(Math.random()*AVCL.length);return n},st=$('#avst'),fin=rnd(),D=[90,90,100,110,130,160,200,260];if(st)st.classList.add('av-shuf');const b=$('[data-a=avrand]');if(b)b.classList.add('busy');
   const step=i=>{if(i>=D.length){ST.avc=fin;S.avp=null;avSync();S.avBusy=0;if(b)b.classList.remove('busy');const s2=$('#avst');if(s2){s2.classList.remove('av-shuf');s2.classList.remove('av-pop');void s2.offsetWidth;s2.classList.add('av-pop');setTimeout(()=>s2.classList.remove('av-pop'),1300)}avRef();return}
-   ST.avc=rnd();const s2=$('#avst');if(s2)s2.innerHTML=avStage();setTimeout(()=>step(i+1),D[i])};step(0)},
+   ST.avc=rnd();avStageUpd();setTimeout(()=>step(i+1),D[i])};step(0)},
  avundo:()=>{if(S.avBusy)return;const H=S.avH||[];if(!H.length){toast('No hay cambios para restaurar');return}ST.avc=JSON.parse(H.pop());S.avp=null;avSync();avRef();avUndoBtn();const st=$('#avst');if(st){st.classList.remove('av-pop');void st.offsetWidth;st.classList.add('av-pop');setTimeout(()=>st.classList.remove('av-pop'),1300)}toast('Cambio restaurado')},
  avreset:()=>{ST.avc={...AVDEF};S.avp=null;avSync();avRef();toast('Winter restablecido')}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.avp')){S.inPf=1;setTimeout(()=>{S.inPf=0},0)}},true);
