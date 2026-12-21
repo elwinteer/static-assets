@@ -19268,16 +19268,20 @@ window.addEventListener('resize',()=>{moveInd();initSnow()});
 /* ---------- nieve ---------- */
 const cv=$('#snow'),cx=cv.getContext('2d');let fl=[],raf=0;
 let SNX=null,SNY=null;
+/* la nieve queda de fondo: no se dibuja sobre las ventanas (tarjetas, paneles, barras) */
+let SNR=[],SNT=0;const SNSEL='.gl,.h2-hero,[class*="hero"],.h2-lib,.h2-c,.h2-c,.s3c,.s3t,.sv-ch,.sv-side,.sv-chat,.sv-fc,.sv-g>*,.libl,.detail,.nav,.wbv,.wbx>*,.panel,.card,.stack>*,.mq-c,.fr-bw,.tool,main>section,#fpan';
+function snErase(){const t=performance.now();if(t-SNT>350){SNT=t;SNR=[];try{const cr=cv.getBoundingClientRect();document.querySelectorAll(SNSEL).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<40||r.height<24||r.width>cr.width*.995&&r.height>cr.height*.995)return;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.2)return;SNR.push([r.left-cr.left,r.top-cr.top,r.width,r.height,parseFloat(cs.borderTopLeftRadius)||0])})}catch(e){}}
+  cx.save();cx.globalCompositeOperation='destination-out';cx.shadowBlur=0;cx.fillStyle='#000';for(const q of SNR){cx.beginPath();if(cx.roundRect)cx.roundRect(q[0],q[1],q[2],q[3],q[4]);else cx.rect(q[0],q[1],q[2],q[3]);cx.fill()}cx.restore()}
 function initSnow(){cancelAnimationFrame(raf);cx.__f='';SNX=null;const r=$('#app').getBoundingClientRect();cv.width=r.width;cv.height=r.height;cx.clearRect(0,0,cv.width,cv.height);
   if(!ST.snow||ST.fxk==='off'||document.body.classList.contains('ultra'))return;
   fl=Array.from({length:Math.round(ST.dens*(SEA_K==='xmas'?1.7:1))},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.2+.6,v:Math.random()*.8+.3,p:Math.random()*6.3,o:Math.random()*.5+.35}));
-  (function loop(t){if(document.body.classList.contains('wmopen')){raf=requestAnimationFrame(loop);return}cx.clearRect(0,0,cv.width,cv.height);
+  (function loop(t){if(document.body.classList.contains('wmopen')){snErase();raf=requestAnimationFrame(loop);return}cx.clearRect(0,0,cv.width,cv.height);
     const FK=ST.fxk;if(FK==='rain'||FK==='stars'||FK==='ember'){cx.shadowBlur=0;
       for(const f of fl){
         if(FK==='rain'){f.y+=f.v*14+6;f.x-=1.6;if(f.y>cv.height+20){f.y=-20;f.x=Math.random()*(cv.width+60)}cx.strokeStyle=`rgba(170,205,255,${f.o*.55})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo(f.x-2.2,f.y-14-f.r*3);cx.stroke()}
         else if(FK==='stars'){const a=.15+.85*Math.abs(Math.sin(t/900*f.v+f.p));cx.fillStyle=`rgba(235,240,255,${a*f.o*1.6})`;cx.beginPath();cx.arc(f.x,f.y,f.r*.7,0,6.3);cx.fill()}
         else{f.y-=f.v*1.1+.2;f.x+=Math.sin(t/900+f.p)*.5;if(f.y<-6){f.y=cv.height+6;f.x=Math.random()*cv.width}const a=Math.min(1,f.y/cv.height*1.6)*f.o;cx.fillStyle=`rgba(255,${130+Math.round(f.o*90)},60,${a})`;cx.shadowColor='rgba(255,140,50,.9)';cx.shadowBlur=f.r*4;cx.beginPath();cx.arc(f.x,f.y,f.r*.8,0,6.3);cx.fill();cx.shadowBlur=0}
-      }raf=requestAnimationFrame(loop);return}
+      }snErase();raf=requestAnimationFrame(loop);return}
     /* el estilo elegido se busca una vez por cuadro y el color de cada copo se arma una sola vez (antes se recalculaba por copo en cada cuadro y generaba basura de memoria constante) */
     const sk=rwSel('snow');
     /* posiciones en arreglos numéricos: moverlas ya no crea objetos nuevos en cada cuadro (menos trabajo del recolector de memoria) */
@@ -19285,7 +19289,7 @@ function initSnow(){cancelAnimationFrame(raf);cx.__f='';SNX=null;const r=$('#app
     for(let i=0,n=fl.length;i<n;i++){const f=fl[i];let x=SNX[i],y=SNY[i];y+=f.v;x+=Math.sin(t/1400+f.p)*.35;if(y>cv.height+4){y=-4;x=Math.random()*cv.width}SNX[i]=x;SNY[i]=y;
       cx.beginPath();cx.fillStyle=f.fs||(f.fs=`rgba(225,235,255,${f.o})`);cx.shadowColor='rgba(165,216,255,.8)';cx.shadowBlur=f.r*3;
       const sg=sk==='w0'?SEAD(f):null;if(sk==='w0'&&!sg){cx.arc(x,y,f.r,0,6.3);cx.fill()}else if(sk==='w3'){cx.fillRect(Math.round(x),Math.round(y),f.r*2.4,f.r*2.4)}else{const fm=SEA_K&&SEFE.includes(SEA_K)?1.5:1;if(f.fm!==fm){f.fm=fm;f.ft=((f.r*5+6)*fm)+'px sans-serif'}if(cx.__f!==f.ft){cx.font=f.ft;cx.__f=f.ft}cx.globalAlpha=f.o;cx.fillText(sg||SNOWG[sk]||'●',x,y);cx.globalAlpha=1}}
-    raf=requestAnimationFrame(loop)})(0)}
+    snErase();raf=requestAnimationFrame(loop)})(0)}
 
 /* ---------- escaneo de Steam ---------- */
 let _idb;
