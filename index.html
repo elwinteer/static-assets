@@ -9599,7 +9599,7 @@ function go(v,o){if(v==='social'){v=S.ls||'friends';S.frX=0}if(v==='friends'||v=
   counters(el);moveInd();if(v==='news')newsDraw();if(v==='vault')vRender();if(v==='games'){ST.newSeen=Date.now();save();scanBadge()}
 }
 
-(()=>{let t;document.addEventListener('scroll',e=>{const el=e.target;if(!el||el.nodeType!==1||!(el.id==='view'||el.closest('#view')))return;document.body.classList.add('scr');clearTimeout(t);t=setTimeout(()=>document.body.classList.remove('scr'),180)},true)})();
+(()=>{let t;document.addEventListener('scroll',e=>{const el=e.target;if(!el||el.nodeType!==1||!(el.id==='view'||el.closest('#view')))return;if(!document.body.classList.contains('scr')&&!document.querySelector('#view .game,#view .gc'))return;document.body.classList.add('scr');clearTimeout(t);t=setTimeout(()=>document.body.classList.remove('scr'),180)},true)})();
 /* ---------- acciones ---------- */
 function rollGame(){const m=$('.mb.rnd');if(!m)return;hcnt('roll');const pool=G.filter(g=>stOf(g)==='Sin empezar'||stOf(g)==='Pausado'||stOf(g)==='Sin estado'),L=pool.length?pool:G;if(!L.length)return;
   const fin=L[Math.floor(Math.random()*L.length)],seq=[];for(let i=0;i<13;i++)seq.push(L[Math.floor(Math.random()*L.length)]);seq.push(fin);
@@ -15124,7 +15124,12 @@ function avLite(){const s=$('#avst');if(!s||!$('#avbody'))return avRef();const c
   g.querySelectorAll('.avi.on,.avi.pv').forEach(e=>{e.classList.remove('on','pv');const k=e.querySelector('.avi-ck');if(k)k.remove()});
   g.querySelectorAll('.avi').forEach(e=>{const id=e.dataset.id;if(cur[c]===id&&!S.avp){e.classList.add('on');const p=e.querySelector('.avi-p');if(p)p.insertAdjacentHTML('beforeend','<i class="avi-ck">✓</i>')}else if(S.avp&&S.avp.c===c&&S.avp.id===id)e.classList.add('pv')});
   const w=$('.av-sw');if(w){const colk={top:'topc',bot:'botc',hat:'hatc',glass:'glassc',shoes:'shoesc',back:'backc',hand:'handc'}[c]||'';w.innerHTML=colk?(NOCOL.has(cur[c])?`<div class="avcol"><span>Color</span><em class="avnc">Este objeto conserva su color original</em></div>`:avColUI(colk,cur)):''}}
-function avRef(soloCuerpo){const s=$('#avst'),b=$('#avbody');if(!s||!b)return;const sc=($('#view')||{}).scrollTop;if(!soloCuerpo)avStageUpd();b.innerHTML=avBody();if($('#view'))$('#view').scrollTop=sc}
+/* Rendimiento: las miniaturas animadas (sobre todo Conjuntos, con filtro de iluminación) solo se animan cuando se ven. Mientras se desplaza la grilla se pausan un instante y siguen desde el mismo punto. */
+let AVIO=null;function avAnimWatch(){const p=$('#avpane');if(AVIO){AVIO.disconnect();AVIO=null}if(!p||!window.IntersectionObserver)return;
+  const sv=[...p.querySelectorAll('.avi-p svg')].filter(s=>s.querySelector('animate,animateTransform,animateMotion,set'));if(!sv.length)return;
+  AVIO=new IntersectionObserver(es=>es.forEach(e=>{const s=e.target;s._vis=e.isIntersecting;if(!p._scr)try{s._vis?s.unpauseAnimations():s.pauseAnimations()}catch(_){}}),{root:p,rootMargin:'24px'});sv.forEach(s=>AVIO.observe(s));
+  if(!p._sw){p._sw=1;p.addEventListener('scroll',()=>{if(!p._scr){p._scr=1;p.querySelectorAll('.avi-p svg').forEach(s=>{try{s.pauseAnimations()}catch(_){}})}clearTimeout(p._st);p._st=setTimeout(()=>{p._scr=0;p.querySelectorAll('.avi-p svg').forEach(s=>{if(s._vis)try{s.unpauseAnimations()}catch(_){}})},250)},{passive:true})}}
+function avRef(soloCuerpo){const s=$('#avst'),b=$('#avbody');if(!s||!b)return;const sc=($('#view')||{}).scrollTop;if(!soloCuerpo)avStageUpd();b.innerHTML=avBody();if($('#view'))$('#view').scrollTop=sc;avAnimWatch()}
 function pfAccHTML(){const p=PR()||{},sig=!!(ACC&&ACC.signed),bk=ST.bk||{};
   const SV=d=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   let ach=0;try{for(const k in ACHL)ach+=ACHL[k].u||0}catch(e){}
@@ -15294,7 +15299,7 @@ V.profile=()=>{if(!PTABS.some(x=>x[0]===S.ptab))S.ptab=({per:'card',look:'card',
   const nav='',dk='';
   if(t==='home')return `<div class="stack avp pfh-st">${nav}${pfHome2()}${dk}</div>`;
   if(t==='pet'){petLife();return `<div class="stack avp pt">${nav}${petTabHTML()}${dk}</div>`}
-  if(t==='av')return `<div class="stack avp">${nav}<div class="avedit rise" style="--i:1"><section class="card avl"><div class="avs-st" id="avst">${avStage()}</div><div class="avl-b"><button class="hm-go avb avb-r" data-a="avrand"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.6" cy="8.6" r="1.35"/><circle cx="15.4" cy="8.6" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="8.6" cy="15.4" r="1.35"/><circle cx="15.4" cy="15.4" r="1.35"/></svg><span>Sorprendeme</span></button><button class="hm-go hm-gh avb avb-u ${(S.avH&&S.avH.length)?'':'off'}" id="avundo" data-a="avundo">${ic('undo')}<span>Restaurar cambio</span></button></div></section><section class="card set spane" id="avpane">${profTabBody('av')}</section></div>${dk}</div>`;
+  if(t==='av')return `<div class="stack avp">${nav}<div class="avedit rise" style="--i:1"><section class="card avl"><div class="avs-st" id="avst">${avStage()}</div><div class="avl-b"><button class="hm-go avb avb-r" data-a="avrand"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.6" cy="8.6" r="1.35"/><circle cx="15.4" cy="8.6" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="8.6" cy="15.4" r="1.35"/><circle cx="15.4" cy="15.4" r="1.35"/></svg><span>Sorprendeme</span></button><button class="hm-go hm-gh avb avb-u ${(S.avH&&S.avH.length)?'':'off'}" id="avundo" data-a="avundo">${ic('undo')}<span>Restaurar cambio</span></button></div></section><section class="card set spane" id="avpane">${profTabBody('av')}</section></div>${dk}</div>`+(setTimeout(avAnimWatch,0),'');
   if(t==='card')return `<div class="stack avp">${nav}${cedView()}${dk}</div>`;
   if(t==='acc'){setTimeout(()=>{try{acRefresh()}catch(e){}},0);return `<div class="stack avp">${nav}${pfAccHTML()}${dk}</div>`}
   return `<div class="stack avp">${nav}<section class="card set spane rise" style="--i:1">${profTabBody(t)}</section>${dk}</div>`};
