@@ -21238,9 +21238,12 @@ const tmFmtB=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':
 const tmWhen=t=>new Date(t).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const TMV={};let TMERRT=0;
 /* Partidas protegidas sin pestaña: se buscan solas la primera vez que se juega o se cierra un juego, y se avisa si un save aparece vacío o mucho más chico. */
-async function tmSetup(g){
+async function tmSetup(g,quiet){
   try{if(!tmOk(g)||!winteerNative.tmFind)return;const c=tmG(g.id);if(c&&c.paths&&c.paths.length)return;const k=tmCfg().ask,t=k[g.id]||0;if(Date.now()-t<864e5)return;k[g.id]=Date.now();save();
-    const l=await winteerNative.tmFind({name:g.name,exe:g.exe||''});if(!l||!l.length)return;tmAddPaths(g.id,[l[0].p]);toast('Partidas de '+g.name+' protegidas: se copian solas')}catch(e){}}
+    let l=await winteerNative.tmFind({name:g.name,exe:g.exe||''});if(!l||!l.length)l=await winteerNative.tmFind({name:g.name,exe:g.exe||'',online:true});if(!l||!l.length)return false;tmAddPaths(g.id,[l[0].p]);if(!quiet)toast('Partidas de '+g.name+' protegidas: se copian solas');return true}catch(e){}return false}
+/* Barrido en segundo plano: protege solo los juegos que no son de Steam, de a uno y sin molestar. */
+async function tmSweep(){try{if(!WN||!winteerNative.tmFind)return;const L=G.filter(g=>tmOk(g)&&!(tmG(g.id)&&tmG(g.id).paths&&tmG(g.id).paths.length)&&Date.now()-(tmCfg().ask[g.id]||0)>864e5).slice(0,25);let n=0;for(const g of L){if(S.playing)break;if(await tmSetup(g,true))n++;await new Promise(r=>setTimeout(r,4000))}if(n)toast('Partidas protegidas automáticamente en '+n+' juego'+(n===1?'':'s'))}catch(e){}}
+if(WN){setTimeout(tmSweep,25000);setInterval(tmSweep,6*36e5)}
 async function tmRescue(g,c){
   try{if(!winteerNative.tmCheck)return false;const r=await winteerNative.tmCheck({id:g.id,paths:c.paths,dir:tmCfg().dir});if(!r||!r.bad)return false;
     try{winteerNative.tmPin({id:g.id,v:r.v,dir:tmCfg().dir,pin:true})}catch(e){}const k=tmCfg().ask;if(k['r'+g.id]&&Date.now()-k['r'+g.id]<36e5)return true;k['r'+g.id]=Date.now();save();
