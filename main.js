@@ -3419,6 +3419,16 @@ function tmSnap(o) {
   all.slice(keep).forEach(x => { try { fs.rmSync(path.join(gd, x.v), { recursive: true, force: true }); } catch (e) {} });
   return { ok: true, v };
 }
+function tmCheck(o) {
+  const paths = (o.paths || []).map(String).filter(Boolean).slice(0, 8), id = o.id;
+  if (!id || !paths.length) return { ok: true };
+  const tot = paths.map(p => tmWalk(p, '', [], 50000)).flat(), size = tot.reduce((a, f) => a + f.size, 0);
+  const vers = tmVers(id, o.dir).filter(v => v.label !== 'Antes de restaurar').slice(0, 5);
+  let ref = null; for (const v of vers) if (!ref || (v.size || 0) > (ref.size || 0)) ref = v;
+  if (!ref || (ref.size || 0) < 2048) return { ok: true };
+  if (tot.length === 0 || size < ref.size * 0.3) return { ok: true, bad: true, v: ref.v, t: ref.t, cur: size, last: ref.size, files: tot.length };
+  return { ok: true };
+}
 function tmRestore(o) {
   if (track.has(o.id)) return { ok: false, err: 'Cerrá el juego antes de restaurar' };
   const vd = path.join(tmRoot(o.dir), tmSan(o.id), String(o.v || '').replace(/[^\w.-]/g, '_'));
@@ -4525,6 +4535,7 @@ app.whenReady().then(() => {
   ipcMain.handle('tmSnap', (_e, o) => { try { return tmSnap(o || {}); } catch (e) { return { ok: false, err: String(e.message || e) }; } });
   ipcMain.handle('tmList', (_e, o) => { try { return tmVers(o.id, o.dir); } catch (e) { return []; } });
   ipcMain.handle('tmRestore', (_e, o) => { try { return tmRestore(o || {}); } catch (e) { return { ok: false, err: String(e.message || e) }; } });
+  ipcMain.handle('tmCheck', (_e, o) => { try { return tmCheck(o || {}); } catch (e) { return { ok: true }; } });
   ipcMain.handle('tmDel', (_e, o) => tmDel(o || {}));
   ipcMain.handle('tmPin', (_e, o) => tmPin(o || {}));
   ipcMain.handle('tmOpen', (_e, o) => { const d = path.join(tmRoot(o.dir), o.id ? tmSan(o.id) : ''); try { fs.mkdirSync(d, { recursive: true }); } catch (e) {} shell.openPath(d); return d; });

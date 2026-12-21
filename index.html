@@ -8794,8 +8794,8 @@ const TBI={info:'<circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacit
 function renderTab(){
   const g=gm(S.sel),el=$('#tabc');if(!g||!el)return;
   const tb=(k,l)=>`<button class="tab ${S.tab===k?'on':''}" data-a="tab" data-id="${k}"${DSN()?` title="${l}"`:''}><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${TBI[k]||''}</svg><span>${l}</span></button>`;
-  if(S.tab==='resumen'||S.tab==='notes'||S.tab==='mods')S.tab='info';if(S.tab==='cg')S.tab='ach';if(S.tab==='tm'&&(!WN||isSteamG(g)||vIs(g)))S.tab='info';if(S.tab==='emu'&&!(WN&&g.emu))S.tab='info';
-  $('.tabs').innerHTML=tb('info','Información')+tb('ach','Logros')+(WN&&!isSteamG(g)&&!vIs(g)?tb('tm','Partidas'):'')+(WN&&g.emu?tb('emu','Emulador'):'')+tb('rv','Reseñas')+(WN&&!vIs(g)?tb('shots','Capturas y clips'):'')+(DSN()?`<i class="tsp"></i><button class="tab tact" data-a="edit" title="Editar"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TBI.edit}</svg></button>`:'');
+  if(S.tab==='resumen'||S.tab==='notes'||S.tab==='mods')S.tab='info';if(S.tab==='cg')S.tab='ach';if(S.tab==='tm')S.tab='info';if(S.tab==='emu'&&!(WN&&g.emu))S.tab='info';
+  $('.tabs').innerHTML=tb('info','Información')+tb('ach','Logros')+''+(WN&&g.emu?tb('emu','Emulador'):'')+tb('rv','Reseñas')+(WN&&!vIs(g)?tb('shots','Capturas y clips'):'')+(DSN()?`<i class="tsp"></i><button class="tab tact" data-a="edit" title="Editar"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TBI.edit}</svg></button>`:'');
   {const dt=$('#detail');if(dt)dt.classList.remove('modsfull')}
   let h='';
   if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if((S.tab==='info'||S.tab==='ach')&&S.sel===id&&$('#tabc'))renderTab()})}}
@@ -21236,16 +21236,23 @@ const tmOk=g=>WN&&winteerNative.tmSnap&&g&&!isSteamG(g)&&!vIs(g);
 const tmFmtB=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':n>=1e3?Math.round(n/1e3)+' KB':n+' B';
 const tmWhen=t=>new Date(t).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const TMV={};let TMERRT=0;
+/* Partidas protegidas sin pestaña: se buscan solas la primera vez que se juega o se cierra un juego, y se avisa si un save aparece vacío o mucho más chico. */
+async function tmSetup(g){
+  try{if(!tmOk(g)||!winteerNative.tmFind)return;const c=tmG(g.id);if(c&&c.paths&&c.paths.length)return;const k=tmCfg().ask,t=k[g.id]||0;if(Date.now()-t<864e5)return;k[g.id]=Date.now();save();
+    const l=await winteerNative.tmFind({name:g.name,exe:g.exe||''});if(!l||!l.length)return;tmAddPaths(g.id,[l[0].p]);toast('Partidas de '+g.name+' protegidas: se copian solas')}catch(e){}}
+async function tmRescue(g,c){
+  try{if(!winteerNative.tmCheck)return false;const r=await winteerNative.tmCheck({id:g.id,paths:c.paths,dir:tmCfg().dir});if(!r||!r.bad)return false;
+    const k=tmCfg().ask;if(k['r'+g.id]&&Date.now()-k['r'+g.id]<36e5)return true;k['r'+g.id]=Date.now();save();
+    $$('.modal').forEach(m=>m.remove());modal(`<div style="text-align:left"><h3>Las partidas de ${esc(g.name)} parecen vacías</h3><p>Hoy hay ${r.files?r.files+' archivo'+(r.files===1?'':'s')+' ('+tmFmtB(r.cur)+')':'ningún archivo'} y tu última copia buena pesa ${tmFmtB(r.last)} (${esc(tmWhen(r.t))}).</p><p class="hint2">No hice ninguna copia nueva para no pisar la buena. Si no fue a propósito, cerrá el juego y restaurala.</p></div><div class="bs"><button class="b2 g" data-a="close">Dejar así</button><button class="hm-go" data-a="tmrescue" data-id="${g.id}" data-v="${esc(r.v)}">Restaurar copia</button></div>`,'x8m');return true}catch(e){return false}}
 async function tmAuto(g,label){
-  try{if(!tmOk(g))return;const c=tmG(g.id);if(!c||!c.paths||!c.paths.length||c.auto===false)return;
+  try{if(!tmOk(g))return;if(label==='Antes de jugar'||label==='Al cerrar')await tmSetup(g);const c=tmG(g.id);if(!c||!c.paths||!c.paths.length||c.auto===false)return;
+    if(label==='Antes de jugar'&&await tmRescue(g,c))return;
     const r=await winteerNative.tmSnap({id:g.id,name:g.name,paths:c.paths,dir:tmCfg().dir,label,keep:tmCfg().keep});
     c.last=Date.now();c.err=r&&r.ok?'':(r&&r.err)||'Error';save();
     if(r&&!r.ok&&Date.now()-TMERRT>36e5){TMERRT=Date.now();toast('No se pudo copiar las partidas de '+g.name+': '+c.err)}
     if(S.view==='games'&&S.sel===g.id&&S.tab==='tm')tmLoad(g.id)}catch(e){}}
 (()=>{const p=A.play;A.play=function(){const g=gm(S.sel),was=S.playing;const r=p.apply(this,arguments);try{if(g&&!was&&S.playing&&S.playing.id===g.id)tmAuto(g,'Antes de jugar')}catch(e){}return r}})();
-if(WN)winteerNative.onGame(ev=>{try{if(ev&&ev.type==='stopped'&&ev.id){const g=gm(ev.id);if(!g||!tmOk(g))return;const c=tmG(g.id);
-  if(c&&c.paths&&c.paths.length)tmAuto(g,'Al cerrar');
-  else{const k=tmCfg().ask;if(!k[g.id]){k[g.id]=Date.now();save();winteerNative.tmFind({name:g.name,exe:g.exe||''}).then(l=>{if(l&&l.length)toast('Se encontraron las partidas de '+g.name+'. Activá las copias en su ficha, pestaña Partidas')}).catch(()=>{})}}}}catch(e){}});
+if(WN)winteerNative.onGame(ev=>{try{if(ev&&ev.type==='stopped'&&ev.id){const g=gm(ev.id);if(!g||!tmOk(g))return;tmAuto(g,'Al cerrar')}}catch(e){}});
 setInterval(()=>{try{const pl=S.playing&&gm(S.playing.id);if(!pl||!tmOk(pl))return;const c=tmG(pl.id);if(!c||!c.paths||!c.paths.length||c.auto===false)return;if(Date.now()-(c.last||0)>30*6e4)tmAuto(pl,'Durante la partida')}catch(e){}},60000);
 function tmTabHTML(g){
   const c=tmG(g.id),ps=(c&&c.paths)||[];
@@ -21259,7 +21266,7 @@ async function tmLoad(id){
   const el=$('#tmv');if(!el||!WN)return;let l=[];try{l=await winteerNative.tmList({id,dir:tmCfg().dir})}catch(e){}TMV[id]=l;const e2=$('#tmv');if(!e2)return;
   e2.innerHTML=l.length?l.map(v=>`<div class="tm-r"><div class="tm-m"><b>${esc(tmWhen(v.t))}${v.pin?' · fijada':''}</b><small>${esc(v.label||'')} · ${v.files} archivo${v.files===1?'':'s'} · ${tmFmtB(v.size||0)}</small></div><div class="tm-a"><button class="b2 sm" data-a="tmrest" data-id="${id}" data-v="${esc(v.v)}">Restaurar</button><button class="b2 g sm" data-a="tmpin" data-id="${id}" data-v="${esc(v.v)}">${v.pin?'Soltar':'Fijar'}</button><button class="b2 g sm" data-a="tmdel" data-id="${id}" data-v="${esc(v.v)}">Borrar</button></div></div>`).join(''):'<p class="hint2">Todavía no hay copias. Elegí la carpeta de partidas y tocá Guardar copia ahora.</p>'}
 function tmRefreshTab(){if(S.view==='games'&&S.tab==='tm')renderTab()}
-function x1Rows(){return []}
+function x1Rows(){if(!WN)return [];const n=Object.values(tmCfg().g).filter(o=>o&&o.paths&&o.paths.length).length;return [`<div class="row"><div>Partidas protegidas<small>${n?n+' juego'+(n===1?'':'s')+' con copia automática de sus partidas.':'Se activan solas al jugar juegos que no son de Steam.'}</small></div><button class="b2 g" data-a="tmpanel">Ver</button></div>`]}
 function tmCandModal(id,list,online){
   const g=gm(id);$$('.modal').forEach(m=>m.remove());
   modal(`<div style="text-align:left"><h3>Carpetas de partidas encontradas</h3><p class="hint2">Elegí las que son de <b>${esc(g.name)}</b>. Te muestro el tamaño y cuándo se tocaron por última vez.</p>
@@ -21269,6 +21276,12 @@ function tmCandModal(id,list,online){
 let TMCAND=[];
 function tmAddPaths(id,ps){const c=tmCfg();const o=c.g[id]=c.g[id]||{paths:[],auto:true};ps.forEach(p=>{if(!o.paths.includes(p))o.paths.push(p)});save();tmRefreshTab();const g=gm(id);if(g)tmAuto(g,'Manual')}
 Object.assign(A,{
+  tmpanel:()=>{const L=Object.entries(tmCfg().g).filter(([id,o])=>o&&o.paths&&o.paths.length&&gm(id));$$('.modal').forEach(m=>m.remove());
+    modal(`<div style="text-align:left"><h3>Partidas protegidas</h3><p class="hint2">Se copian solas antes de jugar, cada 30 minutos y al cerrar.</p>${L.length?L.map(([id,o])=>`<div class="tm-r"><div class="tm-m"><b>${esc(gm(id).name)}</b><small>${o.last?'Última copia: '+esc(tmWhen(o.last)):'Sin copias todavía'}${o.auto===false?' · pausada':''}</small></div><div class="tm-a"><button class="b2 sm" data-a="tmvers" data-id="${id}">Versiones</button><button class="b2 g sm" data-a="tmoff" data-id="${id}">Quitar</button></div></div>`).join(''):'<p class="hint2">Todavía no hay juegos protegidos.</p>'}</div><div class="bs"><button class="b2 g" data-a="close">Cerrar</button></div>`,'x8m')},
+  tmvers:async a=>{const id=a.dataset.id,g=gm(id);if(!g)return;let l=[];try{l=await winteerNative.tmList({id,dir:tmCfg().dir})}catch(e){}TMV[id]=l;$$('.modal').forEach(m=>m.remove());
+    modal(`<div style="text-align:left"><h3>Versiones de ${esc(g.name)}</h3>${l.length?l.map(v=>`<div class="tm-r"><div class="tm-m"><b>${esc(tmWhen(v.t))}${v.pin?' · fijada':''}</b><small>${esc(v.label||'')} · ${v.files} archivo${v.files===1?'':'s'} · ${tmFmtB(v.size||0)}</small></div><div class="tm-a"><button class="b2 sm" data-a="tmrest" data-id="${id}" data-v="${esc(v.v)}">Restaurar</button><button class="b2 g sm" data-a="tmpin" data-id="${id}" data-v="${esc(v.v)}">${v.pin?'Soltar':'Fijar'}</button></div></div>`).join(''):'<p class="hint2">Todavía no hay copias.</p>'}</div><div class="bs"><button class="b2 g" data-a="tmpanel">Volver</button></div>`,'x8m')},
+  tmoff:a=>{const c=tmCfg();delete c.g[a.dataset.id];save();A.tmpanel()},
+  tmrescue:a=>{A.tmrest({dataset:{id:a.dataset.id,v:a.dataset.v}})},
   tmfind:async a=>{const g=gm(a.dataset.id);if(!g)return;toast('Buscando…');let l=[];try{l=await winteerNative.tmFind({name:g.name,exe:g.exe||''})}catch(e){}tmCandModal(g.id,l||[],false)},
   tmfind2:async a=>{const g=gm(a.dataset.id);if(!g)return;toast('Buscando en la base de datos…');let l=[];try{l=await winteerNative.tmFind({name:g.name,exe:g.exe||'',online:true})}catch(e){}tmCandModal(g.id,l||[],true)},
   tmuse:a=>{const ps=[...document.querySelectorAll('[data-tmc]:checked')].map(i=>TMCAND[+i.dataset.tmc]&&TMCAND[+i.dataset.tmc].p).filter(Boolean);$$('.modal').forEach(m=>m.remove());if(ps.length)tmAddPaths(a.dataset.id,ps)},

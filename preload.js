@@ -85,6 +85,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   tmSnap: (o) => ipcRenderer.invoke('tmSnap', o),
   tmList: (o) => ipcRenderer.invoke('tmList', o),
   tmRestore: (o) => ipcRenderer.invoke('tmRestore', o),
+  tmCheck: (o) => ipcRenderer.invoke('tmCheck', o),
   tmDel: (o) => ipcRenderer.invoke('tmDel', o),
   tmPin: (o) => ipcRenderer.invoke('tmPin', o),
   tmOpen: (o) => ipcRenderer.invoke('tmOpen', o),
