@@ -3900,7 +3900,7 @@ async function aiSetup(model, force) {
 
 /* ---- Cuenta de WINTER (Google + Firebase): datos atados a la cuenta ---- */
 const ACCT_F = () => path.join(app.getPath('userData'), 'account.json');
-const ACCT_OAUTH = { cid: '', csec: '' }; /* cliente OAuth tipo "Escritorio" de Google (no es un secreto real) */
+const ACCT_OAUTH = { cid: '349625187003-944ufa13bn0frrnr268267sap6sjn6gs.apps.googleusercontent.com', csec: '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' }; /* cliente OAuth tipo "Escritorio" de Google (no es un secreto real) */
 let ACCT_TK = { id: '', exp: 0 };
 function acctCfg() {
   let c = { cid: ACCT_OAUTH.cid, csec: ACCT_OAUTH.csec };
