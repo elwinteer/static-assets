@@ -8141,6 +8141,18 @@ body.dsm .hi:not(.hiin) .hi2,body.dsm .hi:not(.hiin) .dy-fb,body.dsm .hi:not(.hi
 .avl .avs-st{contain:paint}
 .avi-p:has(animate,animateTransform,animateMotion,set){will-change:transform}
 .avl .avs-st .avx-st{will-change:transform}
+/* Sagas (lista): sin oscurecer las demás tarjetas, sin barridos de luz ni brillos de color */
+body:not(.dsm) .sg-grid:has(.sgp:hover) .sgp:not(:hover){filter:none!important}
+body:not(.dsm) .sgin .sgp::after{display:none!important}
+body:not(.dsm) .sgin .sgp .sgpi{animation:none!important}
+body:not(.dsm) .sgsh{display:none!important}
+body:not(.dsm) .sgp.gold,body:not(.dsm) .sgp.gold::after{animation:none!important}
+body:not(.dsm) .sgp.gold{box-shadow:inset 0 0 0 1px rgba(251,191,36,.35),0 14px 34px -14px rgba(0,0,0,.7)!important}
+body:not(.dsm) .sgp:hover,body.dsn .sgp:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 14px 30px rgba(0,0,0,.4)!important}
+body:not(.dsm) .sgp:hover .sgpl{filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))!important}
+body:not(.dsm) .sgtn:before{display:none}
+body:not(.dsm) .sgfit.sgv-opening .sgp.sgv-pick{box-shadow:0 14px 30px rgba(0,0,0,.4)!important}
+body:not(.dsm) .sgfit.sgv-opening .sgp:not(.sgv-pick){filter:none!important}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
