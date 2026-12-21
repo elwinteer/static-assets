@@ -7750,7 +7750,7 @@ body.dsm .hi .hi-c{background:#0e0e10!important;border:1px solid #1b1b1f;border-
 body.dsm .hi .hi-c:not(.on){background:transparent!important;border-style:dashed;border-color:#202024}
 body.dsm .hi .hi-c:not(.on) .hi-cb b{color:#8a8a93}
 body.dsm .hi .hi-c:not(.on) .hi-cb span,body.dsm .hi .hi-c:not(.on) em{opacity:.7}
-body.dsm .hi .hi-c.on{border-color:color-mix(in srgb,var(--c) 38%,#1b1b1f)}
+body.dsm .hi .hi-c.on{border-color:color-mix(in srgb,var(--c) 26%,#1b1b1f)}
 body.dsm .hi .hi-c.on:hover{transform:none!important;background:#121215!important;border-color:color-mix(in srgb,var(--c) 65%,#1b1b1f)}
 body.dsm .hi .hi-c .hi-ci{width:42px!important;height:42px!important;border-radius:50%!important;clip-path:none!important;background:#151518!important;box-shadow:none!important;color:#6f6f78!important;animation:none!important}
 body.dsm .hi .hi-c .hi-ci::before,body.dsm .hi .hi-c .hi-ci::after{display:none!important}
@@ -7767,6 +7767,61 @@ body.dsm .hi .hi-c em{font-size:10px;font-weight:600;letter-spacing:.1em;color:#
 body.dsm .hi .hi-c em b{font-size:13px;font-weight:600;color:#e4e4e7;letter-spacing:0}
 body.dsm .hi .hi-c.on em{color:var(--c)}
 body.dsm .hi .hi-cat{border-color:#1b1b1f}
+/* Minimalista: Hitos, detalle y movimiento */
+@property --hp{syntax:'<percentage>';inherits:false;initial-value:0%}
+@keyframes hmUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hmFade{from{opacity:0}to{opacity:1}}
+@keyframes hmFill{from{--hp:0%}}
+@keyframes hmReveal{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes hmPop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:none}}
+@keyframes hmSlide{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes hmTicks{from{opacity:0;transform:rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes hmBorder{from{border-color:#1b1b1f}}
+/* detalle */
+body.dsm .hi .hi2{position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important}
+body.dsm .hi .hi2::after{display:block!important;content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.3px) 0 0/16px 16px;-webkit-mask-image:linear-gradient(90deg,transparent 40%,#000 100%);mask-image:linear-gradient(90deg,transparent 40%,#000 100%);z-index:0}
+body.dsm .hi .hi2>*{z-index:1}
+body.dsm .hi .hi2-ring{overflow:visible}
+body.dsm .hi .hi2-ring::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:repeating-conic-gradient(from -.6deg,#4a4a52 0 1.2deg,transparent 1.2deg 6deg);-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px));mask:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px));pointer-events:none}
+body.dsm .hi .hi2-rar div{position:relative;transition:background-color .3s var(--mease)}
+body.dsm .hi .hi2-rar div:hover{background:#121215!important}
+body.dsm .hi .hi2-rar i{background:linear-gradient(90deg,var(--c) var(--hp),#1f1f23 var(--hp))!important;--hp:var(--p);width:auto;transition:height .25s var(--mease)}
+body.dsm .hi .hi2-rar div:hover i{height:3px}
+body.dsm .hi .hi2-rar span::before{transition:transform .3s var(--mout)}
+body.dsm .hi .hi2-rar div:hover span::before{transform:scale(1.5)}
+body.dsm .hi .hi-tg span i{transition:transform .35s var(--mout);font-size:10px;opacity:.7}
+body.dsm .hi .hi-tg:hover span i{opacity:1}
+body.dsm .hi .hi-tg em i{transition:background-color .25s var(--mease)}
+body.dsm .hi .hi-tg:hover em i{background:#fff!important}
+body.dsm .hi .hi-c.on{box-shadow:inset 2px 0 0 var(--c)!important}
+body.dsm .hi .hi-c .hi-ci{transition:transform .4s var(--mout),box-shadow .3s var(--mease),background-color .3s var(--mease)}
+body.dsm .hi .hi-c:hover .hi-ci{transform:scale(1.07)}
+body.dsm .hi .hi-c:not(.on):hover{border-style:solid;border-color:#2a2a30;background:#0d0d0f!important}
+body.dsm .hi .hi-c:not(.on):hover .hi-cb b{color:#c9c9ce}
+body.dsm .hi .hi-c.on:active{background:#16161a!important}
+/* movimiento */
+body.dsm .hi.hiin .hi2{animation:hmUp .7s var(--mout) both!important}
+body.dsm .hi.hiin .hi2-ring{animation:hmFade .6s .1s var(--mease) both!important}
+body.dsm .hi.hiin .hi2-ring::before{animation:hmTicks 1.3s .15s var(--mout) both}
+body.dsm .hi.hiin .hi2-ring .v{animation:hiRing 1.6s .3s var(--mout) backwards!important}
+body.dsm .hi.hiin .hi2-ring b{animation:hmFade .7s .6s var(--mease) both!important}
+body.dsm .hi.hiin .hi2-t>small{animation:hmUp .7s .2s var(--mout) both!important}
+body.dsm .hi.hiin .hi2-t h1{animation:hmReveal .9s .3s var(--mout) both!important}
+body.dsm .hi.hiin .hi2-st{animation:hmUp .7s .5s var(--mout) both!important}
+body.dsm .hi.hiin .hi2-rar div{animation:hmUp .65s calc(.4s + var(--n,0)*80ms) var(--mout) both!important}
+body.dsm .hi.hiin .hi2-rar div:nth-child(2){--n:1}body.dsm .hi.hiin .hi2-rar div:nth-child(3){--n:2}body.dsm .hi.hiin .hi2-rar div:nth-child(4){--n:3}body.dsm .hi.hiin .hi2-rar div:nth-child(5){--n:4}
+body.dsm .hi.hiin .hi2-rar i{animation:hmFill 1.2s calc(.8s + var(--n,0)*80ms) var(--mout) backwards!important}
+body.dsm .hi.hiin .dy-fb{animation:none!important}
+body.dsm .hi.hiin .dy-fb .cp{animation:hmUp .5s calc(.6s + var(--n,0)*35ms) var(--mout) backwards}
+body.dsm .hi.hiin .dy-fb .cp:nth-child(2){--n:1}body.dsm .hi.hiin .dy-fb .cp:nth-child(3){--n:2}body.dsm .hi.hiin .dy-fb .cp:nth-child(4){--n:3}body.dsm .hi.hiin .dy-fb .cp:nth-child(5){--n:4}body.dsm .hi.hiin .dy-fb .cp:nth-child(6){--n:5}body.dsm .hi.hiin .dy-fb .cp:nth-child(7){--n:6}body.dsm .hi.hiin .dy-fb .cp:nth-child(8){--n:7}body.dsm .hi.hiin .dy-fb .cp:nth-child(9){--n:8}body.dsm .hi.hiin .dy-fb .cp:nth-child(10){--n:9}body.dsm .hi.hiin .dy-fb .cp:nth-child(11){--n:10}
+body.dsm .hi.hiin .dy-fb #hfs{animation:hmFade .6s .95s var(--mease) backwards}
+body.dsm .hi.hiin .hi-tg{animation:hmSlide .6s calc(.8s + var(--k,0)*60ms) var(--mout) backwards!important}
+body.dsm .hi.hiin .hi-tg em i{animation:hiScale 1s calc(1s + var(--k,0)*60ms) var(--mout) backwards!important}
+body.dsm .hi .hi-g .hi-c{animation:hmUp .55s calc(var(--i,0)*45ms) var(--mout) backwards!important}
+body.dsm .hi .hi-g .hi-c.on .hi-ci{animation:hmPop .6s calc(.15s + var(--i,0)*45ms) var(--mout) backwards!important}
+body.dsm .hi .hi-g .hi-c.on{animation:hmUp .55s calc(var(--i,0)*45ms) var(--mout) backwards,hmBorder .9s calc(.2s + var(--i,0)*45ms) var(--mease) backwards!important}
+body.dsm .hi .hi-pb i{animation:hiScale .9s calc(.25s + var(--i,0)*45ms) var(--mout) backwards;transform-origin:left}
+@media (prefers-reduced-motion:reduce){body.dsm .hi *,body.dsm .hi *::before{animation:none!important}}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
