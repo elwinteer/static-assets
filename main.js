@@ -867,7 +867,7 @@ function achQNext() {
   const o = achQ.shift();
   if (!o) { achQRun = false; return; }
   achQRun = true;
-  const dur = 5600;
+  const dur = o.plat ? 8000 : 5600;
   try { achShow(o, dur); } catch (e) {}
   setTimeout(achQNext, dur + 250);
 }
@@ -880,12 +880,33 @@ function achShow(o, dur) {
     try { const f = path.join(__dirname, img); if (f.startsWith(__dirname) && fs.existsSync(f)) img = 'data:image/png;base64,' + fs.readFileSync(f).toString('base64'); else img = ''; } catch (e) { img = ''; }
   }
   if (achWin && !achWin.isDestroyed()) achWin.destroy();
-  const d = screen.getPrimaryDisplay(), w = 480, h = 170, wa = d.workArea;
+  const d = screen.getPrimaryDisplay(), w = pl ? 600 : 480, h = pl ? 230 : 170, wa = d.workArea;
   achWin = new BrowserWindow({ width: w, height: h, x: wa.x + wa.width - w + 16, y: wa.y + wa.height - h + 16, frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true, focusable: false, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { sandbox: true, autoplayPolicy: 'no-user-gesture-required' } });
   achWin.setAlwaysOnTop(true, 'screen-saver'); try { achWin.setContentProtection(true); } catch (e) {} achWin.setIgnoreMouseEvents(true);
   const snd = pl ? [523, 659, 784, 1047, 1319, 1568] : [660, 990];
   const foot = [o.game ? E(o.game) : '', +o.tot > 0 ? (+o.cur || 0) + ' de ' + (+o.tot) : '', p ? (p < 10 ? p.toFixed(1) : Math.round(p)) + ' % de jugadores' : ''].filter(Boolean).join(' · ');
-  const html = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>
+  const platHtml = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>
+@keyframes i{0%{opacity:0;transform:translateX(90px) scale(.9)}60%{opacity:1;transform:translateX(-8px) scale(1.01)}100%{opacity:1;transform:none}}@keyframes o{to{opacity:0;transform:translateX(70px)}}
+@keyframes sh{from{transform:translateX(-140%) skewX(-20deg)}to{transform:translateX(560%) skewX(-20deg)}}@keyframes pr{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes pop{0%{transform:scale(.2) rotate(-25deg);opacity:0}55%{transform:scale(1.18) rotate(6deg);opacity:1}100%{transform:none}}@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes ring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.6);opacity:0}}@keyframes tx{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes st{0%{opacity:0;transform:translateY(8px) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1)}}@keyframes br{0%,100%{filter:drop-shadow(0 0 6px #9fd8ffaa)}50%{filter:drop-shadow(0 0 16px #dff4ff)}}
+.t{position:absolute;left:30px;top:30px;right:30px;bottom:30px;display:flex;align-items:center;gap:22px;padding:0 28px 0 22px;border-radius:18px;background:linear-gradient(120deg,rgba(18,30,48,.98),rgba(9,12,22,.98) 55%,rgba(20,34,54,.98));border:1px solid #9fd8ff99;box-shadow:0 12px 30px rgba(0,0,0,.65),0 0 34px #7cc6ff40,inset 0 1px 0 #ffffff40;color:#fff;overflow:hidden;animation:i .7s cubic-bezier(.2,.9,.25,1.05) both}
+.t.o{animation:o .4s ease both}.t:before{content:"";position:absolute;top:0;bottom:0;width:26%;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:sh 1.8s .7s ease-out both}
+.t:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#7cc6ff,#fff,#7cc6ff);transform-origin:left;animation:pr ${dur / 1000}s linear forwards}
+.m{position:relative;width:104px;height:104px;flex:none;display:grid;place-items:center}.m .rg{position:absolute;inset:0;border-radius:50%;border:2px solid #bfe6ff;animation:ring 1.4s .5s ease-out both}.m .rg.b2{animation-delay:.85s}
+.m .sp{position:absolute;inset:4px;border-radius:50%;background:conic-gradient(from 0deg,#7cc6ff,#fff,#4aa3e8,#dff4ff,#7cc6ff);animation:sp 6s linear infinite;-webkit-mask:radial-gradient(circle,transparent 56%,#000 58%);mask:radial-gradient(circle,transparent 56%,#000 58%)}
+.m .c{position:relative;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#f4fbff,#9fd8ff 45%,#3e86c8 100%);box-shadow:inset 0 -6px 12px #0a3a6a99,0 0 22px #7cc6ff88;animation:pop .8s .3s cubic-bezier(.2,.9,.3,1.2) both}.m .c svg{animation:br 2.2s 1.2s ease-in-out infinite}
+.star{position:absolute;width:7px;height:7px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:st 2.4s ease-out infinite}
+.x{min-width:0;flex:1;animation:tx .6s .5s both}.k{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#9fd8ff;filter:brightness(1.2)}
+.n{font-size:23px;font-weight:800;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,#fff,#cfeaff 60%,#9fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.d{font-size:13.5px;color:#c9d8ea;margin-top:4px}.f{font-size:11.5px;color:#7f95ad;margin-top:8px;letter-spacing:.04em}
+</style><div class="t" id="t"><div class="m"><i class="rg"></i><i class="rg b2"></i><div class="sp"></div><div class="c"><svg viewBox="0 0 24 24" width="42" height="42" fill="#ffffff55" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></div>
+<i class="star" style="left:4px;top:14px;animation-delay:.9s"></i><i class="star" style="right:2px;top:26px;animation-delay:1.4s;width:9px;height:9px"></i><i class="star" style="left:18px;bottom:6px;animation-delay:1.9s"></i><i class="star" style="right:14px;bottom:10px;animation-delay:2.4s;width:5px;height:5px"></i></div>
+<div class="x"><div class="k">Platino conseguido</div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}</div>${+o.tot > 0 ? `<div class="f">${+o.tot} de ${+o.tot} logros desbloqueados</div>` : ''}</div></div>
+<script>setTimeout(function(){document.getElementById('t').classList.add('o')},${dur - 400});
+try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.05;[523,659,784,1047,1319,1568,2093].forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.15,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0008,t+i*.12+.9);o.connect(g);g.connect(A.destination);o.start(t+i*.12);o.stop(t+i*.12+.95)})}catch(e){}</script></body></html>`;
+  const html0 = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>
 @keyframes i{0%{opacity:0;transform:translateX(70px)}65%{opacity:1;transform:translateX(-6px)}100%{opacity:1;transform:none}}@keyframes o{to{opacity:0;transform:translateX(60px)}}
 @keyframes sh{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(520%) skewX(-18deg)}}@keyframes pr{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}@keyframes gl{0%,100%{box-shadow:0 0 0 0 ${c}66,0 0 16px ${c}44}50%{box-shadow:0 0 0 7px ${c}00,0 0 26px ${c}99}}@keyframes tx{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
@@ -899,6 +920,7 @@ function achShow(o, dur) {
 </style><div class="t" id="t"><div class="b">${img ? `<img src="${E(img)}">` : `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>`}</div><div class="x"><div class="k">${pl ? 'Platino conseguido' : 'Logro desbloqueado'}</div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}</div>${foot ? `<div class="f">${foot}</div>` : ''}</div>${+o.x > 0 ? `<div class="xp"><b>+${Math.max(0, +o.x || 0)}</b><small>XP</small></div>` : ''}</div>
 <script>setTimeout(function(){document.getElementById('t').classList.add('o')},${dur - 400});
 try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.05;${JSON.stringify(snd)}.forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.16,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0008,t+i*.11+.7);o.connect(g);g.connect(A.destination);o.start(t+i*.11);o.stop(t+i*.11+.75)})}catch(e){}</script></body></html>`;
+  const html = pl ? platHtml : html0;
   achWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
   achWin.once('ready-to-show', () => { try { achWin.showInactive(); } catch (e) {} });
   setTimeout(() => { try { if (achWin && !achWin.isDestroyed()) achWin.destroy(); } catch (e) {} }, dur + 100);
