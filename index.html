@@ -1281,7 +1281,7 @@ body.scr #list .it,body.scr #view .game,body.scr #view .gc{pointer-events:none!i
 @media(max-width:980px){.ob-wrap{grid-template-columns:1fr}.ob-prev{position:static}.ob-th,.ob-ty{grid-template-columns:1fr 1fr}}
 /* ===== tema claro ===== */
 body.light{--bg:#e2e2e6;--shell:#eeeef1;--panel:rgba(246,246,248,.8);--card:rgba(246,246,248,.86);--card2:rgba(0,0,0,.06);--text:#141416;--muted:#64646c;--pnrgb:246,246,248;--a:#18181b;--a2:#3b3b42;--argb:24,24,27;--ice:#55555d;--icergb:85,85,93;--a3:#55555d;--a3rgb:85,85,93;--on-a:#fff;--lg3:#55555d;--gl:linear-gradient(135deg,rgba(246,246,248,.55),rgba(246,246,248,.15));--glb:inset 0 0 0 1px rgba(246,246,248,.85),0 10px 34px rgba(40,40,44,.14);background:#e2e2e6}
-body.light #amb{background:radial-gradient(900px 600px at 15% 0%,rgba(var(--argb),.2),transparent 65%),radial-gradient(800px 600px at 95% 100%,rgba(var(--icergb),.2),transparent 65%),#e2e2e6}
+body.light #amb{background:radial-gradient(1100px 620px at 12% -8%,rgba(255,255,255,.95),rgba(255,255,255,.55) 45%,transparent 75%),linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),#e4e4e8}
 body.light .pf-ch{background:rgba(0,0,0,.08)}body.light .pf-st,body.light .pf-b{background:rgba(0,0,0,.05)}body.light .pf-bar{background:rgba(0,0,0,.12)}
 body.light .pf-av .pav{box-shadow:0 0 0 5px #fff,0 0 0 7px rgba(var(--argb),.7),0 16px 40px rgba(40,40,44,.3)}
 body.light .pf-lv{box-shadow:0 6px 18px rgba(var(--argb),.45),0 0 0 3px #fff}
@@ -8385,6 +8385,11 @@ body.light .tp-ma .pf-ch,body.light .tp-ma .pf-th span{box-shadow:0 6px 14px rgb
 body.light .tp-ma .ob-fv img{box-shadow:0 12px 26px rgba(70,70,84,0.180)!important}
 body.light .detail.egg-rdr .play{box-shadow:inset 0 1px 0 rgba(255,244,207,.55),inset 0 -2px 0 rgba(60,25,5,.45),0 8px 20px rgba(70,70,84,0.180)!important}
 body.light body.dsn .sgp:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 14px 30px rgba(70,70,84,0.160)!important!important}
+body.light .sn-gr,body.light .sn-gr *{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;background-image:none!important}
+body.light #tbar .tb-l,body.light #tbar .tb-l b,body.light #tbar .tb-l svg{color:#3b3b42!important;stroke:#3b3b42}
+body.light #tbar .tb-r button{color:#3b3b42}body.light #tbar .tb-r button:hover{background:rgba(0,0,0,.08);color:#141416}body.light #tbar .tb-r .x:hover{color:#fff}
+body.light .h2-top .l h2,body.light .h2-top .l h2 *{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;background-image:none!important}
+body.light .h2-top .l small{color:var(--muted)!important}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
