@@ -8557,6 +8557,13 @@ body[class*="sea-"].sb-ico .nav a.on,body[class*="sea-"].sb-ico .nav a:hover,bod
 body.light .rjf{background:#ececf0;border-color:rgba(60,60,70,.14)!important}body.light .rjf::after{background:linear-gradient(90deg,rgba(236,236,240,.95) 25%,rgba(236,236,240,.55))}body.light .rjch span{background:rgba(255,255,255,.8);border-color:rgba(60,60,70,.14);color:#2a2a30}body.light .rjn{background:rgba(60,60,70,.08);border-color:rgba(60,60,70,.14)}
 @media (max-width:760px){.rjg{grid-template-columns:repeat(2,1fr)}}
 .rjm{max-height:94vh}
+.rjm2{font-style:normal;font-size:12.5px;color:var(--muted)}
+.rjch span{border-radius:12px!important}
+@keyframes rjin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rjm .rjf{animation:rjin .38s cubic-bezier(.2,.8,.2,1) both}.rjm .rjc{animation:rjin .38s cubic-bezier(.2,.8,.2,1) both}.rjm .rjc:nth-child(1){animation-delay:.06s}.rjm .rjc:nth-child(2){animation-delay:.1s}.rjm .rjc:nth-child(3){animation-delay:.14s}.rjm .rjc:nth-child(4){animation-delay:.18s}.rjm .rjc:nth-child(5){animation-delay:.22s}
+body.light .rjm2{color:#55555d}
+@media (prefers-reduced-motion:reduce){.rjm .rjf,.rjm .rjc{animation:none}}
+body.light .rjm{background:rgba(247,247,250,.97)!important;backdrop-filter:blur(26px)}body.light .rjm .rjh p,body.light .rjc>span,body.light .rjs{color:#5a5a62}body.light .rjm .rjh h3,body.light .rjc>b{color:#15151a}body.light .rjs:hover{color:#15151a}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
@@ -21148,9 +21155,10 @@ function rjList(force){
   out.sort((a,b)=>b.sc-a.sc||(b.g.hours||0)-(a.g.hours||0));
   RJC={t:now,l:out.slice(0,8)};return RJC.l}
 function rjPill(){try{const n=rjList().length;return n?`<button class="h2-pill" data-a="x8rj" style="white-space:nowrap" title="Juegos terminados hace tiempo que valen la pena volver a jugar">Rejugar · ${n}</button>`:''}catch(e){return ''}}
+function rjMeta(g){const p=[];if(g.hours>0)p.push((Math.round(g.hours*10)/10).toString().replace('.',',')+' h jugadas');if(g.fin){const m=Math.round((Date.now()-g.fin)/2629800000);if(m>=1)p.push('terminado hace '+(m<12?m+(m===1?' mes':' meses'):(m/12).toFixed(1).replace('.0','').replace('.',',')+' años'))}return p.length?`<em class="rjm2">${p.join(' · ')}</em>`:''}
 function rjOpen(){
   const l=rjList(true),cl="onclick=\"document.querySelectorAll('.modal').forEach(m=>m.remove())\"",f=l[0],r=l.slice(1);
-  const feat=f?`<div class="x8r rjf"><div class="rjfb" style="background-image:url('${art.wide(f.g)}')"></div><img src="${art.grid(f.g)}" data-fb="${art.wide(f.g)}" alt=""><div class="rjfi"><small>Sugerido para hoy</small><b>${esc(f.g.name)}</b><div class="rjch">${f.rs.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="rjt"><button class="b2" data-a="open" data-id="${f.g.id}" ${cl}>Ver juego</button><button class="rjs" data-a="x8rjskip" data-id="${f.g.id}">Ahora no</button></div></div></div>`:'';
+  const feat=f?`<div class="x8r rjf"><div class="rjfb" style="background-image:url('${art.wide(f.g)}')"></div><img src="${art.grid(f.g)}" data-fb="${art.wide(f.g)}" alt=""><div class="rjfi"><small>Sugerido para hoy</small><b>${esc(f.g.name)}</b>${rjMeta(f.g)}<div class="rjch">${f.rs.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="rjt"><button class="b2" data-a="open" data-id="${f.g.id}" ${cl}>Ver juego</button><button class="rjs" data-a="x8rjskip" data-id="${f.g.id}">Ahora no</button></div></div></div>`:'';
   const tiles=r.length?`<div class="rjg">${r.map(({g,rs})=>`<div class="x8r rjc"><button class="rjx" data-a="x8rjskip" data-id="${g.id}" title="Ahora no">✕</button><button class="rjp" data-a="open" data-id="${g.id}" ${cl}><img src="${art.grid(g)}" data-fb="${art.wide(g)}" alt=""><i>Ver juego</i></button><b>${esc(g.name)}</b><span>${esc(rs[0])}</span></div>`).join('')}</div>`:'';
   modal(`<div class="rjh"><div><h3>Para rejugar</h3><p>Juegos que terminaste hace más de un año y hoy tienen un motivo para volver.</p></div>${l.length?`<b class="rjn">${l.length}</b>`:''}</div>
   ${l.length?feat+tiles:'<p class="rje">Por ahora no hay ningún motivo concreto. Se volverá a revisar más adelante.</p>'}
