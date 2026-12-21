@@ -2483,6 +2483,27 @@ function achSum(e) {
   for (const a of e.list) if (S.has(a.id) && a.u) { st = a.t > 0 ? a.t : (st || 1); break; }
   return { src: e.src, u, t: e.list.length, s: (e.story || [])[0] || '', st, d, ts: e.ts };
 }
+/* GTA VI: logros locales del mod Meritline (se leen del archivo de progreso que deja el mod; el catálogo y los íconos vienen incluidos en img/meritline) */
+function merLocal(exe, nm) {
+  try {
+    const la = process.env.LOCALAPPDATA; if (!la) return null;
+    const base = path.join(la, 'victory', 'Achievements');
+    let ok = false;
+    if (exe) { let d = path.dirname(exe); for (let i = 0; i < 2 && !ok; i++, d = path.dirname(d)) { try { ok = fs.existsSync(path.join(d, 'mods', 'Achievements.dll')); } catch (e) {} } }
+    if (!ok && /grand\s+theft\s+auto\s*(vi|6)\b/i.test(nm || '')) { try { ok = fs.existsSync(path.join(base, 'progress.txt')) || fs.existsSync(path.join(base, 'achievements.log')); } catch (e) {} }
+    if (!ok) return null;
+    const cat = JSON.parse(fs.readFileSync(path.join(__dirname, 'img', 'meritline', 'gta6.json'), 'utf8'));
+    const P = {};
+    try { for (const ln of fs.readFileSync(path.join(base, 'progress.txt'), 'utf8').split(/\r?\n/)) { const m = /^(\d+)\s+(\d+)\s+(\d+)/.exec(ln); if (m) P[m[1]] = { p: +m[2], t: +m[3] }; } } catch (e) {}
+    const list = Object.keys(cat).map(Number).sort((a, b) => a - b).map((i) => {
+      const c = cat[i], p = P[i] || { p: 0, t: 0 }, u = p.p >= 100;
+      /* los de historia siguen ocultos hasta desbloquearlos, para no spoilear */
+      const sp = /misión|capítulo/i.test(c.d) && !/cadenas/i.test(c.d);
+      return { id: String(i), n: c.n, d: c.d, h: sp && !u ? 1 : 0, ic: u || !sp ? 'img/meritline/' + i + '.png' : '', icg: '', u: u ? 1 : 0, t: u && p.t > 0 ? p.t : 0, pr: !u && p.p > 0 ? p.p : 0 };
+    });
+    return { list, story: ['6'] };
+  } catch (e) { return null; }
+}
 async function achOne(g, ctx) {
   const C = achLoad(), old = C.g[g.id];
   let e = null;
@@ -2495,8 +2516,12 @@ async function achOne(g, ctx) {
       if (!e && r && r.list.length) e = { src: 'steam', app: g.app, list: r.list };
     } else if (old) return old;
   } else if (g.k === 'emu' && g.exe) {
+    const mr = merLocal(g.exe, g.nm);
+    if (mr) { e = { src: 'mer', list: mr.list, story: mr.story }; }
+    else {
     const r = ACH.emuLocal(fs, path, process.env, g.exe);
     if (r && r.list && r.list.length) e = { src: 'cat', app: r.app, list: r.list, partial: r.partial };
+    }
   } else if (g.k === 'xb') {
     const t = ctx.xbt && ctx.xbt[g.pfn]; if (!t || !t.titleId) return old || null;
     if (old && old.cur === t.cur && !g.force) return old;
@@ -2511,7 +2536,7 @@ async function achOne(g, ctx) {
   if (!e) return old || null;
   let pct = null;
   if (e.app) { pct = await achPct(e.app); if (pct) e.list.forEach((a) => { if (typeof pct[a.id] === 'number') a.p = pct[a.id]; }); }
-  e.story = ACH.storyPick(e.list, pct) || [];
+  e.story = e.story || ACH.storyPick(e.list, pct) || [];
   e.ts = Date.now();
   C.g[g.id] = e; achSave();
   return e;

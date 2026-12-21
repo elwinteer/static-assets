@@ -9211,7 +9211,7 @@ function renderTab(){
   let h='';
   if(S.tab==='info'){h=infoHTML(g);if(igOn()&&!okInfo(g)&&!IPEND[g.id]&&!IFAIL.has(g.id)){const id=g.id;loadInfo(g).then(()=>{if((S.tab==='info'||S.tab==='ach')&&S.sel===id&&$('#tabc'))renderTab()})}}
   else if(S.tab==='ach'){
-    const lgh=lgHTML(g);h=lgh?`<div class="ach3 solo"><div class="inf-c lg">${lgh}</div></div>`:`<div class="ach2 solo"><div class="inf-c">${rankHTML(g)}${hlMini(g)}</div></div>`;h+=(ggOwn(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
+    const lgh=lgHTML(g);h=lgh?`<div class="ach3 solo"><div class="inf-c lg">${lgh}</div></div>`:`<div class="ach2 solo"><div class="inf-c">${rankHTML(g)}${hlMini(g)}</div></div>`;h+=(ggOwn(g)&&!achHas(g)?`<div style="margin-top:14px">${ggHTML(g)}</div>`:'');if(WN&&lgh!==null)lgLoad(g);
   }else if(S.tab==='mods'&&(pzOf(g)||mcOf(g)||(window.winteerNative&&winteerNative.mioReq))){
     h=pzOf(g)?pzHTML(g):mcOf(g)?mcHTML(g):srcHTML(g);
   }else if(S.tab==='shots'&&WN&&!vIs(g)){
@@ -10629,7 +10629,7 @@ const achHas=g=>{if(!g||vIs(g))return null;const a=ACHL[g.id];return a&&a.t>0?a:
 const achStoryOf=g=>{const a=achHas(g);return a&&a.s?a:null};
 function achDesc(g){if(!g||vIs(g))return null;if(isSteamG(g))return {id:g.id,k:'steam',app:g.app,pl:(g.hours||0)>0||!!g.last};if(isXbG(g))return {id:g.id,k:'xb',pfn:g.id.slice(3)};
   if(isEpicG(g)){const m=/apps\/([^?]+)/.exec(g.uri||'');let ns='';try{ns=decodeURIComponent(m?m[1]:'').split(':')[0]}catch(e){}return ns?{id:g.id,k:'ep',ns}:null}
-  if(g.exe&&!g.emu&&!g.uri&&!g.shellApp)return {id:g.id,k:'emu',exe:g.exe};return null}
+  if(g.exe&&!g.emu&&!g.uri&&!g.shellApp)return {id:g.id,k:'emu',exe:g.exe,nm:g.name};return null}
 function achLive(){if(ACHLV)return ACHLV;const o={};G.forEach(g=>{const a=ACHL[g.id];if(a&&a.d&&Object.keys(a.d).length)o[achK(g)]=a.d});return ACHLV=o}
 function achApply(r,quiet){if(!r||!r.ok)return;ACHL=Object.assign({},ACHL,r.sum||{});ACHX={xb:!!r.xb,ep:!!r.ep};ACHLV=null;let n=0;G.forEach(g=>{n+=autoDone(g,0)});if(n)save();
   if(S.view==='games'){try{const g=gm(S.sel),a=g&&ACHL[g.id],c=$('#lgc');if(a&&a.t>0){if(c)c.textContent=a.u+' / '+a.t;else if(quiet&&$('.detail'))renderDetail(false)}}catch(e){}}
@@ -17997,8 +17997,8 @@ const _sv=A.sv;A.sv=a=>{_sv(a);if(a.dataset.k==='sea'){seaApply();initSnow()}};
 function lgChip(g){if(!WN)return '';const a=ACHL[g.id];if(!a||!(a.t>0))return '';return `<button class="info infb lgc" data-a="tab" data-id="ach" title="Ver logros">${ic('trophy')}<div><small>Logros</small><b id="lgc">${a.u} / ${a.t}</b></div></button>`}
 /* ===== pestaña Logros: lista real de la tienda ===== */
 const LGE={},LGP={};
-const LGSRC={steam:'Steam',xbox:'Xbox',epic:'Epic Games',cat:'Catálogo'};
-function lgLoad(g){const id=g.id;if(LGP[id])return;const a=ACHL[id],ts=Math.max(a&&a.ts||0,LGE[id+':t']||0),stale=Date.now()-ts>6e5;
+const LGSRC={steam:'Steam',xbox:'Xbox',epic:'Epic Games',cat:'Catálogo',mer:'Logros del juego'};
+function lgLoad(g){const id=g.id;if(LGP[id])return;const a=ACHL[id],ts=Math.max(a&&a.ts||0,LGE[id+':t']||0),stale=Date.now()-ts>(a&&a.src==='mer'?15e3:6e5);
   if(LGE[id]!==undefined&&!stale)return;LGP[id]=1;
   (async()=>{try{if(stale&&achDesc(g)){const r=await winteerNative.achSync([Object.assign(achDesc(g),{force:1})]);achApply(r,1)}const r=await winteerNative.achGet(id);LGE[id]=r&&r.ok?r.e:false}catch(e){LGE[id]=false}
     delete LGP[id];LGE[id+':t']=Date.now();if(S.view==='games'&&S.sel===id&&S.tab==='ach'&&$('#tabc'))renderTab()})()}
@@ -18012,9 +18012,9 @@ function lgHTML(g){
   if(!e||!Array.isArray(e.list)||!e.list.length)return d.k==='emu'?'':`<div class="lg-e">${ic('trophy')}<div><b>Sin logros</b><small>Este juego no tiene logros en ${LGSRC[d.k==='xb'?'xbox':d.k==='ep'?'epic':'steam']}, o todavía no hay datos de tu cuenta.</small></div></div>`;
   const L=e.list,u=L.filter(a=>a.u).length,pc=Math.round(u/L.length*100),SS=new Set(e.story||[]);
   const so=e.story&&e.story.length?(L.find(a=>SS.has(a.id)&&a.u)||L.find(a=>a.id===e.story[0])):null;
-  const ord=[...L.filter(a=>a.u).sort((a,b)=>(b.t||0)-(a.t||0)),...L.filter(a=>!a.u).sort((a,b)=>(b.p||0)-(a.p||0))];
+  const ord=[...L.filter(a=>a.u).sort((a,b)=>(b.t||0)-(a.t||0)),...L.filter(a=>!a.u).sort((a,b)=>(b.pr||0)-(a.pr||0)||(b.p||0)-(a.p||0))];
   const row=a=>{const hid=a.h&&!a.u,st=SS.has(a.id),img=a.u?a.ic:(a.icg||a.ic);
-    return `<div class="lg-i ${a.u?'u':''} ${st?'st':''}"><div class="lg-im">${img?`<img src="${esc(wi(img))}" loading="lazy" alt="">`:ic(a.u?'trophy':'lock')}</div><div class="lg-tx"><b>${hid?'Logro oculto':esc(a.n)}${st?`<span class="lg-tag">Final de la historia</span>`:''}</b><small>${hid?'Se revela al desbloquearlo.':esc(a.d||'')}</small></div><em>${a.u?(a.t>0?lgDate(a.t):'Desbloqueado'):(typeof a.p==='number'?a.p.toLocaleString('es-AR')+' %':'')}</em></div>`};
+    return `<div class="lg-i ${a.u?'u':''} ${st?'st':''}"><div class="lg-im">${img?`<img src="${esc(wi(img))}" loading="lazy" alt="">`:ic(a.u?'trophy':'lock')}</div><div class="lg-tx"><b>${hid?'Logro oculto':esc(a.n)}${st?`<span class="lg-tag">Final de la historia</span>`:''}</b><small>${hid?'Se revela al desbloquearlo.':esc(a.d||'')}</small></div><em>${a.u?(a.t>0?lgDate(a.t):'Desbloqueado'):(a.pr>0?a.pr+' %':typeof a.p==='number'?a.p.toLocaleString('es-AR')+' %':'')}</em></div>`};
   return `<div class="lg-h"><div class="lg-rg" style="--p:${pc}"><b>${pc}<small>%</small></b></div><div class="lg-ht"><b>${u} de ${L.length} logros</b><small>${LGSRC[e.src]||''}${e.partial?' · lista parcial':''}</small></div>
     ${so?`<div class="lg-sc ${so.u?'on':''}">${ic(so.u?'check':'clock')}<span>${so.u?'Historia completada':'Historia pendiente'}</span></div>`:''}</div>
     <div class="lg-pb"><i style="width:${pc}%"></i></div>
