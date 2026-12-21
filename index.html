@@ -21160,12 +21160,12 @@ function rjList(force){
     if(g.rate>=4||fav.has(g.id)){rs.push(g.rate>=4?`Lo calificaste con ${g.rate} de 5 y lo terminaste hace ${ago}.`:`Es uno de tus favoritos y lo terminaste hace ${ago}.`);sc+=2}
     if(rs.length)out.push({g,rs,sc})});
   out.sort((a,b)=>b.sc-a.sc||(b.g.hours||0)-(a.g.hours||0));
-  RJC={t:now,l:out.slice(0,8)};return RJC.l}
+  RJC={t:now,l:out.slice(0,6)};return RJC.l}
 function rjPill(){try{const n=rjList().length;return n?`<button class="h2-pill" data-a="x8rj" style="white-space:nowrap" title="Juegos terminados hace tiempo que valen la pena volver a jugar">Rejugar · ${n}</button>`:''}catch(e){return ''}}
-function rjMeta(g){const p=[],e=g.doneAt||g.fin||lastTs(g);if(g.hours>0)p.push((Math.round(g.hours*10)/10).toString().replace('.',',')+' h jugadas');if(e&&Date.now()-e>=365.25*864e5)p.push('terminado hace '+rjAgo(Date.now()-e));return p.length?`<em class="rjm2">${p.join(' · ')}</em>`:''}
+function rjMeta(g,rs){const p=[],e=g.doneAt||g.fin||lastTs(g);if(g.hours>0)p.push((Math.round(g.hours*10)/10).toString().replace('.',',')+' h jugadas');if(e&&Date.now()-e>=365.25*864e5&&!(rs||[]).some(x=>/terminaste/.test(x)))p.push('terminado hace '+rjAgo(Date.now()-e));return p.length?`<em class="rjm2">${p.join(' · ')}</em>`:''}
 function rjOpen(){
   const l=rjList(true),cl="onclick=\"document.querySelectorAll('.modal').forEach(m=>m.remove())\"",f=l[0],r=l.slice(1);
-  const feat=f?`<div class="x8r rjf"><div class="rjfb" style="background-image:url('${art.wide(f.g)}')"></div><img src="${art.grid(f.g)}" data-fb="${art.wide(f.g)}" alt=""><div class="rjfi"><small>Sugerido para hoy</small><b>${esc(f.g.name)}</b>${rjMeta(f.g)}<div class="rjch">${f.rs.slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="rjt"><button class="b2" data-a="open" data-id="${f.g.id}" ${cl}>Ver juego</button><button class="rjs" data-a="x8rjskip" data-id="${f.g.id}">Ahora no</button></div></div></div>`:'';
+  const feat=f?`<div class="x8r rjf"><div class="rjfb" style="background-image:url('${art.wide(f.g)}')"></div><img src="${art.grid(f.g)}" data-fb="${art.wide(f.g)}" alt=""><div class="rjfi"><small>Sugerido para hoy</small><b>${esc(f.g.name)}</b>${rjMeta(f.g,f.rs)}<div class="rjch">${f.rs.slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="rjt"><button class="b2" data-a="open" data-id="${f.g.id}" ${cl}>Ver juego</button><button class="rjs" data-a="x8rjskip" data-id="${f.g.id}">Ahora no</button></div></div></div>`:'';
   const tiles=r.length?`<div class="rjg">${r.map(({g,rs})=>`<div class="x8r rjc"><button class="rjx" data-a="x8rjskip" data-id="${g.id}" title="Ahora no">✕</button><button class="rjp" data-a="open" data-id="${g.id}" ${cl}><img src="${art.grid(g)}" data-fb="${art.wide(g)}" alt=""><i>Ver juego</i></button><b>${esc(g.name)}</b><span>${esc(rs[0])}</span></div>`).join('')}</div>`:'';
   modal(`<div class="rjh"><div><h3>Para rejugar</h3><p>Juegos que terminaste hace más de dos años y hoy tienen un motivo para volver.</p></div>${l.length?`<b class="rjn">${l.length}</b>`:''}</div>
   ${l.length?feat+tiles:'<p class="rje">Por ahora no hay ningún motivo concreto. Se volverá a revisar más adelante.</p>'}
@@ -21257,7 +21257,7 @@ Object.assign(A,{
   x8sioff:a=>{ST.si=ST.si||{};ST.si.on=false;save();a.closest('.modal').remove();toast('Listo. Podés volver a activarlo en Ajustes, General');S.siGo=1;A.play()},
   x8tb:()=>trOpen(),
   x8rj:()=>rjOpen(),
-  x8rjskip:a=>{ST.rj=ST.rj||{};ST.rj.skip=ST.rj.skip||{};ST.rj.skip[a.dataset.id]=Date.now();save();RJC.t=0;a.closest('.x8r,.rjc,.rjf').remove();const h=$('#h2r');if(h&&S.view==='home'){const p=h.querySelector('[data-a=x8rj]');if(p){const n=rjList(true).length;if(n)p.textContent='Rejugar · '+n;else p.remove()}}},
+  x8rjskip:a=>{ST.rj=ST.rj||{};ST.rj.skip=ST.rj.skip||{};ST.rj.skip[a.dataset.id]=Date.now();save();RJC.t=0;const mo=a.closest('.rjm');if(mo){const md=mo.closest('.modal');if(md)md.remove();rjOpen()}else{const c=a.closest('.x8r,.rjc,.rjf');if(c)c.remove()}const h=$('#h2r');if(h&&S.view==='home'){const p=h.querySelector('[data-a=x8rj]');if(p){const n=rjList(true).length;if(n)p.textContent='Rejugar · '+n;else p.remove()}}},
   x8rsmhide:a=>{ST.rsm=ST.rsm||{};ST.rsm[a.dataset.id]=Date.now();save();const e=a.closest('.x8rs');if(e)e.remove()},
   x8vis:()=>visOpen(),
   x8vison:async a=>{const c=($('#x8vc')||{}).value||'';if(c.trim().length<4){toast('El código tiene que tener al menos 4 caracteres');return}
