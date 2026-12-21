@@ -138,6 +138,8 @@ contextBridge.exposeInMainWorld('winteerNative', {
   shotFolder: (id) => ipcRenderer.invoke('shotFolder', id),
   shotCfg: (o) => ipcRenderer.invoke('shotCfg', o),
   achToast: (o) => ipcRenderer.invoke('achToast', o),
+  achWatch: (g) => ipcRenderer.invoke('achWatch', g),
+  achWatchEnd: (id) => ipcRenderer.invoke('achWatchEnd', id),
   clipSave: (o) => ipcRenderer.invoke('clipSave', o),
   ovData: (o) => ipcRenderer.invoke('ovData', o),
   ovState: (o) => ipcRenderer.invoke('ovState', o),

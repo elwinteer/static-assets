@@ -858,35 +858,74 @@ function ovHTML(o, shots, started, P, K) {
   let html = fs.readFileSync(path.join(__dirname, 'overlay.tpl.html'), 'utf8');
   return html.split('__A2__').join(T.a2).split('__A__').join(T.a).split('__RGB__').join(T.rgb).split('__ON__').join(T.on).split('__DATA__').join(json);
 }
+let achQ = [], achQRun = false;
 function achToast(o) {
-  try {
-    o = o || {};
-    const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const R = { c: ['Común', '#9aa0b8'], r: ['Raro', '#60a5fa'], e: ['Épico', '#c084fc'], l: ['Legendario', '#fbbf24'] }[o.r] || ['Común', '#9aa0b8'];
-    if (achWin && !achWin.isDestroyed()) achWin.destroy();
-    const d = screen.getPrimaryDisplay(), w = 460, h = 178, wa = d.workArea;
-    achWin = new BrowserWindow({ width: w, height: h, x: wa.x + Math.round((wa.width - w) / 2), y: wa.y - 16, frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true, focusable: false, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { sandbox: true, autoplayPolicy: 'no-user-gesture-required' } });
-    achWin.setAlwaysOnTop(true, 'screen-saver'); try { achWin.setContentProtection(true); } catch (e) {} achWin.setIgnoreMouseEvents(true);
-    const c = R[1];
-    const snd = { c: [660, 990], r: [660, 880, 1175], e: [523, 784, 1047, 1319], l: [523, 659, 784, 1047, 1319] }[o.r] || [660, 990];
-    const html = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif"><style>
-@keyframes i{0%{opacity:0;transform:translateY(-34px) scale(.92)}60%{opacity:1;transform:translateY(4px) scale(1.01)}100%{opacity:1;transform:none}}@keyframes o{to{opacity:0;transform:translateY(-26px)}}
-@keyframes sh{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(420%) skewX(-18deg)}}@keyframes pu{0%,100%{box-shadow:0 0 0 0 ${c}66,0 0 14px ${c}55}50%{box-shadow:0 0 0 6px ${c}00,0 0 20px ${c}88}}@keyframes pr{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-.t{position:absolute;left:30px;top:30px;right:30px;bottom:30px;display:flex;align-items:center;gap:14px;padding:0 18px 0 14px;border-radius:18px;background:linear-gradient(135deg,rgba(24,20,40,.97),rgba(12,10,22,.97));border:1px solid ${c}88;box-shadow:0 8px 18px rgba(0,0,0,.55),0 0 18px ${c}33;color:#fff;overflow:hidden;animation:i .55s cubic-bezier(.2,.9,.25,1.1) both}
-.t.o{animation:o .35s ease both}.t:before{content:"";position:absolute;top:0;bottom:0;width:36%;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:sh 1.5s .5s ease-out both}
-.t:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:${c};opacity:.7;transform-origin:left;animation:pr 5.2s linear forwards}
-.b{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,${c},${c}99 70%);animation:pu 1.8s ease-in-out infinite}
-.x{min-width:0;flex:1}.k{font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:${c};filter:brightness(1.25);display:flex;gap:8px;align-items:center}.k em{font-style:normal;padding:1px 7px;border-radius:9px;background:${c}2e;border:1px solid ${c}66;letter-spacing:.08em}
-.n{font-size:16px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.d{font-size:12.5px;color:#b9b5d0;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.p{text-align:right;flex:none}.p b{display:block;font-size:20px;color:${c};filter:brightness(1.2)}.p small{font-size:10px;color:#9a96b3;letter-spacing:.1em}
-</style><div class="t" id="t"><div class="b"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></div><div class="x"><div class="k">Logro desbloqueado <em>${R[0]}</em></div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}</div></div>${+o.x > 0 ? `<div class="p"><b>+${Math.max(0, +o.x || 0)}</b><small>XP</small></div>` : ''}</div>
-<script>setTimeout(function(){document.getElementById('t').classList.add('o')},4900);
-try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.05;${JSON.stringify(snd)}.forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.16,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0008,t+i*.11+.7);o.connect(g);g.connect(A.destination);o.start(t+i*.11);o.stop(t+i*.11+.75)})}catch(e){}</script></body></html>`;
-    achWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
-    achWin.once('ready-to-show', () => { try { achWin.showInactive(); } catch (e) {} });
-    setTimeout(() => { try { if (achWin && !achWin.isDestroyed()) achWin.destroy(); } catch (e) {} }, 5600);
-  } catch (e) {}
+  achQ.push(o || {}); if (achQ.length > 8) achQ.shift();
+  if (!achQRun) achQNext();
 }
+function achQNext() {
+  const o = achQ.shift();
+  if (!o) { achQRun = false; return; }
+  achQRun = true;
+  const dur = 5600;
+  try { achShow(o, dur); } catch (e) {}
+  setTimeout(achQNext, dur + 250);
+}
+function achShow(o, dur) {
+  const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const p = typeof o.p === 'number' && o.p > 0 ? o.p : 0;
+  const tier = o.r || (p ? (p < 5 ? 'l' : p < 15 ? 'e' : p < 40 ? 'r' : 'c') : 'c');
+  const R = { c: ['Común', '#9aa0b8'], r: ['Raro', '#60a5fa'], e: ['Épico', '#c084fc'], l: ['Legendario', '#fbbf24'] }[tier] || ['Común', '#9aa0b8'];
+  const c = R[1];
+  let img = String(o.img || '');
+  if (img && !/^(https?:|data:image\/)/i.test(img)) {
+    try { const f = path.join(__dirname, img); if (f.startsWith(__dirname) && fs.existsSync(f)) img = 'data:image/png;base64,' + fs.readFileSync(f).toString('base64'); else img = ''; } catch (e) { img = ''; }
+  }
+  if (achWin && !achWin.isDestroyed()) achWin.destroy();
+  const d = screen.getPrimaryDisplay(), w = 480, h = 170, wa = d.workArea;
+  achWin = new BrowserWindow({ width: w, height: h, x: wa.x + wa.width - w + 16, y: wa.y + wa.height - h + 16, frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true, focusable: false, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { sandbox: true, autoplayPolicy: 'no-user-gesture-required' } });
+  achWin.setAlwaysOnTop(true, 'screen-saver'); try { achWin.setContentProtection(true); } catch (e) {} achWin.setIgnoreMouseEvents(true);
+  const snd = { c: [660, 990], r: [660, 880, 1175], e: [523, 784, 1047, 1319], l: [523, 659, 784, 1047, 1319] }[tier] || [660, 990];
+  const foot = [o.game ? E(o.game) : '', +o.tot > 0 ? (+o.cur || 0) + ' de ' + (+o.tot) : '', p ? (p < 10 ? p.toFixed(1) : Math.round(p)) + ' % de jugadores' : ''].filter(Boolean).join(' · ');
+  const html = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>
+@keyframes i{0%{opacity:0;transform:translateX(70px)}65%{opacity:1;transform:translateX(-6px)}100%{opacity:1;transform:none}}@keyframes o{to{opacity:0;transform:translateX(60px)}}
+@keyframes sh{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(520%) skewX(-18deg)}}@keyframes pr{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}@keyframes gl{0%,100%{box-shadow:0 0 0 0 ${c}66,0 0 16px ${c}44}50%{box-shadow:0 0 0 7px ${c}00,0 0 26px ${c}99}}@keyframes tx{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.t{position:absolute;left:30px;top:30px;right:30px;bottom:30px;display:flex;align-items:center;gap:15px;padding:0 20px 0 14px;border-radius:14px;background:linear-gradient(135deg,rgba(26,22,34,.98),rgba(11,10,16,.98));border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 20px ${c}30;color:#fff;overflow:hidden;animation:i .55s cubic-bezier(.2,.9,.25,1.05) both}
+.t.o{animation:o .35s ease both}.t:before{content:"";position:absolute;top:0;bottom:0;width:30%;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.17),transparent);animation:sh 1.5s .55s ease-out both}
+.t:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,${c},#fff9);transform-origin:left;animation:pr ${dur / 1000}s linear forwards}
+.b{width:68px;height:68px;border-radius:11px;flex:none;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 30% 25%,${c},${c}88 75%);border:1px solid ${c};animation:pop .6s .25s cubic-bezier(.2,.9,.3,1.2) both,gl 1.9s 1s ease-in-out infinite}.b img{width:100%;height:100%;object-fit:cover;display:block}
+.x{min-width:0;flex:1;animation:tx .5s .35s both}.k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:${c};filter:brightness(1.3);display:flex;gap:8px;align-items:center}.k em{font-style:normal;padding:1px 7px;border-radius:9px;background:${c}2a;border:1px solid ${c}66;letter-spacing:.08em}
+.n{font-size:17px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.d{font-size:12.5px;color:#c4c0d4;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.f{font-size:11px;color:#8d89a2;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xp{flex:none;text-align:right;animation:tx .5s .5s both}.xp b{display:block;font-size:19px;color:${c};filter:brightness(1.2)}.xp small{font-size:10px;color:#9a96b3;letter-spacing:.1em}
+</style><div class="t" id="t"><div class="b">${img ? `<img src="${E(img)}">` : `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>`}</div><div class="x"><div class="k">Logro desbloqueado <em>${R[0]}</em></div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}</div>${foot ? `<div class="f">${foot}</div>` : ''}</div>${+o.x > 0 ? `<div class="xp"><b>+${Math.max(0, +o.x || 0)}</b><small>XP</small></div>` : ''}</div>
+<script>setTimeout(function(){document.getElementById('t').classList.add('o')},${dur - 400});
+try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.05;${JSON.stringify(snd)}.forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.16,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0008,t+i*.11+.7);o.connect(g);g.connect(A.destination);o.start(t+i*.11);o.stop(t+i*.11+.75)})}catch(e){}</script></body></html>`;
+  achWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+  achWin.once('ready-to-show', () => { try { achWin.showInactive(); } catch (e) {} });
+  setTimeout(() => { try { if (achWin && !achWin.isDestroyed()) achWin.destroy(); } catch (e) {} }, dur + 100);
+}
+
+/* Vigilante de logros: mientras se juega, detecta desbloqueos nuevos (Steam, Epic, Xbox, exes con logros) y avisa con el toast de WINTER */
+const achWB = {};
+async function achWatch(g) {
+  if (!g || !g.id || !g.k) return { ok: false };
+  const W = achWB[g.id] || (achWB[g.id] = { ids: null, t: 0 });
+  const slow = g.k === 'xb' || g.k === 'ep';
+  if (Date.now() - W.t < (slow ? 90000 : 4000)) return { ok: true, n: 0 };
+  W.t = Date.now();
+  await achSync([Object.assign({}, g, { force: slow ? 1 : 0 })]);
+  const e = achLoad().g[g.id];
+  if (!e || !Array.isArray(e.list)) return { ok: true, n: 0 };
+  const now = new Set(e.list.filter((a) => a.u).map((a) => a.id));
+  const first = W.ids === null, prev = W.ids || now;
+  W.ids = now;
+  if (first) return { ok: true, n: 0 };
+  const fresh = e.list.filter((a) => a.u && !prev.has(a.id));
+  fresh.forEach((a, i) => achToast({ n: a.n || 'Logro', d: a.d || '', img: a.ic || '', p: a.p, game: g.nm || '', cur: now.size - fresh.length + i + 1, tot: e.list.length }));
+  return { ok: true, n: fresh.length, sum: fresh.length ? { [g.id]: achSum(e) } : null };
+}
+function achWatchEnd(id) { delete achWB[id]; }
 
 let ftWin = null;
 function friendToast(o) {
@@ -4611,6 +4650,8 @@ app.whenReady().then(() => {
   ipcMain.handle('aiAsk', (_e, o) => aiAsk(o));
   ipcMain.handle('shotScores', (_e, id) => { try { return shotScores(id); } catch (e) { return {}; } });
   ipcMain.handle('shotsMerge', (_e, o) => { try { return shotsMerge(o.from, o.to); } catch (e) { return { ok: false, err: String(e.message || e) }; } });
+  ipcMain.handle('achWatch', async (_e, g) => { try { return await achWatch(g); } catch (e) { return { ok: false }; } });
+  ipcMain.handle('achWatchEnd', (_e, id) => { achWatchEnd(String(id)); return true; });
   ipcMain.handle('achToast', (_e, o) => { achToast(o); return true; });
   ipcMain.handle('clipSrc', async () => { try { const srcs = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } }); const d = screen.getPrimaryDisplay(); const x = srcs.find((q) => String(q.display_id) === String(d.id)) || srcs[0]; return x ? x.id : ''; } catch (e) { return ''; } });
   ipcMain.handle('ovData', (_e, o) => { try { o = o || {}; ovOpen({ id: String(o.id || ''), name: String(o.name || ''), img: String(o.img || ''), items: Array.isArray(o.items) ? o.items : [], t: +o.t || 0, th: o.th || {} }); } catch (e) {} return true; });
