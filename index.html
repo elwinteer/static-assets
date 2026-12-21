@@ -8064,7 +8064,7 @@ function lookPv(){const nv=[['home','Inicio'],['games','Biblioteca'],['prog','Pr
   return `<section class="lkpv"><div class="lkpv-h"><b>Vista previa</b><small>Los cambios se aplican en tiempo real.</small></div>
    <div class="lkpv-b"><div class="lkpv-s"><div class="lkpv-br"><span></span><em>WINTER</em></div>${nv.map(([i,l],k)=>`<div class="lkpv-n ${k===0?'on':''}">${ic(i)}<em>${l}</em></div>`).join('')}</div>
     <div class="lkpv-m"><div class="lkpv-c lkpv-w"><small>TU TIEMPO DE JUEGO</small><b>128 h</b><div class="lkpv-g">${bars}</div></div>
-     <div class="lkpv-c lkpv-t"><small>LO MÁS JUGADO</small><div class="lkpv-r"><span>Hades</span><i style="--w:86%"></i></div><div class="lkpv-r"><span>Hollow Knight</span><i style="--w:58%"></i></div><button class="lkpv-p" tabindex="-1">Jugar</button></div></div></div></section>`}
+     <div class="lkpv-c lkpv-t"><small>LO MÁS JUGADO</small><div class="lkpv-r"><span>Hades</span><i style="--w:86%"></i></div><div class="lkpv-r"><span>Hollow Knight</span><i style="--w:58%"></i></div><div class="lkpv-r"><span>Celeste</span><i style="--w:34%"></i></div></div></div></div></section>`}
 function lookPane(){const cur=(ST.fxm==='min')?'min':'lite',sea=(ST.sea==='off')?'off':SEAS[ST.sea]?'x':'auto',bg=ST.bgm||'tint';
   const ck='<svg class="lk-ck" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10"/><path d="M5.5 10.4l3 3 6-6.4"/></svg>';
   const opt=(on,attrs,inner)=>`<button class="lk-o ${on?'on':''}" ${attrs}>${inner}${ck}</button>`;
