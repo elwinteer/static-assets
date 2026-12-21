@@ -17735,7 +17735,7 @@ setInterval(()=>{const c=$('#egclk');if(c)c.textContent=' // '+new Date().toLoca
 const SEAS={hall:['Halloween','🎃',['🎃','🦇','👻','🕸','💀']],xmas:['Navidad','🎄',['❄','🎄','⭐','🎁','🔔']],ny:['Año Nuevo','🎆',['🎉','✨','🥂','🎆','🪩']]};
 const SEFE=['hall','xmas','ny','val','bday'];const bdP=()=>{const b=(PR()||{}).bd;if(!b)return null;const m=/(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(b);return m?{y:m[1]?+m[1]:0,m:+m[2],d:+m[3]}:null};const bdToday=()=>{const b=bdP(),n=new Date();return !!b&&b.m===n.getMonth()+1&&b.d===n.getDate()};const bdAge=()=>{const b=bdP();if(!b||!b.y)return 0;const n=new Date();let a=n.getFullYear()-b.y;if(n.getMonth()+1<b.m||(n.getMonth()+1===b.m&&n.getDate()<b.d))a--;return a};let SEA_K=null,SEA_RAF=0;
 function seaNow(){const m=window.SEA_DEV||'auto';if(m==='off')return null;if(SEAS[m])return m;const d=new Date(),mo=d.getMonth()+1,dd=d.getDate(),k=mo*100+dd;
-  if(k>=1231||k===101)return 'ny';if(k>=1223&&k<=1226)return 'xmas';if(k>=1020&&k<=1102)return 'hall';return null}
+  if(k>=1231||k===101)return 'ny';if(k>=1223&&k<=1226)return 'xmas';if(k>=1024&&k<=1031)return 'hall';return null}
 function SEAD(f){if(!SEA_K)return null;const L=SEAS[SEA_K][2];if(SEFE.includes(SEA_K))return L[Math.floor(f.p*7)%L.length];return Math.floor(f.p*10)%4===0?L[Math.floor(f.p*13)%L.length]:null}
 const R_=(a,b)=>a+Math.random()*(b-a);
 const XMSL="img/xmsl.png";
