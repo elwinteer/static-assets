@@ -7169,6 +7169,71 @@ body.light .dsx-c{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.1)}
 body.light .dsx-c.on{background:rgba(var(--argb),.12)}
 body.dsm .dsx{background:rgba(255,255,255,.03)!important;box-shadow:none!important}
 body.dsm .dsx::before{display:none}
+/* Botón Jugar: animaciones temáticas */
+.detail[class*="egg-"] .play,.detail.cp77 .play{position:relative;overflow:hidden}
+.detail[class*="egg-"] .play .plr,.detail.cp77 .play .plr{background:rgba(255,255,255,.35)}
+.detail[class*="egg-"] .play>*,.detail.cp77 .play>*{position:relative;z-index:1}
+.detail[class*="egg-"] .play>.i,.detail.cp77 .play>.i{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.detail[class*="egg-"] .play.pop,.detail.cp77 .play.pop{animation:plPop .6s cubic-bezier(.3,1.5,.5,1) both}
+/* Cyberpunk 2077: glitch */
+.detail.cp77 .play:hover>.i{animation:tpGl .5s steps(2) infinite}
+.detail.cp77 .play:hover>span{text-shadow:2px 0 #ff2a6d,-2px 0 #00f0ff}
+.detail.cp77 .play.lau{animation:tpCpL .7s steps(1) both}
+.detail.cp77 .play.lau>span{animation:tpCpT .7s steps(1) both}
+.detail.cp77 .play.run{outline:0;box-shadow:inset 0 0 0 2px var(--a);animation:tpCpR 1.8s steps(1) infinite}
+.detail.cp77 .play.run>.i{animation:plLive 1.2s steps(2) infinite}
+.detail.cp77 .play.run.start{animation:tpCpL .7s steps(1) both,tpCpR 1.8s .7s steps(1) infinite}
+@keyframes tpGl{0%{transform:translate(0)}33%{transform:translate(-2px,1px)}66%{transform:translate(2px,-1px)}100%{transform:none}}
+@keyframes tpCpL{0%{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));filter:none}12%{transform:translateX(-6px) skewX(-8deg);filter:hue-rotate(-60deg) saturate(2)}24%{transform:translateX(7px) skewX(6deg);filter:hue-rotate(80deg)}36%{transform:translateX(-3px);filter:none;background:#fff}50%{transform:translateX(4px) skewX(-4deg);filter:hue-rotate(-30deg)}70%{transform:none;filter:none}100%{transform:none;filter:none}}
+@keyframes tpCpT{0%,100%{opacity:1;text-shadow:none}15%{opacity:.4;text-shadow:3px 0 #ff2a6d,-3px 0 #00f0ff}30%{opacity:1;transform:translateX(3px)}45%{opacity:.5;text-shadow:-3px 0 #ff2a6d,3px 0 #00f0ff}60%{opacity:1;transform:none;text-shadow:none}}
+@keyframes tpCpR{0%,100%{box-shadow:inset 0 0 0 2px var(--a),inset 0 0 0 0 transparent}50%{box-shadow:inset 0 0 0 2px #ff2a6d,inset 0 0 18px rgba(255,42,109,.35)}}
+/* GTA VI: neón rosa y naranja */
+.detail.egg-gta .play:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 40px rgba(255,61,143,.6),0 0 0 4px rgba(255,154,60,.25)}
+.detail.egg-gta .play:hover>.i{transform:translateX(4px) scale(1.12)}
+.detail.egg-gta .play::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:50%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);pointer-events:none;opacity:0;z-index:2}
+.detail.egg-gta .play.lau::before{opacity:1;animation:tpGtaS .7s cubic-bezier(.5,0,.2,1) both}
+.detail.egg-gta .play.lau{animation:tpGtaP .7s cubic-bezier(.3,1.4,.5,1) both}
+.detail.egg-gta .play.lau>.i{animation:plLaunch .7s cubic-bezier(.5,0,.2,1) both}
+.detail.egg-gta .play.run{background:linear-gradient(120deg,#2a0816,#4a0f2c);color:#ff9ec6;box-shadow:inset 0 0 0 1.5px #ff3d8f,0 0 28px rgba(255,61,143,.55);animation:tpGtaR 2.2s ease-in-out infinite}
+.detail.egg-gta .play.run>.i{animation:plLive 1.4s ease-in-out infinite}
+.detail.egg-gta .play.run.start::before{opacity:1;animation:tpGtaS .9s .1s cubic-bezier(.5,0,.2,1) both}
+@keyframes tpGtaS{0%{left:-70%}100%{left:130%}}
+@keyframes tpGtaP{0%{transform:scale(1)}35%{transform:scale(.95)}70%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(255,61,143,0)}100%{transform:scale(1)}}
+@keyframes tpGtaR{0%,100%{box-shadow:inset 0 0 0 1.5px #ff3d8f,0 0 18px rgba(255,61,143,.4)}50%{box-shadow:inset 0 0 0 1.5px #ff9a3c,0 0 38px rgba(255,154,60,.6)}}
+/* Life is Strange: rebobinar */
+.detail.egg-lis .play:hover{transform:translateY(-2px);box-shadow:0 12px 30px -8px rgba(45,212,191,.6)}
+.detail.egg-lis .play:hover>.i{transform:scale(1.1) rotate(-12deg)}
+.detail.egg-lis .play.lau>.i{animation:tpLisI .8s cubic-bezier(.5,0,.2,1) both}
+.detail.egg-lis .play.lau>span{animation:plTxt .7s cubic-bezier(.2,.8,.2,1) both}
+.detail.egg-lis .play.lau::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 24px 50%,rgba(255,255,255,.7),transparent 60%);animation:tpLisW .8s ease-out both;z-index:0}
+.detail.egg-lis .play.run{background:linear-gradient(120deg,rgba(45,212,191,.18),rgba(251,146,60,.18));color:#e6fffb;box-shadow:inset 0 0 0 1.5px #2dd4bf,0 0 24px rgba(45,212,191,.35);animation:tpLisR 3s ease-in-out infinite}
+.detail.egg-lis .play.run>.i{animation:tpLisSp 4s linear infinite}
+.detail.egg-lis .play.run.start>.i{animation:tpLisI .8s cubic-bezier(.5,0,.2,1) both,tpLisSp 4s .8s linear infinite}
+@keyframes tpLisI{0%{transform:rotate(0)}100%{transform:rotate(-360deg) scale(1)}}
+@keyframes tpLisW{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(3)}}
+@keyframes tpLisR{0%,100%{box-shadow:inset 0 0 0 1.5px #2dd4bf,0 0 14px rgba(45,212,191,.25)}50%{box-shadow:inset 0 0 0 1.5px #fb923c,0 0 30px rgba(251,146,60,.4)}}
+@keyframes tpLisSp{to{transform:rotate(-360deg)}}
+/* The Walking Dead: viñeta de cómic */
+.detail.egg-twd .play:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #000}
+.detail.egg-twd .play:active{transform:translate(4px,4px);box-shadow:0 0 0 #000}
+.detail.egg-twd .play.lau{animation:tpTwdP .6s cubic-bezier(.3,1.6,.5,1) both}
+.detail.egg-twd .play.lau>span{animation:tpTwdT .6s steps(1) both}
+.detail.egg-twd .play.run{background:#111;color:#ff4d4d;box-shadow:4px 4px 0 #b91c1c;animation:tpTwdR 1.6s steps(1) infinite}
+.detail.egg-twd .play.run.start{animation:tpTwdP .6s cubic-bezier(.3,1.6,.5,1) both,tpTwdR 1.6s .6s steps(1) infinite}
+@keyframes tpTwdP{0%{transform:none;box-shadow:4px 4px 0 #000}25%{transform:translate(4px,4px);box-shadow:0 0 0 #000}50%{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:8px 8px 0 #000}75%{transform:translate(2px,0) rotate(1deg)}100%{transform:none;box-shadow:4px 4px 0 #000}}
+@keyframes tpTwdT{0%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+@keyframes tpTwdR{0%{box-shadow:4px 4px 0 #b91c1c}50%{box-shadow:4px 4px 0 #ff4d4d}}
+/* Red Dead Redemption 2: dorado y polvo */
+.detail.egg-rdr .play:hover{transform:translateY(-2px);box-shadow:0 12px 28px -6px rgba(212,162,76,.7),inset 0 0 0 1px #fff3cf}
+.detail.egg-rdr .play:hover>.i{transform:scale(1.1)}
+.detail.egg-rdr .play.lau{animation:tpRdrP .75s cubic-bezier(.3,1.4,.5,1) both}
+.detail.egg-rdr .play.lau>span{letter-spacing:.2em;animation:tpRdrT .75s ease-out both}
+.detail.egg-rdr .play.lau::before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);animation:tpGtaS .6s ease-out both;z-index:2}
+.detail.egg-rdr .play.run{background:linear-gradient(180deg,#3a2410,#1c1007);color:#f5d089;box-shadow:inset 0 0 0 2px #d4a24c,0 0 26px rgba(212,162,76,.4);animation:tpRdrR 3s ease-in-out infinite}
+.detail.egg-rdr .play.run>.i{animation:plLive 1.8s ease-in-out infinite}
+@keyframes tpRdrP{0%{transform:scale(1)}30%{transform:scale(.94)}60%{transform:scale(1.04) rotate(-.6deg)}100%{transform:scale(1)}}
+@keyframes tpRdrT{0%{opacity:1}35%{opacity:.35;letter-spacing:.32em}100%{opacity:1;letter-spacing:.2em}}
+@keyframes tpRdrR{0%,100%{box-shadow:inset 0 0 0 2px #d4a24c,0 0 14px rgba(212,162,76,.25)}50%{box-shadow:inset 0 0 0 2px #f5d089,0 0 34px rgba(212,162,76,.55)}}
 </style>
 </head>
 <body>
