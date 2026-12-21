@@ -7187,19 +7187,30 @@ body.dsm .dsx::before{display:none}
 @keyframes tpCpL{0%{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));filter:none}12%{transform:translateX(-6px) skewX(-8deg);filter:hue-rotate(-60deg) saturate(2)}24%{transform:translateX(7px) skewX(6deg);filter:hue-rotate(80deg)}36%{transform:translateX(-3px);filter:none;background:#fff}50%{transform:translateX(4px) skewX(-4deg);filter:hue-rotate(-30deg)}70%{transform:none;filter:none}100%{transform:none;filter:none}}
 @keyframes tpCpT{0%,100%{opacity:1;text-shadow:none}15%{opacity:.4;text-shadow:3px 0 #ff2a6d,-3px 0 #00f0ff}30%{opacity:1;transform:translateX(3px)}45%{opacity:.5;text-shadow:-3px 0 #ff2a6d,3px 0 #00f0ff}60%{opacity:1;transform:none;text-shadow:none}}
 @keyframes tpCpR{0%,100%{box-shadow:inset 0 0 0 2px var(--a),inset 0 0 0 0 transparent}50%{box-shadow:inset 0 0 0 2px #ff2a6d,inset 0 0 18px rgba(255,42,109,.35)}}
-/* GTA VI: neón rosa y naranja */
-.detail.egg-gta .play:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 40px rgba(255,61,143,.6),0 0 0 4px rgba(255,154,60,.25)}
-.detail.egg-gta .play:hover>.i{transform:translateX(4px) scale(1.12)}
-.detail.egg-gta .play::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:50%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);pointer-events:none;opacity:0;z-index:2}
-.detail.egg-gta .play.lau::before{opacity:1;animation:tpGtaS .7s cubic-bezier(.5,0,.2,1) both}
-.detail.egg-gta .play.lau{animation:tpGtaP .7s cubic-bezier(.3,1.4,.5,1) both}
-.detail.egg-gta .play.lau>.i{animation:plLaunch .7s cubic-bezier(.5,0,.2,1) both}
-.detail.egg-gta .play.run{background:linear-gradient(120deg,#2a0816,#4a0f2c);color:#ff9ec6;box-shadow:inset 0 0 0 1.5px #ff3d8f,0 0 28px rgba(255,61,143,.55);animation:tpGtaR 2.2s ease-in-out infinite}
+/* GTA VI: Vice City, neón, sirenas y estrellas de búsqueda */
+.detail.egg-gta .play{background:linear-gradient(110deg,#ff3d8f 0%,#ff6f61 35%,#ffb347 62%,#ff3d8f 100%);background-size:240% 100%;animation:tpGtaD 7s linear infinite,gpp 3.2s ease-in-out infinite;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.detail.egg-gta .play:hover{transform:translateY(-3px) scale(1.035);animation:tpGtaD 2.4s linear infinite;box-shadow:0 0 0 2px rgba(255,255,255,.3),0 14px 40px rgba(255,61,143,.65),0 0 56px rgba(0,229,255,.28)}
+.detail.egg-gta .play:hover>.i{animation:plNudge .8s ease-in-out infinite}
+.detail.egg-gta .play:active{transform:scale(.97)}
+.detail.egg-gta .play::before{content:"";position:absolute;inset:0;left:0;width:auto;transform:none;opacity:0;pointer-events:none;z-index:3;background:none}
+.detail.egg-gta .play.lau{animation:tpGtaP .9s cubic-bezier(.3,1.4,.5,1) both}
+.detail.egg-gta .play.lau::before{content:"\2605  \2605  \2605  \2605  \2605";display:grid;place-items:center;font-size:20px;letter-spacing:.1em;color:#fff;text-shadow:0 0 10px #fff,0 0 22px #ff3d8f;opacity:1;animation:tpGtaSt .9s cubic-bezier(.2,.9,.3,1) both}
+.detail.egg-gta .play.lau::after{left:0;top:0;width:auto;height:auto;inset:0;transform:none;background:linear-gradient(90deg,rgba(255,30,70,.7) 50%,rgba(20,120,255,.7) 50%);mix-blend-mode:hard-light;z-index:2;animation:tpGtaSi .9s steps(1) both}
+.detail.egg-gta .play.lau>span{animation:tpGtaTx .9s ease both}
+.detail.egg-gta .play.lau>.i{animation:tpGtaCar .9s cubic-bezier(.5,0,.2,1) both}
+.detail.egg-gta .play.run{background:linear-gradient(120deg,#1a0612,#3a0b24);background-size:100% 100%;color:#ffb3d3;box-shadow:inset 0 0 0 1.5px #ff3d8f,0 0 26px rgba(255,61,143,.5),0 0 50px rgba(0,229,255,.15);animation:tpGtaR 2.4s ease-in-out infinite}
+.detail.egg-gta .play.run::after{left:0;top:auto;bottom:0;width:100%;height:3px;transform:none;background:linear-gradient(90deg,#ff3d8f,#ffb347,#00e5ff,#ff3d8f);background-size:300% 100%;animation:tpGtaD 3s linear infinite}
+.detail.egg-gta .play.run>span{animation:tpGtaNe 6s linear infinite;text-shadow:0 0 10px rgba(255,61,143,.9)}
 .detail.egg-gta .play.run>.i{animation:plLive 1.4s ease-in-out infinite}
-.detail.egg-gta .play.run.start::before{opacity:1;animation:tpGtaS .9s .1s cubic-bezier(.5,0,.2,1) both}
-@keyframes tpGtaS{0%{left:-70%}100%{left:130%}}
-@keyframes tpGtaP{0%{transform:scale(1)}35%{transform:scale(.95)}70%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(255,61,143,0)}100%{transform:scale(1)}}
-@keyframes tpGtaR{0%,100%{box-shadow:inset 0 0 0 1.5px #ff3d8f,0 0 18px rgba(255,61,143,.4)}50%{box-shadow:inset 0 0 0 1.5px #ff9a3c,0 0 38px rgba(255,154,60,.6)}}
+.detail.egg-gta .play.run.start{animation:tpGtaP .9s cubic-bezier(.3,1.4,.5,1) both,tpGtaR 2.4s .9s ease-in-out infinite}
+@keyframes tpGtaD{0%{background-position:0 0}100%{background-position:240% 0}}
+@keyframes tpGtaP{0%{transform:scale(1)}20%{transform:scale(.95)}55%{transform:scale(1.06);box-shadow:0 0 0 22px rgba(255,61,143,0)}100%{transform:scale(1)}}
+@keyframes tpGtaSt{0%{opacity:0;transform:scale(.3);letter-spacing:-.2em}25%{opacity:1;transform:scale(1.15);letter-spacing:.2em}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px) scale(1.05)}}
+@keyframes tpGtaSi{0%{opacity:0}8%{opacity:1;transform:none}30%{transform:scaleX(-1)}52%{transform:none}74%{transform:scaleX(-1)}92%,100%{opacity:0;transform:none}}
+@keyframes tpGtaTx{0%{opacity:1}12%,72%{opacity:0}100%{opacity:1}}
+@keyframes tpGtaCar{0%{transform:none;opacity:1}30%{transform:translateX(-5px) scale(.9)}50%{transform:translateX(110px) scale(.8);opacity:0}51%{transform:translateX(-120px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tpGtaR{0%,100%{box-shadow:inset 0 0 0 1.5px #ff3d8f,0 0 18px rgba(255,61,143,.4),0 0 40px rgba(0,229,255,.1)}50%{box-shadow:inset 0 0 0 1.5px #ff9a3c,0 0 36px rgba(255,154,60,.55),0 0 56px rgba(0,229,255,.22)}}
+@keyframes tpGtaNe{0%,90%,94%,100%{opacity:1}91%,95%{opacity:.45}92%,96%{opacity:1}}
 /* Life is Strange: rebobinar */
 .detail.egg-lis .play:hover{transform:translateY(-2px);box-shadow:0 12px 30px -8px rgba(45,212,191,.6)}
 .detail.egg-lis .play:hover>.i{transform:scale(1.1) rotate(-12deg)}
