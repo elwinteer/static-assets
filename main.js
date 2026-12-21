@@ -867,7 +867,7 @@ function achQNext() {
   const o = achQ.shift();
   if (!o) { achQRun = false; return; }
   achQRun = true;
-  const dur = o.plat ? 8000 : 7000;
+  const dur = o.plat ? 8000 : 6600;
   try { achShow(o, dur); } catch (e) {}
   setTimeout(achQNext, dur + 250);
 }
@@ -907,30 +907,28 @@ function achShow(o, dur) {
 <script>setTimeout(function(){document.getElementById('t').classList.add('o')},${dur - 400});
 try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.05;[523,659,784,1047,1319,1568,2093].forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.15,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0008,t+i*.12+.9);o.connect(g);g.connect(A.destination);o.start(t+i*.12);o.stop(t+i*.12+.95)})}catch(e){}</script></body></html>`;
   const pct = +o.tot > 0 ? Math.max(4, Math.min(100, Math.round(((+o.cur || 0) / (+o.tot)) * 100))) : 100;
-  const arms = [0, 1, 2, 3, 4, 5].map((k) => `<g transform="rotate(${k * 60} 12 12)"><path pathLength="1" class="ar" style="animation:dr .5s ${(0.2 + k * 0.06).toFixed(2)}s ease-out forwards,ud .4s ${(5.75 + k * 0.05).toFixed(2)}s ease-in forwards" d="M12 12V3.2M12 6.4 9.9 4.3M12 6.4l2.1-2.1M12 9.2 10.8 7.9M12 9.2l1.2-1.3"/></g>`).join('');
-  const nameH = Array.from(String(o.n == null ? '' : o.n)).slice(0, 60).map((ch, i) => `<span style="animation-delay:${(1.45 + i * 0.026).toFixed(3)}s">${ch === ' ' ? '&nbsp;' : E(ch)}</span>`).join('');
+  const arms = [0, 1, 2, 3, 4, 5].map((k) => `<g transform="rotate(${k * 60} 12 12)"><path pathLength="1" class="ar" style="animation:dr .5s ${(0.15 + k * 0.05).toFixed(2)}s ease-out forwards,ud .35s ${(5.7 + k * 0.04).toFixed(2)}s ease-in forwards" d="M12 12V3.2M12 6.4 9.9 4.3M12 6.4l2.1-2.1M12 9.2 10.8 7.9M12 9.2l1.2-1.3"/></g>`).join('');
   const html0 = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>
-@keyframes bgx{0%{opacity:1;left:260px;width:0}50%{left:40px;width:440px}74%{left:54px;width:412px}100%{opacity:1;left:50px;width:420px}}
-@keyframes bgc{0%{opacity:1;left:50px;width:420px}16%{left:44px;width:432px}100%{opacity:1;left:260px;width:0}}
-@keyframes ex{from{clip-path:inset(0 180px 0 180px round 30px)}to{clip-path:inset(0 0 0 0 round 30px)}}
-@keyframes cl{from{clip-path:inset(0 0 0 0 round 30px)}to{clip-path:inset(0 180px 0 180px round 30px)}}
-@keyframes bm{0%{transform:translateX(180px)}50%{transform:translateX(-10px)}74%{transform:translateX(4px)}100%{transform:none}}@keyframes bb{0%{transform:none}16%{transform:translateX(-6px)}100%{transform:translateX(180px)}}
-@keyframes bi{0%{opacity:0;transform:scale(.3) rotate(-70deg)}55%{opacity:1;transform:scale(1.14) rotate(8deg)}78%{transform:scale(.97) rotate(-2deg)}100%{opacity:1;transform:none}}@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes ud{from{stroke-dashoffset:0}to{stroke-dashoffset:1}}@keyframes rg{from{stroke-dashoffset:100}to{stroke-dashoffset:${100 - pct}}}@keyframes rt{from{transform:rotate(0)}to{transform:rotate(24deg)}}
-@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes dn{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-9px)}}
-@keyframes ic{0%{opacity:0;transform:translateX(-34px) scale(.5) rotate(-14deg)}60%{opacity:1;transform:translateX(3px) scale(1.08) rotate(2deg)}100%{opacity:1;transform:none}}
-@keyframes cr{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}@keyframes ls{from{letter-spacing:.5em;opacity:0}to{letter-spacing:.22em;opacity:1}}@keyframes ro{to{opacity:0;transform:translateY(-110%)}}@keyframes ri{from{opacity:0;transform:translateY(110%)}to{opacity:1;transform:none}}@keyframes ln{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.bg{position:absolute;bottom:30px;height:60px;left:260px;width:0;border-radius:30px;background:rgba(15,14,20,.97);box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.09) inset;opacity:0;animation:bgx 1.05s .8s cubic-bezier(.3,.7,.3,1) forwards,bgc .85s 5.15s cubic-bezier(.6,0,.8,.3) forwards}
-.p{position:absolute;left:50px;bottom:30px;height:60px;width:420px;display:flex;align-items:center;padding-left:74px;box-sizing:border-box;color:#fff;overflow:hidden;animation:ex 1s .83s cubic-bezier(.22,1,.36,1) both,cl .85s 5.15s cubic-bezier(.6,0,.8,.3) forwards}
-.bw{position:absolute;left:50px;bottom:30px;width:60px;height:60px;animation:bm 1.05s .8s cubic-bezier(.3,.7,.3,1) both,bb .85s 5.15s cubic-bezier(.6,0,.8,.3) forwards}
-.b{position:relative;width:60px;height:60px;display:grid;place-items:center;animation:bi .9s .05s cubic-bezier(.3,.7,.3,1) both}
-.b svg.f{position:absolute;left:-8px;top:-8px;fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65));animation:rt 5.6s 1s ease-in-out both}.ar{stroke-dasharray:1;stroke-dashoffset:1}
-.i{width:38px;height:38px;border-radius:9px;flex:none;margin-right:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14);animation:ic .65s 1.3s cubic-bezier(.3,.7,.3,1) both,dn .3s 4.75s ease-in forwards}.i img{width:100%;height:100%;object-fit:cover;display:block}
-.x{width:276px;min-width:0;flex:none}.x>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#8d8999;animation:ls .65s 1.35s cubic-bezier(.2,.8,.2,1) both,dn .28s 4.75s ease-in forwards}
-.n{font-size:15px;font-weight:650;margin-top:1px;animation:dn .28s 4.83s ease-in forwards}.n span{display:inline-block;animation:cr .55s cubic-bezier(.3,.7,.3,1) both}
-.d{font-size:11.5px;color:#aaa6b8;margin-top:1px;animation:up .55s 1.75s cubic-bezier(.2,.8,.2,1) both,dn .28s 4.91s ease-in forwards}
-.cn{display:inline-grid;overflow:hidden;vertical-align:bottom}.cn i{grid-area:1/1;font-style:normal}.cn .o{animation:ro .38s 2.2s ease-in forwards}.cn .w{animation:ri .38s 2.2s ease-out both}
-</style><div class="bg"></div><div class="p">${img ? `<div class="i"><img src="${E(img)}"></div>` : ''}<div class="x"${img ? '' : ' style="margin-left:0"'}><div class="k">Logro desbloqueado${+o.tot > 0 ? ' · <span class="cn"><i class="o">' + Math.max(0, (+o.cur || 1) - 1) + '</i><i class="w">' + (+o.cur || 0) + '</i></span> / ' + (+o.tot) : ''}</div><div class="n">${nameH}</div><div class="d">${E(o.d)}${o.game ? ' · ' + E(o.game) : ''}</div></div></div><div class="bw"><div class="b"><svg class="f" viewBox="0 0 24 24" width="76" height="76">${arms}</svg></div></div>
+@keyframes bgx{from{opacity:1;left:260px;width:0}to{opacity:1;left:50px;width:420px}}
+@keyframes bgc{from{opacity:1;left:50px;width:420px}to{opacity:1;left:260px;width:0}}
+@keyframes ex{from{clip-path:inset(0 210px 0 210px round 18px)}to{clip-path:inset(0 0 0 0 round 18px)}}
+@keyframes cl{from{clip-path:inset(0 0 0 0 round 18px)}to{clip-path:inset(0 210px 0 210px round 18px)}}
+@keyframes bm{from{transform:translateX(176px)}to{transform:none}}@keyframes bb{from{transform:none}to{transform:translateX(176px)}}
+@keyframes bi{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes ud{from{stroke-dashoffset:0}to{stroke-dashoffset:1}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes dn{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px)}}
+@keyframes ic{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.bg{position:absolute;bottom:30px;height:60px;left:260px;width:0;border-radius:18px;background:rgba(15,14,20,.97);box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.09) inset;opacity:0;animation:bgx 1s .7s cubic-bezier(.22,1,.36,1) forwards,bgc .8s 5s cubic-bezier(.65,0,.35,1) forwards}
+.p{position:absolute;left:50px;bottom:30px;height:60px;width:420px;display:flex;align-items:center;padding-left:82px;box-sizing:border-box;color:#fff;overflow:hidden;animation:ex 1s .73s cubic-bezier(.22,1,.36,1) both,cl .8s 5s cubic-bezier(.65,0,.35,1) forwards}
+.bw{position:absolute;left:54px;bottom:30px;width:60px;height:60px;animation:bm 1s .7s cubic-bezier(.22,1,.36,1) both,bb .8s 5s cubic-bezier(.65,0,.35,1) forwards}
+.b{position:relative;width:60px;height:60px;animation:bi .6s .1s cubic-bezier(.22,1,.36,1) both}
+.b svg.f{position:absolute;left:-8px;top:-8px;fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}.ar{stroke-dasharray:1;stroke-dashoffset:1}
+.i{width:38px;height:38px;border-radius:9px;flex:none;margin-right:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14);animation:ic .6s 1.15s cubic-bezier(.22,1,.36,1) both,dn .3s 4.6s ease-in forwards}.i img{width:100%;height:100%;object-fit:cover;display:block}
+.x{width:270px;min-width:0;flex:none}.x>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#8d8999;animation:up .6s 1.2s cubic-bezier(.22,1,.36,1) both,dn .3s 4.6s ease-in forwards}
+.n{font-size:15px;font-weight:650;margin-top:1px;animation:up .6s 1.28s cubic-bezier(.22,1,.36,1) both,dn .3s 4.65s ease-in forwards}
+.d{font-size:11.5px;color:#aaa6b8;margin-top:1px;animation:up .6s 1.36s cubic-bezier(.22,1,.36,1) both,dn .3s 4.7s ease-in forwards}
+</style><div class="bg"></div><div class="p">${img ? `<div class="i"><img src="${E(img)}"></div>` : ''}<div class="x"><div class="k">Logro desbloqueado${+o.tot > 0 ? ' · ' + (+o.cur || 0) + ' / ' + (+o.tot) : ''}</div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}${o.game ? ' · ' + E(o.game) : ''}</div></div></div><div class="bw"><div class="b"><svg class="f" viewBox="0 0 24 24" width="76" height="76">${arms}</svg></div></div>
 <script>try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.1;[[880,0],[1320,.1],[1760,.9]].forEach(function(n){var o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,t+n[1]);g.gain.linearRampToValueAtTime(n[1]>.5?.07:.12,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0008,t+n[1]+.8);o.connect(g);g.connect(A.destination);o.start(t+n[1]);o.stop(t+n[1]+.85)})}catch(e){}</script></body></html>`;
   const html = pl ? platHtml : html0;
   achWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
