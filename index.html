@@ -8488,6 +8488,17 @@ body:not(.light) .fr-m.me .fr-bb{background:rgba(255,255,255,.15)!important;colo
 body:not(.light) .fr-m.me .fr-bb .fr-tx,body:not(.light) .fr-m.me .fr-bb .fr-tx *{color:#f4f4f6!important;-webkit-text-fill-color:#f4f4f6!important}
 body:not(.light) .fr-m.me .fr-bb small,body:not(.light) .fr-m.me .fr-bb .tk{color:rgba(244,244,246,.6)!important;opacity:1!important}
 body:not(.light) .fr-m.me .fr-q{background:rgba(0,0,0,.22)!important;color:#f4f4f6!important}
+/* Modo claro: bordes de la ventana limpios */
+body.light #tbar{background:none!important}
+body.light #amb{background:radial-gradient(1100px 620px at 12% -8%,rgba(255,255,255,.95),rgba(255,255,255,.5) 45%,transparent 75%),linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 50%),#ebebef!important}
+body.light{background:#ebebef!important}
+/* Modo oscuro: superficies más limpias */
+body:not(.light) .h2-c{background:rgba(255,255,255,.03)!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.07)!important}
+body:not(.light) .h2-c.h2-hero{background:none!important}
+body:not(.light) .h2-c .hdi,body:not(.light) .h2-c .ri{box-shadow:none!important}
+body:not(.light) #tbar{background:none!important}
+body.light .h2-c .b2.g,body.light .h2-c .b2.g *{color:#26262b!important}
+body.light .h2-c .b2.g{background:rgba(0,0,0,.06)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)!important}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
