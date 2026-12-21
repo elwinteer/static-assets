@@ -874,9 +874,7 @@ function achQNext() {
 function achShow(o, dur) {
   const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const p = typeof o.p === 'number' && o.p > 0 ? o.p : 0;
-  const tier = o.r || (p ? (p < 5 ? 'l' : p < 15 ? 'e' : p < 40 ? 'r' : 'c') : 'c');
-  const R = { c: ['Común', '#9aa0b8'], r: ['Raro', '#60a5fa'], e: ['Épico', '#c084fc'], l: ['Legendario', '#fbbf24'] }[tier] || ['Común', '#9aa0b8'];
-  const c = R[1];
+  const pl = !!o.plat, c = pl ? '#9fd8ff' : '#ff4d6a';
   let img = String(o.img || '');
   if (img && !/^(https?:|data:image\/)/i.test(img)) {
     try { const f = path.join(__dirname, img); if (f.startsWith(__dirname) && fs.existsSync(f)) img = 'data:image/png;base64,' + fs.readFileSync(f).toString('base64'); else img = ''; } catch (e) { img = ''; }
@@ -885,7 +883,7 @@ function achShow(o, dur) {
   const d = screen.getPrimaryDisplay(), w = 480, h = 170, wa = d.workArea;
   achWin = new BrowserWindow({ width: w, height: h, x: wa.x + wa.width - w + 16, y: wa.y + wa.height - h + 16, frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true, focusable: false, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { sandbox: true, autoplayPolicy: 'no-user-gesture-required' } });
   achWin.setAlwaysOnTop(true, 'screen-saver'); try { achWin.setContentProtection(true); } catch (e) {} achWin.setIgnoreMouseEvents(true);
-  const snd = { c: [660, 990], r: [660, 880, 1175], e: [523, 784, 1047, 1319], l: [523, 659, 784, 1047, 1319] }[tier] || [660, 990];
+  const snd = pl ? [523, 659, 784, 1047, 1319, 1568] : [660, 990];
   const foot = [o.game ? E(o.game) : '', +o.tot > 0 ? (+o.cur || 0) + ' de ' + (+o.tot) : '', p ? (p < 10 ? p.toFixed(1) : Math.round(p)) + ' % de jugadores' : ''].filter(Boolean).join(' · ');
   const html = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>
 @keyframes i{0%{opacity:0;transform:translateX(70px)}65%{opacity:1;transform:translateX(-6px)}100%{opacity:1;transform:none}}@keyframes o{to{opacity:0;transform:translateX(60px)}}
@@ -898,7 +896,7 @@ function achShow(o, dur) {
 .x{min-width:0;flex:1;animation:tx .5s .35s both}.k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:${c};filter:brightness(1.3);display:flex;gap:8px;align-items:center}.k em{font-style:normal;padding:1px 7px;border-radius:9px;background:${c}2a;border:1px solid ${c}66;letter-spacing:.08em}
 .n{font-size:17px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.d{font-size:12.5px;color:#c4c0d4;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .f{font-size:11px;color:#8d89a2;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xp{flex:none;text-align:right;animation:tx .5s .5s both}.xp b{display:block;font-size:19px;color:${c};filter:brightness(1.2)}.xp small{font-size:10px;color:#9a96b3;letter-spacing:.1em}
-</style><div class="t" id="t"><div class="b">${img ? `<img src="${E(img)}">` : `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>`}</div><div class="x"><div class="k">Logro desbloqueado <em>${R[0]}</em></div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}</div>${foot ? `<div class="f">${foot}</div>` : ''}</div>${+o.x > 0 ? `<div class="xp"><b>+${Math.max(0, +o.x || 0)}</b><small>XP</small></div>` : ''}</div>
+</style><div class="t" id="t"><div class="b">${img ? `<img src="${E(img)}">` : `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>`}</div><div class="x"><div class="k">${pl ? 'Platino conseguido' : 'Logro desbloqueado'}</div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}</div>${foot ? `<div class="f">${foot}</div>` : ''}</div>${+o.x > 0 ? `<div class="xp"><b>+${Math.max(0, +o.x || 0)}</b><small>XP</small></div>` : ''}</div>
 <script>setTimeout(function(){document.getElementById('t').classList.add('o')},${dur - 400});
 try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.05;${JSON.stringify(snd)}.forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.16,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0008,t+i*.11+.7);o.connect(g);g.connect(A.destination);o.start(t+i*.11);o.stop(t+i*.11+.75)})}catch(e){}</script></body></html>`;
   achWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
@@ -922,7 +920,11 @@ async function achWatch(g) {
   W.ids = now;
   if (first) return { ok: true, n: 0 };
   const fresh = e.list.filter((a) => a.u && !prev.has(a.id));
-  fresh.forEach((a, i) => achToast({ n: a.n || 'Logro', d: a.d || '', img: a.ic || '', p: a.p, game: g.nm || '', cur: now.size - fresh.length + i + 1, tot: e.list.length }));
+  fresh.forEach((a, i) => {
+    const cur = now.size - fresh.length + i + 1;
+    achToast({ n: a.n || 'Logro', d: a.d || '', img: a.ic || '', p: a.p, game: g.nm || '', cur, tot: e.list.length });
+    if (e.list.length > 1 && cur === e.list.length) achToast({ n: g.nm || 'Juego', d: 'Conseguiste todos los logros del juego.', game: g.nm || '', cur, tot: e.list.length, plat: true });
+  });
   return { ok: true, n: fresh.length, sum: fresh.length ? { [g.id]: achSum(e) } : null };
 }
 function achWatchEnd(id) { delete achWB[id]; }
