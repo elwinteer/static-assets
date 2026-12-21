@@ -10342,6 +10342,10 @@ async function autoScan(force){if(!WN||autoScan.b)return;const now=Date.now();if
     if(n){try{if(S.view==='games')renderList();else if(S.view==='home')go('home')}catch(e){}setTimeout(()=>{try{autoSg();autoInfo()}catch(e){}},500)}
   }finally{autoScan.b=0;setTimeout(()=>{const l=$('#scl');if(l)l.classList.remove('on')},600)}}
 setTimeout(()=>{try{scanBadge()}catch(e){}},1500);setTimeout(()=>{try{autoScan()}catch(e){}},9000);
+/* Escaneo de juegos nuevos: además del arranque, revisa al volver a la ventana (por ejemplo después de instalar algo en Steam o Epic), al cerrar un juego y cada 10 minutos. */
+(()=>{let last=0;const go=()=>{try{if(!WN||S.playing||document.hidden)return;const n=Date.now();if(n-last<45000)return;last=n;autoScan(true)}catch(e){}};
+  window.addEventListener('focus',()=>setTimeout(go,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(go,1500)});setInterval(go,10*60000);
+  try{if(WN)winteerNative.onGame(ev=>{if(ev&&ev.type==='stopped')setTimeout(()=>{last=0;go()},4000)})}catch(e){}})();
 /* ---------- Novedades ---------- */
 const NEWS_KEY='winteer_news';let NEWS=(()=>{try{return JSON.parse(localStorage.getItem(NEWS_KEY))||{}}catch(e){return {}}})();
 function newsSave(){try{localStorage.setItem(NEWS_KEY,JSON.stringify(NEWS))}catch(e){}}
