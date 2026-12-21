@@ -8154,6 +8154,25 @@ body:not(.dsm) .sgtn:before{display:none}
 body:not(.dsm) .sgfit.sgv-opening .sgp.sgv-pick{box-shadow:0 14px 30px rgba(0,0,0,.4)!important}
 body:not(.dsm) .sgfit.sgv-opening .sgp:not(.sgv-pick){filter:none!important}
 .x8m .tm-r{flex-wrap:wrap;gap:8px}.x8m .tm-r .tm-m{flex:1 1 100%;min-width:0}.x8m .tm-r .tm-a{display:flex;gap:6px;flex-wrap:wrap}
+/* Apariencia: rediseño en tarjetas */
+.sgl .lkn,.lkn{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.lkn .lkn-s{grid-column:1/-1;margin:10px 0 0}
+.lkn-c{display:flex;flex-direction:column;gap:14px;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);min-width:0}
+.lkn-c.w2{grid-column:span 2}.lkn-c.w3{grid-column:span 3}.lkn-c.w4{grid-column:1/-1}
+.lkn-h b{display:block;font-size:14px;font-weight:700}.lkn-h small{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:#b4b4bc}
+.lkn-c .seg{width:100%;display:flex}.lkn-c .seg button{flex:1 1 0;padding:9px 6px}
+.lkn-c .seg{flex-wrap:wrap}.lkn-c .lk-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lkn-tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lkn-t{position:relative;display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px;border:0;border-radius:16px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:inherit;font:inherit;cursor:pointer;transition:transform .35s cubic-bezier(.2,1.1,.3,1),box-shadow .3s}
+.lkn-t:hover{transform:translateY(-2px)}.lkn-t.on{box-shadow:inset 0 0 0 2px #fff}
+.lkn-t b{font-size:13px;text-align:left;padding:0 2px}
+.lkn-pv{display:grid;grid-template-columns:14px 1fr;grid-template-rows:1fr 1fr;gap:4px;height:52px;padding:6px;border-radius:10px}
+.lkn-pv i{border-radius:5px;display:block}.lkn-pv i:first-child{grid-row:1/3}
+.lkn-t.d .lkn-pv{background:#0b0b0c}.lkn-t.d .lkn-pv i{background:#2a2a2d}.lkn-t.d .lkn-pv i:nth-child(2){background:#e8e8ea}
+.lkn-t.l .lkn-pv{background:#f1f1f3}.lkn-t.l .lkn-pv i{background:#cfcfd4}.lkn-t.l .lkn-pv i:nth-child(2){background:#17171a}
+.lkn-t .lk-ck{position:absolute;top:8px;right:8px;width:18px;height:18px;opacity:0;transition:opacity .25s}.lkn-t.on .lk-ck{opacity:1}
+.lkn-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600}.lkn-sw small{display:block;font-weight:400;font-size:12px;color:#b4b4bc;margin-top:2px}
+.lkn-rs{flex-direction:row;align-items:center;justify-content:space-between}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
@@ -9457,31 +9476,31 @@ const dsxSel=()=>{const cur=ST.dsn==='min'?'min':'new';
   return `<div class="dsx"><div class="dsx-h"><b>Diseño de la interfaz</b><small>Elegí cómo se ve todo WINTER. El cambio se aplica al instante.</small></div><div class="dsx-g">${mk('new','Diseño Predeterminado','Menú de íconos, pestañas laterales y efectos visuales.')}${mk('min','Diseño minimalista','Blanco y negro, sin efectos y con transiciones suaves.')}</div></div>`};
 const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<button data-a="${act||'lkst'}" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
   const sRc=(a,b,c)=>sR(a,b,c).replace('class="row','class="row lkc');
-  if(t==='look')return [dsxSel(),lookPv(),lookPane()[0],
-    sH('Colores'),
-    sR('Tema','Alterna entre el modo oscuro y el modo claro.',`<div class="seg"><button data-a="theme" data-v="dark" class="${ST.dark!==false&&!ST.light?'on':''}">Oscuro</button><button data-a="theme" data-v="light" class="${ST.light?'on':''}">Claro</button></div>`),
-    sR('Tema automático por horario','Aplica el tema claro entre las 8:00 y las 19:00, y el oscuro durante el resto del día.',`<button class="sw ${ST.autoth?'on':''}" data-a="lkt" data-k="autoth"></button>`),
-    sR('Color de acento','Define el color principal de botones, resaltados e indicadores.',`<div class="cols"><input type="color" class="cc" id="ccol" value="${ST.accent||'#8b5cf6'}" title="Color personalizado"></div>`),
-    sR('Color secundario','Define el color de los detalles claros y los brillos. En modo automático se deriva del color de acento.',`<div class="cols"><button class="seg1 ${ST.ice?'':'on'}" data-a="iceauto">Auto</button><input type="color" class="cc" id="icecol" value="${ST.ice||(ST.accent===DEFA?'#d6d6dc':'#a5d8ff')}" title="Color secundario"></div>`),
-    sR('Tono del fondo','Determina el tono de los paneles y las tarjetas.',`<div class="seg">${BGM.map(([k,l])=>`<button data-a="bgm" data-v="${k}" class="${(ST.bgm||'tint')===k?'on':''}">${l}</button>`).join('')}</div>`),
-    sR('Resplandor ambiental','Regula la intensidad del brillo de color que rodea la interfaz.',`<div class="seg">${[[0,'Apagado'],[0.6,'Suave'],[1,'Normal'],[1.6,'Fuerte']].map(([v,l])=>`<button data-a="auo" data-v="${v}" class="${(ST.auo==null?1:ST.auo)===v?'on':''}">${l}</button>`).join('')}</div>`),
-    sR('Color adaptado al juego','En la Biblioteca, adopta el color dominante del arte del juego seleccionado.',`<button class="sw ${ST.gth?'on':''}" data-a="lkt" data-k="gth"></button>`),
-    sH('Forma y estilo'),
-    sRc('Radio de las esquinas','Controla el redondeo de los bordes de paneles y tarjetas.',`<div class="seg" data-k="round">${[[30,'Suave'],[18,'Medio'],[6,'Recto']].map(([v,l])=>`<button data-a="seg" data-k="round" data-v="${v}" class="${P_('round',30)===v?'on':''}">${l}</button>`).join('')}</div>`),
-    sRc('Tipografía','Cambia la fuente utilizada en toda la interfaz.',sg('font',[['','Normal'],['round','Redonda'],['serif','Clásica'],['ind','Industrial'],['mono','Máquina']],ST.font||'')),
-    sRc('Estilo de las tarjetas','Cristal: translúcido. Sólido: opaco. Contorno: solo borde de color.',sg('cst',[['','Cristal'],['solid','Sólido'],['line','Contorno']],ST.cst||'')),
-    sRc('Sombras y relieve','Ajusta el relieve visual, desde un estilo plano hasta uno más marcado.',sg('shd',[['flat','Plano'],['','Normal'],['hi','Dramático']],ST.shd||'')),
-    sH('Movimiento'),
-    lookPane()[1].replace('class="row f"','class="row f lkc"'),
-    sRc('Efecto de fondo','Partículas animadas que se muestran detrás de la interfaz.',sg('fxk',[['','Nieve'],['rain','Lluvia'],['stars','Estrellas'],['ember','Brasas'],['off','Ninguno']],ST.fxk||'')),
-    sRc('Velocidad de las animaciones','Modifica la velocidad de todas las animaciones y transiciones.',sg('asp',[['0.7','Lenta'],['1','Normal'],['1.4','Rápida'],['2','Muy rápida']],ST.asp||'1')),
-    sH('Pantalla'),
-    sRc('Barra lateral','Alterna entre la barra completa y una versión compacta con solo íconos.',sg('sbm',[['','Completa'],['ico','Solo íconos']],ST.sbm||'')),
-    sRc('Secciones de Inicio','Selecciona qué secciones se muestran en la pantalla de Inicio.',`<div class="seg">${[['res','Resumen'],['sem','Racha semanal'],['obj','Objetivos'],['nov','Novedades'],['bib','Tu biblioteca']].map(([k,l])=>`<button data-a="hhs" data-k="${k}" class="${(ST.hh||{})[k]?'':'on'}">${l}</button>`).join('')}</div>`),
-    sH('Sonido'),
-    sR('Sonidos de la interfaz','Reproduce un sonido breve al interactuar con botones y menús.',sg('snd',[['','Apagado'],['soft','Suave'],['retro','Retro'],['fut','Futurista']],ST.snd||'')),
-    sR('Restablecer apariencia','Restaura los valores de fábrica de la apariencia. No modifica la biblioteca ni los datos guardados.','<button class="b2 g" data-a="rsap">Restablecer</button>')
-  ];
+  if(t==='look'){
+    const ck='<svg class="lk-ck" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10"/><path d="M5.5 10.4l3 3 6-6.4"/></svg>',cur=(ST.fxm==='min')?'min':'lite',lt=!!ST.light;
+    const card=(t,d,c,w)=>`<div class="lkn-c${w?' w'+w:''}"><div class="lkn-h"><b>${t}</b><small>${d}</small></div>${c}</div>`;
+    const seg=(k,o,cv,act)=>sg(k,o,cv,act);
+    const sgs=(k,o,cv)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<button data-a="seg" data-k="${k}" data-v="${v}" class="${String(cv)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+    const tile=(on,att,cls,t)=>`<button class="lkn-t ${cls} ${on?'on':''}" ${att}><span class="lkn-pv"><i></i><i></i><i></i></span><b>${t}</b>${ck}</button>`;
+    const opt=(on,att,t,d)=>`<button class="lk-o ${on?'on':''}" ${att}><b>${t}</b><small>${d}</small>${ck}</button>`;
+    return [dsxSel(),`<div class="lkn">
+      ${card('Tema','El launcher se ve en blanco y negro. Elegí el modo oscuro o el claro.',`<div class="lkn-tg">${tile(!lt,'data-a="theme" data-v="dark"','d','Oscuro')}${tile(lt,'data-a="theme" data-v="light"','l','Claro')}</div><div class="lkn-sw"><span>Cambiar solo según el horario<small>Claro de 8:00 a 19:00 y oscuro el resto del día.</small></span><button class="sw ${ST.autoth?'on':''}" data-a="lkt" data-k="autoth"></button></div>`,2)}
+      ${card('Rendimiento','Menos efectos y animaciones para usar menos recursos.',`<div class="lk-g2">${opt(cur==='lite','data-a="lkfx" data-v="lite"','Predeterminado','Todos los efectos visuales, partículas y animaciones.')}${opt(cur==='min','data-a="lkfx" data-v="min"','Rendimiento','Reduce los efectos y las animaciones.')}</div>`,2)}
+      <h4 class="shd lkn-s">Forma y estilo</h4>
+      ${card('Esquinas','Redondeo de paneles y tarjetas.',sgs('round',[[30,'Suave'],[18,'Medio'],[6,'Recto']],P_('round',30)))}
+      ${card('Relieve','Plano o más marcado.',seg('shd',[['flat','Plano'],['','Normal'],['hi','Dramático']],ST.shd||''))}
+      ${card('Tarjetas','Cristal translúcido, sólido u opaco, o solo contorno.',seg('cst',[['','Cristal'],['solid','Sólido'],['line','Contorno']],ST.cst||''),2)}
+      ${card('Tipografía','Fuente de toda la interfaz.',seg('font',[['','Normal'],['round','Redonda'],['serif','Clásica'],['ind','Industrial'],['mono','Máquina']],ST.font||''),4)}
+      <h4 class="shd lkn-s">Movimiento y sonido</h4>
+      ${card('Efecto de fondo','Partículas detrás de la interfaz.',seg('fxk',[['','Nieve'],['rain','Lluvia'],['stars','Estrellas'],['ember','Brasas'],['off','Ninguno']],ST.fxk||''),2)}
+      ${card('Animaciones','Velocidad de las transiciones.',seg('asp',[['0.7','Lenta'],['1','Normal'],['1.4','Rápida'],['2','Muy rápida']],ST.asp||'1'),2)}
+      ${card('Carrusel del Inicio','Velocidad del desplazamiento automático.',sgs('mqs',[['0','Quieta'],['3','Muy lenta'],['1.6','Lenta'],['1','Normal'],['0.6','Rápida']],P_('mqs',1)),2)}
+      ${card('Sonidos de la interfaz','Un sonido breve al tocar botones y menús.',seg('snd',[['','Apagado'],['soft','Suave'],['retro','Retro'],['fut','Futurista']],ST.snd||''),2)}
+      <h4 class="shd lkn-s">Pantalla</h4>
+      ${card('Barra lateral','Completa o solo íconos.',seg('sbm',[['','Completa'],['ico','Solo íconos']],ST.sbm||''))}
+      ${card('Secciones del Inicio','Elegí cuáles se muestran.',`<div class="seg">${[['res','Resumen'],['sem','Racha semanal'],['obj','Objetivos'],['nov','Novedades'],['bib','Tu biblioteca']].map(([k,l])=>`<button data-a="hhs" data-k="${k}" class="${(ST.hh||{})[k]?'':'on'}">${l}</button>`).join('')}</div>`,3)}
+      <div class="lkn-c w4 lkn-rs"><div class="lkn-h"><b>Restablecer apariencia</b><small>Vuelve todo a los valores de fábrica. No toca la biblioteca ni los datos guardados.</small></div><button class="b2 g" data-a="rsap">Restablecer</button></div>
+    </div>`]}
   if(t==='avi')return [
     sH('Hitos'),
     sR('Volumen de los hitos','Establece el volumen del aviso sonoro que se reproduce al desbloquear un hito.',`<input type="range" id="hvol" min="0" max="1" step="0.05" value="${ST.hvol==null?.6:ST.hvol}">`),
@@ -10341,7 +10360,7 @@ async function autoScan(force){if(!WN||autoScan.b)return;const now=Date.now();if
     ST.scanSeen=[...new Set([...(ST.scanSeen||[]),...found])].slice(-3000);ST.scanT=Date.now();save();scanBadge();
     if(n){try{if(S.view==='games')renderList();else if(S.view==='home')go('home')}catch(e){}setTimeout(()=>{try{autoSg();autoInfo()}catch(e){}},500)}
   }finally{autoScan.b=0;setTimeout(()=>{const l=$('#scl');if(l)l.classList.remove('on')},600)}}
-setTimeout(()=>{try{scanBadge()}catch(e){}},1500);setTimeout(()=>{try{autoScan()}catch(e){}},9000);setTimeout(()=>{try{autoAcct()}catch(e){}},30000);
+setTimeout(()=>{try{scanBadge()}catch(e){}},1500);setTimeout(()=>{try{autoScan()}catch(e){}},9000);setTimeout(()=>{try{if(!ST.mono2){ST.mono2=1;['bgm','ice','gth','auo'].forEach(k=>delete ST[k]);if(ST.accent!==DEFA){ST.accent=DEFA;try{setAccent(DEFA)}catch(e){}}applyTheme();applyPrefs();save()}}catch(e){}},2500);setTimeout(()=>{try{autoAcct()}catch(e){}},30000);
 /* Juegos nuevos en las cuentas (comprados o reclamados, aunque no estén instalados): consulta Steam, Epic y Xbox en segundo plano con la sesión ya iniciada. La primera vez solo toma nota de lo que ya existe. */
 async function autoAcct(force){if(!WN||autoAcct.b)return;const now=Date.now();if(!force&&ST.acctT&&now-ST.acctT<3*36e5)return;autoAcct.b=1;
   try{const sn=ST.acctSeen=ST.acctSeen||{};let n=0;const names=[];
