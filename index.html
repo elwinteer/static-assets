@@ -8134,6 +8134,8 @@ body.dsm .sg2.sg2in .sgt .sgcv{animation:enSettle 1.3s calc(.55s + var(--i,0)*60
 body.dsm .sg2.sg2in .sg2-fa>div{animation:enUp .7s calc(.9s + var(--q,0)*90ms) var(--mout) both}
 body.dsm .sg2.sg2in .sg2-play{animation:enUp .7s .6s var(--mout) both}
 body.dsm .sg2.sg2in .sg2-hh,body.dsm .sg2.sg2in .sg2-ac{animation:enUp .7s .8s var(--mout) both}
+/* Hitos: al terminar la entrada no se vuelve a animar */
+body.dsm .hi:not(.hiin) .hi2,body.dsm .hi:not(.hiin) .dy-fb,body.dsm .hi:not(.hiin) #hgrid{animation:none!important}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
