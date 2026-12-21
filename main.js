@@ -867,7 +867,7 @@ function achQNext() {
   const o = achQ.shift();
   if (!o) { achQRun = false; return; }
   achQRun = true;
-  const dur = o.plat ? 8000 : 5600;
+  const dur = o.plat ? 8000 : 6100;
   try { achShow(o, dur); } catch (e) {}
   setTimeout(achQNext, dur + 250);
 }
@@ -906,19 +906,28 @@ function achShow(o, dur) {
 <div class="x"><div class="k">Platino conseguido</div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}</div>${+o.tot > 0 ? `<div class="f">${+o.tot} de ${+o.tot} logros desbloqueados</div>` : ''}</div></div>
 <script>setTimeout(function(){document.getElementById('t').classList.add('o')},${dur - 400});
 try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.05;[523,659,784,1047,1319,1568,2093].forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.15,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0008,t+i*.12+.9);o.connect(g);g.connect(A.destination);o.start(t+i*.12);o.stop(t+i*.12+.95)})}catch(e){}</script></body></html>`;
+  const pct = +o.tot > 0 ? Math.max(4, Math.min(100, Math.round(((+o.cur || 0) / (+o.tot)) * 100))) : 100;
+  const arms = [0, 1, 2, 3, 4, 5].map((k) => `<g transform="rotate(${k * 60} 12 12)"><path pathLength="1" class="ar" style="animation-delay:${(0.28 + k * 0.07).toFixed(2)}s" d="M12 12V3.2M12 6.4 9.9 4.3M12 6.4l2.1-2.1"/></g>`).join('');
   const html0 = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>
-@keyframes ex{0%{width:60px;opacity:0;transform:scale(.4)}7%{width:60px;opacity:1;transform:scale(1.12)}10%{transform:scale(1)}22%{width:392px}80%{width:392px;opacity:1;transform:none}93%{width:60px;opacity:1;transform:none}100%{width:60px;opacity:0;transform:scale(.5)}}
-@keyframes tx{0%,22%{opacity:0;transform:translateX(14px)}32%,76%{opacity:1;transform:none}84%,100%{opacity:0;transform:translateX(10px)}}
-@keyframes sn{0%{transform:rotate(-120deg) scale(.4)}10%{transform:rotate(0) scale(1)}100%{transform:rotate(60deg)}}@keyframes gl{0%,100%{box-shadow:0 0 0 0 #ff4d6a55,0 0 14px #ff4d6a44}50%{box-shadow:0 0 0 6px #ff4d6a00,0 0 22px #ff4d6a88}}
-@keyframes sh{0%,18%{transform:translateX(-120%) skewX(-18deg)}40%{transform:translateX(520%) skewX(-18deg)}100%{transform:translateX(520%) skewX(-18deg)}}
-.p{position:absolute;right:30px;bottom:30px;height:60px;width:60px;border-radius:30px;display:flex;flex-direction:row-reverse;align-items:center;overflow:hidden;background:linear-gradient(135deg,rgba(30,24,36,.98),rgba(12,10,17,.98));border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 22px rgba(0,0,0,.6);color:#fff;animation:ex ${dur / 1000}s cubic-bezier(.3,.8,.25,1) both}
-.p:before{content:"";position:absolute;top:0;bottom:0;width:22%;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:sh ${dur / 1000}s linear both}
-.b{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#ff6b85,#c4153a 75%);animation:gl 1.8s .5s ease-in-out infinite}.b svg{animation:sn ${dur / 1000}s ease-out both}
-.i{width:40px;height:40px;border-radius:9px;flex:none;margin:0 10px 0 16px;overflow:hidden;border:1px solid rgba(255,255,255,.18);animation:tx ${dur / 1000}s both}.i img{width:100%;height:100%;object-fit:cover;display:block}
-.x{width:250px;min-width:0;flex:none;animation:tx ${dur / 1000}s both}.k{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#ff8da1}
-.n{font-size:14.5px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.d{font-size:11.5px;color:#bdb8cc;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style><div class="p"><div class="b"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M4.2 10.2 7.4 9.4 6.6 6.2M19.8 13.8l-3.2.8.8 3.2M4.2 13.8l3.2-.8-.8-3.2M19.8 10.2l-3.2-.8.8-3.2" stroke-width="1.3"/></svg></div><div class="x" ${img ? '' : 'style="margin-left:16px"'}><div class="k">Logro desbloqueado${foot && +o.tot > 0 ? ' · ' + (+o.cur || 0) + '/' + (+o.tot) : ''}</div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}${o.game ? ' · ' + E(o.game) : ''}</div></div>${img ? `<div class="i"><img src="${E(img)}"></div>` : ''}</div>
-<script>try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.05;[660,990].forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.16,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0008,t+i*.11+.7);o.connect(g);g.connect(A.destination);o.start(t+i*.11);o.stop(t+i*.11+.75)})}catch(e){}</script></body></html>`;
+@keyframes ex{from{clip-path:inset(0 0 0 calc(100% - 60px) round 30px)}to{clip-path:inset(0 0 0 0 round 30px)}}
+@keyframes cl{from{clip-path:inset(0 0 0 0 round 30px)}to{clip-path:inset(0 0 0 calc(100% - 60px) round 30px)}}
+@keyframes bi{0%{opacity:0;transform:scale(.55)}60%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}@keyframes bo{to{opacity:0;transform:scale(.7)}}
+@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes rg{from{stroke-dashoffset:100}to{stroke-dashoffset:${100 - pct}}}@keyframes tk{from{opacity:0}to{opacity:1}}
+@keyframes sw{from{transform:translateX(-120%) skewX(-16deg)}to{transform:translateX(600%) skewX(-16deg)}}@keyframes pu{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.55);opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}@keyframes dn{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-7px)}}@keyframes ic{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.p{position:absolute;right:30px;bottom:30px;height:60px;width:392px;display:flex;flex-direction:row-reverse;align-items:center;background:rgba(15,14,20,.96);border-radius:30px;box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.09) inset;color:#fff;overflow:hidden;animation:ex .8s .85s cubic-bezier(.16,1,.3,1) both,cl .6s 4.9s cubic-bezier(.65,0,.8,.2) forwards}
+.p:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);width:16%;animation:sw 1.1s 1.15s ease-out both}
+.b{position:relative;width:60px;height:60px;flex:none;display:grid;place-items:center;animation:bi .55s cubic-bezier(.2,.9,.3,1.1) both,bo .4s 5.6s ease-in forwards}
+.b .pl{position:absolute;inset:0;border-radius:50%;border:1px solid #ff4d6a;animation:pu 1s .55s ease-out both}
+.b svg.r{position:absolute;inset:0;transform:rotate(-90deg)}.b .tr{fill:none;stroke:rgba(255,255,255,.1);stroke-width:2}.b .pg{fill:none;stroke:#ff4d6a;stroke-width:2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:rg 1.5s .55s cubic-bezier(.3,.7,.2,1) forwards}
+.b svg.f{position:relative;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ar{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .5s ease-out forwards}
+.i{width:38px;height:38px;border-radius:9px;flex:none;margin:0 12px 0 16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14);animation:ic .45s 1.2s cubic-bezier(.2,.9,.3,1.2) both,dn .3s 4.5s ease-in forwards}.i img{width:100%;height:100%;object-fit:cover;display:block}
+.x{width:262px;min-width:0;flex:none;margin-left:6px}.x>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#8d8999;animation:up .45s 1.3s cubic-bezier(.2,.8,.2,1) both,dn .28s 4.5s ease-in forwards}
+.n{font-size:15px;font-weight:650;margin-top:1px;animation:up .45s 1.4s cubic-bezier(.2,.8,.2,1) both,dn .28s 4.58s ease-in forwards}
+.d{font-size:11.5px;color:#aaa6b8;margin-top:1px;animation:up .45s 1.5s cubic-bezier(.2,.8,.2,1) both,dn .28s 4.66s ease-in forwards}
+</style><div class="p"><div class="b"><i class="pl"></i><svg class="r" viewBox="0 0 60 60" width="60" height="60"><circle class="tr" cx="30" cy="30" r="28"/><circle class="pg" pathLength="100" cx="30" cy="30" r="28"/></svg><svg class="f" viewBox="0 0 24 24" width="28" height="28">${arms}</svg></div><div class="x" ${img ? '' : 'style="margin-left:22px"'}><div class="k">Logro desbloqueado${+o.tot > 0 ? ' · ' + (+o.cur || 0) + ' / ' + (+o.tot) : ''}</div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}${o.game ? ' · ' + E(o.game) : ''}</div></div>${img ? `<div class="i"><img src="${E(img)}"></div>` : ''}</div>
+<script>try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.1;[[880,0],[1320,.1],[1760,.9]].forEach(function(n){var o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,t+n[1]);g.gain.linearRampToValueAtTime(n[1]>.5?.07:.12,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0008,t+n[1]+.8);o.connect(g);g.connect(A.destination);o.start(t+n[1]);o.stop(t+n[1]+.85)})}catch(e){}</script></body></html>`;
   const html = pl ? platHtml : html0;
   achWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
   achWin.once('ready-to-show', () => { try { achWin.showInactive(); } catch (e) {} });
