@@ -2538,6 +2538,25 @@ async function achSync(list) {
   achBusy = run; try { return await run; } finally { if (achBusy === run) achBusy = null; }
 }
 function achCached() { const C = achLoad(), out = {}; for (const id in C.g) { const s = achSum(C.g[id]); if (s) out[id] = s; } return { ok: true, sum: out, xb: !!acctGet('xb'), ep: !!acctGet('ep') }; }
+/* GOG: juegos instalados (los registra el instalador de GOG en el registro de Windows) */
+function parseGogReg(t) {
+  const out = []; let cur = null;
+  for (const raw of String(t || '').split(/\r?\n/)) {
+    if (/^HKEY_/i.test(raw.trim())) { cur = {}; out.push(cur); continue; }
+    const m = /^\s+(\w+)\s+REG_\w+\s+(.*)$/.exec(raw); if (m && cur) cur[m[1].toLowerCase()] = m[2].trim();
+  }
+  return out.filter((x) => x.gameid && x.gamename && x.exe).map((x) => ({ id: 'gog_' + x.gameid, name: x.gamename.replace(/\s+/g, ' ').trim(), exe: x.exe, dir: x.path || path.dirname(x.exe) }));
+}
+function scanGog() {
+  return new Promise((res) => {
+    if (process.platform !== 'win32') return res({ found: false, list: [] });
+    execFile('reg', ['query', 'HKLM\\SOFTWARE\\WOW6432Node\\GOG.com\\Games', '/s'], { windowsHide: true, timeout: 8000, maxBuffer: 4e6 }, (e, so) => {
+      if (e || !so) return res({ found: false, list: [] });
+      const list = parseGogReg(so).filter((x) => { try { return fs.existsSync(x.exe); } catch (er) { return false; } });
+      res({ found: list.length > 0, list });
+    });
+  });
+}
 function scanEpic() {
   const out = [], dir = path.join(process.env.ProgramData || 'C:\\ProgramData', 'Epic', 'EpicGamesLauncher', 'Data', 'Manifests');
   let files = []; try { files = fs.readdirSync(dir); } catch (e) { return { found: false, list: [] }; }
@@ -4369,6 +4388,7 @@ app.whenReady().then(() => {
   const dirSum = async (d, re) => { let n = 0, b = 0; let ls = []; try { ls = await fs.promises.readdir(d); } catch (e) { return { n, b }; } ls = ls.filter((f) => !re || re.test(f)); for (let k = 0; k < ls.length; k += 64) { const part = await Promise.all(ls.slice(k, k + 64).map((f) => fs.promises.stat(path.join(d, f)).then((s) => s.size, () => 0))); n += part.length; for (const s of part) b += s; } return { n, b }; };
   ipcMain.handle('cacheInfo', async () => { if (ciMemo && Date.now() - ciMemo.t < 30000) return ciMemo.r; const td = path.join(app.getPath('userData'), 'trailers'); const [c, t, m] = await Promise.all([dirSum(CACHE), dirSum(td, /\.(mp4|webm)$/), dirSum(td, /\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/)]); const r = { n: c.n, mb: Math.round(c.b / 1048576), dir: CACHE, tn: t.n, tmb: Math.round(t.b / 1048576), mn: m.n, mmb: Math.round(m.b / 1048576) }; ciMemo = { t: Date.now(), r }; return r; });
   ipcMain.handle('clearCache', async () => { ciMemo = null; try { const ls = await fs.promises.readdir(CACHE); for (let k = 0; k < ls.length; k += 64) await Promise.all(ls.slice(k, k + 64).map((f) => fs.promises.unlink(path.join(CACHE, f)).catch(() => {}))); } catch (e) {} /* un archivo en uso ya no corta el borrado del resto */ idx.clear(); await loadIdxA(); bad.clear(); ciMemo = null; return true; });
+  ipcMain.handle('scanGog', async () => { try { return await scanGog(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('scanEpic', async () => { try { return scanEpic(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('epicImport', async (_e, o) => { try { return await epicImport(o); } catch (e) { return { ok: false, err: 'Error inesperado con Epic', diag: String(e && e.message || e) }; } });
   ipcMain.handle('steamImport', async (_e, o) => { try { return await steamImport(o || {}); } catch (e) { return { ok: false, err: 'Error inesperado con Steam', diag: String(e && e.message || e) }; } });

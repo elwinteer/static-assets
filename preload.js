@@ -60,6 +60,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   cacheInfo: () => ipcRenderer.invoke('cacheInfo'),
   clearCache: () => ipcRenderer.invoke('clearCache'),
   scanEpic: () => ipcRenderer.invoke('scanEpic'),
+  scanGog: () => ipcRenderer.invoke('scanGog'),
   scanXbox: () => ipcRenderer.invoke('scanXbox'),
   epicImport: (o) => ipcRenderer.invoke('epicImport', o || {}),
   xboxImport: (o) => ipcRenderer.invoke('xboxImport', o || {}),
