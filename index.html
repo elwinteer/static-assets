@@ -9473,7 +9473,7 @@ function setPane(t){
     ];
 const dsxSel=()=>{const cur=ST.dsn==='min'?'min':'new';
   const mk=(v,t,d,pv)=>`<button class="dsx-c${cur===v?' on':''}" data-a="lkst" data-k="dsn" data-v="${v}" data-dsx="${v}"><span class="dsx-pv dsx-${v}"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i></span><span class="dsx-t">${t}<em class="dsx-ck"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></em></span><span class="dsx-d">${d}</span></button>`;
-  return `<div class="dsx"><div class="dsx-h"><b>Diseño de la interfaz</b><small>Elegí cómo se ve todo WINTER. El cambio se aplica al instante.</small></div><div class="dsx-g">${mk('new','Diseño Predeterminado','Menú de íconos, pestañas laterales y efectos visuales.')}${mk('min','Diseño minimalista','Blanco y negro, sin efectos y con transiciones suaves.')}</div></div>`};
+  return `<div class="dsx"><div class="dsx-h"><b>Diseño de la interfaz</b><small>Define el aspecto general de WINTER. El cambio se aplica de inmediato.</small></div><div class="dsx-g">${mk('new','Diseño Predeterminado','Menú de íconos, pestañas laterales y efectos visuales.')}${mk('min','Diseño minimalista','Blanco y negro, sin efectos visuales y con transiciones suaves.')}</div></div>`};
 const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<button data-a="${act||'lkst'}" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
   const sRc=(a,b,c)=>sR(a,b,c).replace('class="row','class="row lkc');
   if(t==='look'){
@@ -9484,22 +9484,22 @@ const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<butto
     const tile=(on,att,cls,t)=>`<button class="lkn-t ${cls} ${on?'on':''}" ${att}><span class="lkn-pv"><i></i><i></i><i></i></span><b>${t}</b>${ck}</button>`;
     const opt=(on,att,t,d)=>`<button class="lk-o ${on?'on':''}" ${att}><b>${t}</b><small>${d}</small>${ck}</button>`;
     return [dsxSel(),`<div class="lkn">
-      ${card('Tema','El launcher se ve en blanco y negro. Elegí el modo oscuro o el claro.',`<div class="lkn-tg">${tile(!lt,'data-a="theme" data-v="dark"','d','Oscuro')}${tile(lt,'data-a="theme" data-v="light"','l','Claro')}</div><div class="lkn-sw"><span>Cambiar solo según el horario<small>Claro de 8:00 a 19:00 y oscuro el resto del día.</small></span><button class="sw ${ST.autoth?'on':''}" data-a="lkt" data-k="autoth"></button></div>`,2)}
-      ${card('Rendimiento','Menos efectos y animaciones para usar menos recursos.',`<div class="lk-g2">${opt(cur==='lite','data-a="lkfx" data-v="lite"','Predeterminado','Todos los efectos visuales, partículas y animaciones.')}${opt(cur==='min','data-a="lkfx" data-v="min"','Rendimiento','Reduce los efectos y las animaciones.')}</div>`,2)}
+      ${card('Tema','Alterna entre el modo oscuro y el modo claro.',`<div class="lkn-tg">${tile(!lt,'data-a="theme" data-v="dark"','d','Oscuro')}${tile(lt,'data-a="theme" data-v="light"','l','Claro')}</div><div class="lkn-sw"><span>Cambio automático por horario<small>Aplica el modo claro de 8:00 a 19:00 y el oscuro durante el resto del día.</small></span><button class="sw ${ST.autoth?'on':''}" data-a="lkt" data-k="autoth"></button></div>`,2)}
+      ${card('Rendimiento','Define la cantidad de efectos visuales y animaciones.',`<div class="lk-g2">${opt(cur==='lite','data-a="lkfx" data-v="lite"','Predeterminado','Incluye todos los efectos visuales, las partículas y las animaciones.')}${opt(cur==='min','data-a="lkfx" data-v="min"','Rendimiento','Reduce los efectos y las animaciones para optimizar el uso de recursos.')}</div>`,2)}
       <h4 class="shd lkn-s">Forma y estilo</h4>
-      ${card('Esquinas','Redondeo de paneles y tarjetas.',sgs('round',[[30,'Suave'],[18,'Medio'],[6,'Recto']],P_('round',30)))}
-      ${card('Relieve','Plano o más marcado.',seg('shd',[['flat','Plano'],['','Normal'],['hi','Dramático']],ST.shd||''))}
-      ${card('Tarjetas','Cristal translúcido, sólido u opaco, o solo contorno.',seg('cst',[['','Cristal'],['solid','Sólido'],['line','Contorno']],ST.cst||''),2)}
-      ${card('Tipografía','Fuente de toda la interfaz.',seg('font',[['','Normal'],['round','Redonda'],['serif','Clásica'],['ind','Industrial'],['mono','Máquina']],ST.font||''),4)}
+      ${card('Esquinas','Define el redondeo de los bordes de paneles y tarjetas.',sgs('round',[[30,'Suave'],[18,'Medio'],[6,'Recto']],P_('round',30)))}
+      ${card('Relieve','Ajusta las sombras, desde un estilo plano hasta uno más marcado.',seg('shd',[['flat','Plano'],['','Normal'],['hi','Dramático']],ST.shd||''))}
+      ${card('Tarjetas','Define el aspecto de las tarjetas: translúcido, opaco o solo contorno.',seg('cst',[['','Cristal'],['solid','Sólido'],['line','Contorno']],ST.cst||''),2)}
+      ${card('Tipografía','Cambia la fuente de toda la interfaz.',seg('font',[['','Normal'],['round','Redonda'],['serif','Clásica'],['ind','Industrial'],['mono','Máquina']],ST.font||''),4)}
       <h4 class="shd lkn-s">Movimiento y sonido</h4>
-      ${card('Efecto de fondo','Partículas detrás de la interfaz.',seg('fxk',[['','Nieve'],['rain','Lluvia'],['stars','Estrellas'],['ember','Brasas'],['off','Ninguno']],ST.fxk||''),2)}
-      ${card('Animaciones','Velocidad de las transiciones.',seg('asp',[['0.7','Lenta'],['1','Normal'],['1.4','Rápida'],['2','Muy rápida']],ST.asp||'1'),2)}
-      ${card('Carrusel del Inicio','Velocidad del desplazamiento automático.',sgs('mqs',[['0','Quieta'],['3','Muy lenta'],['1.6','Lenta'],['1','Normal'],['0.6','Rápida']],P_('mqs',1)),2)}
-      ${card('Sonidos de la interfaz','Un sonido breve al tocar botones y menús.',seg('snd',[['','Apagado'],['soft','Suave'],['retro','Retro'],['fut','Futurista']],ST.snd||''),2)}
+      ${card('Efecto de fondo','Partículas animadas que se muestran detrás de la interfaz.',seg('fxk',[['','Nieve'],['rain','Lluvia'],['stars','Estrellas'],['ember','Brasas'],['off','Ninguno']],ST.fxk||''),2)}
+      ${card('Animaciones','Ajusta la velocidad de las animaciones y transiciones.',seg('asp',[['0.7','Lenta'],['1','Normal'],['1.4','Rápida'],['2','Muy rápida']],ST.asp||'1'),2)}
+      ${card('Carrusel del Inicio','Define la velocidad del desplazamiento automático en el Inicio.',sgs('mqs',[['0','Quieta'],['3','Muy lenta'],['1.6','Lenta'],['1','Normal'],['0.6','Rápida']],P_('mqs',1)),2)}
+      ${card('Sonidos de la interfaz','Reproduce un sonido breve al usar botones y menús.',seg('snd',[['','Apagado'],['soft','Suave'],['retro','Retro'],['fut','Futurista']],ST.snd||''),2)}
       <h4 class="shd lkn-s">Pantalla</h4>
-      ${card('Barra lateral','Completa o solo íconos.',seg('sbm',[['','Completa'],['ico','Solo íconos']],ST.sbm||''))}
-      ${card('Secciones del Inicio','Elegí cuáles se muestran.',`<div class="seg">${[['res','Resumen'],['sem','Racha semanal'],['obj','Objetivos'],['nov','Novedades'],['bib','Tu biblioteca']].map(([k,l])=>`<button data-a="hhs" data-k="${k}" class="${(ST.hh||{})[k]?'':'on'}">${l}</button>`).join('')}</div>`,3)}
-      <div class="lkn-c w4 lkn-rs"><div class="lkn-h"><b>Restablecer apariencia</b><small>Vuelve todo a los valores de fábrica. No toca la biblioteca ni los datos guardados.</small></div><button class="b2 g" data-a="rsap">Restablecer</button></div>
+      ${card('Barra lateral','Alterna entre la barra completa y una versión con solo íconos.',seg('sbm',[['','Completa'],['ico','Solo íconos']],ST.sbm||''))}
+      ${card('Secciones del Inicio','Selecciona las secciones que se muestran en el Inicio.',`<div class="seg">${[['res','Resumen'],['sem','Racha semanal'],['obj','Objetivos'],['nov','Novedades'],['bib','Tu biblioteca']].map(([k,l])=>`<button data-a="hhs" data-k="${k}" class="${(ST.hh||{})[k]?'':'on'}">${l}</button>`).join('')}</div>`,3)}
+      <div class="lkn-c w4 lkn-rs"><div class="lkn-h"><b>Restablecer apariencia</b><small>Restaura los valores de fábrica de la apariencia. No modifica la biblioteca ni los datos guardados.</small></div><button class="b2 g" data-a="rsap">Restablecer</button></div>
     </div>`]}
   if(t==='avi')return [
     sH('Hitos'),
@@ -9549,7 +9549,7 @@ const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<butto
     sH('Zona delicada'),
     sR('Restablecer biblioteca','Restaura la biblioteca original de Steam y elimina los estados y las notas guardados en los juegos.','<button class="b2 g" data-a="reset">Restablecer</button>')];
   return []}
-const SINFO={gen:'Arranque, pantalla y capturas',look:'Tema, color, tipografía y efectos',avi:'Sonido de hitos y mensajes',lib:'Cuentas, datos y limpieza',mando:'Consola, música, fondo y trailers',ext:'Emulación, logros retro e IA',data:'Copias, espacio y restablecer'};
+const SINFO={gen:'Arranque, pantalla y capturas',look:'Tema, estilo, movimiento y sonido',avi:'Sonido de hitos y mensajes',lib:'Cuentas, datos y limpieza',mando:'Consola, música, fondo y trailers',ext:'Emulación, logros retro e IA',data:'Copias, espacio y restablecer'};
 const SRI=[[/horario/i,'clock'],[/tipograf/i,'edit'],[/esquinas/i,'scan'],[/tarjetas/i,'games'],[/sombras|relieve|resplandor/i,'star'],[/efecto de fondo/i,'flake'],[/animaciones|carrusel/i,'bolt'],[/barra lateral/i,'compass'],[/secciones/i,'home'],[/segundo plano/i,'bolt'],[/windows/i,'play'],[/con el mando/i,'games'],[/abrir winteer/i,'home'],[/tama[ñn]o/i,'scan'],[/intenci/i,'clock'],[/visita/i,'lock'],[/captura/i,'img'],[/volumen|sonido|m[uú]sica/i,'bell'],[/teclado/i,'edit'],[/centro de mandos/i,'games'],[/tr[aá]iler|trailer/i,'play'],[/fondo|brillo/i,'img'],[/protector/i,'star'],[/steam|epic|xbox/i,'games'],[/descargar/i,'dl'],[/carpeta|estaci/i,'compass'],[/duplicado/i,'filter'],[/limpi|restablecer/i,'trash'],[/recalcular|retro/i,'trophy'],[/espacio|copias/i,'shield'],[/asistente/i,'star'],[/tema|estilo|color|rendimiento/i,'flake']];
 const rowIc=h=>{const m=h.match(/^<div class="row[^"]*"><div>([\s\S]*?)<small/),s=m?m[1].replace(/<[^>]+>/g,''):'',f=SRI.find(([r])=>r.test(s));return f?f[1]:'gear'};
 const sDeco=r=>typeof r==='string'&&r.startsWith('<div class="row')?r.replace(/^(<div class="row)([^"]*)(">)/,(m0,a1,a2,a3)=>a1+a2+(/data-a="reset"/.test(r)?' dng':'')+a3+'<i class="rwi">'+ic(rowIc(r))+'</i>'):r;
