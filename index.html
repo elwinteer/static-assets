@@ -7576,6 +7576,22 @@ body.dsm input:focus,body.dsm textarea:focus,body.dsm select:focus{border-color:
 body.dsm .seg>button.on,body.dsm .stab.on,body.dsm .tab.on{transition:background-color .25s var(--mease),color .25s var(--mease)!important}
 body.dsm .chip,body.dsm .tag,body.dsm .cp{transition:background-color .2s var(--mease),color .2s var(--mease),border-color .2s var(--mease),transform .16s var(--mease)!important}
 @keyframes dsmGx{from{transform:scaleX(0)}to{transform:none}}
+/* Minimalista: arranque, ajustes y avisos */
+body.dsm .app.enter{animation:dsmFade .7s var(--mease) both!important}
+body.dsm .sx3.sopen>.srl{animation:dsmSl .5s var(--mout) both!important}
+body.dsm .sx3.sopen>.set{animation:dsmIn .5s .06s var(--mout) both!important}
+body.dsm .sx3.sopen .sbody>*{animation:dsmIn .45s var(--mout) backwards!important}
+body.dsm .sx3.sopen .sbody>*:nth-child(1){animation-delay:95ms!important}
+body.dsm .sx3.sopen .sbody>*:nth-child(2){animation-delay:130ms!important}
+body.dsm .sx3.sopen .sbody>*:nth-child(3){animation-delay:165ms!important}
+body.dsm .sx3.sopen .sbody>*:nth-child(4){animation-delay:200ms!important}
+body.dsm .sx3.sopen .sbody>*:nth-child(5){animation-delay:235ms!important}
+body.dsm .sx3.sopen .sbody>*:nth-child(6){animation-delay:270ms!important}
+body.dsm .sx3.sopen .sbody>*:nth-child(7){animation-delay:305ms!important}
+body.dsm .sx3.sopen .sbody>*:nth-child(8){animation-delay:340ms!important}
+body.dsm .h2-cv .pg i{transform-origin:left center;animation:dsmGx .8s var(--mout) .2s backwards!important}
+body.dsm .hito.r-c{animation:hcIn .5s var(--mout) both!important}
+@keyframes dsmSl{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
