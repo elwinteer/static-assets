@@ -7250,15 +7250,26 @@ body.dsm .dsx::before{display:none}
 @keyframes tpLisH2{0%{opacity:1}12%,72%{opacity:0}80%,100%{opacity:1}}
 @keyframes tpLisRing{0%{transform:scale(.4);opacity:.9}100%{transform:scale(7);opacity:0}}
 @keyframes tpLisR{0%,100%{box-shadow:inset 0 0 0 1.5px #2dd4bf,0 0 14px rgba(45,212,191,.25)}50%{box-shadow:inset 0 0 0 1.5px #fb923c,0 0 30px rgba(251,146,60,.4)}}
-/* The Walking Dead: viñeta de cómic */
-.detail.egg-twd .play:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #000}
+/* The Walking Dead: cómic, tinta y sangre */
+.detail.egg-twd .play{position:relative;overflow:hidden;background:#b91c1c;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .15s}
+.detail.egg-twd .play::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.28;background:radial-gradient(circle,rgba(0,0,0,.9) 1px,transparent 1.600px) 0 0/6px 6px;-webkit-mask:linear-gradient(100deg,transparent 30%,#000);mask:linear-gradient(100deg,transparent 30%,#000)}
+.detail.egg-twd .play::after{display:none}
+.detail.egg-twd .play:hover{transform:translate(-3px,-3px) rotate(-1deg);box-shadow:8px 8px 0 #000}
+.detail.egg-twd .play:hover>span{animation:tpTwdJ .35s steps(2) infinite}
+.detail.egg-twd .play:hover::before{opacity:.45}
 .detail.egg-twd .play:active{transform:translate(4px,4px);box-shadow:0 0 0 #000}
-.detail.egg-twd .play.lau{animation:tpTwdP .6s cubic-bezier(.3,1.6,.5,1) both}
-.detail.egg-twd .play.lau>span{animation:tpTwdT .6s steps(1) both}
+.detail.egg-twd .play.lau{animation:tpTwdP .65s cubic-bezier(.3,1.6,.5,1) both}
+.detail.egg-twd .play.lau::before{inset:auto;left:50%;top:50%;width:130px;height:130px;margin:-65px 0 0 -65px;opacity:1;-webkit-mask:none;mask:none;background:radial-gradient(circle,#fff 0 28%,#facc15 30%,#facc15 100%);clip-path:polygon(100.0% 50.0%,77.0% 57.2%,93.3% 75.0%,69.8% 69.8%,75.0% 93.3%,57.2% 77.0%,50.0% 100.0%,42.8% 77.0%,25.0% 93.3%,30.2% 69.8%,6.7% 75.0%,23.0% 57.2%,0.0% 50.0%,23.0% 42.8%,6.7% 25.0%,30.2% 30.2%,25.0% 6.7%,42.8% 23.0%,50.0% 0.0%,57.2% 23.0%,75.0% 6.7%,69.8% 30.2%,93.3% 25.0%,77.0% 42.8%);z-index:3;animation:tpTwdB .65s cubic-bezier(.2,1.4,.4,1) both}
+.detail.egg-twd .play.lau>span,.detail.egg-twd .play.lau>.i{animation:tpTwdH .65s steps(1) both}
 .detail.egg-twd .play.run{background:#111;color:#ff4d4d;box-shadow:4px 4px 0 #b91c1c;animation:tpTwdR 1.6s steps(1) infinite}
-.detail.egg-twd .play.run.start{animation:tpTwdP .6s cubic-bezier(.3,1.6,.5,1) both,tpTwdR 1.6s .6s steps(1) infinite}
-@keyframes tpTwdP{0%{transform:none;box-shadow:4px 4px 0 #000}25%{transform:translate(4px,4px);box-shadow:0 0 0 #000}50%{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:8px 8px 0 #000}75%{transform:translate(2px,0) rotate(1deg)}100%{transform:none;box-shadow:4px 4px 0 #000}}
-@keyframes tpTwdT{0%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+.detail.egg-twd .play.run::before{opacity:.14;-webkit-mask:none;mask:none;background:radial-gradient(circle,#ff4d4d 1px,transparent 1.600px) 0 0/6px 6px}
+.detail.egg-twd .play.run::after{display:block;content:"";position:absolute;left:0;right:0;top:0;height:26px;pointer-events:none;z-index:2;width:auto;transform:none;animation:none;background:radial-gradient(7px 12px at 12% 0,#b91c1c 0 99%,transparent),radial-gradient(5px 18px at 37% 0,#b91c1c 0 99%,transparent),radial-gradient(6px 10px at 63% 0,#b91c1c 0 99%,transparent),radial-gradient(5px 15px at 86% 0,#b91c1c 0 99%,transparent);background-repeat:no-repeat;transform-origin:top;animation:tpTwdD 5s ease-in-out infinite}
+.detail.egg-twd .play.run.start{animation:tpTwdP .65s cubic-bezier(.3,1.6,.5,1) both,tpTwdR 1.6s .65s steps(1) infinite}
+@keyframes tpTwdJ{0%{transform:translateX(0)}50%{transform:translateX(1px) rotate(.4deg)}100%{transform:translateX(-1px)}}
+@keyframes tpTwdP{0%{transform:none;box-shadow:4px 4px 0 #000}20%{transform:translate(5px,5px);box-shadow:0 0 0 #000}45%{transform:translate(-4px,-3px) rotate(-2deg);box-shadow:9px 9px 0 #000}70%{transform:translate(3px,1px) rotate(1deg)}100%{transform:none;box-shadow:4px 4px 0 #000}}
+@keyframes tpTwdB{0%{transform:scale(0) rotate(-20deg);opacity:1}45%{transform:scale(1.25) rotate(4deg);opacity:1}75%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1.15);opacity:0}}
+@keyframes tpTwdH{0%{opacity:1}10%,70%{opacity:0}78%,100%{opacity:1}}
+@keyframes tpTwdD{0%{transform:scaleY(.2);opacity:0}20%{transform:scaleY(.5);opacity:1}70%{transform:scaleY(1.1);opacity:1}100%{transform:scaleY(1.2);opacity:0}}
 @keyframes tpTwdR{0%{box-shadow:4px 4px 0 #b91c1c}50%{box-shadow:4px 4px 0 #ff4d4d}}
 /* Red Dead Redemption 2: cuero, oro y polvo del camino */
 .detail.egg-rdr .play{background:linear-gradient(180deg,#e0b061,#b9772f 55%,#92400e);box-shadow:inset 0 1px 0 rgba(255,244,207,.55),inset 0 -2px 0 rgba(60,25,5,.45),0 8px 20px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .35s,letter-spacing .35s}
