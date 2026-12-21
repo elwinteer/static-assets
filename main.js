@@ -880,12 +880,12 @@ function achShow(o, dur) {
     try { const f = path.join(__dirname, img); if (f.startsWith(__dirname) && fs.existsSync(f)) img = 'data:image/png;base64,' + fs.readFileSync(f).toString('base64'); else img = ''; } catch (e) { img = ''; }
   }
   if (achWin && !achWin.isDestroyed()) achWin.destroy();
-  const d = screen.getPrimaryDisplay(), w = pl ? 600 : 480, h = pl ? 230 : 170, wa = d.workArea;
+  const d = screen.getPrimaryDisplay(), w = pl ? 510 : 480, h = pl ? 196 : 170, wa = d.workArea;
   achWin = new BrowserWindow({ width: w, height: h, x: wa.x + wa.width - w + 16, y: wa.y + wa.height - h + 16, frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true, focusable: false, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { sandbox: true, autoplayPolicy: 'no-user-gesture-required' } });
   achWin.setAlwaysOnTop(true, 'screen-saver'); try { achWin.setContentProtection(true); } catch (e) {} achWin.setIgnoreMouseEvents(true);
   const snd = pl ? [523, 659, 784, 1047, 1319, 1568] : [660, 990];
   const foot = [o.game ? E(o.game) : '', +o.tot > 0 ? (+o.cur || 0) + ' de ' + (+o.tot) : '', p ? (p < 10 ? p.toFixed(1) : Math.round(p)) + ' % de jugadores' : ''].filter(Boolean).join(' · ');
-  const platHtml = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>
+  const platHtml = `<html><body style="margin:0;zoom:.85;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>
 @keyframes i{0%{opacity:0;transform:translateX(90px) scale(.9)}60%{opacity:1;transform:translateX(-8px) scale(1.01)}100%{opacity:1;transform:none}}@keyframes o{to{opacity:0;transform:translateX(70px)}}
 @keyframes sh{from{transform:translateX(-140%) skewX(-20deg)}to{transform:translateX(560%) skewX(-20deg)}}@keyframes pr{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes pop{0%{transform:scale(.2) rotate(-25deg);opacity:0}55%{transform:scale(1.18) rotate(6deg);opacity:1}100%{transform:none}}@keyframes sp{to{transform:rotate(360deg)}}
