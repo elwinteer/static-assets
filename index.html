@@ -8153,6 +8153,7 @@ body:not(.dsm) .sgp:hover .sgpl{filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))!im
 body:not(.dsm) .sgtn:before{display:none}
 body:not(.dsm) .sgfit.sgv-opening .sgp.sgv-pick{box-shadow:0 14px 30px rgba(0,0,0,.4)!important}
 body:not(.dsm) .sgfit.sgv-opening .sgp:not(.sgv-pick){filter:none!important}
+.x8m .tm-r{flex-wrap:wrap;gap:8px}.x8m .tm-r .tm-m{flex:1 1 100%;min-width:0}.x8m .tm-r .tm-a{display:flex;gap:6px;flex-wrap:wrap}
 /* Minimalista: movimiento refinado */
 body.dsm .rise{animation:dsmIn .55s var(--mout) backwards!important;animation-delay:calc(var(--i,0)*60ms)!important}
 body.dsm .detail .media{animation:dsmFade .8s var(--mease) backwards!important}
@@ -21230,7 +21231,7 @@ Object.assign(A,{
 /* ===/X7A=== */
 /* ===X1A=== */
 /* ---------- 1 · máquina del tiempo de partidas ---------- */
-const tmCfg=()=>{ST.tm=ST.tm||{dir:'',keep:20,g:{},ask:{}};ST.tm.g=ST.tm.g||{};ST.tm.ask=ST.tm.ask||{};if(!(ST.tm.keep<=5))ST.tm.keep=5;const b=ST.bk&&ST.bk.dir;ST.tm.dir=b?b.replace(/[\\/]+$/,'')+(b.includes('\\')?'\\':'/')+'Partidas':'';return ST.tm};
+const tmCfg=()=>{ST.tm=ST.tm||{dir:'',keep:20,g:{},ask:{}};ST.tm.g=ST.tm.g||{};ST.tm.ask=ST.tm.ask||{};if(!(ST.tm.keep>=8&&ST.tm.keep<=8))ST.tm.keep=8;const b=ST.bk&&ST.bk.dir;ST.tm.dir=b?b.replace(/[\\/]+$/,'')+(b.includes('\\')?'\\':'/')+'Partidas':'';return ST.tm};
 const tmG=id=>tmCfg().g[id]||null;
 const tmOk=g=>WN&&winteerNative.tmSnap&&g&&!isSteamG(g)&&!vIs(g);
 const tmFmtB=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':n>=1e3?Math.round(n/1e3)+' KB':n+' B';
@@ -21242,11 +21243,11 @@ async function tmSetup(g){
     const l=await winteerNative.tmFind({name:g.name,exe:g.exe||''});if(!l||!l.length)return;tmAddPaths(g.id,[l[0].p]);toast('Partidas de '+g.name+' protegidas: se copian solas')}catch(e){}}
 async function tmRescue(g,c){
   try{if(!winteerNative.tmCheck)return false;const r=await winteerNative.tmCheck({id:g.id,paths:c.paths,dir:tmCfg().dir});if(!r||!r.bad)return false;
-    const k=tmCfg().ask;if(k['r'+g.id]&&Date.now()-k['r'+g.id]<36e5)return true;k['r'+g.id]=Date.now();save();
-    $$('.modal').forEach(m=>m.remove());modal(`<div style="text-align:left"><h3>Las partidas de ${esc(g.name)} parecen vacías</h3><p>Hoy hay ${r.files?r.files+' archivo'+(r.files===1?'':'s')+' ('+tmFmtB(r.cur)+')':'ningún archivo'} y tu última copia buena pesa ${tmFmtB(r.last)} (${esc(tmWhen(r.t))}).</p><p class="hint2">No hice ninguna copia nueva para no pisar la buena. Si no fue a propósito, cerrá el juego y restaurala.</p></div><div class="bs"><button class="b2 g" data-a="close">Dejar así</button><button class="hm-go" data-a="tmrescue" data-id="${g.id}" data-v="${esc(r.v)}">Restaurar copia</button></div>`,'x8m');return true}catch(e){return false}}
+    try{winteerNative.tmPin({id:g.id,v:r.v,dir:tmCfg().dir,pin:true})}catch(e){}const k=tmCfg().ask;if(k['r'+g.id]&&Date.now()-k['r'+g.id]<36e5)return true;k['r'+g.id]=Date.now();save();
+    $$('.modal').forEach(m=>m.remove());modal(`<div style="text-align:left"><h3>Las partidas de ${esc(g.name)} parecen vacías</h3><p>Hoy hay ${r.files?r.files+' archivo'+(r.files===1?'':'s')+' ('+tmFmtB(r.cur)+')':'ningún archivo'} y tu última copia buena pesa ${tmFmtB(r.last)} (${esc(tmWhen(r.t))}).</p><p class="hint2">No hice ninguna copia nueva para no pisar la buena, y la dejé fijada para que no se borre. Si no fue a propósito, restaurala (con el juego cerrado).</p></div><div class="bs"><button class="b2 g" data-a="close">Dejar así</button><button class="hm-go" data-a="tmrescue" data-id="${g.id}" data-v="${esc(r.v)}">Restaurar copia</button></div>`,'x8m');return true}catch(e){return false}}
 async function tmAuto(g,label){
   try{if(!tmOk(g))return;if(label==='Antes de jugar'||label==='Al cerrar')await tmSetup(g);const c=tmG(g.id);if(!c||!c.paths||!c.paths.length||c.auto===false)return;
-    if(label==='Antes de jugar'&&await tmRescue(g,c))return;
+    if((label==='Antes de jugar'||label==='Al cerrar')&&await tmRescue(g,c))return;
     const r=await winteerNative.tmSnap({id:g.id,name:g.name,paths:c.paths,dir:tmCfg().dir,label,keep:tmCfg().keep});
     c.last=Date.now();c.err=r&&r.ok?'':(r&&r.err)||'Error';save();
     if(r&&!r.ok&&Date.now()-TMERRT>36e5){TMERRT=Date.now();toast('No se pudo copiar las partidas de '+g.name+': '+c.err)}
@@ -21276,8 +21277,13 @@ function tmCandModal(id,list,online){
 let TMCAND=[];
 function tmAddPaths(id,ps){const c=tmCfg();const o=c.g[id]=c.g[id]||{paths:[],auto:true};ps.forEach(p=>{if(!o.paths.includes(p))o.paths.push(p)});save();tmRefreshTab();const g=gm(id);if(g)tmAuto(g,'Manual')}
 Object.assign(A,{
-  tmpanel:()=>{const L=Object.entries(tmCfg().g).filter(([id,o])=>o&&o.paths&&o.paths.length&&gm(id));$$('.modal').forEach(m=>m.remove());
-    modal(`<div style="text-align:left"><h3>Partidas protegidas</h3><p class="hint2">Se copian solas antes de jugar, cada 30 minutos y al cerrar.</p>${L.length?L.map(([id,o])=>`<div class="tm-r"><div class="tm-m"><b>${esc(gm(id).name)}</b><small>${o.last?'Última copia: '+esc(tmWhen(o.last)):'Sin copias todavía'}${o.auto===false?' · pausada':''}</small></div><div class="tm-a"><button class="b2 sm" data-a="tmvers" data-id="${id}">Versiones</button><button class="b2 g sm" data-a="tmoff" data-id="${id}">Quitar</button></div></div>`).join(''):'<p class="hint2">Todavía no hay juegos protegidos.</p>'}</div><div class="bs"><button class="b2 g" data-a="close">Cerrar</button></div>`,'x8m')},
+  tmpanel:async()=>{const all=Object.entries(tmCfg().g).filter(([id,o])=>o&&o.paths&&o.paths.length&&gm(id));$$('.modal').forEach(m=>m.remove());
+    const info={};await Promise.all(all.map(async([id])=>{try{const l=await winteerNative.tmList({id,dir:tmCfg().dir});info[id]={n:l.length,sz:l.reduce((a,v)=>a+(v.size||0),0)}}catch(e){info[id]={n:0,sz:0}}}));
+    const free=(typeof G!=='undefined'?G:[]).filter(g=>tmOk(g)&&!(tmG(g.id)&&tmG(g.id).paths&&tmG(g.id).paths.length)).slice(0,8);
+    modal(`<div style="text-align:left"><h3>Partidas protegidas</h3><p class="hint2">Se copian solas antes de jugar, cada 30 minutos y al cerrar. Guardo las últimas ${tmCfg().keep} versiones de cada juego y las fijadas no se borran.</p>${all.length?all.map(([id,o])=>`<div class="tm-r"><div class="tm-m"><b>${esc(gm(id).name)}</b><small>${o.last?'Última copia: '+esc(tmWhen(o.last)):'Sin copias todavía'} · ${info[id].n} versión${info[id].n===1?'':'es'} · ${tmFmtB(info[id].sz)}${o.auto===false?' · pausada':''}</small>${o.err?`<small style="color:#fca5a5">${esc(o.err)}</small>`:''}</div><div class="tm-a"><button class="b2 sm" data-a="tmvers" data-id="${id}">Versiones</button><button class="b2 g sm" data-a="tmnow2" data-id="${id}">Copiar ahora</button><button class="b2 g sm" data-a="tmpause" data-id="${id}">${o.auto===false?'Reanudar':'Pausar'}</button><button class="b2 g sm" data-a="tmoff" data-id="${id}">Quitar</button></div></div>`).join(''):'<p class="hint2">Todavía no hay juegos protegidos.</p>'}${free.length?`<div class="lbl" style="margin-top:16px">Sin proteger</div>${free.map(g=>`<div class="tm-r"><div class="tm-m"><b>${esc(g.name)}</b></div><div class="tm-a"><button class="b2 sm" data-a="tmauto2" data-id="${g.id}">Buscar partidas</button></div></div>`).join('')}`:''}</div><div class="bs"><button class="b2 g" data-a="close">Cerrar</button></div>`,'x8m')},
+  tmnow2:async a=>{const g=gm(a.dataset.id),c=tmG(a.dataset.id);if(!g||!c)return;const r=await winteerNative.tmSnap({id:g.id,name:g.name,paths:c.paths,dir:tmCfg().dir,label:'Manual',keep:tmCfg().keep,force:true});c.last=Date.now();c.err=r&&r.ok?'':(r&&r.err)||'Error';save();toast(r&&r.ok?'Copia guardada':'No se pudo guardar: '+c.err);A.tmpanel()},
+  tmpause:a=>{const o=tmG(a.dataset.id);if(!o)return;o.auto=o.auto===false;save();A.tmpanel()},
+  tmauto2:async a=>{const g=gm(a.dataset.id);if(!g)return;toast('Buscando las partidas…');tmCfg().ask[g.id]=0;await tmSetup(g);if(!(tmG(g.id)&&tmG(g.id).paths&&tmG(g.id).paths.length))toast('No encontré las partidas de '+g.name);A.tmpanel()},
   tmvers:async a=>{const id=a.dataset.id,g=gm(id);if(!g)return;let l=[];try{l=await winteerNative.tmList({id,dir:tmCfg().dir})}catch(e){}TMV[id]=l;$$('.modal').forEach(m=>m.remove());
     modal(`<div style="text-align:left"><h3>Versiones de ${esc(g.name)}</h3>${l.length?l.map(v=>`<div class="tm-r"><div class="tm-m"><b>${esc(tmWhen(v.t))}${v.pin?' · fijada':''}</b><small>${esc(v.label||'')} · ${v.files} archivo${v.files===1?'':'s'} · ${tmFmtB(v.size||0)}</small></div><div class="tm-a"><button class="b2 sm" data-a="tmrest" data-id="${id}" data-v="${esc(v.v)}">Restaurar</button><button class="b2 g sm" data-a="tmpin" data-id="${id}" data-v="${esc(v.v)}">${v.pin?'Soltar':'Fijar'}</button></div></div>`).join(''):'<p class="hint2">Todavía no hay copias.</p>'}</div><div class="bs"><button class="b2 g" data-a="tmpanel">Volver</button></div>`,'x8m')},
   tmoff:a=>{const c=tmCfg();delete c.g[a.dataset.id];save();A.tmpanel()},
