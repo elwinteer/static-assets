@@ -10341,9 +10341,24 @@ async function autoScan(force){if(!WN||autoScan.b)return;const now=Date.now();if
     ST.scanSeen=[...new Set([...(ST.scanSeen||[]),...found])].slice(-3000);ST.scanT=Date.now();save();scanBadge();
     if(n){try{if(S.view==='games')renderList();else if(S.view==='home')go('home')}catch(e){}setTimeout(()=>{try{autoSg();autoInfo()}catch(e){}},500)}
   }finally{autoScan.b=0;setTimeout(()=>{const l=$('#scl');if(l)l.classList.remove('on')},600)}}
-setTimeout(()=>{try{scanBadge()}catch(e){}},1500);setTimeout(()=>{try{autoScan()}catch(e){}},9000);
+setTimeout(()=>{try{scanBadge()}catch(e){}},1500);setTimeout(()=>{try{autoScan()}catch(e){}},9000);setTimeout(()=>{try{autoAcct()}catch(e){}},30000);
+/* Juegos nuevos en las cuentas (comprados o reclamados, aunque no estén instalados): consulta Steam, Epic y Xbox en segundo plano con la sesión ya iniciada. La primera vez solo toma nota de lo que ya existe. */
+async function autoAcct(force){if(!WN||autoAcct.b)return;const now=Date.now();if(!force&&ST.acctT&&now-ST.acctT<3*36e5)return;autoAcct.b=1;
+  try{const sn=ST.acctSeen=ST.acctSeen||{};let n=0;const names=[];
+    const have=()=>new Set(G.map(g=>nrm(g.name))),ids=()=>new Set(G.map(g=>g.id));
+    for(const s of ['steam','epic','xbox']){let r=null;try{r=await (s==='steam'?winteerNative.steamImport({silent:true}):s==='epic'?winteerNative.epicImport({silent:true}):winteerNative.xboxImport({silent:true}))}catch(e){}
+      if(!r||!r.ok||!Array.isArray(r.list)||!r.list.length)continue;
+      const key=x=>s==='steam'?'g'+x.appid:x.id,first=!sn[s],old=new Set(sn[s]||[]),H=have(),I=ids();
+      for(const x of r.list){const k=key(x);if(first||old.has(k))continue;if(I.has(k)||H.has(nrm(x.name)))continue;if(s==='steam'&&(!x.name||SCSKIP.test(x.name)))continue;if(s==='steam'&&G.some(q=>q.app!=null&&String(q.app)===String(x.appid)))continue;
+        let g;if(s==='steam')g={id:k,app:x.appid,name:x.name,hours:(x.min||0)/60,status:'',last:'',notes:'',isNew:now};
+        else{g={id:x.id,app:0,name:x.name,hours:0,status:'',last:'',notes:'',inst:false,tags:[s==='epic'?'Epic Games':'Xbox'],isNew:now};if(x.uri)g.uri=x.uri;if(x.img)g.wimg=x.img}
+        GPUSH(g);n++;names.push(x.name);try{if(s!=='steam')wpImg(g)}catch(e){}}
+      sn[s]=r.list.map(key).slice(-6000)}
+    ST.acctT=Date.now();save();if(n){scanBadge();try{if(S.view==='games')renderList();else if(S.view==='home')go('home')}catch(e){}
+      toast(n===1?'Juego nuevo en tu cuenta: '+names[0]:n+' juegos nuevos en tus cuentas');setTimeout(()=>{try{autoSg();autoInfo()}catch(e){}},500)}
+  }finally{autoAcct.b=0}}
 /* Escaneo de juegos nuevos: además del arranque, revisa al volver a la ventana (por ejemplo después de instalar algo en Steam o Epic), al cerrar un juego y cada 10 minutos. */
-(()=>{let last=0;const go=()=>{try{if(!WN||S.playing||document.hidden)return;const n=Date.now();if(n-last<45000)return;last=n;autoScan(true)}catch(e){}};
+(()=>{let last=0;const go=()=>{try{if(!WN||S.playing||document.hidden)return;const n=Date.now();if(n-last<45000)return;last=n;autoScan(true);setTimeout(()=>{try{autoAcct()}catch(e){}},20000)}catch(e){}};
   window.addEventListener('focus',()=>setTimeout(go,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(go,1500)});setInterval(go,10*60000);
   try{if(WN)winteerNative.onGame(ev=>{if(ev&&ev.type==='stopped')setTimeout(()=>{last=0;go()},4000)})}catch(e){}})();
 /* ---------- Novedades ---------- */

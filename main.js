@@ -2283,14 +2283,15 @@ function epCode(silent) {
 }
 async function epicImport(o) {
   const diag = [];
-  let code = ((o && o.code) || '').trim();
-  if (code) { try { const j = JSON.parse(code); code = j.authorizationCode || code; } catch (e) {} code = code.replace(/^["'\s]+|["'\s]+$/g, ''); }
+  let code = ((o && o.code) || '').trim(), pre = null;
+  if (o && o.silent) { const a = await epAuth(false); if (!a) return { ok: false, silent: true }; pre = a; code = 'silent'; }
+  if (code && !pre) { try { const j = JSON.parse(code); code = j.authorizationCode || code; } catch (e) {} code = code.replace(/^["'\s]+|["'\s]+$/g, ''); }
   if (!code) {
     code = await epCode(false);
     if (!code) return { ok: false, cancel: true };
   }
-  const tok = await jreq('https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'basic ' + Buffer.from(EP_ID + ':' + EP_SEC).toString('base64'), 'user-agent': EPIC_UA }, body: 'grant_type=authorization_code&token_type=eg1&code=' + encodeURIComponent(code) });
-  try { if (tok.json && tok.json.refresh_token) acctPut('ep', { rt: tok.json.refresh_token, acc: tok.json.account_id }); } catch (e) {}
+  const tok = pre ? { ok: true, status: 200, text: '', json: { access_token: pre.tok, account_id: pre.acc, displayName: '' } } : await jreq('https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'basic ' + Buffer.from(EP_ID + ':' + EP_SEC).toString('base64'), 'user-agent': EPIC_UA }, body: 'grant_type=authorization_code&token_type=eg1&code=' + encodeURIComponent(code) });
+  try { if (!pre && tok.json && tok.json.refresh_token) acctPut('ep', { rt: tok.json.refresh_token, acc: tok.json.account_id }); } catch (e) {}
   diag.push('token ' + tok.status);
   if (!tok.ok || !tok.json || !tok.json.access_token) return { ok: false, err: 'Epic no aceptó el inicio de sesión (el código vence rápido, probá de nuevo).', diag: diag.join(' | ') + ' ' + tok.text };
   const H = { authorization: 'bearer ' + tok.json.access_token, 'user-agent': EPIC_UA };
@@ -2353,14 +2354,14 @@ function steamCfgParse(t) {
   if (!/^\d{15,20}$/.test(id)) { try { const pl = JSON.parse(Buffer.from(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')); id = String(pl.sub || ''); } catch (e) { id = ''; } }
   return /^\d{15,20}$/.test(id) ? { tok, id } : null;
 }
-async function steamImport() {
-  const diag = [];
+async function steamImport(o) {
+  const diag = [], silent = !!(o && o.silent);
   const cfg = await loginWin('https://store.steampowered.com/login/?redir=' + encodeURIComponent('pointssummary/ajaxgetasyncconfig') + '&redir_ssl=1', async (u, w) => {
     if (!/^https:\/\/store\.steampowered\.com\//.test(u) || /\/login/.test(u)) return null;
     const t = await w.webContents.executeJavaScript(STEAM_CFG_JS);
     return steamCfgParse(t);
-  }, 'Steam · Iniciar sesión');
-  if (!cfg) return { ok: false, cancel: true };
+  }, 'Steam · Iniciar sesión', { part: 'persist:wt-steam', silent, timeout: 20000 });
+  if (!cfg) return silent ? { ok: false, silent: true } : { ok: false, cancel: true };
   const A = 'https://api.steampowered.com/', T = 'access_token=' + encodeURIComponent(cfg.tok);
   const map = new Map();
   const own = await jreq(A + 'IPlayerService/GetOwnedGames/v1/?' + T + '&steamid=' + cfg.id + '&include_appinfo=1&include_played_free_games=1&language=spanish');
@@ -2386,10 +2387,11 @@ const XB_ID = '000000004C12AE6F';
 const XB_REDIR = 'https://login.live.com/oauth20_desktop.srf';
 const XB_LOGIN = 'https://login.live.com/oauth20_authorize.srf?client_id=' + XB_ID + '&redirect_uri=' + encodeURIComponent(XB_REDIR) + '&response_type=token&display=touch&scope=' + encodeURIComponent('service::user.auth.xboxlive.com::MBI_SSL') + '&locale=es';
 function xbLoginUrl(silent) { return loginWin(XB_LOGIN, async (u) => { if (u.indexOf(XB_REDIR) === 0 && /access_token=/.test(u)) return u; return null; }, 'Xbox · Iniciar sesión', { part: 'persist:wt-xbox', silent }); }
-async function xboxImport() {
-  const diag = [];
-  const tokUrl = await xbLoginUrl(false);
-  if (!tokUrl) return { ok: false, cancel: true };
+async function xboxImport(o) {
+  const diag = [], silent = !!(o && o.silent);
+  if (silent && !acctGet('xb')) return { ok: false, silent: true };
+  const tokUrl = await xbLoginUrl(silent);
+  if (!tokUrl) return silent ? { ok: false, silent: true } : { ok: false, cancel: true };
   const m = /access_token=([^&]+)/.exec(tokUrl); if (!m) return { ok: false, err: 'Microsoft no devolvió el acceso.', diag: tokUrl.slice(0, 120) };
   const access = decodeURIComponent(m[1]);
   const J = { 'content-type': 'application/json', accept: 'application/json' };
@@ -4369,12 +4371,12 @@ app.whenReady().then(() => {
   ipcMain.handle('clearCache', async () => { ciMemo = null; try { const ls = await fs.promises.readdir(CACHE); for (let k = 0; k < ls.length; k += 64) await Promise.all(ls.slice(k, k + 64).map((f) => fs.promises.unlink(path.join(CACHE, f)).catch(() => {}))); } catch (e) {} /* un archivo en uso ya no corta el borrado del resto */ idx.clear(); await loadIdxA(); bad.clear(); ciMemo = null; return true; });
   ipcMain.handle('scanEpic', async () => { try { return scanEpic(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('epicImport', async (_e, o) => { try { return await epicImport(o); } catch (e) { return { ok: false, err: 'Error inesperado con Epic', diag: String(e && e.message || e) }; } });
-  ipcMain.handle('steamImport', async () => { try { return await steamImport(); } catch (e) { return { ok: false, err: 'Error inesperado con Steam', diag: String(e && e.message || e) }; } });
+  ipcMain.handle('steamImport', async (_e, o) => { try { return await steamImport(o || {}); } catch (e) { return { ok: false, err: 'Error inesperado con Steam', diag: String(e && e.message || e) }; } });
   ipcMain.handle('achSync', async (_e, l) => { try { return await achSync(Array.isArray(l) ? l.slice(0, 3000) : []); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achCached', async () => { try { return achCached(); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achGet', async (_e, id) => { try { const e = achLoad().g[String(id)]; return e ? { ok: true, e } : { ok: false }; } catch (e) { return { ok: false }; } });
   ipcMain.handle('achConnect', async (_e, k) => { try { const r = k === 'xb' ? await xbAuth(true) : k === 'ep' ? await epAuth(true) : null; return { ok: !!r }; } catch (e) { return { ok: false }; } });
-  ipcMain.handle('xboxImport', async () => { try { return await xboxImport(); } catch (e) { return { ok: false, err: 'Error inesperado con Xbox', diag: String(e && e.message || e) }; } });
+  ipcMain.handle('xboxImport', async (_e, o) => { try { return await xboxImport(o || {}); } catch (e) { return { ok: false, err: 'Error inesperado con Xbox', diag: String(e && e.message || e) }; } });
   ipcMain.handle('scanXbox', async () => { try { return await scanXbox(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('pickDir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Elegí la carpeta para las copias', properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? '' : r.filePaths[0]; });
   /* ===== Descargas e instalación (dl.js) ===== */
