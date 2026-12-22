@@ -10110,8 +10110,8 @@ const A={
   sel:a=>{S.sel=a.dataset.id;$$('#list .it.sel').forEach(x=>x.classList.remove('sel'));a.classList.add('sel');renderDetail()},
   donem:()=>{const g=gm(S.sel);if(!g||!manualOk(g))return;const dn=g.status==='Terminado',v=new Date((g.doneAt||Date.now())-new Date(g.doneAt||Date.now()).getTimezoneOffset()*6e4).toISOString().slice(0,10);
     modal(`<h3>${dn?'Completado':'¿Completaste '+esc(g.name)+'?'}</h3><p>Completado significa que terminaste la historia. No hace falta sacar todos los logros.</p><div class="ed" style="text-align:left"><label>Fecha en que lo completaste<input class="txt" id="dm-d" type="date" value="${v}" max="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"></label></div><div class="bs" style="margin-top:16px"><button class="b2 g" data-a="close">Cancelar</button>${dn?'<button class="b2 g" data-a="donex">Quitar completado</button>':''}<button class="b2" data-a="doney">${dn?'Guardar fecha':'Marcar completado'}</button></div>`)},
-  doney:a=>{const g=gm(S.sel),was=g.status==='Terminado',v=($('#dm-d')||{}).value,t=v?new Date(v+'T12:00:00').getTime():Date.now();g.status='Terminado';g.doneAt=t;save();$$('.modal').forEach(m=>m.remove());renderList();renderDetail(false);if(!was)celebrate(g)},
-  donex:()=>{const g=gm(S.sel);g.status='';delete g.doneAt;save();$$('.modal').forEach(m=>m.remove());renderList();renderDetail(false)},
+  doney:a=>{const g=gm(S.sel),was=g.status==='Terminado',v=($('#dm-d')||{}).value,t=v?new Date(v+'T12:00:00').getTime():Date.now();g.status='Terminado';g.doneAt=t;g.doneBy='u';save();$$('.modal').forEach(m=>m.remove());renderList();renderDetail(false);if(!was)celebrate(g)},
+  donex:()=>{const g=gm(S.sel);g.status='';delete g.doneAt;delete g.doneBy;save();$$('.modal').forEach(m=>m.remove());renderList();renderDetail(false)},
   status:a=>{const g=gm(S.sel);if(!g||!manualOk(g))return;const on=g.status!=='Terminado';g.status=on?'Terminado':'';if(on)g.doneAt=achLast(g)&&yOf(achLast(g))<new Date().getFullYear()?achLast(g):Date.now();else delete g.doneAt;save();renderList();renderDetail(false);if(on)celebrate(g)},
   preset:a=>{ST.accent=a.dataset.id;ST.bgm=a.dataset.m;delete ST.ice;applyLook();save();go('settings')},
   bgm:a=>{ST.bgm=a.dataset.v;applyLook();save();go('settings')},
@@ -10658,7 +10658,8 @@ const ACHNEW=new Set();setInterval(()=>{try{if(!WN||!window.winteerNative||!wint
 let ACHW=null;setInterval(async()=>{try{if(!WN||!window.winteerNative||!winteerNative.achWatch)return;if(!S.playing){if(ACHW){winteerNative.achWatchEnd(ACHW);ACHW=null}return}const g=gm(S.playing.id),d=g&&achDesc(g);if(!d)return;ACHW=g.id;const r=await winteerNative.achWatch(Object.assign({},d,{nm:g.name}));if(r&&r.n){delete LGE[g.id];achApply({ok:true,sum:r.sum,xb:ACHX&&ACHX.xb,ep:ACHX&&ACHX.ep,gog:ACHX&&ACHX.gog},1);if(S.view==='games'&&S.sel===g.id&&S.tab==='ach'&&$('#tabc'))renderTab()}}catch(e){}},5000);
 if(WN&&window.winteerNative&&winteerNative.achCached){setTimeout(async()=>{try{achApply(await winteerNative.achCached(),1)}catch(e){}},900);setTimeout(()=>{ACHSY=Date.now();achSyncFor(G)},25000);setInterval(()=>{if(!S.playing){ACHSY=Date.now();achSyncFor(G,1)}},3*36e5)}
 const hlm=g=>parseFloat((g.hl||{}).m)||0,manualOk=g=>achHas(g)?!achStoryOf(g):!(hlm(g)>0);
-function autoDone(g,live){if(!g||g.status==='Terminado')return 0;if(achHas(g)){const sa=achStoryOf(g);if(!sa||!sa.st)return 0;g.status='Terminado';g.doneAt=sa.st>1?sa.st*1000:(lastTs(g)||Date.now());if(sa.st>1&&Date.now()-sa.st*1000<2*864e5){try{celebrate(g)}catch(e){}}return 1}const m=hlm(g);if(!(m>0)||!((g.hours||0)>=m))return 0;g.status='Terminado';g.doneAt=live?Date.now():(lastTs(g)||Date.now());if(live){try{celebrate(g)}catch(e){}}return 1}
+function autoDone(g,live){if(g&&g.status==='Terminado'&&g.doneBy!=='u'&&g.doneBy!=='ach'&&achHas(g)){const sa=achStoryOf(g);if(sa&&sa.st){g.doneBy='ach';return 1}const m0=hlm(g);if(g.doneBy==='hl'||g.doneBy==='no'||(m0>0&&(g.hours||0)>=m0)){g.status='';delete g.doneAt;g.doneBy='no';return 1}}
+  if(!g||g.status==='Terminado')return 0;if(achHas(g)){const sa=achStoryOf(g);if(!sa||!sa.st)return 0;g.status='Terminado';g.doneBy='ach';g.doneAt=sa.st>1?sa.st*1000:(lastTs(g)||Date.now());if(sa.st>1&&Date.now()-sa.st*1000<2*864e5){try{celebrate(g)}catch(e){}}return 1}const m=hlm(g);if(!(m>0)||!((g.hours||0)>=m))return 0;g.status='Terminado';g.doneBy='hl';g.doneAt=live?Date.now():(lastTs(g)||Date.now());if(live){try{celebrate(g)}catch(e){}}return 1}
 function autoDoneAll(){let n=0;G.forEach(g=>{n+=autoDone(g)});if(n){save();try{if(S.view==='games'){renderList();renderDetail(false)}}catch(e){}}return n}
 setTimeout(()=>{try{autoDoneAll()}catch(e){}},1800);setInterval(()=>{try{autoDoneAll()}catch(e){}},60000);
 /* ---------- pestañas de grupo (Biblioteca / Progreso) ---------- */
@@ -21196,7 +21197,7 @@ function rjOpen(){
 const RSC={};
 function rsmEligible(g){return !!g&&g.hours>=2&&stOf(g)!=='Completado'&&stOf(g)!=='Jugando'&&lastTs(g)>0&&(Date.now()-lastTs(g))/864e5>=45&&!(((ST.rsm||{})[g.id]||0)>Date.now()-30*864e5)}
 async function rsmDraw(){
-  const d=$('#detail');if(!d)return;const old=d.querySelector('.x8rs');if(old)old.remove();
+  const d=$('#detail');if(!d)return;const old=d.querySelector('.x8rs');if(old)old.remove();return;
   const g=gm(S.sel);if(!rsmEligible(g))return;const tool=d.querySelector('.tool');if(!tool)return;
   const id=g.id;let shot=null;
   const c=RSC[id];if(c&&Date.now()-c.t<6e4)shot=c.s;else{try{const l=await winteerNative.shots(id);shot=(l||[]).find(x=>!x.clip)||(l||[])[0]||null}catch(e){}RSC[id]={t:Date.now(),s:shot}}
