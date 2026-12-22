@@ -966,10 +966,10 @@ function steamripConsole() {
       gr.className = 'gr fav'; $('#az').style.display = 'none'; ft.innerHTML = ''; $('.tl').style.display = 'none'; hero.innerHTML = '';
       const all = fvItems(), fo = FV.f.find((f) => f.id === fvOpen); if (fvOpen && !fo) fvOpen = '';
       let h = '';
-      if (!all.length && !FV.f.length) { h = '<div class="fve0"><div class="fvi">' + HEART.replace('width="15" height="15"', 'width="42" height="42"') + '</div><h3>Tu lista está vacía</h3><p>Tocá el corazón de cualquier juego para guardarlo y descargarlo después. Podés armar carpetas, por ejemplo “Coop” o “Descargar pronto”.</p><button class="fvnb">＋ Crear una carpeta</button></div>'; }
+      if (!all.length && !FV.f.length) { h = '<div class="fve0"><div class="fvi">' + HEART.replace('width="15" height="15"', 'width="42" height="42"') + '</div><h3>Mi lista está vacía</h3><p>El corazón de cada juego lo guarda acá para descargarlo después. Los juegos se pueden ordenar en carpetas, por ejemplo “Coop” o “Descargar pronto”.</p><button class="fvnb">＋ Crear una carpeta</button></div>'; }
       else if (fo) {
         const its = all.filter((x) => x.f === fo.id);
-        h = '<div class="fvt"><button class="fvbk"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Mi lista</button></div><div class="fvhd"><div><h2>' + fo.e + ' ' + esc(fo.n) + '</h2><p>' + its.length + (its.length === 1 ? ' juego' : ' juegos') + '</p></div><div class="fvac"><button data-a="ren">Editar</button><button data-a="del">Borrar carpeta</button></div></div>' + (its.length ? '<div class="fvg">' + its.map(card).join('') + '</div>' : '<div class="em">Esta carpeta está vacía. Tocá el ♥ de un juego y elegila.</div>');
+        h = '<div class="fvt"><button class="fvbk"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Mi lista</button></div><div class="fvhd"><div><h2>' + fo.e + ' ' + esc(fo.n) + '</h2><p>' + its.length + (its.length === 1 ? ' juego' : ' juegos') + '</p></div><div class="fvac"><button data-a="ren">Editar</button><button data-a="del">Borrar carpeta</button></div></div>' + (its.length ? '<div class="fvg">' + its.map(card).join('') + '</div>' : '<div class="em">Carpeta vacía. Los juegos se agregan desde el corazón de cada carátula.</div>');
       } else {
         const loose = all.filter((x) => !x.f || !FV.f.some((f) => f.id === x.f));
         h = '<div class="fvhd"><div><h2>Mi lista</h2><p>' + all.length + (all.length === 1 ? ' juego guardado' : ' juegos guardados') + (FV.f.length ? ' · ' + FV.f.length + (FV.f.length === 1 ? ' carpeta' : ' carpetas') : '') + '</p></div><div class="fvac"><button class="fvnb">＋ Nueva carpeta</button><button class="fvsb">Orden: ' + (fvSort === 'a' ? 'A–Z' : 'Recientes') + '</button></div></div>';
@@ -2099,7 +2099,7 @@ function megaConsole() {
         if (cur !== 'prepare') { stg.innerHTML = '<button class="go" id="go">' + DL + '<span>Preparar descarga</span></button>'; cur = 'prepare'; busy = 0; mark(1); $('#go').onclick = () => { if (busy) return; busy = 1; const g = $('#go'); g.classList.add('off'); g.innerHTML = '<i></i><span>Preparando…</span>'; press(stage().s === 'prepare' ? stage() : st); setTimeout(() => { busy = 0; cur = ''; }, 6000); }; }
         return;
       }
-      if (cur !== 'none') { stg.innerHTML = '<div class="msg">' + (captcha() ? 'MegaDB pide una verificación. Tocá <b>Ver página original</b>, resolvela y volvé a probar.' : 'Cargando la página de MegaDB…') + '</div>'; cur = 'none'; mark(0); }
+      if (cur !== 'none') { stg.innerHTML = '<div class="msg">' + (captcha() ? 'El servidor pide una verificación. Abrí <b>Ver página original</b>, completala y volvé a intentar.' : 'Cargando la página de MegaDB…') + '</div>'; cur = 'none'; mark(0); }
     };
     $('#bk').onclick = () => { try { console.log('__WT_SW__ prev'); } catch (e) {} };
     $('#or').onclick = () => { clearInterval(hostEl.__t); document.documentElement.classList.remove('wt-console-on'); hostEl.remove(); };
