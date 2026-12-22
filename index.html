@@ -22311,7 +22311,9 @@ Object.assign(A,{
 const WBSA={q:{}};
 async function wbSteamArt(js,wv){let r;try{r=JSON.parse(js)}catch(e){return}if(!r||!r.id||!r.name)return;
   const nk=x=>String(x||'').toLowerCase().replace(/[\u2122\u00ae\u00a9]/g,'').replace(/[^a-z0-9]/g,''),k=nk(r.name);if(!k)return;
-  const send=a=>{try{wv.executeJavaScript('window.__wtSA&&window.__wtSA('+JSON.stringify({id:r.id,app:a})+')').catch(()=>{})}catch(e){}};
+  /* carátula de SteamGridDB (600x900) cuando hay clave configurada; si no, queda la de Steam */
+  const sgG=async a=>{if(!ST.key||ST.useSgdb===false)return '';let G={};try{G=JSON.parse(localStorage.getItem('wt_sgc_v1')||'{}')||{}}catch(e){}if(G[k]!==undefined)return G[k];let u='';try{const gid=await sgdbGid(a?{app:a}:r.name);if(gid){const q=await nf('https://www.steamgriddb.com/api/v2/grids/'+gid+'?dimensions=600x900&types=static&nsfw=false&humor=false',{headers:{Authorization:'Bearer '+ST.key}});if(q.ok){const j=await q.json();u=((j&&j.data)||[]).map(d=>d.url).find(Boolean)||''}}}catch(e){return ''}try{const c=JSON.parse(localStorage.getItem('wt_sgc_v1')||'{}')||{};c[k]=u;const ks=Object.keys(c);if(ks.length>2000)ks.slice(0,600).forEach(z=>delete c[z]);localStorage.setItem('wt_sgc_v1',JSON.stringify(c))}catch(e){}return u};
+  const send=async a=>{let g='';try{g=await sgG(a)}catch(e){}try{wv.executeJavaScript('window.__wtSA&&window.__wtSA('+JSON.stringify({id:r.id,app:a,grid:g})+')').catch(()=>{})}catch(e){}};
   let C={};try{C=JSON.parse(localStorage.getItem('wt_sa_v1')||'{}')||{}}catch(e){}
   if(C[k]!==undefined){send(C[k]);return}
   if(WBSA.q[k]){WBSA.q[k].then(send);return}
