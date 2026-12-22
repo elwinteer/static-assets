@@ -1002,6 +1002,7 @@ function steamripConsole() {
       $('.tl .ct').style.display = 'none';
       $('#tt').textContent = q ? 'Resultados para “' + q + '”' : t.t; $('#ts').textContent = st.items ? list.length + ' juegos' + (st.next && !q ? ' · hay más para cargar' : '') : 'Cargando…';
       gr.className = 'gr' + (cur === 'upd' ? ' ud pzg' : cur === 'all' ? ' ud a3' : '');
+      if (!q && (cur === 'new' || cur === 'top' || cur === 'upd')) { drawVP(); return; }
       if (!st.items) { gr.innerHTML = Array.from({ length: 14 }, () => '<div class="' + (cur === 'upd' ? 'sk2' : 'sk') + '"></div>').join(''); ft.innerHTML = ''; hero.innerHTML = ''; return; }
       const az = $('#az'); az.style.display = cur === 'all' && st.items ? 'flex' : 'none';
       if (cur === 'all') {
@@ -1067,6 +1068,33 @@ function steamripConsole() {
       return items.length ? { items, tp } : null;
     };
     let wpOk = null;
+    /* páginas propias del Catálogo: siempre la misma cantidad de juegos por pantalla, sin importar cómo pagina el sitio;
+       la página siguiente se carga de antemano (datos e imágenes) para que el cambio sea instantáneo */
+    const VPN = 12, VPG = {}; let vpFast = false;
+    const vpLoad = async (k, n) => { const st = ST[k]; st.vpl = st.vpl || {}; if (st.pages[n] || st.vpl[n] || (st.total && n > st.total)) return; st.vpl[n] = 1;
+      try {
+        if (k === 'new' && wpOk !== false) { const w0 = await wpPage(n, st.psize || 12).catch(() => null); if (w0) { wpOk = true; if (w0.tp) st.total = w0.tp; st.pages[n] = w0.items; return; } wpOk = false; }
+        const url = (st.ph && st.ph[n]) || pageUrl(k, n), r = await fetch(url, { credentials: 'include' }); if (r.status === 404) { st.total = Math.max(1, n - 1); return; } if (!r.ok) return;
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/html'); st.pages[n] = cardsFrom(doc, url, k === 'new' ? 'new' : 'x');
+        try { const t = totalOf(doc); if (t && !st.total) st.total = t; const ph = phOf(doc, url); if (ph) st.ph = Object.assign({}, st.ph || {}, ph); } catch (e) {}
+      } catch (e) {} finally { delete st.vpl[n]; } };
+    const vpFlat = (k) => { const st = ST[k]; if (k === 'upd') { const l = (st.items || []); return uf === 'fav' ? l.filter((c) => FV.i[c.href]) : l; } const out = [], seen = new Set(); for (let n = 1; st.pages[n]; n++) st.pages[n].forEach((c) => { if (!seen.has(c.href)) { seen.add(c.href); out.push(c); } }); return out; };
+    const vpMore = (k) => { const st = ST[k]; if (k === 'upd') return !!st.next; let n = 1; while (st.pages[n]) n++; return !st.total || n <= st.total; };
+    const vpNeed = async (k, upto) => { for (let i = 0; i < 6 && vpFlat(k).length < upto && vpMore(k); i++) { const st = ST[k]; if (k === 'upd') { if (st.busy) await new Promise((z) => setTimeout(z, 150)); else await fetchTab('upd', st.next); } else { let n = 1; while (st.pages[n]) n++; await vpLoad(k, n); if (!st.pages[n]) break; } } };
+    const vpTotal = (k) => { const st = ST[k], f = vpFlat(k).length; if (k !== 'upd' && st.total) { const per = (st.pages[1] || []).length || st.psize || 18; return Math.max(1, Math.ceil(st.total * per / VPN)); } return Math.max(1, Math.ceil(f / VPN) + (vpMore(k) ? 1 : 0)); };
+    const vpPre = (k, p) => { vpNeed(k, (p + 1) * VPN).then(() => { vpFlat(k).slice(p * VPN, (p + 1) * VPN).forEach((c) => { if (c.img) { const i = new Image(); i.src = c.img; } }); }); };
+    const vpGo = async (p) => { const k = cur, tot = vpTotal(k); p = Math.max(1, Math.min(p, tot)); const o = VPG[k] || 1; if (p === o) return; const fw = p > o; VPG[k] = p;
+      const out = gr.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (fw ? -26 : 26) + 'px)' }], { duration: 120, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+      const ready = vpFlat(k).length >= p * VPN || !vpMore(k) ? Promise.resolve() : vpNeed(k, p * VPN);
+      try { await Promise.all([out.finished, ready]); } catch (e) {} if (cur !== k) return; vpFast = true; drawVP(); vpFast = false; out.cancel();
+      gr.animate([{ opacity: 0, transform: 'translateX(' + (fw ? 26 : -26) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.16,1,.3,1)' }); };
+    const drawVP = () => { const k = cur, st = ST[k], p = VPG[k] = VPG[k] || 1, flat = vpFlat(k), tot = vpTotal(k), vis = flat.slice((p - 1) * VPN, p * VPN);
+      $('#ts').textContent = (st.items || flat.length) ? 'Página ' + p + ' de ' + tot : 'Cargando…';
+      const chipH = k === 'upd' ? '<div class="pzf"><button data-uf="all"' + (uf === 'all' ? ' class="on"' : '') + '>Todos</button><button data-uf="fav"' + (uf === 'fav' ? ' class="on"' : '') + '>De tu lista</button></div>' : '';
+      gr.innerHTML = chipH + (vis.length ? vis.map(card).join('') : '<div class="em">' + (flat.length || !vpMore(k) ? (k === 'upd' && uf === 'fav' ? 'Ninguna actualización de tu lista por ahora' : 'No hay juegos para mostrar') : 'Cargando…') + '</div>');
+      if (vpFast) gr.querySelectorAll('.rv').forEach((e) => { e.dataset.a = 1; e.style.transitionDelay = '0ms'; e.classList.add('in'); }); else arm();
+      ft.innerHTML = pager(tot, p); ft.style.display = ''; ft.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => vpGo(+b.dataset.p); });
+      if (!vis.length && vpMore(k)) vpNeed(k, p * VPN).then(() => { if (cur === k) drawVP(); }); else vpPre(k, p); };
     const goPage = async (k, n) => {
       const st = ST[k]; if (st.busy || n < 1) return;
       if (st.pages[n]) { showPage(k, n); return; }
@@ -1108,7 +1136,7 @@ function steamripConsole() {
       sh.querySelectorAll('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); pill(); w.scrollTo({ top: 0, behavior: 'smooth' });
       gr.classList.remove('xl', 'xr', 'ol', 'or'); void gr.offsetWidth; gr.classList.add(fw ? 'ol' : 'or'); hero.classList.add('o');
       swT = setTimeout(() => {
-        cur = k; shown = PAGE; pgN = 1; q = ''; $('#q').value = ''; $('#sq').value = ''; $('.ssl').classList.remove('has', 'ld'); gr.classList.remove('ol', 'or'); draw(); gr.classList.add(fw ? 'xl' : 'xr'); hero.classList.remove('o');
+        cur = k; shown = PAGE; pgN = 1; VPG[k] = 1; q = ''; $('#q').value = ''; $('#sq').value = ''; $('.ssl').classList.remove('has', 'ld'); gr.classList.remove('ol', 'or'); draw(); gr.classList.add(fw ? 'xl' : 'xr'); hero.classList.remove('o');
         if (k === 'fav') { fvOpen = ''; drawFav(); } else if (k === 'hub') { hubLoad(); drawHero(); } else if (ST[k].items) drawHero(); else if (PAGED(k)) goPage(k, 1); else fetchTab(k, tabs.find((x) => x.k === k).url);
         setTimeout(() => gr.classList.remove('xl', 'xr'), 700);
       }, 230);
