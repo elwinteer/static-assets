@@ -4961,6 +4961,20 @@ body.bpon .pr-gr{height:44px}
 .wbx.imm>.wbtb{top:70px}
 .wbx.imm>.wbt,.wbx.imm>.wbtb{display:none!important}
 .wbx.imm .wbv,.wbx.imm .wbv webview{background:transparent!important;box-shadow:none}.wbx.imm .wbem,.wbx.imm .wbld{display:none!important}
+/* descargas del Catálogo con el mismo estilo que el resto del Catálogo: vidrio oscuro, bordes finos, sin brillos */
+#wbroot .wbdt{right:24px;bottom:24px;width:46px;height:46px;border-radius:14px;background:rgba(14,13,17,.55)!important;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:none!important;color:#e8e8ee;transition:background .2s,opacity .25s,transform .25s}
+#wbroot .wbdt:hover{transform:none;background:rgba(255,255,255,.1)!important;box-shadow:none!important}
+#wbroot .wbdt svg{width:19px;height:19px}#wbroot .wbdt .wbn{top:-6px;right:-6px;background:#e14b63;color:#fff;box-shadow:0 0 0 2px #141317}
+#wbroot .wbd{top:16px;right:16px;bottom:16px;width:min(380px,92%);border-radius:18px;background:rgba(14,13,17,.88)!important;border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(26px) saturate(1.2);box-shadow:0 24px 60px rgba(0,0,0,.5)!important}
+#wbroot .wbdh{padding:20px 18px 14px}#wbroot .wbdh b{font-size:17px;font-weight:700;letter-spacing:-.01em}#wbroot .wbdh small{color:#8d8c96;font-size:12.5px;margin-top:3px}
+#wbroot .wbdh button,#wbroot .wdc .ac button{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#cfcfd6}
+#wbroot .wbdh button:hover,#wbroot .wdc .ac button:hover{transform:none;background:rgba(255,255,255,.12);color:#fff}
+#wbroot .wbdl{padding:2px 14px 16px;gap:8px}
+#wbroot .wdc{padding:14px;border-radius:14px;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.07);box-shadow:none!important}
+#wbroot .wdc .nm b{font-weight:600}#wbroot .wdc .nm span,#wbroot .wdc .ac .tx{color:#8d8c96}
+#wbroot .wdbar{height:5px;border-radius:5px;background:rgba(255,255,255,.08)}#wbroot .wdbar i{border-radius:5px;background:#e14b63}#wbroot .wdbar i:after{display:none}
+#wbroot .wdc.done .wdbar i{background:#4ade80}#wbroot .wdc.err .wdbar i{background:#f87171}#wbroot .wdc.move .wdbar i,#wbroot .wdc.unz .wdbar i{background:#cfcfd6}
+#wbroot .wbem2{color:#8d8c96}#wbroot .wbem2 svg{opacity:.4}#wbroot .wbem2 b{font-weight:600}
 /* --- navegador v2 --- */
 #wbroot .wbx{gap:10px}
 .wbt{gap:10px;padding:7px 8px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.04));backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.35)}
@@ -22379,7 +22393,7 @@ function wdCard(d,h){
    <div class="ac"><div class="tx">${d.host?esc(d.host):''}</div>${run?btn('wdpause','wps','Pausar'):''}${pa?btn('wdres','wpl','Reanudar'):''}${(run||pa)?btn('wdcan','xx','Cancelar'):''}${dn?btn('wdshow','wfd','Mostrar en la carpeta')+btn('wdopen','wex','Abrir'):''}${(d.st==='err')?btn('wdrm','xx','Quitar'):''}</div></div>`}
 function wdDraw(){const V=!!$('#vwd'),el=V?$('#vwd'):$('#wbd');if(!el)return;const act=Object.values(WDR.l).filter(d=>d.st!=='ask'&&!!d.vt===V).sort((a,b)=>b.id-a.id);const have=new Set(act.map(d=>d.path));const hist=(V?((ST.vlt&&ST.vlt.dl)||[]):(webCfg().hist||[])).map((h,i)=>({id:(V?'vh':'h')+i,name:h.n,st:'done',size:h.s,host:h.p,path:h.p,_h:1})).filter(h=>!have.has(h.path));
   const all=act.concat(hist);
-  el.innerHTML=`<div class="wbdh"><div><b>${V?'Descargas de la Bóveda':'Descargas'}</b><small>${act.length?act.length+(act.length===1?' en esta sesión':' en esta sesión'):'Tus archivos descargados'}</small></div><div style="display:flex;gap:6px">${hist.length?`<button data-a="${V?'vwclr':'wdclr'}" title="Borrar el historial (no borra los archivos)" style="width:auto;padding:0 12px;font-size:12.5px">Limpiar</button>`:''}<button data-a="${V?'vwdl':'wbdl'}" title="Cerrar">${ic('chr')}</button></div></div><div class="wbdl">${all.length?all.map(d=>wdCard(d,d._h)).join(''):`<div class="wbem2">${ic('wdl')}<b>Todavía no bajaste nada</b>Cuando bajes algo desde una página, te pregunto dónde guardarlo y acá ves cómo avanza.</div>`}</div>`;
+  el.innerHTML=`<div class="wbdh"><div><b>${V?'Descargas de la Bóveda':'Descargas'}</b><small>${act.length?act.length+(act.length===1?' en esta sesión':' en esta sesión'):'Tus archivos descargados'}</small></div><div style="display:flex;gap:6px">${hist.length?`<button data-a="${V?'vwclr':'wdclr'}" title="Borrar el historial (no borra los archivos)" style="width:auto;padding:0 12px;font-size:12.5px">Limpiar</button>`:''}${V?'':`<button data-a="wbset" title="Ajustes del Catálogo">${ic('wgr')}</button>`}<button data-a="${V?'vwdl':'wbdl'}" title="Cerrar">${ic('chr')}</button></div></div><div class="wbdl">${all.length?all.map(d=>wdCard(d,d._h)).join(''):`<div class="wbem2">${ic('wdl')}<b>Sin descargas</b>Las descargas iniciadas desde el Catálogo aparecen acá con su progreso.</div>`}</div>`;
   act.forEach(d=>{d._sh=1});wdKick()}
 let wdRaf=0;
 function wdKick(){if(!wdRaf)wdRaf=requestAnimationFrame(wdLoop)}
