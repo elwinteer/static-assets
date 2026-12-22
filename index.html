@@ -10054,6 +10054,9 @@ function rollGame(){const m=$('.mb.rnd');if(!m)return;hcnt('roll');const pool=G.
     ch.innerHTML=chips.map(([t,c])=>`<span class="${c}">${esc(String(t))}</span>`).join('')};
   step()}
 function modal(html,cls=''){const m=document.createElement('div');m.className='modal';if(cls==='vm'&&!/data-a="(vclose|mclose|close)"/.test(html))html+=`<div class="bs" style="margin-top:12px"><button class="b2 g" data-a="mclose">Volver</button></div>`;m.innerHTML=`<div class="mb ${cls}">${html}</div>`;$('#app').appendChild(m)}
+/* confirmaciones con el estilo del launcher (en vez de las ventanas del sistema) */
+function uiAsk(text,yes='Aceptar',title='Confirmar'){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mb" style="max-width:440px"><h3 style="margin:0 0 10px">${esc(title)}</h3><p style="margin:0 0 20px;color:var(--muted);line-height:1.5">${esc(text)}</p><div class="bs" style="display:flex;gap:10px;justify-content:flex-end"><button class="b2 g" data-x="0">Cancelar</button><button class="b2" data-x="1">${esc(yes)}</button></div></div>`;const done=v=>{m.remove();document.removeEventListener('keydown',kd,true);res(v)};const kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}else if(e.key==='Enter'){e.stopPropagation();done(true)}};document.addEventListener('keydown',kd,true);m.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)done(b.dataset.x==='1');else if(e.target===m)done(false)});$('#app').appendChild(m)})}
+function uiPrompt(text,title='Contraseña'){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mb" style="max-width:440px"><h3 style="margin:0 0 10px">${esc(title)}</h3><p style="margin:0 0 14px;color:var(--muted)">${esc(text)}</p><input class="in" type="password" style="width:100%;box-sizing:border-box;margin-bottom:18px"><div class="bs" style="display:flex;gap:10px;justify-content:flex-end"><button class="b2 g" data-x="0">Cancelar</button><button class="b2" data-x="1">Aceptar</button></div></div>`;const inp=m.querySelector('input');const done=v=>{m.remove();res(v)};inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')done(inp.value);else if(e.key==='Escape')done(null)});m.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)done(b.dataset.x==='1'?inp.value:null);else if(e.target===m)done(null)});$('#app').appendChild(m);setTimeout(()=>inp.focus(),30)})}
 /* menús de la Bóveda: también se cierran con Esc o haciendo clic afuera */
 document.addEventListener('mousedown',e=>{const t=e.target;if(e.button===0&&t.classList&&t.classList.contains('modal')&&t.querySelector(':scope>.mb.vm'))t.remove()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.shiftKey)return;const l=document.querySelectorAll('.modal'),t=l[l.length-1];if(t&&t.querySelector(':scope>.mb.vm')){e.preventDefault();e.stopPropagation();t.remove()}},true);
@@ -12465,7 +12468,7 @@ Object.assign(A,{
  pzprof:a=>{pzSt().cur=a.dataset.id;save();renderTab()},
  pznew:()=>{modal(`<h3 style="margin:0 0 10px">Nuevo perfil de mods</h3><input class="txt" id="pz-nn" placeholder="Ej: Con mi primo" maxlength="30" style="width:100%"><label class="pz-au" style="margin-top:14px"><button class="sw on" id="pz-cp" type="button" onclick="this.classList.toggle('on')"></button><span>Empezar con los mods del perfil actual</span></label><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="b2 g" data-a="mclose">Cancelar</button><button class="b2" data-a="pznewok">Crear</button></div>`);setTimeout(()=>{const e=$('#pz-nn');if(e)e.focus()},50)},
  pznewok:a=>{const n=(($('#pz-nn')||{}).value||'').trim().slice(0,30);if(!n){toast('Ponele un nombre al perfil');return}const z=pzSt(),cur=pzProf(),cp=$('#pz-cp')&&$('#pz-cp').classList.contains('on');const p={id:'p'+Date.now().toString(36),n,m:cp&&cur?cur.m.slice():[],w:cp&&cur?Object.assign({},cur.w):{}};z.profiles.push(p);z.cur=p.id;save();const m=a.closest('.modal');if(m)m.remove();renderTab()},
- pzdel:()=>{const z=pzSt(),p=pzProf();if(!p||z.profiles.length<2)return;if(!confirm('¿Borrar el perfil «'+p.n+'»? No toca tus mods instalados.'))return;z.profiles=z.profiles.filter(x=>x.id!==p.id);z.cur=z.profiles[0].id;save();renderTab()},
+ pzdel:async()=>{const z=pzSt(),p=pzProf();if(!p||z.profiles.length<2)return;if(!await uiAsk('¿Borrar el perfil «'+p.n+'»? No toca tus mods instalados.'))return;z.profiles=z.profiles.filter(x=>x.id!==p.id);z.cur=z.profiles[0].id;save();renderTab()},
  pzauto:()=>{const z=pzSt();z.auto=z.auto?0:1;save();renderTab()},
  pzrescan:async()=>{PZS.ok=0;PZS.ld=0;renderTab();await pzLoad(true);toast('Lista de mods actualizada')},
  pzapply:async()=>{const p=pzProf();if(!p||PZS.busy)return;PZS.busy=1;renderTab();const r=await winteerNative.pzApply(p.m,ST.steamDir||'').catch(()=>({ok:false}));PZS.busy=0;
@@ -12743,7 +12746,7 @@ Object.assign(A,{
    else MC.msg=(mcMsgE[r.e]||'No se pudo instalar.')+(r.e==='blocked'&&it.u?' Abrilo desde su página.':'');
    await mcFiles(g,1);renderTab()},
  mctog:async a=>{const g=gm(S.sel);if(!g)return;const s=mcSt(g);const r=await winteerNative.mcFile({root:s.root||'',kind:a.dataset.id,file:a.dataset.f,op:'toggle'});if(r&&r.ok){const nm=a.dataset.f.replace(/\.disabled$/i,'');}await mcFiles(g)},
- mcdel:async a=>{const g=gm(S.sel);if(!g)return;const s=mcSt(g);const nm=a.dataset.f.replace(/\.disabled$/i,'');if(!confirm('¿Quitar '+nm+' de tu carpeta de Minecraft?'))return;const r=await winteerNative.mcFile({root:s.root||'',kind:a.dataset.id,file:a.dataset.f,op:'del'});if(r&&r.ok){for(const k of Object.keys(s.inst)){const e=s.inst[k];if(e.kind===a.dataset.id&&e.f===nm)delete s.inst[k]}save();toast('Quitado')}await mcFiles(g)},
+ mcdel:async a=>{const g=gm(S.sel);if(!g)return;const s=mcSt(g);const nm=a.dataset.f.replace(/\.disabled$/i,'');if(!await uiAsk('¿Quitar '+nm+' de la carpeta de Minecraft?','Quitar'))return;const r=await winteerNative.mcFile({root:s.root||'',kind:a.dataset.id,file:a.dataset.f,op:'del'});if(r&&r.ok){for(const k of Object.keys(s.inst)){const e=s.inst[k];if(e.kind===a.dataset.id&&e.f===nm)delete s.inst[k]}save();toast('Quitado')}await mcFiles(g)},
  mccheck:()=>{const g=gm(S.sel);if(g)mcCheck(g)},
  mcupd:async a=>{const g=gm(S.sel);if(!g)return;const s=mcSt(g),e=s.inst[a.dataset.id];if(!e)return;MC.busy[a.dataset.id]=1;renderTab();const r=await mcInstall(g,{k:a.dataset.id,src:e.src,kind:e.kind,id:e.id,t:e.t,i:e.i},1).catch(()=>({ok:false}));delete MC.busy[a.dataset.id];if(r.ok){delete MC.upd[a.dataset.id];toast('Actualizado: '+e.t)}else toast('No se pudo actualizar '+e.t);await mcFiles(g)},
  mcupall:async()=>{const g=gm(S.sel);if(!g)return;const s=mcSt(g);let n=0;for(const k of Object.keys(MC.upd)){const e=s.inst[k];if(!e)continue;MC.busy[k]=1;renderTab();const r=await mcInstall(g,{k,src:e.src,kind:e.kind,id:e.id,t:e.t,i:e.i},1).catch(()=>({ok:false}));delete MC.busy[k];if(r.ok){delete MC.upd[k];n++}}toast(n+' mods actualizados');await mcFiles(g)}
@@ -12891,7 +12894,7 @@ Object.assign(A,{
    if(r&&r.ok){w.inst[id]='wait';wsRt();toast('Suscripto. Steam lo está bajando…');wsWatch(g,id)}
    else{w.inst[id]=null;wsRt();toast(r&&r.err==='login'?'Necesito que inicies sesión en Steam para suscribirte':'No se pudo suscribirte desde WINTER. Se abre el mod en Steam');if(!(r&&r.err==='login'))winteerNative.pzOpen(id)}},
  wsunsub:async a=>{const g=gm(S.sel),id=a.dataset.id;if(!g||!id)return;const w=wsGet(g);const x=(w.mine||[]).find(m=>m.wid===id);
-   if(!confirm('¿Quitar «'+((x&&x.t)||'este mod')+'»? Steam lo desinstala la próxima vez que se sincronice.'))return;
+   if(!await uiAsk('¿Quitar «'+((x&&x.t)||'este mod')+'»? Steam lo desinstala la próxima vez que se sincronice.','Quitar'))return;
    const r=await winteerNative.wsUnsub(id,g.app).catch(()=>({ok:false}));
    if(r&&r.ok){w.mine=(w.mine||[]).filter(m=>m.wid!==id);w.inst[id]=null;toast('Mod quitado');wsRt()}else toast(r&&r.err==='login'?'Necesito que inicies sesión en Steam':'No se pudo quitar desde WINTER')}
 });
@@ -13105,7 +13108,7 @@ Object.assign(A,{
  dorshit:a=>{delete ST.gach;ST.hv=0;a.closest('.modal').remove();save();toast('Hitos reiniciados');go('settings')},
  hpop:a=>{ST.hpop=ST.hpop===false;a.classList.toggle('on',ST.hpop!==false);save()},
  hfx:a=>{ST.hfx=ST.hfx===false;a.classList.toggle('on',ST.hfx!==false);save()},
- hreset:()=>{if(!confirm('¿Borrar todos tus hitos y empezar de cero? Los que ya cumplas se vuelven a ganar en silencio.'))return;ST.gach={};ST.hv=0;save();hitoCheck();toast('Hitos reiniciados');go('settings')},
+ hreset:async()=>{if(!await uiAsk('¿Borrar todos tus hitos y empezar de cero? Los que ya cumplas se vuelven a ganar en silencio.'))return;ST.gach={};ST.hv=0;save();hitoCheck();toast('Hitos reiniciados');go('settings')},
  hsnd:a=>{ST.hsnd=ST.hsnd===false;a.classList.toggle('on',ST.hsnd!==false);save()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='hfs'){S.hf.s=e.target.value;$('#hgrid').innerHTML=hitoGrid()}});
@@ -22242,7 +22245,7 @@ Object.assign(A,{
   ctsrc:srOpen,srclose:srClose,
   sradd:async()=>{const u=$('#sr-u').value.trim();if(!u)return toast('Pegá el enlace del manifiesto');toast('Leyendo la fuente…');const r=await winteerNative.srcAdd(u,$('#sr-n').value.trim());if(!r.ok)return dlErr(r);toast('Fuente agregada: '+r.r.games+' juegos');$('#sr-u').value='';$('#sr-n').value='';srLoad()},
   sradd_f:async()=>{const r=await winteerNative.srcAddFile($('#sr-n').value.trim());if(!r.ok)return dlErr(r);if(!r.r)return;toast('Fuente agregada: '+r.r.games+' juegos');$('#sr-n').value='';srLoad()},
-  srdel:async a=>{if(!confirm('¿Quitar esta fuente? Los juegos ya instalados no se tocan.'))return;await winteerNative.srcRemove(a.dataset.id);srLoad()},
+  srdel:async a=>{if(!await uiAsk('¿Quitar esta fuente? Los juegos ya instalados no se tocan.'))return;await winteerNative.srcRemove(a.dataset.id);srLoad()},
   srtog:async a=>{const s=SRS.list.find(x=>x.id===a.dataset.id);if(s){await winteerNative.srcToggle(s.id,!s.enabled);srLoad()}},
   srref:async a=>{toast('Actualizando…');const r=await winteerNative.srcRefresh(a.dataset.id);await srLoad();const x=r.ok&&r.r[0];toast(x&&!x.ok?'No se pudo actualizar: '+x.error:'Fuente actualizada')},
   srdl:a=>{const i=+a.dataset.i,x=SRS.games[i];if(!x)return;const s=$('#sv-'+i);srStart({source:x.source,gid:x.game.ids[0],cover:x.game.cover},s?+s.value:0,x.game.name)},
@@ -22260,11 +22263,11 @@ Object.assign(A,{
     const id=a.dataset.id,k=a.dataset.k,N=winteerNative,it=DLS.items.get(id);let r;
     if(k==='pause')r=await N.dlPause(id);else if(k==='resume')r=await N.dlResume(id);else if(k==='retry')r=await N.dlRetry(id);
     else if(k==='cancel'){r=await N.dlCancel(id);DLS.items.delete(id);dlPaint()}
-    else if(k==='pw'){const pw=prompt('Contraseña del archivo comprimido:');if(pw===null)return;r=await N.dlPassword(id,pw)}
+    else if(k==='pw'){const pw=await uiPrompt('Contraseña del archivo comprimido:');if(pw===null)return;r=await N.dlPassword(id,pw)}
     else if(k==='forget'){r=await N.dlForget(id);DLS.items.delete(id);dlPaint()}
     else if(k==='open'){if(it&&it.result)N.gmOpen(it.result.exe||it.result.dir);return}
     else if(k==='play'){const g=G.find(x=>x.dl&&x.dl.id===id);if(g)go('games',{sel:g.id,q:''}),setTimeout(()=>{if(!(S.playing&&S.playing.id===g.id))A.play()},150);return}
-    else if(k==='uninst'){if(!confirm('¿Desinstalar "'+(it?it.name:'este juego')+'"? Se borra su carpeta de instalación (tus partidas guardadas en otras carpetas no se tocan).'))return;r=await N.dlUninstall({id});if(r.ok){DLS.items.delete(id);dlPaint();dlDisk()}}
+    else if(k==='uninst'){if(!await uiAsk('¿Desinstalar "'+(it?it.name:'este juego')+'"? Se borra su carpeta de instalación (tus partidas guardadas en otras carpetas no se tocan).'))return;r=await N.dlUninstall({id});if(r.ok){DLS.items.delete(id);dlPaint();dlDisk()}}
     if(r&&!r.ok)dlErr(r)},
   dlpick:async a=>{const t=a.dataset.t,r=await winteerNative.dlPickDir(t==='dl'?'Carpeta de descargas':t==='in'?'Carpeta de instalación por defecto':'Dónde instalar');if(!r)return;
     if(t==='d')$('#dl-d').value=r;else if(t==='dl')$('#dc-dl').value=r;else $('#dc-in').value=r},
