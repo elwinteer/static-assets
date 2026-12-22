@@ -1789,9 +1789,18 @@ function buzzConsole() {
       .bk{position:absolute;left:22px;top:20px;z-index:3;height:42px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(20,20,30,.7);backdrop-filter:blur(14px);color:#f1f1f7;font:600 13.5px "Segoe UI",system-ui,sans-serif;cursor:pointer;animation:up .7s .2s backwards;transition:background .25s,transform .35s cubic-bezier(.34,1.56,.4,1),border-color .25s}.bk:hover{background:rgba(255,255,255,.12);transform:translateX(-3px);border-color:rgba(${acc},.5)}.bk:active{transform:scale(.96)}.bk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
       .tw{position:fixed;left:50%;bottom:34px;transform:translate(-50%,30px);padding:11px 20px;border-radius:99px;background:rgba(18,18,28,.92);border:1px solid rgba(255,255,255,.14);color:#fff;font:600 13px "Segoe UI",system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.34,1.56,.4,1);box-shadow:0 14px 40px rgba(0,0,0,.5)}.tw.on{opacity:1;transform:translate(-50%,0)}
       @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+      /* misma estética limpia del Catálogo: sin brillos, partículas ni degradés */
+      .base{background:#141317!important}.orb,.pt,.vig,.amb,.beam{display:none!important}
+      .card{background:rgba(24,23,29,.92)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:20px!important;box-shadow:0 20px 50px rgba(0,0,0,.35)!important;backdrop-filter:none!important;animation:none!important}.card:before,.card:after{display:none!important}
+      .ic{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;border-radius:18px!important;animation:none!important}.ic:before,.ic:after{display:none!important}
+      .go{height:54px!important;border-radius:14px!important;background:rgb(${acc})!important;color:#fff!important;box-shadow:none!important;font-weight:700!important;animation:none!important;transition:filter .2s!important}.go:hover{filter:brightness(1.08)}.go:before,.go:after{display:none!important}.sp{border-color:rgba(255,255,255,.3)!important;border-top-color:#fff!important}
+      .sec button,.sec a{white-space:nowrap!important;font-size:13px!important;border-radius:12px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+      .mt>*{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+      .bk{border-radius:14px!important;height:44px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;backdrop-filter:none!important}
+      *{text-shadow:none!important}
     </style>
     <div class="base"><div class="orb" style="left:6%;top:10%;width:460px;height:460px;--d:19s;--x:90px;--y:60px"></div><div class="orb" style="left:62%;top:52%;width:520px;height:520px;--d:24s;--x:-80px;--y:-50px"></div><div class="orb" style="left:34%;top:76%;width:380px;height:380px;--d:21s;--x:60px;--y:-70px"></div>${Array.from({ length: 16 }, (_, i) => '<i class="pt" style="--l:' + (Math.random() * 100).toFixed(1) + '%;--s:' + (2 + Math.random() * 3).toFixed(1) + 'px;--a:' + (.2 + Math.random() * .5).toFixed(2) + ';--t:' + (14 + Math.random() * 14).toFixed(1) + 's;--w:-' + (Math.random() * 20).toFixed(1) + 's;--dx:' + (Math.random() * 120 - 60).toFixed(0) + 'px"></i>').join('')}<div class="vig"></div></div>
-    <button class="bk" id="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Volver a la tienda</button>
+    <button class="bk" id="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Volver al Catálogo</button>
     <div class="w"><div class="card">
       <div class="top"><div class="ic"><svg viewBox="0 0 24 24">${ICO[k]}</svg><em>${esc(ext)}</em></div><div class="tt"><small>Descarga</small><h1>${esc(base || d.name)}</h1><p>${esc(d.name)}</p></div></div>
       <div class="mt">${[d.size, d.date].filter(Boolean).map((v, n) => (n ? '<u></u>' : '') + '<span>' + esc(v) + '</span>').join('')}</div>
@@ -1887,8 +1896,17 @@ function megaConsole() {
       .sec{display:flex;gap:8px;margin-top:14px}.sec button{flex:1;height:38px;border-radius:12px;border:1px solid transparent;background:rgba(255,255,255,.04);color:#e8e8f1;font:600 13px "Segoe UI",system-ui,sans-serif;cursor:pointer;transition:background .25s}.sec button:hover{background:rgba(255,255,255,.09)}
       .ft{margin-top:12px;text-align:center;font-size:11.5px;color:rgba(255,255,255,.35)}
       @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+      /* misma estética limpia del Catálogo: sin brillos, partículas ni degradés */
+      .base{background:#141317!important}.orb,.pt,.vig,.amb,.beam{display:none!important}
+      .card{background:rgba(24,23,29,.92)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:20px!important;box-shadow:0 20px 50px rgba(0,0,0,.35)!important;backdrop-filter:none!important;animation:none!important}.card:before,.card:after{display:none!important}
+      .ic{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;border-radius:18px!important;animation:none!important}.ic:before,.ic:after{display:none!important}
+      .go{height:54px!important;border-radius:14px!important;background:rgb(${acc})!important;color:#fff!important;box-shadow:none!important;font-weight:700!important;animation:none!important;transition:filter .2s!important}.go:hover{filter:brightness(1.08)}.go:before,.go:after{display:none!important}.sp{border-color:rgba(255,255,255,.3)!important;border-top-color:#fff!important}
+      .sec button,.sec a{white-space:nowrap!important;font-size:13px!important;border-radius:12px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+      .mt>*{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+      .bk{border-radius:14px!important;height:44px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;backdrop-filter:none!important}
+      *{text-shadow:none!important}
     </style>
-    <div class="base"><button class="bk" id="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Volver a la tienda</button>
+    <div class="base"><button class="bk" id="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Volver al Catálogo</button>
     <div class="card"><div class="tt"><small>Descarga · MegaDB</small><h1>${esc(base)}</h1><p>${esc(name)} · ${esc(ext)}</p></div>
       <div class="mt">${size ? '<span>' + esc(size) + '</span>' : ''}</div>
       <div class="stage" id="stg"></div>
