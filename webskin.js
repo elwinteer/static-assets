@@ -740,6 +740,10 @@ function steamripConsole() {
       #w:has(#gr.hub) .ssl input{font-size:14.5px!important}#w:has(#gr.hub) .ssl .kb,#w:has(#gr.hub) .ssl kbd,#w:has(#gr.hub) .ssl i:last-child{display:none!important}#w:has(#gr.hub) .ssl:before,#w:has(#gr.hub) .ssl:after,#w:has(#gr.hub) .ssb:before,#w:has(#gr.hub) .ssb:after{display:none!important}
       #w:has(#gr.hub) #tb button{height:46px!important;padding:0 16px!important;border-radius:14px!important;background:rgba(14,13,17,.5)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;backdrop-filter:blur(14px)!important;font-size:14px!important;font-weight:600!important;color:#e8e8ee!important;transform:none!important}
       #w:has(#gr.hub) #tb button:hover{background:rgba(255,255,255,.1)!important}#w:has(#gr.hub) #tb button svg{width:17px;height:17px;opacity:.85}#w:has(#gr.hub) #tb button:before,#w:has(#gr.hub) #tb button:after{display:none!important}
+      /* filas sin juegos cortados: entran solo carátulas completas, repartidas a lo ancho */
+      #w:has(#gr.hub) .hr{display:flex!important;flex-wrap:wrap!important;align-content:flex-start;height:calc(var(--ch) + 16px)!important;column-gap:14px!important;row-gap:40px!important;overflow:hidden!important;margin:0!important;padding:8px 0!important;scroll-snap-type:none!important}
+      #w:has(#gr.hub) .hr>.cd,#w:has(#gr.hub) .hr>.sk{width:auto!important;flex:1 1 calc(var(--ch) * .7)!important;min-width:calc(var(--ch) * .7)!important;max-width:calc(var(--ch) * .86)}
+      #w:has(#gr.hub) .hs .hh{padding:0!important}
       .cd .im{position:relative}.cd .im .own{position:absolute;left:10px;top:10px;z-index:3;white-space:nowrap}.cd:has(.rk) .im .own{left:52px}
       .hr .cd .mi{white-space:nowrap}.hr .cd .mi .dd,.hr .cd .mi i,.hr .cd .mi i+svg{display:none}.cd:has(.nb) .im .own{top:42px}.cd .mi .dd{font-style:normal}
     </style>
