@@ -794,6 +794,7 @@ function steamripConsole() {
       #w.ent .sl.on .bgi{animation:ebl 1.6s cubic-bezier(.22,1,.36,1) both!important}#w.ent .sl.on .tx>h2{animation-name:ett!important}
       #w.ent .hs .hr>.cd{animation:ecd .8s cubic-bezier(.22,1,.36,1) both}#w.ent .hs .hr>.cd:nth-child(1){animation-delay:0.465s!important}#w.ent .hs+.hs .hr>.cd:nth-child(1){animation-delay:0.585s!important}#w.ent .hs .hr>.cd:nth-child(2){animation-delay:0.510s!important}#w.ent .hs+.hs .hr>.cd:nth-child(2){animation-delay:0.630s!important}#w.ent .hs .hr>.cd:nth-child(3){animation-delay:0.555s!important}#w.ent .hs+.hs .hr>.cd:nth-child(3){animation-delay:0.675s!important}#w.ent .hs .hr>.cd:nth-child(4){animation-delay:0.600s!important}#w.ent .hs+.hs .hr>.cd:nth-child(4){animation-delay:0.720s!important}#w.ent .hs .hr>.cd:nth-child(5){animation-delay:0.645s!important}#w.ent .hs+.hs .hr>.cd:nth-child(5){animation-delay:0.765s!important}#w.ent .hs .hr>.cd:nth-child(6){animation-delay:0.690s!important}#w.ent .hs+.hs .hr>.cd:nth-child(6){animation-delay:0.810s!important}#w.ent .hs .hr>.cd:nth-child(7){animation-delay:0.735s!important}#w.ent .hs+.hs .hr>.cd:nth-child(7){animation-delay:0.855s!important}#w.ent .hs .hr>.cd:nth-child(8){animation-delay:0.780s!important}#w.ent .hs+.hs .hr>.cd:nth-child(8){animation-delay:0.900s!important}#w.ent .hs .hr>.cd:nth-child(9){animation-delay:0.825s!important}#w.ent .hs+.hs .hr>.cd:nth-child(9){animation-delay:0.945s!important}#w.ent .hs .hr>.cd:nth-child(10){animation-delay:0.870s!important}#w.ent .hs+.hs .hr>.cd:nth-child(10){animation-delay:0.990s!important}#w.ent .hs .hr>.cd:nth-child(11){animation-delay:0.915s!important}#w.ent .hs+.hs .hr>.cd:nth-child(11){animation-delay:1.035s!important}#w.ent .hs .hr>.cd:nth-child(12){animation-delay:0.960s!important}#w.ent .hs+.hs .hr>.cd:nth-child(12){animation-delay:1.080s!important}
       :host *{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}:host input,:host textarea,:host .ids,:host code{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}
+      #sp{display:none!important}
       .cd .im{position:relative}.cd .im .own{position:absolute;left:10px;top:10px;z-index:3;white-space:nowrap}.cd:has(.rk) .im .own{left:52px}
       .hr .cd .mi{white-space:nowrap}.hr .cd .mi .dd,.hr .cd .mi i,.hr .cd .mi i+svg{display:none}.cd:has(.nb) .im .own{top:42px}.cd .mi .dd{font-style:normal}
     </style>
@@ -1097,11 +1098,20 @@ function steamripConsole() {
       const nz = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''), ws = qq.split(/\s+/).map(nz).filter(Boolean); items = items.filter((c) => ws.every((w) => nz(c.title).indexOf(w) >= 0));
       if (q.trim().toLowerCase() !== qq) return; RS = { q: qq, items }; draw();
     };
+    /* búsqueda sobre la lista completa de juegos del sitio (la de "Todos los juegos"): encuentra todo lo que existe,
+       con coincidencia por palabras; el buscador del sitio queda solo de respaldo */
+    const azN = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim();
+    const azWait = async () => { const U = (tabs.find((x) => x.k === 'all') || {}).url; if (!U) return []; if (!(ST.all.items || []).length && !ST.all.busy) fetchTab('all', U); for (let i = 0; i < 50 && !(ST.all.items || []).length && ST.all.busy; i++) await new Promise((z) => setTimeout(z, 100)); return ST.all.items || []; };
+    const azFind = (list, qq) => { const ws = azN(qq).split(' ').filter(Boolean); if (!ws.length) return []; const qn = azN(qq), out = [];
+      for (const c of list) { const t = ' ' + azN(c.title) + ' '; if (!ws.every((w) => t.indexOf(' ' + w) >= 0)) continue; const tt = t.trim(); out.push([tt === qn ? 0 : tt.indexOf(qn) === 0 ? 1 : t.indexOf(' ' + qn) >= 0 ? 2 : 3, tt.length, c]); }
+      return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]); };
     const siteSearch = async (qq) => {
+      const az = azFind(await azWait(), qq); if (az.length) { RS = { q: qq.toLowerCase(), items: az.slice(0, 60) }; return; }
       let items = []; const seen = new Set(), add = (a) => a.forEach((c) => { if (c.href && !seen.has(c.href)) { seen.add(c.href); items.push(c); } });
       const pg = async (n) => { try { const u = location.origin + (n > 1 ? '/page/' + n : '') + '/?s=' + encodeURIComponent(qq), r = await fetch(u, { credentials: 'include' }); if (!r.ok) return []; return cardsFrom(new DOMParser().parseFromString(await r.text(), 'text/html'), u, 'x'); } catch (e) { return []; } };
       const p1 = await pg(1); add(p1); if (p1.length >= 8) { const more = await Promise.all([pg(2), pg(3)]); more.forEach(add); }
       if (!items.length) { try { const r = await fetch(location.origin + '/wp-json/wp/v2/posts?search=' + encodeURIComponent(qq) + '&per_page=30&_embed=wp:featuredmedia&_fields=link,title,_links,_embedded', { credentials: 'include', headers: { Accept: 'application/json' } }); const j = r.ok ? await r.json().catch(() => null) : null; if (Array.isArray(j)) add(j.map((p) => { const m = p._embedded && p._embedded['wp:featuredmedia'] && p._embedded['wp:featuredmedia'][0]; return { href: p.link, title: clean(decH(p.title && p.title.rendered)), img: (m && m.source_url) || '', build: '' }; }).filter((x) => x.href && x.title)); } catch (e) {} }
+      { const ws = azN(qq).split(' ').filter(Boolean); items = items.filter((c) => { const t = ' ' + azN(c.title) + ' '; return ws.every((w) => t.indexOf(' ' + w) >= 0); }); }
       RS = { q: qq.toLowerCase(), items };
     };
     const ssl = $('.ssl'), sq = $('#sq'); let sT = 0, sK = 0, sFromHub = false;
