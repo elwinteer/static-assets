@@ -1907,7 +1907,7 @@ function buzzConsole() {
     const chip = (ic, v, l) => v ? '<div class="ch"><svg viewBox="0 0 24 24">' + ic + '</svg><div><b data-cu="' + esc(v) + '">' + esc(v) + '</b><small>' + l + '</small></div></div>' : '';
     const hash = (l, v, id) => v ? '<div class="hs" data-c="' + esc(v) + '" title="Copiar"><span>' + l + '</span><code>' + esc(v) + '</code><i><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></i></div>' : '';
     sh.innerHTML = `<style>
-      :host{all:initial}*{box-sizing:border-box;font-family:inherit}
+      :host{all:initial;font-family:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif}*{box-sizing:border-box;font-family:inherit}
       @keyframes fi{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(8px)}}@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-14deg)}60%{transform:scale(1.1) rotate(3deg)}}@keyframes fl{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}@keyframes orb{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--x),var(--y)) scale(1.25)}}@keyframes fup{0%{transform:translate(0,0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(var(--dx),-108vh);opacity:0}}@keyframes sh{0%{transform:translateX(-120%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}@keyframes sp{to{transform:rotate(360deg)}}@keyframes rg{0%{transform:scale(.8);opacity:.7}100%{transform:scale(2.2);opacity:0}}@keyframes bar{from{transform:scaleX(0)}}@keyframes wv{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
       .base{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 0%,rgba(${acc},.06),transparent 60%);overflow:hidden;color:#ececf3;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
       .orb{position:absolute;border-radius:50%;filter:blur(90px);background:radial-gradient(circle,rgba(${acc},.3),transparent 65%);opacity:.5;animation:orb var(--d) ease-in-out infinite alternate}
@@ -1962,7 +1962,7 @@ function buzzConsole() {
       <button class="go" id="go"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg><i class="sp"></i><span id="gt">Descargar${d.size ? ' · ' + esc(d.size) : ''}</span></button>
       <div class="sec">${d.mirror ? '<button id="mi"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2-2v6h-6l2.3-2.3A5.5 5.5 0 0 0 6.5 12"/><path d="M20 12a8 8 0 0 1-14 5l-2 2v-6h6l-2.3 2.3A5.5 5.5 0 0 0 17.5 12"/></svg>Servidor alternativo</button>' : ''}<button id="cp"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copiar enlace</button><button id="or"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>Página original</button></div>
       ${d.md5 || d.sha ? '<div class="hh"><h4>Verificación del archivo</h4>' + hash('MD5', d.md5) + hash('SHA-256', d.sha) + '</div>' : ''}
-      <div class="ft">Vas a poder elegir dónde guardarla.</div>
+      <div class="ft">La carpeta de destino se elige antes de empezar.</div>
     </div></div><div class="tw" id="tw"></div>`;
     document.documentElement.classList.add('wt-console-on'); document.body.appendChild(hostEl);
     const $ = (q) => sh.querySelector(q), toast = (m) => { const t = $('#tw'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); };
@@ -2028,7 +2028,7 @@ function megaConsole() {
     const ext = (/\.([a-z0-9]+)$/i.exec(name) || [, 'archivo'])[1].toUpperCase();
     const R = 2 * Math.PI * 46;
     sh.innerHTML = `<style>
-      :host{all:initial}*{box-sizing:border-box;font-family:inherit}
+      :host{all:initial;font-family:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif}*{box-sizing:border-box;font-family:inherit}
       @keyframes up{from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(8px)}}@keyframes sp{to{transform:rotate(360deg)}}@keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}@keyframes sh{from{left:-45%}to{left:125%}}@keyframes pop{from{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}}
       .base{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 0%,rgba(${acc},.14),transparent 60%),#0a0a12;overflow:auto;color:#ececf3;font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;place-items:center;padding:24px}
       .bk{position:fixed;left:22px;top:20px;z-index:3;height:42px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(20,20,30,.7);color:#f1f1f7;font:600 13.5px "Segoe UI",system-ui,sans-serif;cursor:pointer;transition:background .25s,transform .3s}.bk:hover{background:rgba(255,255,255,.12);transform:translateX(-3px)}.bk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
