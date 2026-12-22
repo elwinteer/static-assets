@@ -4944,7 +4944,7 @@ body.bpon .pr-gr{height:44px}
 .wbtab b{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbtab button{flex:none;width:24px;height:24px;border:0;border-radius:8px;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.6;transition:background .2s,opacity .2s}.wbtab button:hover{background:rgba(255,255,255,.18);opacity:1}.wbtab button svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .wbtn{flex:none;width:36px;height:36px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .25s,color .25s,transform .3s var(--spring)}.wbtn:hover{background:rgba(255,255,255,.12);color:var(--text);transform:scale(1.08)}.wbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-#wbroot{display:none;flex:1;min-height:0;padding:2px 4px 14px 2px}body.vweb #wbroot{display:flex;flex-direction:column;animation:viewIn .55s var(--ease) backwards}body.vweb #view{display:none}
+#wbroot{display:none;flex:1;min-height:0;padding:2px 4px 14px 2px}body.vweb #wbroot{display:flex;flex-direction:column;animation:viewIn .55s var(--ease) backwards}body.wbpre:not(.vweb) #wbroot{display:flex;flex-direction:column;position:fixed;left:-20000px;top:0;width:1400px;height:860px;visibility:hidden;pointer-events:none}body.vweb #view{display:none}
 #wbroot .wbx{flex:1;min-height:0;height:auto}#wbroot .wbw{flex:1}
 .wbem{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;background:rgba(14,14,18,.97);color:var(--text);opacity:0;pointer-events:none;transition:opacity .35s}.wbem.on{opacity:1;pointer-events:auto}
 .wbem .gl{width:64px;height:64px;border-radius:20px;margin:0 auto 16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a2),var(--a3));color:var(--on-a)}.wbem .gl svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8}.wbem b{display:block;font-size:20px;margin-bottom:6px}.wbem span{display:block;color:var(--muted);font-size:14px;max-width:340px;margin:0 auto}
@@ -22038,7 +22038,7 @@ function wbBuild(root){const c=webCfg();
    <aside class="wbd ${WBR.open?'on':''}" id="wbd"></aside><button class="wbbk" data-a="wbbk" id="wbbk" title="Volver al catálogo">${ic('chl')}</button><button class="wbdt" data-a="wbdl" id="wbdt" title="Descargas">${ic('wdl')}<i class="wbn" id="wbn2"></i></button></div></div>`;
   const inp=$('#wbi');$('#wbf').addEventListener('submit',e=>{e.preventDefault();const u=webNorm(inp.value);if(!u){toast('Esa dirección no es válida');return}inp.blur();wbOpen(u)});
   inp.addEventListener('focus',()=>setTimeout(()=>inp.select(),0));{const hot=$('#wbhot'),bt=root.querySelector('.wbt'),tb=$('#wbtb');hot.addEventListener('mouseenter',()=>wbPeek(1));[bt,tb].forEach(e=>{e.addEventListener('mouseenter',()=>wbPeek(1));e.addEventListener('mouseleave',()=>wbPeek(0))});inp.addEventListener('blur',()=>wbPeek(0))}root.dataset.built=1;wdDraw();wdBadge()}
-function wbEnter(){clearTimeout(WBR.disc);const root=$('#wbroot');if(!root)return;
+function wbEnter(){clearTimeout(WBR.disc);document.body.classList.remove('wbpre');const root=$('#wbroot');if(!root)return;
   if(!WN){root.dataset.built='';root.innerHTML=`<div class="wbw"><div class="cd"><div class="gl">${ic('web')}</div><h2>Catálogo</h2><p>Esta función está disponible en la app de escritorio de WINTER.</p></div></div>`;return}
   const c=webCfg();wbTabsInit();try{if(c.dir)winteerNative.webDl('tmp',{dir:c.dir})}catch(e){}
   if(!root.dataset.built){wbKill();wbBuild(root)}else{wbTabsDraw();wdBadge()}
@@ -22055,6 +22055,12 @@ function wbMedia(w,on){try{if(!w||!w.executeJavaScript)return;w.executeJavaScrip
 setInterval(()=>{try{const n=Date.now();WBR.pool.forEach((w,id)=>{if(w!==WBR.wv&&w._hid&&n-w._hid>15*6e4)wbDrop(id)})}catch(e){}},6e4);
 function wbLeave(){const wv=WBR.wv;try{wv&&wv.setAudioMuted(true)}catch(e){}try{WBR.pool.forEach(w=>wbMedia(w,false))}catch(e){}clearTimeout(WBR.disc);WBR.disc=setTimeout(()=>{if(S.view!=='web')wbKill()},5*60e3)}
 V.web=()=>{setTimeout(wbEnter,0);return ''};
+/* Catálogo precargado: con WINTER abierto y sin jugar, la página se carga en segundo plano para que al entrar aparezca al instante */
+function wbPreload(){try{if(!WN||S.view==='web'||(typeof WTRUN!=='undefined'&&WTRUN.size)||document.hidden)return;const c=webCfg();wbTabsInit();const T=wbAct();if(!T||!wbIsCat(T.url))return;if(WBR.wv&&WBR.wv.isConnected&&WBR.id===T.id)return;
+  const root=$('#wbroot');if(!root)return;document.body.classList.add('wbpre');if(!root.dataset.built){wbKill();wbBuild(root)}
+  const go2=()=>{if(S.view==='web'){document.body.classList.remove('wbpre');return}wbEnsureWv();try{WBR.wv&&WBR.wv.setAudioMuted(true)}catch(e){}setTimeout(()=>{if(S.view!=='web')document.body.classList.remove('wbpre')},25000)};
+  if(!WBR.ads){WBR.ads=Promise.resolve().then(()=>winteerNative.webDl('ads',{on:c.ads!==false})).catch(()=>0);Promise.race([WBR.ads,new Promise(z=>setTimeout(z,6000))]).then(go2)}else go2()}catch(e){document.body.classList.remove('wbpre')}}
+setTimeout(wbPreload,20000);setInterval(()=>{if(!WBR.pool.size)wbPreload()},10*6e4);
 /* ===== CATÁLOGO: todos los juegos de Steam ===== */
 P.cat='<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>';
 const CT={sort:'topsellers',tag:'',free:false,q:'',start:0,total:0,busy:0,gen:0,seen:new Set(),err:0,det:{},map:{},med:[]};
