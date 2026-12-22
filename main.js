@@ -3244,10 +3244,12 @@ function webInit() {
     item.setSavePath(tmp);
     d = { id, item, tmp, vt: !!VT, name: wdlSafe(item.getFilename()), state: 'ask', last: 0, lastT: Date.now(), speed: 0, final: '', askT: Date.now() };
     try { const ch = item.getURLChain(); d.url0 = ch[0] || item.getURL(); } catch (e) { d.url0 = item.getURL(); }
-    WDL.set(id, d);
+    WDL.set(id, d); d.size0 = item.getTotalBytes();
+    /* no se descarga nada todavía: el usuario elige disco, nombre y opciones con calma, y recién al confirmar se pide la descarga */
     item.pause();
     let host = ''; try { host = new URL(item.getURL()).hostname.replace(/^www\./, ''); } catch (e) {}
-    wsend({ id, st: 'ask', name: d.name, size: item.getTotalBytes(), host, vt: VT ? 1 : 0 });
+    wsend({ id, st: 'ask', name: d.name, size: d.size0, host, vt: VT ? 1 : 0 });
+    if (d.url0 && /^https?:/i.test(d.url0)) { d.item = null; try { item.cancel(); } catch (e) {} }
     }
     item.on('updated', (_ev, st) => {
       if (d.item !== item || d.state !== 'run' || d.seg) return;
@@ -3299,12 +3301,11 @@ function webInit() {
         const d = WDL.get(a.id); if (!d || d.state !== 'ask') return { err: 'La descarga ya no está disponible' };
         const dir = String(a.dir || '').trim(); if (!dir) return { err: 'Elegí una carpeta' };
         try { fs.mkdirSync(dir, { recursive: true }); } catch (e) { return { err: 'No se puede usar esa carpeta' }; }
-        const sz = d.item.getTotalBytes();
+        const sz = d.item ? d.item.getTotalBytes() : (d.size0 || 0);
         if (sz > 0) { try { const s = fs.statfsSync(dir); if (s.bsize * s.bavail < sz + 5e7) return { err: 'No hay lugar suficiente en ese disco' }; } catch (e) {} }
         d.final = wdlUniq(dir, wdlSafe(a.name || d.name)); d.unz = !!a.unz; d.del = !!(a.unz && a.del); d.lib = !!(a.unz && a.lib); d.state = 'run'; d.lastT = Date.now(); d.last = 0;
-        /* si el usuario se tomó su tiempo para elegir, la conexión en pausa pudo haber vencido: se pide la descarga de nuevo y recién ahí arranca, con lo que eligió */
-        if (Date.now() - (d.askT || 0) > 12000 && d.url0 && /^https?:/i.test(d.url0)) {
-          const old = d.item; d.item = null; try { old.cancel(); } catch (e) {}
+        /* recién ahora se pide la descarga, con lo que eligió el usuario */
+        if (!d.item && d.url0) {
           const ent = { d, t: Date.now() }; WDL_RE.push(ent);
           ent.tm = setTimeout(() => { const i = WDL_RE.indexOf(ent); if (i < 0) return; WDL_RE.splice(i, 1); WDL.delete(d.id); wsend({ id: d.id, st: 'err', msg: 'El enlace no respondió (puede haber vencido). Volvé a tocar Descargar para generar uno nuevo.' }); }, 45000);
           let ref = ''; try { ref = new URL(d.url0).origin + '/'; } catch (e) {}
