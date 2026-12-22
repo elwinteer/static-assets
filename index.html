@@ -22314,18 +22314,20 @@ const WBSA={q:{}};
 /* Catálogo, página del juego: imágenes en alta calidad e información de IGDB (descripción traducida), guardadas 14 días */
 /* Catálogo: antes de cambiar de página se congela la imagen actual y se cruza con la nueva cuando ya cargó (sin pantallazos ni indicador de carga) */
 function wbSnap(wv){try{if(!wv||!wv.capturePage)return;wv.capturePage().then(img=>{try{if(!wv.isConnected)return;const box=wv.parentNode;let o=wv._snap;if(!o){o=document.createElement('img');o.className='wbsnap';o.alt='';box.appendChild(o);wv._snap=o}o.src=img.toDataURL();o.classList.remove('out');setTimeout(()=>{if(wv._snap===o&&!wv.classList.contains('wbcov')){wv._snap=null;o.classList.add('out');setTimeout(()=>{try{o.remove()}catch(e){}},420)}},6000)}catch(e){}}).catch(()=>{})}catch(e){}}
-const WBGI={};
+const WBGI={};let WBES=Promise.resolve();
+const wbEs=t=>{const p=WBES.then(()=>toEs(t));WBES=p.catch(()=>{}).then(()=>new Promise(z=>setTimeout(z,150)));return p};
 async function wbGameInfo(js,wv,warm){let r;try{r=JSON.parse(js)}catch(e){return}const nm=String(r&&r.name||'').replace(/[™®©]/g,'').trim();if(!nm)return;
   const send=g=>{if(!wv)return;if(warm){if(g&&g.img&&g.img.length){try{wv.executeJavaScript('('+JSON.stringify(g.img.slice(0,2))+').forEach(function(u){var i=new Image();i.src=u})').catch(()=>{})}catch(e){}}return}try{wv.executeJavaScript('window.__wtGI&&window.__wtGI('+JSON.stringify(g)+')').catch(()=>{})}catch(e){}};
   const k=nrm(nm);let C={};try{C=JSON.parse(localStorage.getItem('wt_gi_v1')||'{}')||{}}catch(e){}
-  if(C[k]&&Date.now()-C[k].t<14*864e5){send(C[k].g);return}
+  if(C[k]&&C[k].g&&!(C[k].g.dev||[]).some(d=>typeof d==='object')&&C[k].g.es!==undefined&&Date.now()-C[k].t<(C[k].g.es?14*864e5:6e5)){send(C[k].g);return}
   if(!igOn()||!winteerNative.igdb){send(null);return}
   WBGI.q=WBGI.q||{};if(WBGI.q[k]){const g0=await WBGI.q[k];send(g0);return}
   let gRes;WBGI.q[k]=new Promise(z=>gRes=z);
   let g=null;try{const x=await winteerNative.igdb({id:ST.igid,secret:ST.igsec,name:nm,app:0});
     if(x&&!x.error&&!x.none&&x.d){const ig=x.ig||{},U=id=>'https://images.igdb.com/igdb/image/upload/t_1080p/'+id+'.jpg';
-      let desc=String(x.d||'').split('\n\n')[0].slice(0,900);try{desc=await toEs(desc)}catch(e){}
-      g={desc,dev:x.dev||[],pub:x.pub||[],gen:x.gen||[],rel:x.rel||0,rt:x.rt||0,img:(Array.isArray(x.igs)&&x.igs.length?x.igs:[ig.shot,ig.art].filter(Boolean)).slice(0,12).map(U)}}}catch(e){}
+      let desc=String(x.d||'').split('\n\n')[0].slice(0,900),es=false;for(let i=0;i<3&&!es;i++){try{desc=await wbEs(desc);es=true}catch(e){await new Promise(z=>setTimeout(z,900*(i+1)))}}
+      const nm2=a=>(a||[]).map(rnm).filter(Boolean);
+      g={desc,es,dev:nm2(x.dev),pub:nm2(x.pub),gen:nm2(x.gen),rel:x.rel||0,rt:x.rt||0,img:(Array.isArray(x.igs)&&x.igs.length?x.igs:[ig.shot,ig.art].filter(Boolean)).slice(0,12).map(U)}}}catch(e){}
   gRes(g);delete WBGI.q[k];
   if(g){try{C[k]={t:Date.now(),g};const ks=Object.keys(C);if(ks.length>400)ks.slice(0,120).forEach(z=>delete C[z]);localStorage.setItem('wt_gi_v1',JSON.stringify(C))}catch(e){}}
   send(g)}
