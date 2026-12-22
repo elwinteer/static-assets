@@ -349,6 +349,11 @@ function steamripConsole() {
       .app.ent .hc .cvw{animation:ge2 .6s .08s cubic-bezier(.22,1,.36,1) both!important}.app.ent .hi{animation:ge2 .6s .16s cubic-bezier(.22,1,.36,1) both}
       .app.ent .car{animation:ge2 .65s .26s cubic-bezier(.22,1,.36,1) both}.app.ent .inf{animation:ge2 .65s .34s cubic-bezier(.22,1,.36,1) both}
       .app.lv{transition:opacity .2s ease,transform .2s ease;opacity:0;transform:translateY(-4px)}
+      .app.pre .hr,.app.pre .gx{opacity:0!important}
+      .app.ent .hbg{animation:gh 1.5s cubic-bezier(.22,1,.36,1) both!important}@keyframes gh{from{opacity:0;transform:scale(1.05)}}
+      .app.ent .hc .cvw{animation:ge2 .85s .1s cubic-bezier(.22,1,.36,1) both!important}.app.ent .hi>*{animation:ge2 .85s cubic-bezier(.22,1,.36,1) both}.app.ent .hi>:nth-child(1){animation-delay:.16s}.app.ent .hi>:nth-child(2){animation-delay:.22s}.app.ent .hi>:nth-child(3){animation-delay:.28s}.app.ent .hi>:nth-child(4),.app.ent .hi>:nth-child(5){animation-delay:.34s}.app.ent .hi{animation:none!important}
+      .app.ent .car{animation:ge2 .85s .4s cubic-bezier(.22,1,.36,1) both}.app.ent .inf{animation:ge2 .85s .48s cubic-bezier(.22,1,.36,1) both}
+      @keyframes ge2{from{opacity:0;transform:translateY(16px)}}
       /* una sola ventana: sin comentarios ni desplazamiento; galería con flechas a la izquierda e información a la derecha */
       .panel,.stt{display:none!important}.pg{overflow:hidden!important;height:100%;display:flex;flex-direction:column}.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
       .hr{z-index:6!important;padding:86px 56px 18px!important;flex:none;width:100%!important;box-sizing:border-box!important}.pg{margin-top:0!important;padding-top:0!important}.bar{flex:none}.hc .cvw,.hc .cv{width:140px!important;height:210px!important}.hi h1{margin:6px 0 10px!important;font-size:clamp(34px,3.8vw,52px)!important}
@@ -376,7 +381,7 @@ function steamripConsole() {
         <div class="panel"><div class="ptb" id="tabs">${panes.map((p, i) => '<button class="tb' + (i ? '' : ' on') + '" data-t="' + p[0] + '">' + p[1] + '</button>').join('')}<span class="ind" id="ind"></span></div>
           <div class="pw">${panes.map((p, i) => '<div class="pn' + (i ? '' : ' on') + '" id="p-' + p[0] + '">' + p[2] + '</div>').join('')}</div></div></div></div>`;
     const $ = (q) => sh.querySelector(q), ind = $('#ind');
-    { const ap = $('.app'); if (ap) { ap.classList.add('ent'); setTimeout(() => ap.classList.remove('ent'), 1800); } }
+    { const ap = $('.app'); if (ap) { ap.classList.add('pre'); const go = () => { if (!ap.classList.contains('pre')) return; ap.classList.remove('pre'); void ap.offsetWidth; ap.classList.add('ent'); setTimeout(() => ap.classList.remove('ent'), 2600); }; window.__wtGo = go; setTimeout(go, 3000); } }
     /* galería e información: imágenes y datos de IGDB (los pide WINTER); si no hay, se usan los de la página */
     { let IM = [], ci = 0; const cim = $('#cim'), ccn = $('#ccn');
       const show = (i) => { if (!IM.length) return; ci = (i + IM.length) % IM.length; const u = IM[ci]; const im = new Image(); im.onload = () => { const el = document.createElement('img'); el.src = u; el.alt = ''; cim.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); [...cim.querySelectorAll('img')].slice(0, -1).forEach((o) => { o.classList.remove('on'); setTimeout(() => o.remove(), 450); }); }; im.src = u; ccn.textContent = (ci + 1) + ' / ' + IM.length; ccn.style.display = IM.length > 1 ? '' : 'none'; $('#cpv').style.display = $('#cnx').style.display = IM.length > 1 ? '' : 'none'; };
@@ -387,7 +392,7 @@ function steamripConsole() {
         return '<h4>Acerca del juego</h4><p class="ids">' + esc(g.desc || '') + '</p>' + (rows.length ? '<div class="irs">' + rows.map((x) => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>' : '') + (rqs.length ? '<h4>Requisitos mínimos</h4><div class="irs rq2">' + rqs.map((x) => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>' : ''); };
       const local = () => ({ desc: ((d.info[0] || {}).p || []).join(' ').slice(0, 600), dev: [], pub: [], gen: d.cats || [] });
       window.__wtArt = { t: (d.title.replace(/\s*[\(\[]\s*(v|build|update|dlc)[^\)\]]*[\)\]]\s*$/i, '').trim() || d.title), c: d.cover, b: (d.shots || [])[0] || '' };
-      let done = false; const fin = (g) => { if (done) return; done = true; const L = (g && g.img && g.img.length) ? g.img : d.shots; IM = (L || []).slice(0, 12); if (IM[0]) window.__wtArt.b = IM[0]; if (!IM.length) $('#car').classList.add('none'); show(0); $('#inf').innerHTML = infoHTML(g && g.desc ? g : Object.assign(local(), g || {})); };
+      let done = false; const fin = (g) => { if (done) return; done = true; const L = (g && g.img && g.img.length) ? g.img : d.shots; IM = (L || []).slice(0, 12); if (IM[0]) window.__wtArt.b = IM[0]; { const ok = () => { try { window.__wtGo && window.__wtGo(); } catch (x) {} }; if (IM[0]) { const pi = new Image(); pi.onload = pi.onerror = ok; pi.src = IM[0]; setTimeout(ok, 1500); } else ok(); } if (!IM.length) $('#car').classList.add('none'); show(0); $('#inf').innerHTML = infoHTML(g && g.desc ? g : Object.assign(local(), g || {})); };
       window.__wtGI = (g) => { fin(g); if (g) { const kk = [...(g.gen || []).slice(0, 2), g.rel ? String(new Date(g.rel * 1000).getFullYear()) : '', (g.dev || [])[0] || ''].filter(Boolean); if (kk.length) $('#gkick').textContent = kk.join(' · '); if (g.rt) $('#gmeta').insertAdjacentHTML('beforeend', '<span class="rt">★ ' + Math.round(g.rt) + '</span>'); } };
       { const gi = $('#gsq'); if (gi) gi.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter' && gi.value.trim()) { try { sessionStorage.setItem('wt_sr_q', gi.value.trim()); } catch (x) {} location.href = location.origin + '/'; } }; }
       { const fb = $('#fvb'), dd0 = $('#dd'); if (fb && dd0) { const w2 = document.createElement('div'); w2.className = 'gact'; dd0.parentNode.insertBefore(w2, dd0); w2.appendChild(dd0); w2.appendChild(fb); } } setTimeout(() => fin(null), 9000);
@@ -770,6 +775,13 @@ function steamripConsole() {
       #hero{transition:opacity .3s ease,transform .45s cubic-bezier(.22,1,.36,1)!important}#hero.o{opacity:0;transform:translateY(6px)!important}
       .tl{animation:ce2 .5s cubic-bezier(.22,1,.36,1) both}
       #w a,#w .cd,#w .cd *{text-decoration:none!important}
+      /* entrada conjunta: todo espera a estar cargado y entra junto, en una sola ola */
+      #w.pre #hero,#w.pre #gr{opacity:0!important}#w.pre .sl .bgi,#w.pre .sl .sh{opacity:0!important}
+      @keyframes eh{from{opacity:0;transform:scale(1.05)}}@keyframes et{from{opacity:0;transform:translateY(16px)}}@keyframes ef{from{opacity:0}}
+      #w.ent .sl.on .bgi{animation:eh 1.5s cubic-bezier(.22,1,.36,1) both!important}#w.ent .sl.on .sh{animation:ef 1s ease both!important}
+      #w.ent .sl.on .tx{animation:none!important}#w.ent .sl.on .tx>*{animation:et .85s cubic-bezier(.22,1,.36,1) both}#w.ent .sl.on .tx>:nth-child(1){animation-delay:.12s}#w.ent .sl.on .tx>:nth-child(2){animation-delay:.2s}#w.ent .sl.on .tx>:nth-child(3){animation-delay:.28s}#w.ent .sl.on .tx>:nth-child(4),#w.ent .sl.on .tx>:nth-child(5){animation-delay:.36s}
+      #w.ent .hs{animation:none!important}#w.ent .hs .hh{animation:ef .6s .38s ease both}#w.ent .hs+.hs .hh{animation-delay:.5s}
+      #w.ent .hs .hr>.cd{animation:et .75s cubic-bezier(.22,1,.36,1) both}#w.ent .hs .hr>.cd:nth-child(1){animation-delay:0.465s!important}#w.ent .hs+.hs .hr>.cd:nth-child(1){animation-delay:0.585s!important}#w.ent .hs .hr>.cd:nth-child(2){animation-delay:0.510s!important}#w.ent .hs+.hs .hr>.cd:nth-child(2){animation-delay:0.630s!important}#w.ent .hs .hr>.cd:nth-child(3){animation-delay:0.555s!important}#w.ent .hs+.hs .hr>.cd:nth-child(3){animation-delay:0.675s!important}#w.ent .hs .hr>.cd:nth-child(4){animation-delay:0.600s!important}#w.ent .hs+.hs .hr>.cd:nth-child(4){animation-delay:0.720s!important}#w.ent .hs .hr>.cd:nth-child(5){animation-delay:0.645s!important}#w.ent .hs+.hs .hr>.cd:nth-child(5){animation-delay:0.765s!important}#w.ent .hs .hr>.cd:nth-child(6){animation-delay:0.690s!important}#w.ent .hs+.hs .hr>.cd:nth-child(6){animation-delay:0.810s!important}#w.ent .hs .hr>.cd:nth-child(7){animation-delay:0.735s!important}#w.ent .hs+.hs .hr>.cd:nth-child(7){animation-delay:0.855s!important}#w.ent .hs .hr>.cd:nth-child(8){animation-delay:0.780s!important}#w.ent .hs+.hs .hr>.cd:nth-child(8){animation-delay:0.900s!important}#w.ent .hs .hr>.cd:nth-child(9){animation-delay:0.825s!important}#w.ent .hs+.hs .hr>.cd:nth-child(9){animation-delay:0.945s!important}#w.ent .hs .hr>.cd:nth-child(10){animation-delay:0.870s!important}#w.ent .hs+.hs .hr>.cd:nth-child(10){animation-delay:0.990s!important}#w.ent .hs .hr>.cd:nth-child(11){animation-delay:0.915s!important}#w.ent .hs+.hs .hr>.cd:nth-child(11){animation-delay:1.035s!important}#w.ent .hs .hr>.cd:nth-child(12){animation-delay:0.960s!important}#w.ent .hs+.hs .hr>.cd:nth-child(12){animation-delay:1.080s!important}
       .cd .im{position:relative}.cd .im .own{position:absolute;left:10px;top:10px;z-index:3;white-space:nowrap}.cd:has(.rk) .im .own{left:52px}
       .hr .cd .mi{white-space:nowrap}.hr .cd .mi .dd,.hr .cd .mi i,.hr .cd .mi i+svg{display:none}.cd:has(.nb) .im .own{top:42px}.cd .mi .dd{font-style:normal}
     </style>
@@ -779,7 +791,14 @@ function steamripConsole() {
       <div class="tl"><div><h1 id="tt"></h1><p id="ts"></p></div><div class="ct"><div class="sr"><input id="q" placeholder="Buscar en la lista…"><span class="kb">/</span></div></div></div>
       <div class="azb" id="az"></div><div class="gr" id="gr"></div><div class="ft" id="ft"></div></div>`;
     const $ = (x) => sh.querySelector(x), w = $('#w'), gr = $('#gr'), ft = $('#ft'), hero = $('#hero');
-    w.classList.add('ent'); setTimeout(() => w.classList.remove('ent'), 1800);
+    w.classList.add('pre'); let recDone = false;
+    { const t0 = Date.now(), img = (u) => new Promise((ok) => { if (!u) return ok(); const i = new Image(); i.onload = i.onerror = () => ok(); i.src = u; }), urlOf = (e) => { const m = e && /url\(["']?([^"')]+)/.exec(getComputedStyle(e).backgroundImage || ''); return m ? m[1] : ''; };
+      const go = () => { if (!w.classList.contains('pre')) return; w.classList.remove('pre'); void w.offsetWidth; w.classList.add('ent'); setTimeout(() => w.classList.remove('ent'), 2800); };
+      const chk = async () => { if (!w.classList.contains('pre')) return; if (Date.now() - t0 > 3000) return go(); if (cur !== 'hub') return go();
+        const cards = [...gr.querySelectorAll('.hs .hr > a.cd img')].slice(0, 16), bg = hero.querySelector('.sl.on .bgi');
+        if (!recDone || !bg || cards.length < 6) return setTimeout(chk, 90);
+        await Promise.race([Promise.all([img(urlOf(bg)), ...cards.map((c) => c.complete ? 0 : img(c.src))]), new Promise((z) => setTimeout(z, 1400))]); go(); };
+      setTimeout(chk, 60); }
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: w, threshold: 0.04, rootMargin: '0px 0px 120px 0px' }) : null;
     const arm = () => gr.querySelectorAll('.rv:not(.in):not([data-a])').forEach((e, i) => { e.dataset.a = 1; e.style.transitionDelay = (i % 9) * 50 + 'ms'; io ? io.observe(e) : e.classList.add('in'); });
     let RS = { q: '', items: [] }; let selL = '';
@@ -826,16 +845,17 @@ function steamripConsole() {
     let REC = null;
     const recDay = () => Math.floor((Date.now() - 3 * 36e5) / 864e5);
     const recLoad = async () => {
-      const d = recDay(); try { const c = JSON.parse(localStorage.getItem('wt_sr_rec_v2') || 'null'); if (c && c.d === d && c.c) { REC = c.c; if (cur === 'hub') drawHero(); return; } } catch (e) {}
+      const d = recDay(); try { const c = JSON.parse(localStorage.getItem('wt_sr_rec_v2') || 'null'); if (c && c.d === d && c.c) { REC = c.c; if (cur === 'hub') drawHero(); recDone = true; return; } } catch (e) {}
       for (let k = 0; k < 6; k++) {
         const name = REC_L[(d + k * 37) % REC_L.length], nn = ownN(name);
         try {
           const r = await fetch(location.origin + '/?s=' + encodeURIComponent(name).replace(/%20/g, '+'), { credentials: 'include' }); if (!r.ok) continue;
           const cs = cardsFrom(new DOMParser().parseFromString(await r.text(), 'text/html'), r.url || location.href);
           const hit = cs.find((c) => c.img && ownN(shortT(clean(c.title))) === nn) || cs.find((c) => c.img && ownN(shortT(clean(c.title))).startsWith(nn));
-          if (hit) { REC = hit; try { localStorage.setItem('wt_sr_rec_v2', JSON.stringify({ d, c: hit })); } catch (e) {} if (cur === 'hub') drawHero(); return; }
+          if (hit) { REC = hit; try { localStorage.setItem('wt_sr_rec_v2', JSON.stringify({ d, c: hit })); } catch (e) {} if (cur === 'hub') drawHero(); recDone = true; return; }
         } catch (e) {}
       }
+      recDone = true;
     };
     const drawHero = () => {
       clearInterval(heroT); const K = cur === 'hub' ? 'new' : cur; const it = cur === 'hub' && REC ? [REC] : (ST[K].items || []).filter((c) => c.img).slice(0, 5);
