@@ -442,6 +442,8 @@ function steamripConsole() {
     document.documentElement.classList.add('wt-console-on'); document.body.appendChild(hostEl);
     requestAnimationFrame(() => { place($('.tb.on')); reveal(); });
     $('#back').onclick = () => leave(() => history.length > 1 ? history.back() : (location.href = '/'));
+    /* el botón de atrás del mouse y Alt+Izquierda hacen lo mismo que Volver (con el cambio suave de WINTER) */
+    window.addEventListener('mouseup', (e) => { if (e.button === 3) { e.preventDefault(); $('#back').click(); } }, true); window.addEventListener('keydown', (e) => { if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); $('#back').click(); } }, true);
     // comentarios: se usa el bloque real de la página; si el sitio los carga recién al verlos, se lo "despierta" y, si sigue vacío, se ofrece abrirlos en la página original
     let cmNode = null;
     const grab = () => { const c = document.querySelector('#comments, .comments-area, #disqus_thread, .wpd-comm, #wpdcom, [id*=comment]:not(script)'); if (c && !hostEl.contains(c)) { cmNode = c; c.setAttribute('slot', 'c'); hostEl.appendChild(c); return true; } return !!cmNode; };
