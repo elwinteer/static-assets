@@ -655,6 +655,20 @@ function steamripConsole() {
       .hbt .hfv.on{background:rgba(255,255,255,.9)!important;color:#111}
       #w:has(#gr.hub) .hs{margin-top:18px!important}#w:has(#gr.hub) .hs .hh h3{font-size:12.5px!important;letter-spacing:.2em;text-transform:uppercase;color:#a8a7b2;font-weight:700}#w:has(#gr.hub) .hs .hh p{display:none}
       #w:has(#gr.hub) .hs .hh .hg{padding:6px 12px!important;font-size:12px!important;background:transparent!important;border:0!important;color:#a8a7b2!important}
+      /* portada limpia: sin efectos de más (brillos, partículas, inclinación, puntos), tarjetas solo con carátula y nombre */
+      #w:has(#gr.hub) .hero:before,#w:has(#gr.hub) .hero:after,#w:has(#gr.hub) .sl:before,#w:has(#gr.hub) .sl:after,#w:has(#gr.hub) .sl .bgi:after,#w:has(#gr.hub) .sl .bgi:before{display:none!important}
+      .amb,.pt,.orb,.beam{display:none!important}
+      #w:has(#gr.hub) .sl .tx h2 span{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}#w:has(#gr.hub) .sl .tx h2{text-shadow:none!important}
+      #w:has(#gr.hub) .bar{max-width:1240px;margin-left:auto;margin-right:auto}#w:has(#gr.hub) .bar .ssb{max-width:560px!important}#w:has(#gr.hub) .bar{grid-template-columns:minmax(0,560px) auto 1fr!important;justify-content:start}
+      #w:has(#gr.hub) .cd{perspective:none!important}#w:has(#gr.hub) .cd *{transition-property:opacity,transform!important}
+      #w:has(#gr.hub) .cd .gl,#w:has(#gr.hub) .cd .mi,#w:has(#gr.hub) .cd .nb svg{display:none!important}
+      #w:has(#gr.hub) .cd .im{border-radius:14px!important;box-shadow:0 10px 24px rgba(0,0,0,.4)!important;transform:none!important;border:0!important}
+      #w:has(#gr.hub) .cd:hover .im{transform:translateY(-3px)!important}#w:has(#gr.hub) .cd:hover .im img,#w:has(#gr.hub) .cd .im img{filter:none!important}
+      #w:has(#gr.hub) .cd .nb{animation:none!important;background:rgb(var(--argb,225,75,99))!important;color:#fff!important;box-shadow:none!important;font:700 10px "Segoe UI",system-ui!important;letter-spacing:.02em!important;padding:4px 9px!important;text-transform:none}
+      #w:has(#gr.hub) .cd .cx{left:10px!important;right:auto!important;top:10px!important;justify-content:flex-start!important}#w:has(#gr.hub) .cd .dlb{display:none!important}
+      #w:has(#gr.hub) .cd .rk{width:26px!important;height:26px!important;font-size:12px!important;border-radius:8px!important;background:rgba(0,0,0,.55)!important;color:#fff!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.15)!important}
+      #w:has(#gr.hub) .cd .nm b{font-size:14px!important;text-shadow:none!important}
+      #w:has(#gr.hub) .cd .own{box-shadow:none!important}#w:has(#gr.hub) .hs:has([data-go=new]) .nb{display:none!important}#w:has(#gr.hub) .hs:has([data-go=new]) .own{top:10px!important}#w:has(#gr.hub) .cd,#w:has(#gr.hub) .cd .im{outline:0!important;box-shadow:0 10px 24px rgba(0,0,0,.35)!important;background-color:transparent!important}#w:has(#gr.hub) .cd:before,#w:has(#gr.hub) .cd:after{display:none!important}#w:has(#gr.hub) #tb button{backdrop-filter:none!important;background:rgba(20,19,23,.55)!important}#w:has(#gr.hub) .cd:has(.nb) .im .own{top:40px}
       .cd .im{position:relative}.cd .im .own{position:absolute;left:10px;top:10px;z-index:3;white-space:nowrap}.cd:has(.rk) .im .own{left:52px}
       .hr .cd .mi{white-space:nowrap}.hr .cd .mi .dd,.hr .cd .mi i,.hr .cd .mi i+svg{display:none}.cd:has(.nb) .im .own{top:42px}.cd .mi .dd{font-style:normal}
     </style>
