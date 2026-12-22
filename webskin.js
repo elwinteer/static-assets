@@ -1160,6 +1160,7 @@ function steamripConsole() {
     };
     setTimeout(refNew, 400); setInterval(refNew, 240000);
     const sw = (k, keep) => {
+      try { clearTimeout(sT); sK++; } catch (e) {}
       const di = tabs.findIndex((x) => x.k === k) - tabs.findIndex((x) => x.k === cur), fw = di > 0; clearTimeout(swT);
       sh.querySelectorAll('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); pill(); w.scrollTo({ top: 0, behavior: 'smooth' });
       gr.classList.remove('xl', 'xr', 'ol', 'or'); void gr.offsetWidth; gr.classList.add(fw ? 'ol' : 'or'); hero.classList.add('o');
