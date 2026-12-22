@@ -8718,7 +8718,8 @@ const SEED=[];
 /* estado automático: sólo "Completado" es manual */
 const STATUS=['Jugando','Pausado','Sin estado','Sin empezar','Completado'];
 /* las fechas en texto se convierten una vez y se recuerdan (ordenar una biblioteca grande las pedía miles de veces) */
-const LTSC=new Map();function lastTs(g){if(typeof g.last==='number')return g.last;const s=String(g.last||'');if(!s)return 0;const c=LTSC.get(s);if(c!==undefined)return c;const v=lastTs0(s);if(LTSC.size>20000)LTSC.clear();LTSC.set(s,v);return v}
+const LTSC=new Map();function lastStr(g){return typeof g.last==='number'?(g.last>0?new Date(g.last).toLocaleDateString('es-AR'):''):String(g.last||'')}
+function lastTs(g){if(typeof g.last==='number')return g.last;const s=String(g.last||'');if(!s)return 0;const c=LTSC.get(s);if(c!==undefined)return c;const v=lastTs0(s);if(LTSC.size>20000)LTSC.clear();LTSC.set(s,v);return v}
 function lastTs0(s){let m=s.match(/(\d+)\/(\d+)\/(\d+)/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();
   /* también fechas ISO (2026-11-02) o números guardados como texto, que pueden venir de copias o importaciones */
   m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();if(/^\d{11,13}$/.test(s))return +s;return 0}
@@ -10635,7 +10636,7 @@ function mqList(){const pl=S.playing&&S.playing.id;
 function mqInner(){const rec=mqList();if(!rec.length)return '';
   const prog=g=>{const m=parseFloat((g.hl||{}).m)||0;return g.status==='Terminado'?100:m?Math.min(98,g.hours/m*100):0};
   let l=rec;while(l.length<8)l=l.concat(rec);
-  const one=l.map(g=>`<div class="mq-c${g.status==='Terminado'?' done':''}${S.playing&&S.playing.id===g.id?' now':''}" data-a="open" data-id="${g.id}"><div class="im"><img src="${art.grid(g)}" data-fb="${art.wide(g)}" alt="">${S.playing&&S.playing.id===g.id?'<em class="nw">JUGANDO</em>':''}${prog(g)?`<div class="pg"><i style="--w:${prog(g)}%"></i></div>`:''}</div><b>${esc(g.name)}</b><small>${g.hours>=1?fh(g.hours):Math.round(g.hours*60)+' min'}${g.last?' · '+esc(g.last):''}</small></div>`).join('');
+  const one=l.map(g=>`<div class="mq-c${g.status==='Terminado'?' done':''}${S.playing&&S.playing.id===g.id?' now':''}" data-a="open" data-id="${g.id}"><div class="im"><img src="${art.grid(g)}" data-fb="${art.wide(g)}" alt="">${S.playing&&S.playing.id===g.id?'<em class="nw">JUGANDO</em>':''}${prog(g)?`<div class="pg"><i style="--w:${prog(g)}%"></i></div>`:''}</div><b>${esc(g.name)}</b><small>${g.hours>=1?fh(g.hours):Math.round(g.hours*60)+' min'}${g.last?' · '+esc(lastStr(g)):''}</small></div>`).join('');
   mqRefresh.sig=rec.map(g=>g.id+':'+Math.round(g.hours*10)+':'+g.last).join('|')+(S.playing?S.playing.id:'');
   return `<div class="sec-h">Seguir jugando <a data-a="go" data-v="games">${ic('arrow')}</a></div><div class="mq"><div class="mq-t" style="--d:${l.length*7*(P_('mqs',1)||1)}s${P_('mqs',1)===0?';animation:none':''}">${one}${one}</div></div>`}
 function mqRefresh(){const e=$('#mqx');if(!e||S.view!=='home')return;const sig=mqList().map(g=>g.id+':'+Math.round(g.hours*10)+':'+g.last).join('|')+(S.playing?S.playing.id:'');if(sig===mqRefresh.sig)return;e.innerHTML=mqInner()}
@@ -10701,7 +10702,7 @@ function h2Hero(g){if(!g)return `<section class="h2-hero rise" style="--i:1"><di
   return `<section class="h2-hero rise" id="h2h" style="--i:1"><img class="bg" style="${kbd()}" src="${art.hero(g)}" data-fb="${art.wide(g)}" alt=""><i class="sh"></i>
   <span class="lab">${ic('play')} ${now?'JUGANDO AHORA':'SEGUIR JUGANDO'}${lt&&!now?' · '+h2ago(lt).toUpperCase():''}</span>
   ${pg?`<div class="h2-ring" style="--p:${pg}"><i><b>${pg}%</b><small>COMPLETADO</small></i></div>`:''}
-  <div class="in"><img class="hl" src="${art.logo(g)}" data-txt="${esc(g.name)}" alt=""><p>${g.hours>=1?fh(g.hours):Math.round(g.hours*60)+' min'} en total${g.last?' · última vez '+esc(g.last):''}</p>
+  <div class="in"><img class="hl" src="${art.logo(g)}" data-txt="${esc(g.name)}" alt=""><p>${g.hours>=1?fh(g.hours):Math.round(g.hours*60)+' min'} en total${g.last?' · última vez '+esc(lastStr(g)):''}</p>
   <div class="h2b">${canPlay(g)?`<button class="hm-go" data-a="hplay" data-id="${g.id}">${ic('play')} Jugar ahora</button>`:''}<button class="hm-go ${canPlay(g)?'hm-gh':''}" data-a="open" data-id="${g.id}">Ver ficha</button>${S.playing?'':`<button class="hm-go hm-gh h2-nx" data-a="h2next" title="Otro juego">${ic('arrow')}</button>`}</div></div></section>`}
 function h2Strip(hero){const ex=g=>hero&&g.id===hero.id;let P=mqList().filter(g=>!ex(g));
   if(P.length<24){const ids=new Set(P.map(g=>g.id));G.filter(g=>!ex(g)&&!ids.has(g.id)&&(g.hours||0)>0).sort((a,b)=>(lastTs(b)||0)-(lastTs(a)||0)||(b.hours||0)-(a.hours||0)).slice(0,24-P.length).forEach(g=>P.push(g))}
@@ -11857,7 +11858,7 @@ function sgHist(g){const id=g.id,GL=ST.gl||{},ses=(ST.ses||[]).filter(x=>x.g===i
  const mx=Math.max(...ms.map(x=>x[1]),0),bm=Object.entries(mo).sort((a,c)=>c[1]-a[1])[0],stt=stOf(g),hrs=g.hours||0,dd=f&&l?Math.round((l-f)/864e5):0;
  if(!hrs&&!f)return'<div class="sgfc-hv"><div class="sgfc-he">Todavía no registraste partidas de este juego en WINTER.</div></div>';
  const bars=mx>0?`<div class="sgfc-sp">${ms.map(([n,h],i)=>`<div style="--k:${i}" title="${h.toFixed(1)} h"><i style="--h:${mx>0?Math.max(5,h/mx*100):5}%"></i><span>${n}</span></div>`).join('')}</div>`:'';
- const tl=f?`<div class="sgfc-tl"><div><small>Primera partida</small><b>${fdt(f)}</b></div><div class="sgfc-ln"><span>${dd>0?dd+(dd===1?' día':' días'):'mismo día'}</span></div><div><small>Última vez</small><b>${fdt(l)}</b></div></div>`:(g.last?`<div class="sgfc-tl"><div><small>Última vez</small><b>${esc(g.last)}</b></div></div>`:'');
+ const tl=f?`<div class="sgfc-tl"><div><small>Primera partida</small><b>${fdt(f)}</b></div><div class="sgfc-ln"><span>${dd>0?dd+(dd===1?' día':' días'):'mismo día'}</span></div><div><small>Última vez</small><b>${fdt(l)}</b></div></div>`:(g.last?`<div class="sgfc-tl"><div><small>Última vez</small><b>${esc(lastStr(g))}</b></div></div>`:'');
  const ft=[bm?['Mes más jugado',(()=>{const[Y,M]=bm[0].split('-').map(Number);return MES[M-1]+' '+Y})()]:null,ses.length?['Sesiones',String(ses.length)]:null].filter(Boolean);
  return `<div class="sgfc-hv"><div class="sgfc-h1"><div class="sgfc-hb"><small>Tiempo jugado</small><b data-count="${hrs.toFixed(1)}" data-dec="1" data-suf=" h">${hrs.toFixed(1)} h</b><span class="sgfc-pill">${esc(stt&&stt!=='Sin estado'?stt:'Sin empezar')}</span></div>${bars}</div>${tl}${ft.length?`<div class="sgfc-h3">${ft.map(([a,c])=>`<span>${a}<b>${esc(c)}</b></span>`).join('')}</div>`:''}</div>`}
 function sgFicha(sg,x){const nm=x.n,yr=x.ts?new Date(x.ts).getFullYear():'',nk=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''),own=x.g||G.find(g=>nk(g.name)&&nk(g.name)===nk(nm))||null;
