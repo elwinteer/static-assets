@@ -2623,6 +2623,15 @@ async function achOne(g, ctx) {
     else {
     let r = ACH.emuLocal(fs, path, process.env, g.exe);
     if (r && r.app && (!r.list || r.partial) && await gseFix(g.exe)) r = ACH.emuLocal(fs, path, process.env, g.exe);
+    if (r && r.app && (!r.list || r.partial)) {
+      /* sin lista local (RUNE, CODEX, etc.): se toma la lista oficial de Steam y se cruza con lo desbloqueado */
+      try {
+        const C2 = achLoad(); C2.sch = C2.sch || {};
+        let L = C2.sch[r.app] && Date.now() - C2.sch[r.app].ts < 7 * 864e5 ? C2.sch[r.app].l : null;
+        if (!L) { const rr = await jreq('https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=' + r.app + '&language=latam', { timeout: 15000 }); const A = (rr.json && rr.json.response && rr.json.response.achievements) || []; if (A.length) { L = A.map((a) => ({ id: a.internal_name, n: a.localized_name || a.internal_name, d: a.localized_desc || '', h: a.hidden ? 1 : 0, ic: a.icon ? 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + r.app + '/' + a.icon : '', icg: a.icon_gray ? 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + r.app + '/' + a.icon_gray : '' })); C2.sch[r.app] = { l: L, ts: Date.now() }; } }
+        if (L && L.length) { const U = {}; (r.list || []).forEach((a) => { if (a.u) U[a.id] = a.t || 1; }); r = { app: r.app, list: L.map((a) => ({ ...a, u: U[a.id] ? 1 : 0, t: U[a.id] > 1 ? U[a.id] : 0 })), partial: false }; }
+      } catch (e) {}
+    }
     if (r && r.list && r.list.length) e = { src: 'cat', app: r.app, list: r.list, partial: r.partial };
     }
   } else if (g.k === 'xb') {
