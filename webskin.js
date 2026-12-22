@@ -1186,6 +1186,10 @@ function steamripConsole() {
     const azHas = (t, w) => t.indexOf(' ' + w) >= 0 || (AZR[w] && t.indexOf(' ' + AZR[w] + ' ') >= 0) || (AZD[w] && t.indexOf(' ' + AZD[w] + ' ') >= 0);
     const azFind = (list, qq) => { const ws = azQ(qq); if (!ws.length) return []; const qn = ws.join(' '), out = [];
       for (const c of list) { const t = ' ' + azN(c.title) + ' '; if (!ws.every((w) => azHas(t, w))) continue; const tt = t.trim(); out.push([tt === qn ? 0 : tt.indexOf(qn) === 0 ? 1 : t.indexOf(' ' + qn) >= 0 ? 2 : 3, tt.length, c]); }
+      if (!out.length) { /* sin resultados: se toleran errores de tipeo de una letra (assasins, witchr) */
+        const ed1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; };
+        const near = (tw, w) => tw.some((x) => x.indexOf(w) === 0 || (w.length >= 3 && (ed1(x, w) || (x.length > w.length && ed1(x.slice(0, w.length), w)) || ed1(x.slice(0, w.length + 1), w))));
+        for (const c of list) { const tw = azN(c.title).split(' '); if (ws.every((w) => near(tw, w))) out.push([4, c.title.length, c]); } }
       return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]); };
     const siteSearch = async (qq) => {
       const az = azFind(await azWait(), qq); if (az.length) { RS = { q: qq.toLowerCase(), items: az.slice(0, 60) }; return; }
