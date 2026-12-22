@@ -942,8 +942,8 @@ const achWB = {};
 async function achWatch(g) {
   if (!g || !g.id || !g.k) return { ok: false };
   const W = achWB[g.id] || (achWB[g.id] = { ids: null, t: 0 });
-  const slow = g.k === 'xb' || g.k === 'ep';
-  if (Date.now() - W.t < (slow ? 90000 : 4000)) return { ok: true, n: 0 };
+  const slow = g.k === 'xb' || g.k === 'ep' || g.k === 'ra';
+  if (Date.now() - W.t < (g.k === 'ra' ? 45000 : slow ? 90000 : 4000)) return { ok: true, n: 0 };
   W.t = Date.now();
   await achSync([Object.assign({}, g, { force: slow ? 1 : 0 })]);
   const e = achLoad().g[g.id];
@@ -2634,6 +2634,13 @@ async function achOne(g, ctx) {
     }
     if (r && r.list && r.list.length) e = { src: 'cat', app: r.app, list: r.list, partial: r.partial };
     }
+  } else if (g.k === 'ra') {
+    if (old && !g.force && Date.now() - (old.ts || 0) < 6 * 36e5) return old;
+    const r = await raGame({ console: g.con, name: g.nm, force: g.force });
+    if (r && r.ok && r.total) {
+      const ts = (v) => { const t = Date.parse(String(v).replace(' ', 'T') + 'Z'); return t > 0 ? Math.floor(t / 1000) : 1; };
+      e = { src: 'ra', list: r.list.map((a) => ({ id: a.id || a.t, n: a.t || '', d: a.d || '', h: 0, ic: a.b ? 'https://media.retroachievements.org/Badge/' + a.b + '.png' : '', icg: a.b ? 'https://media.retroachievements.org/Badge/' + a.b + '_lock.png' : '', u: a.e ? 1 : 0, t: a.e ? ts(a.e) : 0 })) };
+    } else return old || null;
   } else if (g.k === 'xb') {
     const t = ctx.xbt && ctx.xbt[g.pfn]; if (!t || !t.titleId) return old || null;
     if (old && old.cur === t.cur && !g.force) return old;
@@ -3873,7 +3880,7 @@ const raNorm = s => String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, ' 
 async function raGame(o) {
   const con = +o.console; if (!con) return { ok: false, err: 'nosys' };
   if (!cfg.raUser || !cfg.raKey) return { ok: false, err: 'nocred' };
-  const ck = con + ':' + raNorm(o.name), hit = RAC.game[ck]; if (hit && Date.now() - hit.t < 10 * 6e4) return hit.r;
+  const ck = con + ':' + raNorm(o.name), hit = RAC.game[ck]; if (hit && !o.force && Date.now() - hit.t < 10 * 6e4) return hit.r;
   let L = RAC.list[con]; const lf = path.join(app.getPath('userData'), 'ra-list-' + con + '.json');
   if (!L) { try { const st = fs.statSync(lf); if (Date.now() - st.mtimeMs < 7 * 864e5) L = JSON.parse(fs.readFileSync(lf, 'utf8')); } catch (e) {} }
   if (!L) { const r = await raApi('API_GetGameList', { i: con, f: 1, h: 0 }); if (r.err) return { ok: false, err: r.err }; L = (Array.isArray(r.data) ? r.data : []).map(x => ({ id: x.ID, t: x.Title, n: x.NumAchievements || 0 })); try { fs.writeFileSync(lf, JSON.stringify(L)); } catch (e) {} }
@@ -3882,7 +3889,7 @@ async function raGame(o) {
   if (!g) { const c = L.filter(x => x.n > 0 && raNorm(x.t).startsWith(nm) && nm.length > 6); if (c.length === 1) g = c[0]; }
   if (!g) return { ok: false, err: 'nomatch' };
   const r = await raApi('API_GetGameInfoAndUserProgress', { g: g.id, u: cfg.raUser }); if (r.err) return { ok: false, err: r.err };
-  const d = r.data || {}, A = Object.values(d.Achievements || {}), list = A.map(a => ({ t: a.Title, d: a.Description, p: +a.Points || 0, e: a.DateEarnedHardcore || a.DateEarned || '', b: a.BadgeName })).sort((a, b) => (b.e ? 1 : 0) - (a.e ? 1 : 0) || String(b.e).localeCompare(String(a.e)));
+  const d = r.data || {}, A = Object.values(d.Achievements || {}), list = A.map(a => ({ id: String(a.ID), t: a.Title, d: a.Description, p: +a.Points || 0, e: a.DateEarnedHardcore || a.DateEarned || '', b: a.BadgeName })).sort((a, b) => (b.e ? 1 : 0) - (a.e ? 1 : 0) || String(b.e).localeCompare(String(a.e)));
   const res = { ok: true, gid: g.id, title: d.Title || g.t, total: list.length, earned: list.filter(x => x.e).length, pts: list.filter(x => x.e).reduce((s, x) => s + x.p, 0), list: list.slice(0, 200) };
   RAC.game[ck] = { t: Date.now(), r: res }; return res;
 }
