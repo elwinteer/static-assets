@@ -38,7 +38,7 @@ const SKINS = [
     html.wt-console-on{overflow:hidden!important}html.wt-console-on body>*:not(#wt-console):not([slot]){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
     @media (prefers-reduced-motion:reduce){html,.wt-frame{animation:none!important}*{transition:none!important}}
   `, mono: true },
-  { name: 'buzz', test: /(^|\.)(buzzheavier\.com|bzzheavier\.com|bzzhr\.(co|to)|flashbang\.sh)$/i, css: BZCSS, mono: false },
+  { name: 'buzz', test: /(^|\.)(buzzheavier\.com|bzzheavier\.com|bzzhr\.(co|to)|flashbang\.sh|1fichier\.com|vikingfile\.com|pixeldrain\.com|mediafire\.com|datanodes\.to|ddownload\.com|workupload\.com|send\.cm|uploadhaven\.com|qiwi\.gg)$/i, css: BZCSS, mono: false },
   { name: 'megadb', test: /(^|\.)megadb\.net$/i, css: BZCSS, mono: false },
   { name: 'gofile', test: /(^|\.)gofile\.io$/i, css: BZCSS, mono: false },
   { name: 'fitgirl', test: /(^|\.)fitgirl-repacks\.site$/i, css: `
@@ -1738,7 +1738,7 @@ function buzzConsole() {
   const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const grab = () => {
     const body = document.body ? document.body.innerText : ''; if (!body) return null;
-    const btn = [...document.querySelectorAll('a,button')].find((e) => /^\s*(download\s*file|download|descargar)\b/i.test(T(e)) && T(e).length < 40);
+    const btn = [...document.querySelectorAll('a,button,input[type=submit]')].find((e) => { const t = T(e) || e.value || ''; return /^\s*(download\s*file|download|descargar|free\s*download|click\s*here\s*to\s*download|start\s*download|create\s*download\s*link)\b/i.test(t) && t.length < 60; });
     if (!btn) return null;
     let name = T(document.querySelector('h1')); if (!name || /bzzhr|buzzheavier/i.test(name)) { const m = /([^\s\/\\]+\.(?:rar|zip|7z|iso|exe|msi|bin|part\d*|r\d\d|torrent|pkg|dmg|mp4|mkv|001))\b/i.exec(body); name = m ? m[1] : ''; }
     if (!name) name = T(document.querySelector('h2,h3,title')).replace(/\s*[-|·].*$/, '');
@@ -1916,7 +1916,8 @@ function megaConsole() {
       .card{background:rgba(20,19,24,.78)!important;backdrop-filter:blur(18px)!important}
     </style>
     <div class="base"><button class="bk" id="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Volver al Catálogo</button>
-    <div class="card"><div class="tt"><small>Descarga · MegaDB</small><h1>${esc(base)}</h1><p>${esc(name)} · ${esc(ext)}</p></div>
+    ${(window.__wtGame && (window.__wtGame.b || window.__wtGame.c)) ? '<div class="gart" style="background-image:url(\'' + esc(window.__wtGame.b || window.__wtGame.c) + '\')"></div><div class="gsh"></div>' : ''}
+    <div class="card"><div class="tt"><small>Descarga</small><h1>${esc((window.__wtGame && window.__wtGame.t) || base)}</h1><p>${esc(name)} · ${esc(ext)}</p></div>
       <div class="mt">${size ? '<span>' + esc(size) + '</span>' : ''}</div>
       <div class="stage" id="stg"></div>
       <div class="tut"><h4>Cómo funciona</h4>
