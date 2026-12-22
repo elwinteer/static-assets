@@ -669,6 +669,16 @@ function steamripConsole() {
       #w:has(#gr.hub) .cd .rk{width:26px!important;height:26px!important;font-size:12px!important;border-radius:8px!important;background:rgba(0,0,0,.55)!important;color:#fff!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.15)!important}
       #w:has(#gr.hub) .cd .nm b{font-size:14px!important;text-shadow:none!important}
       #w:has(#gr.hub) .cd .own{box-shadow:none!important}#w:has(#gr.hub) .hs:has([data-go=new]) .nb{display:none!important}#w:has(#gr.hub) .hs:has([data-go=new]) .own{top:10px!important}#w:has(#gr.hub) .cd,#w:has(#gr.hub) .cd .im{outline:0!important;box-shadow:0 10px 24px rgba(0,0,0,.35)!important;background-color:transparent!important}#w:has(#gr.hub) .cd:before,#w:has(#gr.hub) .cd:after{display:none!important}#w:has(#gr.hub) #tb button{backdrop-filter:none!important;background:rgba(20,19,23,.55)!important}#w:has(#gr.hub) .cd:has(.nb) .im .own{top:40px}
+      /* portada en una sola pantalla, sin desplazamiento: destacado + Lanzamientos + Actualizados; Populares y Todos quedan como botones arriba */
+      #w:has(#gr.hub){overflow:hidden!important;--ch:max(140px,calc((100vh - 545px) / 2))}#w:has(#gr.hub) ~ .up,#w:has(#gr.hub) .up{display:none!important}
+      #w:has(#gr.hub) .hs:has([data-go=fav]),#w:has(#gr.hub) .hs:has([data-go=top]),#w:has(#gr.hub) .hs:has(.hall),#w:has(#gr.hub) #ft{display:none!important}
+      #w:has(#gr.hub) #tb button[data-k=top],#w:has(#gr.hub) #tb button[data-k=all]{display:inline-flex!important}#w:has(#gr.hub) #tb{gap:10px!important}
+      #w:has(#gr.hub) .sl .tx{padding:44px 0 0 6px!important;gap:10px!important}#w:has(#gr.hub) #hero{margin-top:26px!important}#w:has(#gr.hub) .tbw{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}#w:has(#gr.hub) .sl .tx h2{font-size:clamp(36px,4vw,54px)!important}
+      #w:has(#gr.hub) .hbt .go{padding:12px 24px!important;font-size:15px!important}#w:has(#gr.hub) .hbt .hfv{padding:11px 18px!important;font-size:14px!important}
+      #w:has(#gr.hub) .hs{margin-top:22px!important}#w:has(#gr.hub) .hs+.hs{margin-top:6px!important}#w:has(#gr.hub) .hs .hh{margin-bottom:0!important;min-height:0!important}
+      #w:has(#gr.hub) .hr{padding:8px 6px 6px!important}#w:has(#gr.hub) .hr>.cd,#w:has(#gr.hub) .hr>.sk{flex:0 0 calc(var(--ch) * .76)!important;width:calc(var(--ch) * .76)!important}
+      #w:has(#gr.hub) .hr .cd .im{height:var(--ch)!important;aspect-ratio:auto!important;padding:0!important}#w:has(#gr.hub) .hr .cd .im img{width:100%;height:100%;object-fit:cover}
+      #w:has(#gr.hub) .hr>.sk{height:var(--ch)!important}
       .cd .im{position:relative}.cd .im .own{position:absolute;left:10px;top:10px;z-index:3;white-space:nowrap}.cd:has(.rk) .im .own{left:52px}
       .hr .cd .mi{white-space:nowrap}.hr .cd .mi .dd,.hr .cd .mi i,.hr .cd .mi i+svg{display:none}.cd:has(.nb) .im .own{top:42px}.cd .mi .dd{font-style:normal}
     </style>
