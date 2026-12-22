@@ -333,7 +333,7 @@ function steamripConsole() {
       /* barra para moverse rápido: Volver, buscador y secciones; el título con línea de datos prolija */
       .bar{display:flex!important;justify-content:flex-start!important;gap:10px!important}.gsq{display:flex;align-items:center;gap:10px;flex:0 1 420px;min-width:180px;height:44px;padding:0 14px;border-radius:14px;background:rgba(14,13,17,.5);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);color:#9a99a5;box-sizing:border-box}
       .gsq input{all:unset;flex:1;min-width:0;color:#f0f0f4;font:500 14px "Segoe UI",system-ui,sans-serif}.gsq input::placeholder{color:#8d8c96}.gsq:focus-within{border-color:rgba(255,255,255,.28)}
-      #nv button[data-k=all],#nv button[data-k=top]{display:inline-flex!important}#nv{margin-left:auto}
+      #nv{margin-left:auto}
       .gkick{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#b9b8c2;font-weight:700;min-height:15px}.hi .ch{display:none!important}
       .hi h1{margin:6px 0 12px!important;line-height:1.02!important;letter-spacing:-.02em}
       .gmeta{display:flex!important;flex-wrap:wrap;gap:8px!important;margin:0 0 18px!important}.gmeta span{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:13px!important;font-weight:600;color:#ececf2}.gmeta span svg{opacity:.7}.gmeta .rt{color:#ffd479}
@@ -726,7 +726,7 @@ function steamripConsole() {
       /* portada en una sola pantalla, sin desplazamiento: destacado + Lanzamientos + Actualizados; Populares y Todos quedan como botones arriba */
       #w:has(#gr.hub){overflow:hidden!important;--ch:max(140px,calc((100vh - 460px) / 2))}#w:has(#gr.hub) ~ .up,#w:has(#gr.hub) .up{display:none!important}
       #w:has(#gr.hub) .hs:has([data-go=fav]),#w:has(#gr.hub) .hs:has([data-go=top]),#w:has(#gr.hub) .hs:has(.hall),#w:has(#gr.hub) #ft{display:none!important}
-      #w:has(#gr.hub) #tb button[data-k=top],#w:has(#gr.hub) #tb button[data-k=all]{display:inline-flex!important}#w:has(#gr.hub) #tb{gap:10px!important}
+#w:has(#gr.hub) #tb{gap:10px!important}
       #w:has(#gr.hub) .sl .tx{padding:30px 0 0 6px!important;gap:10px!important}#w:has(#gr.hub) #hero{margin-top:26px!important}#w:has(#gr.hub) .tbw{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}#w:has(#gr.hub) .sl .tx h2{font-size:clamp(36px,4vw,54px)!important}
       #w:has(#gr.hub) .hbt .go{padding:12px 24px!important;font-size:15px!important}#w:has(#gr.hub) .hbt .hfv{padding:11px 18px!important;font-size:14px!important}
       #w:has(#gr.hub) .hs{margin-top:22px!important}#w:has(#gr.hub) .hs+.hs{margin-top:6px!important}#w:has(#gr.hub) .hs .hh{margin-bottom:0!important;min-height:0!important}
