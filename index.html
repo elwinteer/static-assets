@@ -4960,7 +4960,7 @@ body.bpon .pr-gr{height:44px}
 .wbx.imm>.wbt{top:8px;background:rgba(14,14,16,.88)}
 .wbx.imm>.wbtb{top:70px}
 .wbx.imm>.wbt,.wbx.imm>.wbtb{display:none!important}
-.wbx.imm .wbv,.wbx.imm .wbv webview{background:transparent!important;box-shadow:none}.wbx.imm .wbem,.wbx.imm .wbld{display:none!important}
+.wbx.imm .wbv webview{background:transparent!important;box-shadow:none}.wbx.imm .wbv{background:#141317!important;box-shadow:none}.wbx.imm .wbem,.wbx.imm .wbld{display:none!important}
 /* descargas del Catálogo con el mismo estilo que el resto del Catálogo: vidrio oscuro, bordes finos, sin brillos */
 #wbroot .wbdt{right:24px;bottom:24px;width:46px;height:46px;border-radius:14px;background:rgba(14,13,17,.55)!important;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:none!important;color:#e8e8ee;transition:background .2s,opacity .25s,transform .25s}
 #wbroot .wbdt:hover{transform:none;background:rgba(255,255,255,.1)!important;box-shadow:none!important}
@@ -22327,7 +22327,7 @@ Object.assign(A,{
 const WBSA={q:{}};
 /* Catálogo, página del juego: imágenes en alta calidad e información de IGDB (descripción traducida), guardadas 14 días */
 /* Catálogo: antes de cambiar de página se congela la imagen actual y se cruza con la nueva cuando ya cargó (sin pantallazos ni indicador de carga) */
-function wbSnap(wv){try{if(!wv||!wv.capturePage)return;wv.capturePage().then(img=>{try{if(!wv.isConnected)return;const box=wv.parentNode;let o=wv._snap;if(!o){o=document.createElement('img');o.className='wbsnap';o.alt='';box.appendChild(o);wv._snap=o}o.src=img.toDataURL();o.classList.remove('out');setTimeout(()=>{if(wv._snap===o&&!wv.classList.contains('wbcov')){wv._snap=null;o.classList.add('out');setTimeout(()=>{try{o.remove()}catch(e){}},420)}},6000)}catch(e){}}).catch(()=>{})}catch(e){}}
+function wbSnap(wv){const ok=()=>{try{wv.executeJavaScript('window.__wtSnapOK&&window.__wtSnapOK()').catch(()=>{})}catch(e){}};try{if(!wv||!wv.capturePage){ok();return}wv.capturePage().then(img=>{try{if(!wv.isConnected)return;const box=wv.parentNode;let o=wv._snap;if(!o){o=document.createElement('img');o.className='wbsnap';o.alt='';box.appendChild(o);wv._snap=o}o.src=img.toDataURL();o.classList.remove('out');(o.decode?o.decode():Promise.resolve()).catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(ok)));setTimeout(()=>{if(wv._snap===o&&!wv.classList.contains('wbcov')){wv._snap=null;o.classList.add('out');setTimeout(()=>{try{o.remove()}catch(e){}},420)}},6000)}catch(e){ok()}}).catch(ok)}catch(e){ok()}}
 const WBGI={};let WBES=Promise.resolve();
 const wbEs=t=>{const p=WBES.then(()=>toEs(t));WBES=p.catch(()=>{}).then(()=>new Promise(z=>setTimeout(z,150)));return p};
 async function wbGameInfo(js,wv,warm){let r;try{r=JSON.parse(js)}catch(e){return}const nm=String(r&&r.name||'').replace(/[™®©]/g,'').trim();if(!nm)return;
