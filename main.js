@@ -2954,6 +2954,51 @@ function wdlProbe(ses, url, ref) {
     } catch (e) { end(null); }
   });
 }
+async function wdlStart(d, wsend) {
+  const sz = d.item.getTotalBytes();
+        /* vigilante: si no llega ningún dato (enlace vencido o servidor caído) se corta y se avisa, en vez de quedar en 0 % para siempre */
+        d.wdB = -1; d.wdT = Date.now();
+        d.wd = setInterval(() => {
+          try {
+            if (d.state !== 'run') { clearInterval(d.wd); return; }
+            const paused = d.seg ? d.paused : (d.item && d.item.isPaused());
+            if (paused) { d.wdT = Date.now(); return; }
+            const got = d.seg ? d.got : d.item.getReceivedBytes();
+            if (got !== d.wdB) { d.wdB = got; d.wdT = Date.now(); return; }
+            if (Date.now() - d.wdT < (got > 0 ? 60000 : 35000)) return;
+            clearInterval(d.wd); d.stall = 1; d.state = 'cancel';
+            if (d.seg) d.stop(true); else { try { d.item.cancel(); } catch (e) {} }
+            setTimeout(() => { WDL.delete(d.id); wsend({ id: d.id, st: 'err', msg: got > 0 ? 'La descarga se quedó sin datos. Probá de nuevo.' : 'El enlace no respondió (puede haber vencido). Volvé a tocar Descargar para generar uno nuevo.' }); }, 400);
+          } catch (e) { clearInterval(d.wd); }
+        }, 5000);
+        let seg = false;
+        try {
+          const chain = d.item.getURLChain(), url = chain[chain.length - 1] || d.item.getURL(); let ref = ''; try { ref = new URL(chain[0] || url).origin + '/'; } catch (e) {}
+          if (WDL_SEG && /^https?:/i.test(url) && (sz <= 0 || sz >= WDL_MIN)) {
+            const pr = await wdlProbe(session.fromPartition(d.vt ? 'persist:wt-vault' : WEB_PART), url, ref);
+            if (pr && pr.total >= WDL_MIN && (sz <= 0 || Math.abs(pr.total - sz) < 4096) && d.state === 'run') {
+              seg = wdlSegRun(d, session.fromPartition(d.vt ? 'persist:wt-vault' : WEB_PART), url, pr.total, ref, wsend);
+              if (seg) {
+                /* prueba: la descarga normal queda en pausa de reserva; si en 10 s no llegan datos por varias conexiones, se aborta y sigue la normal */
+                d.seg = true; const dbgLog = (t) => { try { logAppend(path.join(app.getPath('userData'), 'dl-debug.log'), new Date().toISOString() + ' ' + t + '\n'); } catch (e) {} };
+                setTimeout(() => {
+                  try {
+                    if (d.state !== 'run' || !d.seg) return;
+                    if (d.got > 65536) { try { d.item.cancel(); } catch (e) {} dbgLog('varias conexiones OK ' + d.got + ' B en 10 s · ' + url.slice(0, 80)); return; }
+                    dbgLog('varias conexiones sin datos (' + (d.dbg || 'sin respuesta') + '), vuelvo a la normal · ' + url.slice(0, 80));
+                    d.noFin = 1; d.cancelled = true; d.reqs.forEach((q) => { try { q.abort(); } catch (e) {} });
+                    d.seg = false; setTimeout(() => { try { fs.unlinkSync(d.tmp); } catch (e) {} }, 1500);
+                    d.lastT = Date.now(); d.last = 0; d.item.resume();
+                  } catch (e) {}
+                }, 10000);
+              }
+            }
+          }
+        } catch (e) { seg = false; }
+        if (!seg) { try { d.item.resume(); } catch (e) {} }
+  return seg;
+}
+const WDL_RE = [];
 function wdlSegRun(d, ses, url, total, ref, send) {
   const nb = Math.ceil(total / WDL_BLK), blocks = [];
   for (let i = 0; i < nb; i++) blocks.push({ s: i * WDL_BLK, e: Math.min(total, (i + 1) * WDL_BLK) - 1, got: 0, tries: 0, busy: false, ok: false });
@@ -3187,16 +3232,25 @@ function webInit() {
         return;
       }
     } catch (e) {}
+    /* descarga pedida de nuevo después de que el usuario terminó de elegir disco y nombre: se adopta con lo que eligió */
+    while (WDL_RE.length && Date.now() - WDL_RE[0].t > 60000) WDL_RE.shift();
+    let u0 = ''; try { const ch = item.getURLChain(); u0 = ch[0] || item.getURL(); } catch (e) {}
+    const ri = WDL_RE.findIndex((x) => !!x.d.vt === !!VT && x.d.url0 === u0), re = ri >= 0 ? WDL_RE.splice(ri, 1)[0] : null;
+    let d, id, tmp;
+    if (re) { d = re.d; id = d.id; tmp = d.tmp; clearTimeout(re.tm); d.item = item; item.setSavePath(tmp); }
+    else {
     let base = tmpDir; if (wdlHint) { try { fs.mkdirSync(wdlHint, { recursive: true }); fs.accessSync(wdlHint, fs.constants.W_OK); base = wdlHint; } catch (e) {} }
-    const id = ++wdlN, tmp = path.join(base, id + '-' + Date.now() + '.part');
+    id = ++wdlN; tmp = path.join(base, id + '-' + Date.now() + '.part');
     item.setSavePath(tmp);
-    const d = { id, item, tmp, vt: !!VT, name: wdlSafe(item.getFilename()), state: 'ask', last: 0, lastT: Date.now(), speed: 0, final: '' };
+    d = { id, item, tmp, vt: !!VT, name: wdlSafe(item.getFilename()), state: 'ask', last: 0, lastT: Date.now(), speed: 0, final: '', askT: Date.now() };
+    try { const ch = item.getURLChain(); d.url0 = ch[0] || item.getURL(); } catch (e) { d.url0 = item.getURL(); }
     WDL.set(id, d);
     item.pause();
     let host = ''; try { host = new URL(item.getURL()).hostname.replace(/^www\./, ''); } catch (e) {}
     wsend({ id, st: 'ask', name: d.name, size: item.getTotalBytes(), host, vt: VT ? 1 : 0 });
+    }
     item.on('updated', (_ev, st) => {
-      if (d.state !== 'run' || d.seg) return;
+      if (d.item !== item || d.state !== 'run' || d.seg) return;
       const now = Date.now(); if (now - d.lastT < 250) return;
       const got = item.getReceivedBytes(), dt = (now - d.lastT) / 1000, inst = dt > 0 ? (got - d.last) / dt : 0;
       d.speed = d.speed ? d.speed * 0.7 + inst * 0.3 : inst; d.last = got; d.lastT = now;
@@ -3222,7 +3276,8 @@ function webInit() {
       try { if (!VT && (!win || win.isDestroyed() || !win.isVisible() || !win.isFocused())) shotToast(null, d.name, 'dl', unz ? (ex.pick ? 'Descomprimido y agregado a tu Biblioteca' : ex.exes.length ? 'Descomprimido · falta elegir el .exe' : 'Descomprimido y listo') : unzErr ? 'Descargado, pero no se pudo descomprimir' : 'Descarga completa'); } catch (e) {}
     };
     d.fin = fin;
-    item.once('done', (_ev, st) => { if (d.seg) return; fin(st); });
+    item.once('done', (_ev, st) => { if (d.seg || d.item !== item) return; fin(st); });
+    if (re) wdlStart(d, wsend);
   };
   ses.on('will-download', dlHandler(false));
   try { session.fromPartition('persist:wt-vault').on('will-download', dlHandler(true)); } catch (e) {}
@@ -3247,46 +3302,16 @@ function webInit() {
         const sz = d.item.getTotalBytes();
         if (sz > 0) { try { const s = fs.statfsSync(dir); if (s.bsize * s.bavail < sz + 5e7) return { err: 'No hay lugar suficiente en ese disco' }; } catch (e) {} }
         d.final = wdlUniq(dir, wdlSafe(a.name || d.name)); d.unz = !!a.unz; d.del = !!(a.unz && a.del); d.lib = !!(a.unz && a.lib); d.state = 'run'; d.lastT = Date.now(); d.last = 0;
-        /* vigilante: si no llega ningún dato (enlace vencido o servidor caído) se corta y se avisa, en vez de quedar en 0 % para siempre */
-        d.wdB = -1; d.wdT = Date.now();
-        d.wd = setInterval(() => {
-          try {
-            if (d.state !== 'run') { clearInterval(d.wd); return; }
-            const paused = d.seg ? d.paused : (d.item && d.item.isPaused());
-            if (paused) { d.wdT = Date.now(); return; }
-            const got = d.seg ? d.got : d.item.getReceivedBytes();
-            if (got !== d.wdB) { d.wdB = got; d.wdT = Date.now(); return; }
-            if (Date.now() - d.wdT < (got > 0 ? 60000 : 35000)) return;
-            clearInterval(d.wd); d.stall = 1; d.state = 'cancel';
-            if (d.seg) d.stop(true); else { try { d.item.cancel(); } catch (e) {} }
-            setTimeout(() => { WDL.delete(d.id); wsend({ id: d.id, st: 'err', msg: got > 0 ? 'La descarga se quedó sin datos. Probá de nuevo.' : 'El enlace no respondió (puede haber vencido). Volvé a tocar Descargar para generar uno nuevo.' }); }, 400);
-          } catch (e) { clearInterval(d.wd); }
-        }, 5000);
-        let seg = false;
-        try {
-          const chain = d.item.getURLChain(), url = chain[chain.length - 1] || d.item.getURL(); let ref = ''; try { ref = new URL(chain[0] || url).origin + '/'; } catch (e) {}
-          if (WDL_SEG && /^https?:/i.test(url) && (sz <= 0 || sz >= WDL_MIN)) {
-            const pr = await wdlProbe(session.fromPartition(d.vt ? 'persist:wt-vault' : WEB_PART), url, ref);
-            if (pr && pr.total >= WDL_MIN && (sz <= 0 || Math.abs(pr.total - sz) < 4096) && d.state === 'run') {
-              seg = wdlSegRun(d, session.fromPartition(d.vt ? 'persist:wt-vault' : WEB_PART), url, pr.total, ref, wsend);
-              if (seg) {
-                /* prueba: la descarga normal queda en pausa de reserva; si en 10 s no llegan datos por varias conexiones, se aborta y sigue la normal */
-                d.seg = true; const dbgLog = (t) => { try { logAppend(path.join(app.getPath('userData'), 'dl-debug.log'), new Date().toISOString() + ' ' + t + '\n'); } catch (e) {} };
-                setTimeout(() => {
-                  try {
-                    if (d.state !== 'run' || !d.seg) return;
-                    if (d.got > 65536) { try { d.item.cancel(); } catch (e) {} dbgLog('varias conexiones OK ' + d.got + ' B en 10 s · ' + url.slice(0, 80)); return; }
-                    dbgLog('varias conexiones sin datos (' + (d.dbg || 'sin respuesta') + '), vuelvo a la normal · ' + url.slice(0, 80));
-                    d.noFin = 1; d.cancelled = true; d.reqs.forEach((q) => { try { q.abort(); } catch (e) {} });
-                    d.seg = false; setTimeout(() => { try { fs.unlinkSync(d.tmp); } catch (e) {} }, 1500);
-                    d.lastT = Date.now(); d.last = 0; d.item.resume();
-                  } catch (e) {}
-                }, 10000);
-              }
-            }
-          }
-        } catch (e) { seg = false; }
-        if (!seg) { try { d.item.resume(); } catch (e) {} }
+        /* si el usuario se tomó su tiempo para elegir, la conexión en pausa pudo haber vencido: se pide la descarga de nuevo y recién ahí arranca, con lo que eligió */
+        if (Date.now() - (d.askT || 0) > 12000 && d.url0 && /^https?:/i.test(d.url0)) {
+          const old = d.item; d.item = null; try { old.cancel(); } catch (e) {}
+          const ent = { d, t: Date.now() }; WDL_RE.push(ent);
+          ent.tm = setTimeout(() => { const i = WDL_RE.indexOf(ent); if (i < 0) return; WDL_RE.splice(i, 1); WDL.delete(d.id); wsend({ id: d.id, st: 'err', msg: 'El enlace no respondió (puede haber vencido). Volvé a tocar Descargar para generar uno nuevo.' }); }, 45000);
+          let ref = ''; try { ref = new URL(d.url0).origin + '/'; } catch (e) {}
+          try { session.fromPartition(d.vt ? 'persist:wt-vault' : WEB_PART).downloadURL(d.url0, ref ? { headers: { Referer: ref } } : undefined); } catch (e) { clearTimeout(ent.tm); WDL_RE.splice(WDL_RE.indexOf(ent), 1); return { err: 'No se pudo iniciar la descarga' }; }
+          return { ok: 1, name: path.basename(d.final), path: d.final, seg: false };
+        }
+        const seg = await wdlStart(d, wsend);
         return { ok: 1, name: path.basename(d.final), path: d.final, seg };
       }
       if (m === 'pause') { const d = WDL.get(a.id); if (d && d.state === 'run' && d.seg) { d.stop(false); wsend({ id: a.id, st: 'pause', got: d.got, size: d.total || 0, speed: 0 }); } else if (d && d.state === 'run') { d.item.pause(); wsend({ id: a.id, st: 'pause', got: d.item.getReceivedBytes(), size: d.item.getTotalBytes(), speed: 0 }); } return 1; }
