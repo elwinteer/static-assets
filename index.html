@@ -9795,7 +9795,7 @@ function acWelcome(n){acFx();acFxClose();const T=Math.round(totalH()),L=Object.k
   o.addEventListener('mousedown',e=>{if(e.target===o)acFxClose()});
   const esc=e=>{if(e.key==='Escape'){acFxClose();document.removeEventListener('keydown',esc)}};document.addEventListener('keydown',esc)}
 /* puntito de estado de la sincronización */
-function acDot(){let d=document.getElementById('acdot');const ok=ACC&&ACC.signed;if(!ok){if(d)d.remove();return}
+function acDot(){let d=document.getElementById('acdot');if(d)d.remove();return;const ok=ACC&&ACC.signed;if(!ok){if(d)d.remove();return}
   if(!d){d=document.createElement('div');d.id='acdot';d.style.cssText='position:fixed;left:10px;bottom:10px;width:9px;height:9px;border-radius:50%;z-index:50;opacity:.75;transition:background .3s';document.body.appendChild(d)}
   const bad=!!ACM&&!ACB&&!/Sincronizando/.test(ACM);d.style.background=ACB?'#fbbf24':bad?'#f87171':'#4ade80';d.style.boxShadow='0 0 8px '+d.style.background;d.title=ACB?'Sincronizando…':bad?ACM:'Sincronizado '+acAgo(ACC.last||ACT)}
 setInterval(()=>{try{acDot()}catch(e){}},30000);
