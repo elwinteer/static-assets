@@ -9904,6 +9904,7 @@ const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<butto
     sR('Steam','Importa la biblioteca completa de la cuenta, incluidos los juegos compartidos mediante Préstamo familiar. <span id="imp-sta"></span>','<div style="display:flex;gap:8px"><button class="b2" data-a="acct" data-s="steam">Conectar</button><button class="b2 g" data-a="imp">Importar horas</button></div>'),
     sR('Epic Games','Importa la biblioteca completa de la cuenta o únicamente los juegos instalados. <span id="imp-epa"></span><span id="imp-ep"></span>','<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2" data-a="acct" data-s="epic">Conectar</button><button class="b2 g" data-a="acctcode">Usar código</button><button class="b2 g" data-a="impstore" data-s="epic">Instalados</button></div>'),
     sR('Xbox / Game Pass','Importa los juegos asociados a la cuenta de Microsoft. <span id="imp-xba"></span><span id="imp-xb"></span>','<div style="display:flex;gap:8px"><button class="b2" data-a="acct" data-s="xbox">Conectar</button><button class="b2 g" data-a="impstore" data-s="xbox">Instalados</button></div>'),
+    sR('GOG','Sincroniza los logros de los juegos de GOG asociados a la cuenta. <span id="imp-goa"></span>','<button class="b2" data-a="acctgog">Conectar</button>'),
     sH('Información de los juegos'),
     sR('Descargar datos','Obtiene las descripciones, las imágenes y las duraciones de los juegos. Normalmente se descargan de forma automática; desde aquí se puede forzar el proceso. <span id="ifp"></span><span id="sgp"></span><span id="hlp"></span>','<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2" data-a="infoall">Información</button><button class="b2" data-a="sgall">Arte</button><button class="b2" data-a="hltball">Duraciones</button><button class="b2" data-a="trldl">Tráilers</button><button class="b2 g" data-a="tgopen">Administrar tráilers</button></div>'),
     sR('Carpeta de Steam','Ruta de la instalación de Steam. Solo debe modificarse si Steam está instalado en una carpeta distinta de la predeterminada.',`<input class="txt" id="sdir" style="width:240px" value="${esc(ST.steamDir||'C:\\Program Files (x86)\\Steam')}">`),
@@ -10240,6 +10241,7 @@ const A={
       GPUSH(g);n++;try{wpImg(g)}catch(e){}}
     save();if(lab)lab.textContent=n?`Se agregaron ${n} juegos.`:'No hay juegos nuevos para agregar.';toast(n?`Importados ${n} juegos de ${s==='epic'?'Epic':'Xbox'}`:'No hay juegos nuevos');
     if(n){setTimeout(()=>{autoSg();autoInfo()},500)}},
+  acctgog:async a=>{const lab=$('#imp-goa'),t0=a.textContent;a.disabled=true;a.textContent='Esperando…';if(lab)lab.textContent='Se abrió una ventana para iniciar sesión.';let r=null;try{r=await winteerNative.achConnect('gog')}catch(e){}a.disabled=false;a.textContent=t0;if(!r||!r.ok){if(lab)lab.textContent='No se pudo conectar la cuenta.';return}if(lab)lab.textContent='Cuenta conectada.';toast('Cuenta de GOG conectada');setTimeout(()=>{try{Object.keys(LGE).forEach(x=>delete LGE[x]);achSyncFor(G.filter(x=>/^gog_/.test(x.id)),1)}catch(e){}},800)},
   acct:async a=>{const s=a.dataset.s,lab=$('#imp-'+(s==='epic'?'epa':s==='steam'?'sta':'xba')),btn=a,t0=btn.textContent;let o={};
     if(a.dataset.usecode){const c=($('#ac-c')||{}).value||'';if(!c.trim()){toast('Pegá el código primero');return}o={code:c};$$('.modal').forEach(m=>m.remove())}
     btn.disabled=true;btn.textContent='Esperando…';if(lab)lab.textContent=a.dataset.usecode?'Conectando…':'Se abrió una ventana: iniciá sesión ahí.';
@@ -10623,21 +10625,22 @@ setInterval(()=>{try{mqRefresh()}catch(e){}},30000);document.addEventListener('v
 
 /* ---------- completado automático (HowLongToBeat) ---------- */
 /* ===== logros de las tiendas (Steam, Xbox, Epic, Catálogo) ===== */
-let ACHL={},ACHX={xb:false,ep:false},ACHLV=null,ACHSY=0;
+let ACHL={},ACHX={xb:false,ep:false,gog:false},ACHLV=null,ACHSY=0;
 const achStore=g=>!!(g&&(isSteamG(g)||isEpicG(g)||isXbG(g)));
 const achHas=g=>{if(!g||vIs(g))return null;const a=ACHL[g.id];return a&&a.t>0?a:null};
 const achStoryOf=g=>{const a=achHas(g);return a&&a.s?a:null};
 function achDesc(g){if(!g||vIs(g))return null;if(isSteamG(g))return {id:g.id,k:'steam',app:g.app,pl:(g.hours||0)>0||!!g.last};if(isXbG(g))return {id:g.id,k:'xb',pfn:g.id.slice(3)};
   if(isEpicG(g)){const m=/apps\/([^?]+)/.exec(g.uri||'');let ns='';try{ns=decodeURIComponent(m?m[1]:'').split(':')[0]}catch(e){}return ns?{id:g.id,k:'ep',ns}:null}
+  if(/^gog_/.test(g.id))return {id:g.id,k:'gog',gid:g.id.slice(4),dir:g.xdir||'',exe:g.exe||''};
   if(g.emu){try{const c=EMSYS[g.emu.s]&&EMSYS[g.emu.s][1];return c?{id:g.id,k:'ra',con:c,nm:g.name}:null}catch(e){return null}}
   if(g.exe&&!g.emu&&!g.uri&&!g.shellApp)return {id:g.id,k:'emu',exe:g.exe,nm:g.name};return null}
 function achLive(){if(ACHLV)return ACHLV;const o={};G.forEach(g=>{const a=ACHL[g.id];if(a&&a.d&&Object.keys(a.d).length)o[achK(g)]=a.d});return ACHLV=o}
-function achApply(r,quiet){if(!r||!r.ok)return;ACHL=Object.assign({},ACHL,r.sum||{});ACHX={xb:!!r.xb,ep:!!r.ep};ACHLV=null;let n=0;G.forEach(g=>{n+=autoDone(g,0)});if(n)save();
+function achApply(r,quiet){if(!r||!r.ok)return;ACHL=Object.assign({},ACHL,r.sum||{});ACHX={xb:!!r.xb,ep:!!r.ep,gog:!!r.gog};ACHLV=null;let n=0;G.forEach(g=>{n+=autoDone(g,0)});if(n)save();
   if(S.view==='games'){try{const g=gm(S.sel),a=g&&ACHL[g.id],c=$('#lgc');if(a&&a.t>0){if(c)c.textContent=a.u+' / '+a.t;else if(quiet&&$('.detail'))renderDetail(false)}}catch(e){}}
   if(!quiet&&S.view==='games'){try{const g=gm(S.sel);if(n)renderList();if(g&&S.tab==='ach'&&$('#tabc'))renderTab();else if(n)renderDetail(false)}catch(e){}}}
 async function achSyncFor(list,quiet){if(!WN||!winteerNative.achSync)return;const l=list.map(achDesc).filter(Boolean);if(!l.length)return;try{achApply(await winteerNative.achSync(l),quiet)}catch(e){}}
 const ACHNEW=new Set();setInterval(()=>{try{if(!WN||!window.winteerNative||!winteerNative.achSync||!ACHSY)return;const l=G.filter(g=>!ACHL[g.id]&&!ACHNEW.has(g.id)&&achDesc(g)).slice(0,20);l.forEach(g=>ACHNEW.add(g.id));if(l.length)achSyncFor(l,1)}catch(e){}},60000);
-let ACHW=null;setInterval(async()=>{try{if(!WN||!window.winteerNative||!winteerNative.achWatch)return;if(!S.playing){if(ACHW){winteerNative.achWatchEnd(ACHW);ACHW=null}return}const g=gm(S.playing.id),d=g&&achDesc(g);if(!d)return;ACHW=g.id;const r=await winteerNative.achWatch(Object.assign({},d,{nm:g.name}));if(r&&r.n){delete LGE[g.id];achApply({ok:true,sum:r.sum,xb:ACHX&&ACHX.xb,ep:ACHX&&ACHX.ep},1);if(S.view==='games'&&S.sel===g.id&&S.tab==='ach'&&$('#tabc'))renderTab()}}catch(e){}},5000);
+let ACHW=null;setInterval(async()=>{try{if(!WN||!window.winteerNative||!winteerNative.achWatch)return;if(!S.playing){if(ACHW){winteerNative.achWatchEnd(ACHW);ACHW=null}return}const g=gm(S.playing.id),d=g&&achDesc(g);if(!d)return;ACHW=g.id;const r=await winteerNative.achWatch(Object.assign({},d,{nm:g.name}));if(r&&r.n){delete LGE[g.id];achApply({ok:true,sum:r.sum,xb:ACHX&&ACHX.xb,ep:ACHX&&ACHX.ep,gog:ACHX&&ACHX.gog},1);if(S.view==='games'&&S.sel===g.id&&S.tab==='ach'&&$('#tabc'))renderTab()}}catch(e){}},5000);
 if(WN&&window.winteerNative&&winteerNative.achCached){setTimeout(async()=>{try{achApply(await winteerNative.achCached(),1)}catch(e){}},900);setTimeout(()=>{ACHSY=Date.now();achSyncFor(G)},25000);setInterval(()=>{if(!S.playing){ACHSY=Date.now();achSyncFor(G,1)}},3*36e5)}
 const hlm=g=>parseFloat((g.hl||{}).m)||0,manualOk=g=>achHas(g)?!achStoryOf(g):!(hlm(g)>0);
 function autoDone(g,live){if(!g||g.status==='Terminado')return 0;if(achHas(g)){const sa=achStoryOf(g);if(!sa||!sa.st)return 0;g.status='Terminado';g.doneAt=sa.st>1?sa.st*1000:(lastTs(g)||Date.now());if(sa.st>1&&Date.now()-sa.st*1000<2*864e5){try{celebrate(g)}catch(e){}}return 1}const m=hlm(g);if(!(m>0)||!((g.hours||0)>=m))return 0;g.status='Terminado';g.doneAt=live?Date.now():(lastTs(g)||Date.now());if(live){try{celebrate(g)}catch(e){}}return 1}
@@ -18000,7 +18003,7 @@ const _sv=A.sv;A.sv=a=>{_sv(a);if(a.dataset.k==='sea'){seaApply();initSnow()}};
 function lgChip(g){if(!WN)return '';const a=ACHL[g.id];if(!a||!(a.t>0))return '';return `<button class="info infb lgc" data-a="tab" data-id="ach" title="Ver logros">${ic('trophy')}<div><small>Logros</small><b id="lgc">${a.u} / ${a.t}</b></div></button>`}
 /* ===== pestaña Logros: lista real de la tienda ===== */
 const LGE={},LGP={};
-const LGSRC={steam:'Steam',xbox:'Xbox',epic:'Epic Games',cat:'Catálogo',mer:'Logros del juego',ra:'RetroAchievements'};
+const LGSRC={steam:'Steam',gog:'GOG',xbox:'Xbox',epic:'Epic Games',cat:'Catálogo',mer:'Logros del juego',ra:'RetroAchievements'};
 function lgLoad(g){const id=g.id;if(LGP[id])return;const a=ACHL[id],ts=Math.max(a&&a.ts||0,LGE[id+':t']||0),stale=Date.now()-ts>(a&&a.src==='mer'?15e3:6e5);
   if(LGE[id]!==undefined&&!stale)return;LGP[id]=1;
   (async()=>{try{if(stale&&achDesc(g)){const r=await winteerNative.achSync([Object.assign(achDesc(g),{force:1})]);achApply(r,1)}const r=await winteerNative.achGet(id);LGE[id]=r&&r.ok?r.e:false}catch(e){LGE[id]=false}
@@ -18010,9 +18013,9 @@ function lgHTML(g){
   if(!WN||!window.winteerNative||!winteerNative.achGet)return null;
   const d=achDesc(g);if(!d)return null;
   const e=LGE[g.id],sum=ACHL[g.id];
-  if((d.k==='xb'&&!ACHX.xb||d.k==='ep'&&!ACHX.ep)&&!e)return '';
+  if((d.k==='xb'&&!ACHX.xb||d.k==='ep'&&!ACHX.ep||d.k==='gog'&&!ACHX.gog)&&!e)return '';
   if(e===undefined||(LGP[g.id]&&!e))return (d.k==='emu'||d.k==='ra')&&!sum?'':`<div class="lg-e lg-ld"><i class="spin"></i><div><b>Buscando logros…</b></div></div>`;
-  if(!e||!Array.isArray(e.list)||!e.list.length)return d.k==='emu'||d.k==='ra'?'':`<div class="lg-e">${ic('trophy')}<div><b>Sin logros</b><small>Este juego no tiene logros en ${LGSRC[d.k==='xb'?'xbox':d.k==='ep'?'epic':'steam']}, o todavía no hay datos de tu cuenta.</small></div></div>`;
+  if(!e||!Array.isArray(e.list)||!e.list.length)return d.k==='emu'||d.k==='ra'?'':`<div class="lg-e">${ic('trophy')}<div><b>Sin logros</b><small>Este juego no tiene logros en ${LGSRC[d.k==='xb'?'xbox':d.k==='ep'?'epic':d.k==='gog'?'gog':'steam']}, o todavía no hay datos de tu cuenta.</small></div></div>`;
   const L=e.list,u=L.filter(a=>a.u).length,pc=Math.round(u/L.length*100),SS=new Set(e.story||[]);
   const so=e.story&&e.story.length?(L.find(a=>SS.has(a.id)&&a.u)||L.find(a=>a.id===e.story[0])):null;
   const ord=[...L.filter(a=>a.u).sort((a,b)=>(b.t||0)-(a.t||0)),...L.filter(a=>!a.u).sort((a,b)=>(b.pr||0)-(a.pr||0)||(b.p||0)-(a.p||0))];

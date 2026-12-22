@@ -942,7 +942,7 @@ const achWB = {};
 async function achWatch(g) {
   if (!g || !g.id || !g.k) return { ok: false };
   const W = achWB[g.id] || (achWB[g.id] = { ids: null, t: 0 });
-  const slow = g.k === 'xb' || g.k === 'ep' || g.k === 'ra';
+  const slow = g.k === 'xb' || g.k === 'ep' || g.k === 'gog' || g.k === 'ra';
   if (Date.now() - W.t < (g.k === 'ra' ? 45000 : slow ? 90000 : 4000)) return { ok: true, n: 0 };
   W.t = Date.now();
   await achSync([Object.assign({}, g, { force: slow ? 1 : 0 })]);
@@ -2538,6 +2538,38 @@ async function epAuth(interactive) {
   EPA = { tok: tok.access_token, acc: tok.account_id, exp: Date.parse(tok.expires_at) || Date.now() + 7e6 };
   return EPA;
 }
+/* GOG: logros de la cuenta (inicio de sesión en la página oficial de GOG; mismo cliente que usa GOG Galaxy) */
+const GOG_ID = '46899977096215655', GOG_SEC = '9d85c43b1482497dbbce61f6e4aa173a433796eeae2ca8c5f6129f2dc4de46d9', GOG_REDIR = 'https://embed.gog.com/on_login_success?origin=client';
+const GOG_LOGIN = 'https://auth.gog.com/auth?client_id=' + GOG_ID + '&redirect_uri=' + encodeURIComponent(GOG_REDIR) + '&response_type=code&layout=client2';
+function gogCode(silent) { return loginWin(GOG_LOGIN, async (u) => { if (u.indexOf('https://embed.gog.com/on_login_success') !== 0) return null; const m = /[?&]code=([^&#]+)/.exec(u); return m ? decodeURIComponent(m[1]) : null; }, 'GOG · Iniciar sesión', { part: 'persist:wt-gog', silent }); }
+let GGA = null;
+async function gogAuth(interactive) {
+  if (GGA && GGA.exp - Date.now() > 3e5) return GGA;
+  const TU = 'https://auth.gog.com/token?client_id=' + GOG_ID + '&client_secret=' + GOG_SEC;
+  const st = acctGet('gog'); let tok = null;
+  if (st && st.rt) { const r = await jreq(TU + '&grant_type=refresh_token&refresh_token=' + encodeURIComponent(st.rt), { timeout: 15000 }); if (r.ok && r.json && r.json.access_token) tok = r.json; }
+  if (!tok && (st || interactive)) { let code = await gogCode(true); if (!code && interactive) code = await gogCode(false); if (code) { const r = await jreq(TU + '&grant_type=authorization_code&code=' + encodeURIComponent(code) + '&redirect_uri=' + encodeURIComponent(GOG_REDIR), { timeout: 15000 }); if (r.ok && r.json && r.json.access_token) tok = r.json; } }
+  if (!tok || !tok.user_id) return null;
+  acctPut('gog', { rt: tok.refresh_token || (st && st.rt) || '', uid: String(tok.user_id) });
+  GGA = { tok: tok.access_token, uid: String(tok.user_id), exp: Date.now() + (tok.expires_in || 3600) * 1000 };
+  return GGA;
+}
+/* clientId del juego: primero el archivo goggame-<id>.info de la carpeta; si no está, el manifiesto oficial del juego */
+async function gogClient(gid, dir) {
+  const C = achLoad(); C.gcl = C.gcl || {};
+  if (C.gcl[gid]) return C.gcl[gid];
+  let cid = '';
+  try { for (const d of [dir, dir && path.dirname(dir)].filter(Boolean)) { const f = path.join(d, 'goggame-' + gid + '.info'); if (fs.existsSync(f)) { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (j.clientId) { cid = String(j.clientId); break; } } } } catch (e) {}
+  if (!cid) {
+    try {
+      const b = await jreq('https://content-system.gog.com/products/' + gid + '/os/windows/builds?generation=2', { timeout: 15000 });
+      const link = b.json && b.json.items && b.json.items[0] && b.json.items[0].link;
+      if (link) { const r = await nfetch(link, { timeout: 15000 }); const buf = Buffer.from(await r.arrayBuffer()); let t = ''; try { t = require('zlib').inflateSync(buf).toString('utf8'); } catch (e) { t = buf.toString('utf8'); } const j = JSON.parse(t); if (j.clientId) cid = String(j.clientId); }
+    } catch (e) {}
+  }
+  if (cid) { C.gcl[gid] = cid; achSave(); }
+  return cid;
+}
 const ACHF = path.join(app.getPath('userData'), 'logros.json');
 let ACHC = null;
 function achLoad() { if (!ACHC) { try { ACHC = JSON.parse(fs.readFileSync(ACHF, 'utf8')) || {}; } catch (e) { ACHC = {}; } ACHC.g = ACHC.g || {}; ACHC.pct = ACHC.pct || {}; } return ACHC; }
@@ -2629,7 +2661,7 @@ async function achOne(g, ctx) {
         const C2 = achLoad(); C2.sch = C2.sch || {};
         let L = C2.sch[r.app] && Date.now() - C2.sch[r.app].ts < 7 * 864e5 ? C2.sch[r.app].l : null;
         if (!L) { const rr = await jreq('https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=' + r.app + '&language=latam', { timeout: 15000 }); const A = (rr.json && rr.json.response && rr.json.response.achievements) || []; if (A.length) { L = A.map((a) => ({ id: a.internal_name, n: a.localized_name || a.internal_name, d: a.localized_desc || '', h: a.hidden ? 1 : 0, ic: a.icon ? 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + r.app + '/' + a.icon : '', icg: a.icon_gray ? 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + r.app + '/' + a.icon_gray : '' })); C2.sch[r.app] = { l: L, ts: Date.now() }; } }
-        if (L && L.length) { const U = {}; (r.list || []).forEach((a) => { if (a.u) U[a.id] = a.t || 1; }); r = { app: r.app, list: L.map((a) => ({ ...a, u: U[a.id] ? 1 : 0, t: U[a.id] > 1 ? U[a.id] : 0 })), partial: false }; }
+        if (L && L.length) { const U = {}; (r.list || []).forEach((a) => { if (a.u) U[String(a.id).toLowerCase()] = a.t || 1; }); const gu = (id) => U[String(id).toLowerCase()] || 0; r = { app: r.app, list: L.map((a) => ({ ...a, u: gu(a.id) ? 1 : 0, t: gu(a.id) > 1 ? gu(a.id) : 0 })), partial: false }; }
       } catch (e) {}
     }
     if (r && r.list && r.list.length) e = { src: 'cat', app: r.app, list: r.list, partial: r.partial };
@@ -2646,6 +2678,11 @@ async function achOne(g, ctx) {
     if (old && old.cur === t.cur && !g.force) return old;
     const r = await jreq('https://achievements.xboxlive.com/users/xuid(' + ctx.xb.xid + ')/achievements?titleId=' + t.titleId + '&maxItems=1000', { headers: { authorization: ctx.xb.auth, 'x-xbl-contract-version': '2', 'accept-language': 'es-AR', accept: 'application/json' }, timeout: 15000 });
     if (r.ok && r.json) { const l = ACH.xbList(r.json); if (l.length) e = { src: 'xbox', list: l, cur: t.cur }; }
+  } else if (g.k === 'gog' && g.gid) {
+    if (old && !g.force && Date.now() - (old.ts || 0) < 6 * 36e5) return old;
+    const cid = await gogClient(g.gid, g.dir || (g.exe ? path.dirname(g.exe) : '')); if (!cid) return old || null;
+    const r = await jreq('https://gameplay.gog.com/clients/' + cid + '/users/' + ctx.gog.uid + '/achievements', { headers: { authorization: 'Bearer ' + ctx.gog.tok, accept: 'application/json' }, timeout: 15000 });
+    if (r.ok && r.json) { const l = ACH.gogList(r.json); if (l.length) e = { src: 'gog', list: l }; }
   } else if (g.k === 'ep' && g.ns) {
     if (old && !g.force && Date.now() - (old.ts || 0) < 6 * 36e5) return old;
     const q = async (query, variables) => { for (const u of ['https://store.epicgames.com/graphql', 'https://graphql.epicgames.com/graphql']) { try { const r = await jreq(u, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'bearer ' + ctx.ep.tok, 'user-agent': UA_CHROME }, body: JSON.stringify({ query, variables }), timeout: 15000 }); if (r.ok && r.json && r.json.data) return r.json; } catch (err) {} } return null; };
@@ -2674,14 +2711,15 @@ async function achSync(list) {
       } catch (e) {}
     }
     if (list.some((g) => g.k === 'ep')) { try { ctx.ep = await epAuth(false); } catch (e) {} }
+    if (list.some((g) => g.k === 'gog')) { try { ctx.gog = await gogAuth(false); } catch (e) {} }
     const out = {}; let i = 0;
-    const work = async () => { while (i < list.length) { const g = list[i++]; if ((g.k === 'xb' && !ctx.xb) || (g.k === 'ep' && !ctx.ep)) { const o = C.g[g.id]; if (o) out[g.id] = achSum(o); continue; } try { const e = await achOne(g, ctx); if (e) out[g.id] = achSum(e); } catch (err) {} } };
+    const work = async () => { while (i < list.length) { const g = list[i++]; if ((g.k === 'xb' && !ctx.xb) || (g.k === 'ep' && !ctx.ep) || (g.k === 'gog' && !ctx.gog)) { const o = C.g[g.id]; if (o) out[g.id] = achSum(o); continue; } try { const e = await achOne(g, ctx); if (e) out[g.id] = achSum(e); } catch (err) {} } };
     await Promise.all([work(), work(), work(), work()]);
-    return { ok: true, sum: out, xb: !!acctGet('xb'), ep: !!acctGet('ep') };
+    return { ok: true, sum: out, xb: !!acctGet('xb'), ep: !!acctGet('ep'), gog: !!acctGet('gog') };
   })();
   achBusy = run; try { return await run; } finally { if (achBusy === run) achBusy = null; }
 }
-function achCached() { const C = achLoad(), out = {}; for (const id in C.g) { const s = achSum(C.g[id]); if (s) out[id] = s; } return { ok: true, sum: out, xb: !!acctGet('xb'), ep: !!acctGet('ep') }; }
+function achCached() { const C = achLoad(), out = {}; for (const id in C.g) { const s = achSum(C.g[id]); if (s) out[id] = s; } return { ok: true, sum: out, xb: !!acctGet('xb'), ep: !!acctGet('ep'), gog: !!acctGet('gog') }; }
 /* GOG: juegos instalados (los registra el instalador de GOG en el registro de Windows) */
 function parseGogReg(t) {
   const out = []; let cur = null;
@@ -4539,7 +4577,7 @@ app.whenReady().then(() => {
   ipcMain.handle('achSync', async (_e, l) => { try { return await achSync(Array.isArray(l) ? l.slice(0, 3000) : []); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achCached', async () => { try { return achCached(); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achGet', async (_e, id) => { try { const e = achLoad().g[String(id)]; return e ? { ok: true, e } : { ok: false }; } catch (e) { return { ok: false }; } });
-  ipcMain.handle('achConnect', async (_e, k) => { try { const r = k === 'xb' ? await xbAuth(true) : k === 'ep' ? await epAuth(true) : null; return { ok: !!r }; } catch (e) { return { ok: false }; } });
+  ipcMain.handle('achConnect', async (_e, k) => { try { const r = k === 'xb' ? await xbAuth(true) : k === 'ep' ? await epAuth(true) : k === 'gog' ? await gogAuth(true) : null; return { ok: !!r }; } catch (e) { return { ok: false }; } });
   ipcMain.handle('xboxImport', async (_e, o) => { try { return await xboxImport(o || {}); } catch (e) { return { ok: false, err: 'Error inesperado con Xbox', diag: String(e && e.message || e) }; } });
   ipcMain.handle('scanXbox', async () => { try { return await scanXbox(); } catch (e) { return { found: false, list: [] }; } });
   ipcMain.handle('pickDir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Elegí la carpeta para las copias', properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? '' : r.filePaths[0]; });

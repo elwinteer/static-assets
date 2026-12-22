@@ -110,10 +110,11 @@ function iniParse(t) { const o = {}; let cur = null; for (const l of String(t).s
 function emuUnlocks(fs, path, env, app, dir) {
   const U = {}, put = (id, t) => { if (id && !U[id]) U[id] = +t || 1; };
   const A = env.APPDATA || '', P = env.PUBLIC || 'C:\\Users\\Public', L = env.LOCALAPPDATA || '';
-  const jsons = [path.join(A, 'Goldberg SteamEmu Saves', app, 'achievements.json'), path.join(A, 'GSE Saves', app, 'achievements.json'), path.join(dir, 'steam_settings', 'saves', app, 'achievements.json'), path.join(dir, 'steam_saves', app, 'achievements.json'), path.join(A, 'EMPRESS', app, 'remote', app, 'achievements.json'), path.join(P, 'Documents', 'EMPRESS', app, 'remote', app, 'achievements.json')];
+  const PD = env.PROGRAMDATA || 'C:\\ProgramData', D = env.USERPROFILE ? path.join(env.USERPROFILE, 'Documents') : '';
+  const jsons = [path.join(A, 'Goldberg SteamEmu Saves', app, 'achievements.json'), path.join(A, 'GSE Saves', app, 'achievements.json'), path.join(dir, 'steam_settings', 'saves', app, 'achievements.json'), path.join(dir, 'steam_saves', app, 'achievements.json'), path.join(A, 'EMPRESS', app, 'remote', app, 'achievements.json'), path.join(P, 'Documents', 'EMPRESS', app, 'remote', app, 'achievements.json'), path.join(dir, 'steam_settings', 'saves', 'achievements.json')];
   for (const f of jsons) { try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (Array.isArray(j)) j.forEach((x) => { if (x && (x.earned || x.achieved)) put(x.name || x.id, x.earned_time || x.time); }); else for (const k in j) { const x = j[k]; if (x && (x.earned || x.achieved || x.Achieved)) put(k, x.earned_time || x.time || x.UnlockTime); } } catch (e) {} }
-  const inis = [path.join(P, 'Documents', 'Steam', 'CODEX', app, 'achievements.ini'), path.join(A, 'Steam', 'CODEX', app, 'achievements.ini'), path.join(P, 'Documents', 'Steam', 'RUNE', app, 'achievements.ini'), path.join(A, 'Steam', 'RUNE', app, 'achievements.ini'), path.join(P, 'Documents', 'OnlineFix', app, 'Stats', 'Achievements.ini'), path.join(L, 'SKIDROW', app, 'achievements.ini'), path.join(dir, 'achievements.ini')];
-  for (const f of inis) { try { const o = iniParse(fs.readFileSync(f, 'utf8')); for (const k in o) { if (/^steam|^achievements$/i.test(k)) continue; const x = o[k]; if (/^(1|true)$/i.test(x.achieved || x.unlocked || '')) put(k, x.unlocktime || x.timestamp || x.time); } } catch (e) {} }
+  const inis = [path.join(P, 'Documents', 'Steam', 'CODEX', app, 'achievements.ini'), path.join(A, 'Steam', 'CODEX', app, 'achievements.ini'), path.join(P, 'Documents', 'Steam', 'RUNE', app, 'achievements.ini'), path.join(A, 'Steam', 'RUNE', app, 'achievements.ini'), path.join(P, 'Documents', 'OnlineFix', app, 'Stats', 'Achievements.ini'), path.join(L, 'SKIDROW', app, 'achievements.ini'), path.join(dir, 'achievements.ini'), path.join(PD, 'RLD!', app, 'achievements.ini'), path.join(PD, 'Steam', 'Player', app, 'stats', 'achievements.ini'), path.join(PD, 'Steam', 'dodi', app, 'stats', 'achievements.ini'), path.join(PD, 'Steam', 'RLD!', app, 'stats', 'achievements.ini'), path.join(A, 'CreamAPI', app, 'stats', 'CreamAPI.Achievements.cfg'), path.join(D, 'SKIDROW', app, 'SteamEmu', 'UserStats', 'achiev.ini'), path.join(dir, 'SteamData', 'user_stats.ini'), path.join(dir, 'SteamEmu', 'UserStats', 'achiev.ini'), path.join(A, 'Steam', 'TENOKE', app, 'achievements.ini'), path.join(dir, 'Profile', 'achievements.ini')];
+  for (const f of inis) { try { const o = iniParse(fs.readFileSync(f, 'utf8')); for (const k in o) { const x = o[k]; if (/^(achievements|achievement|steamachievements|unlocked)$/i.test(k)) { for (const n in x) { if (/^count$|^\d+$/.test(n)) continue; const v = String(x[n]); const tm = /time\s*=\s*(\d+)/i.exec(v); if (/^(1|true)\b/i.test(v) || /unlocked\s*=\s*true/i.test(v)) put(n, tm ? tm[1] : 0); } continue; } if (/^steam/i.test(k)) continue; if (/^(1|true)$/i.test(x.achieved || x.unlocked || '')) put(k, x.unlocktime || x.timestamp || x.time); } } catch (e) {} }
   return U;
 }
 function emuSchema(fs, path, dir, app) {
@@ -131,7 +132,8 @@ function emuLocal(fs, path, env, exe) {
   const U = emuUnlocks(fs, path, env, f.app, f.dir), sch = emuSchema(fs, path, f.dir, f.app);
   if (!sch && !Object.keys(U).length) return { app: f.app, list: null };
   const base = sch || Object.keys(U).map((id) => ({ id, n: id.replace(/^(ACH|ACHIEVEMENT|NEW_ACHIEVEMENT)_?/i, '').replace(/_/g, ' ').toLowerCase().replace(/(^| )\S/g, (c) => c.toUpperCase()), d: '', h: 0, ic: '', icg: '' }));
-  return { app: f.app, list: base.map((a) => ({ ...a, u: U[a.id] ? 1 : 0, t: U[a.id] > 1 ? U[a.id] : 0 })), partial: !sch };
+  const UL = {}; for (const k in U) UL[k.toLowerCase()] = U[k]; const gu = (id) => U[id] || UL[String(id).toLowerCase()] || 0;
+  return { app: f.app, list: base.map((a) => ({ ...a, u: gu(a.id) ? 1 : 0, t: gu(a.id) > 1 ? gu(a.id) : 0 })), partial: !sch };
 }
 
 /* ---------- Xbox ---------- */
@@ -144,6 +146,13 @@ function xbList(j) {
 }
 
 /* ---------- Epic ---------- */
+/* GOG: respuesta de gameplay.gog.com/clients/<clientId>/users/<userId>/achievements */
+function gogList(j) {
+  return ((j && j.items) || []).map((a) => {
+    const t = a.date_unlocked ? Math.floor(Date.parse(a.date_unlocked) / 1000) || 1 : 0;
+    return { id: String(a.achievement_key || a.achievement_id || a.name), n: a.name || '', d: a.description || '', h: a.visible === false ? 1 : 0, ic: a.image_url_unlocked || '', icg: a.image_url_locked || a.image_url_unlocked || '', u: t ? 1 : 0, t: t > 1 ? t : 0, p: typeof a.rarity === 'number' ? Math.round(a.rarity * 10) / 10 : undefined };
+  }).filter((a) => a.id);
+}
 const EPQ_SCHEMA = 'query($sandboxId:String!,$locale:String!){Achievement{productAchievementsRecordBySandbox(sandboxId:$sandboxId,locale:$locale){achievements{achievement{name hidden unlockedDisplayName lockedDisplayName unlockedDescription lockedDescription unlockedIconLink lockedIconLink rarity{percent}}}}}}';
 const EPQ_USER = 'query($epicAccountId:String!,$sandboxId:String!){PlayerAchievement{playerAchievementGameRecordsBySandbox(epicAccountId:$epicAccountId,sandboxId:$sandboxId){records{playerAchievements{playerAchievement{achievementName unlocked unlockDate}}}}}}';
 function epList(sj, uj) {
@@ -223,4 +232,4 @@ function storyPick(list, pct) {
   return best ? [best.id] : null;
 }
 
-module.exports = { parseBinKV, steamSchema, steamUser, steamMerge, steamAccount, steamLocal, steamXml, findAppId, emuUnlocks, emuSchema, emuLocal, iniParse, xbList, epList, EPQ_SCHEMA, EPQ_USER, storyPick, fold };
+module.exports = { parseBinKV, steamSchema, steamUser, steamMerge, steamAccount, steamLocal, steamXml, findAppId, emuUnlocks, emuSchema, emuLocal, iniParse, xbList, epList, gogList, EPQ_SCHEMA, EPQ_USER, storyPick, fold };
