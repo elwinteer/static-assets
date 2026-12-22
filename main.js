@@ -867,7 +867,7 @@ function achQNext() {
   const o = achQ.shift();
   if (!o) { achQRun = false; return; }
   achQRun = true;
-  const dur = o.plat ? 8000 : 6600;
+  const dur = o.plat ? 8000 : 7000;
   try { achShow(o, dur); } catch (e) {}
   setTimeout(achQNext, dur + 250);
 }
@@ -907,7 +907,7 @@ function achShow(o, dur) {
 <script>setTimeout(function(){document.getElementById('t').classList.add('o')},${dur - 400});
 try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.05;[523,659,784,1047,1319,1568,2093].forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.15,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0008,t+i*.12+.9);o.connect(g);g.connect(A.destination);o.start(t+i*.12);o.stop(t+i*.12+.95)})}catch(e){}</script></body></html>`;
   const pct = +o.tot > 0 ? Math.max(4, Math.min(100, Math.round(((+o.cur || 0) / (+o.tot)) * 100))) : 100;
-  const arms = [0, 1, 2, 3, 4, 5].map((k) => `<g transform="rotate(${k * 60} 12 12)"><path pathLength="1" class="ar" style="animation:dr .5s ${(0.15 + k * 0.05).toFixed(2)}s ease-out forwards,ud .35s ${(5.7 + k * 0.04).toFixed(2)}s ease-in forwards" d="M12 12V3.2M12 6.4 9.9 4.3M12 6.4l2.1-2.1M12 9.2 10.8 7.9M12 9.2l1.2-1.3"/></g>`).join('');
+  const arms = [0, 1, 2, 3, 4, 5].map((k) => `<g transform="rotate(${k * 60} 12 12)"><path pathLength="1" class="ar" style="animation:dr .5s ${(0.15 + k * 0.05).toFixed(2)}s ease-out forwards,ud .45s ${(5.85 + (5 - k) * 0.05).toFixed(2)}s ease-in forwards" d="M12 12V3.2M12 6.4 9.9 4.3M12 6.4l2.1-2.1M12 9.2 10.8 7.9M12 9.2l1.2-1.3"/></g>`).join('');
   const tw = Math.max(String(o.n || '').length * 8.8, String(o.d || '').length * 6.4, 200), W = Math.round(Math.max(360, Math.min(560, 83 + (img ? 56 : 0) + tw + 26))), L = (640 - W) / 2, H2 = W / 2, TX = Math.round(W / 2 - 34), TW = W - 83 - (img ? 56 : 0) - 26;
   const html0 = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>:root{--W:420px}
 @keyframes bgx{from{opacity:1;left:340px;width:0}to{opacity:1;left:calc((680px - var(--W)) / 2);width:var(--W)}}
@@ -917,18 +917,18 @@ try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime
 @keyframes bm{from{transform:translateX(calc(var(--W) / 2 - 34px))}to{transform:none}}@keyframes bb{from{transform:none}to{transform:translateX(calc(var(--W) / 2 - 34px))}}
 @keyframes bi{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 @keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes ud{from{stroke-dashoffset:0}to{stroke-dashoffset:1}}
-@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes dn{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes dn{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px)}}@keyframes bo{to{opacity:0;transform:scale(.7)}}
 @keyframes ic{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
-.bg{position:absolute;bottom:30px;height:68px;left:340px;width:0;border-radius:14px;background:linear-gradient(180deg,rgba(26,24,33,.98),rgba(14,13,19,.98));box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08) inset,0 1px 0 rgba(255,255,255,.07) inset;opacity:0;animation:bgx 1s .7s cubic-bezier(.22,1,.36,1) forwards,bgc .8s 5s cubic-bezier(.65,0,.35,1) forwards}
-.p{position:absolute;left:calc((680px - var(--W)) / 2);bottom:30px;height:68px;width:var(--W);display:flex;align-items:center;padding:0 22px 0 68px;box-sizing:border-box;color:#fff;overflow:hidden;animation:ex 1s .73s cubic-bezier(.22,1,.36,1) both,cl .8s 5s cubic-bezier(.65,0,.35,1) forwards}
-.bw{position:absolute;left:calc((680px - var(--W)) / 2);bottom:30px;width:68px;height:68px;animation:bm 1s .7s cubic-bezier(.22,1,.36,1) both,bb .8s 5s cubic-bezier(.65,0,.35,1) forwards}
-.b{position:relative;width:68px;height:68px;animation:bi .6s .1s cubic-bezier(.22,1,.36,1) both}
+.bg{position:absolute;bottom:30px;height:68px;left:340px;width:0;border-radius:14px;background:linear-gradient(180deg,rgba(26,24,33,.98),rgba(14,13,19,.98));box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08) inset,0 1px 0 rgba(255,255,255,.07) inset;opacity:0;animation:bgx 1s .7s cubic-bezier(.22,1,.36,1) forwards,bgc 1s 5s cubic-bezier(.64,0,.78,0) forwards}
+.p{position:absolute;left:calc((680px - var(--W)) / 2);bottom:30px;height:68px;width:var(--W);display:flex;align-items:center;padding:0 22px 0 68px;box-sizing:border-box;color:#fff;overflow:hidden;animation:ex 1s .73s cubic-bezier(.22,1,.36,1) both,cl 1s 5s cubic-bezier(.64,0,.78,0) forwards}
+.bw{position:absolute;left:calc((680px - var(--W)) / 2);bottom:30px;width:68px;height:68px;animation:bm 1s .7s cubic-bezier(.22,1,.36,1) both,bb 1s 5s cubic-bezier(.64,0,.78,0) forwards}
+.b{position:relative;width:68px;height:68px;animation:bi .6s .1s cubic-bezier(.22,1,.36,1) both,bo .6s 6.2s cubic-bezier(.64,0,.78,0) forwards}
 .b svg.f{position:absolute;left:2px;top:2px;fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}.ar{stroke-dasharray:1;stroke-dashoffset:1}
-.dv{width:1px;height:36px;background:rgba(255,255,255,.1);flex:none;margin-right:15px;animation:ic .6s 1.1s ease both,dn .3s 4.6s ease-in forwards}.i{width:44px;height:44px;border-radius:10px;flex:none;margin-right:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14);animation:ic .6s 1.15s cubic-bezier(.22,1,.36,1) both,dn .3s 4.6s ease-in forwards}.i img{width:100%;height:100%;object-fit:cover;display:block}
+.dv{width:1px;height:36px;background:rgba(255,255,255,.1);flex:none;margin-right:15px;animation:ic .6s 1.1s ease both,dn .45s 4.64s cubic-bezier(.64,0,.78,0) forwards}.i{width:44px;height:44px;border-radius:10px;flex:none;margin-right:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14);animation:ic .6s 1.15s cubic-bezier(.22,1,.36,1) both,dn .45s 4.64s cubic-bezier(.64,0,.78,0) forwards}.i img{width:100%;height:100%;object-fit:cover;display:block}
 .x{min-width:0;flex:0 1 auto}.x>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#e0687d;animation:up .6s 1.2s cubic-bezier(.22,1,.36,1) both,dn .3s 4.6s ease-in forwards}
-.n{font-size:16.5px;font-weight:650;margin-top:2px;animation:up .6s 1.28s cubic-bezier(.22,1,.36,1) both,dn .3s 4.65s ease-in forwards}
-.d{font-size:12.5px;color:#aaa6b8;margin-top:2px;animation:up .6s 1.36s cubic-bezier(.22,1,.36,1) both,dn .3s 4.7s ease-in forwards}
+.k{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#e0687d;animation:up .6s 1.2s cubic-bezier(.22,1,.36,1) both,dn .45s 4.56s cubic-bezier(.64,0,.78,0) forwards}
+.n{font-size:16.5px;font-weight:650;margin-top:2px;animation:up .6s 1.28s cubic-bezier(.22,1,.36,1) both,dn .45s 4.48s cubic-bezier(.64,0,.78,0) forwards}
+.d{font-size:12.5px;color:#aaa6b8;margin-top:2px;animation:up .6s 1.36s cubic-bezier(.22,1,.36,1) both,dn .45s 4.4s cubic-bezier(.64,0,.78,0) forwards}
 </style><script>(function(){try{var T=${JSON.stringify([String(o.n == null ? '' : o.n), String(o.d == null ? '' : o.d), img ? 1 : 0]).replace(/</g, '\\u003c')},c=document.createElement('canvas').getContext('2d'),F="'Segoe UI Variable','Segoe UI',system-ui,sans-serif";c.font='650 16.5px '+F;var a=c.measureText(T[0]).width;c.font='12.5px '+F;var d=c.measureText(T[1]).width;var k=18*8.2+2;var w=Math.max(a,d,k)+4;var W=Math.round(Math.max(340,Math.min(620,68+1+15+(T[2]?56:0)+w+22)));document.documentElement.style.setProperty('--W',W+'px')}catch(e){}})()</script><div class="bg"></div><div class="p"><div class="dv"></div>${img ? `<div class="i"><img src="${E(img)}"></div>` : ''}<div class="x"><div class="k">Logro desbloqueado</div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}</div></div></div><div class="bw"><div class="b"><svg class="f" viewBox="0 0 24 24" width="64" height="64">${arms}</svg></div></div>
 <script>try{var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.1;[[880,0],[1320,.1],[1760,.9]].forEach(function(n){var o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,t+n[1]);g.gain.linearRampToValueAtTime(n[1]>.5?.07:.12,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0008,t+n[1]+.8);o.connect(g);g.connect(A.destination);o.start(t+n[1]);o.stop(t+n[1]+.85)})}catch(e){}</script></body></html>`;
   const html = pl ? platHtml : html0;
