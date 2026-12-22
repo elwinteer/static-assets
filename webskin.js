@@ -343,6 +343,12 @@ function steamripConsole() {
       .ddm a em{font-style:normal!important;font-size:11px!important;font-weight:700!important;padding:3px 8px!important;border-radius:99px!important;background:rgba(var(--argb,225,75,99),.18)!important;color:#ff9aab!important;white-space:nowrap}.ddm .ddh{padding:6px 10px 8px!important}
       .gact{display:flex;align-items:center;gap:10px}.gact .dd{flex:none!important;width:auto!important;margin:0!important}.gact #fvb{height:50px!important;padding:0 18px!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;font-size:14.5px!important;font-weight:600!important;color:#fff!important}
       .hc{align-items:center!important}.hc .cv{box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)!important}
+      /* entrada a la página del juego: suave y escalonada */
+      @keyframes ge1{from{opacity:0}}@keyframes ge2{from{opacity:0;transform:translateY(10px)}}
+      .app.ent .bar{animation:ge1 .45s ease both}.app.ent .hbg,.app.ent .hsh{animation:ge1 1s ease both!important}
+      .app.ent .hc .cvw{animation:ge2 .6s .08s cubic-bezier(.22,1,.36,1) both!important}.app.ent .hi{animation:ge2 .6s .16s cubic-bezier(.22,1,.36,1) both}
+      .app.ent .car{animation:ge2 .65s .26s cubic-bezier(.22,1,.36,1) both}.app.ent .inf{animation:ge2 .65s .34s cubic-bezier(.22,1,.36,1) both}
+      .app.lv{transition:opacity .2s ease,transform .2s ease;opacity:0;transform:translateY(-4px)}
       /* una sola ventana: sin comentarios ni desplazamiento; galería con flechas a la izquierda e información a la derecha */
       .panel,.stt{display:none!important}.pg{overflow:hidden!important;height:100%;display:flex;flex-direction:column}.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
       .hr{z-index:6!important;padding:86px 56px 18px!important;flex:none;width:100%!important;box-sizing:border-box!important}.pg{margin-top:0!important;padding-top:0!important}.bar{flex:none}.hc .cvw,.hc .cv{width:140px!important;height:210px!important}.hi h1{margin:6px 0 10px!important;font-size:clamp(34px,3.8vw,52px)!important}
@@ -370,6 +376,7 @@ function steamripConsole() {
         <div class="panel"><div class="ptb" id="tabs">${panes.map((p, i) => '<button class="tb' + (i ? '' : ' on') + '" data-t="' + p[0] + '">' + p[1] + '</button>').join('')}<span class="ind" id="ind"></span></div>
           <div class="pw">${panes.map((p, i) => '<div class="pn' + (i ? '' : ' on') + '" id="p-' + p[0] + '">' + p[2] + '</div>').join('')}</div></div></div></div>`;
     const $ = (q) => sh.querySelector(q), ind = $('#ind');
+    { const ap = $('.app'); if (ap) { ap.classList.add('ent'); setTimeout(() => ap.classList.remove('ent'), 1800); } }
     /* galería e información: imágenes y datos de IGDB (los pide WINTER); si no hay, se usan los de la página */
     { let IM = [], ci = 0; const cim = $('#cim'), ccn = $('#ccn');
       const show = (i) => { if (!IM.length) return; ci = (i + IM.length) % IM.length; const u = IM[ci]; const im = new Image(); im.onload = () => { const el = document.createElement('img'); el.src = u; el.alt = ''; cim.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); [...cim.querySelectorAll('img')].slice(0, -1).forEach((o) => { o.classList.remove('on'); setTimeout(() => o.remove(), 450); }); }; im.src = u; ccn.textContent = (ci + 1) + ' / ' + IM.length; ccn.style.display = IM.length > 1 ? '' : 'none'; $('#cpv').style.display = $('#cnx').style.display = IM.length > 1 ? '' : 'none'; };
@@ -756,6 +763,13 @@ function steamripConsole() {
       #w.ent .bar{animation:ce1 .5s ease both}#w.ent .sl.on .bgi,#w.ent .sl.on .sh{animation:ce1 1.1s ease both!important}
       #w.ent .sl.on .tx{animation:ce2 .7s .12s cubic-bezier(.22,1,.36,1) both!important}
       #w.ent .hs{animation:ce2 .7s cubic-bezier(.22,1,.36,1) both!important}#w.ent .hs:nth-of-type(1),#w.ent .hs:nth-child(1){animation-delay:.25s!important}#w.ent .hs:nth-child(2){animation-delay:.36s!important}#w.ent .hs:nth-child(3){animation-delay:.47s!important}
+      /* transiciones entre vistas del Catálogo: fundido corto con un leve desplazamiento, sin desenfoque */
+      @keyframes xl{from{opacity:0;transform:translateY(8px)}}@keyframes xr{from{opacity:0;transform:translateY(8px)}}@keyframes ol{to{opacity:0;transform:translateY(-4px)}}@keyframes or{to{opacity:0;transform:translateY(-4px)}}
+      .gr.xl,.gr.xr{animation-duration:.45s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}.gr.ol,.gr.or{animation-duration:.18s!important;animation-timing-function:ease!important}
+      #w .rv{opacity:0;transform:translateY(8px);filter:none!important;transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)!important}#w .rv.in{opacity:1;transform:none}
+      #hero{transition:opacity .3s ease,transform .45s cubic-bezier(.22,1,.36,1)!important}#hero.o{opacity:0;transform:translateY(6px)!important}
+      .tl{animation:ce2 .5s cubic-bezier(.22,1,.36,1) both}
+      #w a,#w .cd,#w .cd *{text-decoration:none!important}
       .cd .im{position:relative}.cd .im .own{position:absolute;left:10px;top:10px;z-index:3;white-space:nowrap}.cd:has(.rk) .im .own{left:52px}
       .hr .cd .mi{white-space:nowrap}.hr .cd .mi .dd,.hr .cd .mi i,.hr .cd .mi i+svg{display:none}.cd:has(.nb) .im .own{top:42px}.cd .mi .dd{font-style:normal}
     </style>
@@ -1806,6 +1820,7 @@ function buzzConsole() {
       .mt>*{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
       .bk{border-radius:14px!important;height:44px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;backdrop-filter:none!important}
       *{text-shadow:none!important}
+      @keyframes de1{from{opacity:0}}@keyframes de2{from{opacity:0;transform:translateY(12px)}}.gart,.gsh{animation:de1 1s ease both}.card{animation:de2 .6s .1s cubic-bezier(.22,1,.36,1) both!important}.bk{animation:de1 .5s ease both!important}
       .sec,.hh{display:none!important}.gart{position:fixed;inset:0;background-size:cover;background-position:center 30%;opacity:.6}.gsh{position:fixed;inset:0;background:radial-gradient(70% 70% at 50% 50%,rgba(20,19,23,.4),rgba(20,19,23,.85))}.go svg{stroke:#fff!important;color:#fff!important;fill:none}
       .ic.gcv{width:104px!important;height:156px!important;padding:0!important;overflow:hidden;border:0!important;border-radius:12px!important;box-shadow:0 14px 34px rgba(0,0,0,.5)!important}.ic.gcv img{width:100%;height:100%;object-fit:cover;display:block}
       .card{background:rgba(20,19,24,.78)!important;backdrop-filter:blur(18px)!important}
@@ -1917,6 +1932,7 @@ function megaConsole() {
       .mt>*{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
       .bk{border-radius:14px!important;height:44px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;backdrop-filter:none!important}
       *{text-shadow:none!important}
+      @keyframes de1{from{opacity:0}}@keyframes de2{from{opacity:0;transform:translateY(12px)}}.gart,.gsh{animation:de1 1s ease both}.card{animation:de2 .6s .1s cubic-bezier(.22,1,.36,1) both!important}.bk{animation:de1 .5s ease both!important}
       .sec,.hh{display:none!important}.gart{position:fixed;inset:0;background-size:cover;background-position:center 30%;opacity:.6}.gsh{position:fixed;inset:0;background:radial-gradient(70% 70% at 50% 50%,rgba(20,19,23,.4),rgba(20,19,23,.85))}.go svg{stroke:#fff!important;color:#fff!important;fill:none}
       .ic.gcv{width:104px!important;height:156px!important;padding:0!important;overflow:hidden;border:0!important;border-radius:12px!important;box-shadow:0 14px 34px rgba(0,0,0,.5)!important}.ic.gcv img{width:100%;height:100%;object-fit:cover;display:block}
       .card{background:rgba(20,19,24,.78)!important;backdrop-filter:blur(18px)!important}
