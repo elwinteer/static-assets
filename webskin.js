@@ -802,6 +802,10 @@ function steamripConsole() {
       <div class="azb" id="az"></div><div class="gr" id="gr"></div><div class="ft" id="ft"></div></div>`;
     const $ = (x) => sh.querySelector(x), w = $('#w'), gr = $('#gr'), ft = $('#ft'), hero = $('#hero');
     w.classList.add('pre'); let recDone = false;
+    /* precarga al apoyar el mouse sobre un juego: página, información e imágenes quedan listas antes del clic */
+    { const warm = new Set(); let wt = 0; const pre = (a) => { const h = a && a.href; if (!h || warm.has(h) || warm.size > 60) return; warm.add(h); try { const t = (a.querySelector('.nm b') || {}).textContent || ''; if (t) console.log('__WT_GIP__' + JSON.stringify({ name: shortT(clean(t)) })); } catch (e) {} try { fetch(h, { credentials: 'include' }).catch(() => {}); } catch (e) {} };
+      sh.addEventListener('pointerover', (e) => { const a = e.target.closest && e.target.closest('a.cd, a.go'); clearTimeout(wt); if (a) wt = setTimeout(() => pre(a), 140); });
+      window.__wtWarm = pre; }
     { const t0 = Date.now(), img = (u) => new Promise((ok) => { if (!u) return ok(); const i = new Image(); i.onload = i.onerror = () => ok(); i.src = u; }), urlOf = (e) => { const m = e && /url\(["']?([^"')]+)/.exec(getComputedStyle(e).backgroundImage || ''); return m ? m[1] : ''; };
       const go = () => { if (!w.classList.contains('pre')) return; w.classList.remove('pre'); void w.offsetWidth; w.classList.add('ent'); setTimeout(() => w.classList.remove('ent'), 2800); };
       const chk = async () => { if (!w.classList.contains('pre')) return; if (Date.now() - t0 > 3000) return go(); if (cur !== 'hub') return go();
@@ -855,14 +859,14 @@ function steamripConsole() {
     let REC = null;
     const recDay = () => Math.floor((Date.now() - 3 * 36e5) / 864e5);
     const recLoad = async () => {
-      const d = recDay(); try { const c = JSON.parse(localStorage.getItem('wt_sr_rec_v2') || 'null'); if (c && c.d === d && c.c) { REC = c.c; if (cur === 'hub') drawHero(); recDone = true; return; } } catch (e) {}
+      const d = recDay(); try { const c = JSON.parse(localStorage.getItem('wt_sr_rec_v2') || 'null'); if (c && c.d === d && c.c) { REC = c.c; if (cur === 'hub') drawHero(); recDone = true; try { console.log('__WT_GIP__' + JSON.stringify({ name: shortT(clean(c.c.title)) })); } catch (e) {} return; } } catch (e) {}
       for (let k = 0; k < 6; k++) {
         const name = REC_L[(d + k * 37) % REC_L.length], nn = ownN(name);
         try {
           const r = await fetch(location.origin + '/?s=' + encodeURIComponent(name).replace(/%20/g, '+'), { credentials: 'include' }); if (!r.ok) continue;
           const cs = cardsFrom(new DOMParser().parseFromString(await r.text(), 'text/html'), r.url || location.href);
           const hit = cs.find((c) => c.img && ownN(shortT(clean(c.title))) === nn) || cs.find((c) => c.img && ownN(shortT(clean(c.title))).startsWith(nn));
-          if (hit) { REC = hit; try { localStorage.setItem('wt_sr_rec_v2', JSON.stringify({ d, c: hit })); } catch (e) {} if (cur === 'hub') drawHero(); recDone = true; return; }
+          if (hit) { REC = hit; try { localStorage.setItem('wt_sr_rec_v2', JSON.stringify({ d, c: hit })); } catch (e) {} if (cur === 'hub') drawHero(); recDone = true; try { console.log('__WT_GIP__' + JSON.stringify({ name: shortT(clean(hit.title)) })); } catch (e) {} return; }
         } catch (e) {}
       }
       recDone = true;
