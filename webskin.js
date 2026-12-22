@@ -1177,10 +1177,15 @@ function steamripConsole() {
     };
     /* búsqueda sobre la lista completa de juegos del sitio (la de "Todos los juegos"): encuentra todo lo que existe,
        con coincidencia por palabras; el buscador del sitio queda solo de respaldo */
-    const azN = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim();
+    const azN = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&amp;/g, '&').replace(/['’`´]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const azWait = async () => { const U = (tabs.find((x) => x.k === 'all') || {}).url; if (!U) return []; if (!(ST.all.items || []).length && !ST.all.busy) fetchTab('all', U); for (let i = 0; i < 50 && !(ST.all.items || []).length && ST.all.busy; i++) await new Promise((z) => setTimeout(z, 100)); return ST.all.items || []; };
-    const azFind = (list, qq) => { const ws = azN(qq).split(' ').filter(Boolean); if (!ws.length) return []; const qn = azN(qq), out = [];
-      for (const c of list) { const t = ' ' + azN(c.title) + ' '; if (!ws.every((w) => t.indexOf(' ' + w) >= 0)) continue; const tt = t.trim(); out.push([tt === qn ? 0 : tt.indexOf(qn) === 0 ? 1 : t.indexOf(' ' + qn) >= 0 ? 2 : 3, tt.length, c]); }
+    /* abreviaturas comunes y números romanos: "gta 5" encuentra Grand Theft Auto V */
+    const AZA = { gta: 'grand theft auto', rdr: 'red dead redemption', rdr2: 'red dead redemption 2', cod: 'call of duty', gow: 'god of war', tlou: 'the last of us', mgs: 'metal gear solid', nfs: 'need for speed', ffvii: 'final fantasy vii', ff7: 'final fantasy vii', re4: 'resident evil 4', botw: 'breath of the wild', ac: 'assassins creed', pes: 'pro evolution soccer', cs: 'counter strike', lol: 'league of legends', gtav: 'grand theft auto v', gta5: 'grand theft auto v', gtavi: 'grand theft auto vi', gta6: 'grand theft auto vi', dbz: 'dragon ball', mk: 'mortal kombat', sw: 'star wars', ds: 'dark souls', bo: 'black ops', rl: 'rocket league', tw3: 'the witcher 3', kh: 'kingdom hearts', wow: 'world of warcraft', hl: 'half life', hl2: 'half life 2', l4d: 'left 4 dead', l4d2: 'left 4 dead 2', r6: 'rainbow six', fh5: 'forza horizon 5', fh4: 'forza horizon 4' };
+    const AZR = { 1: 'i', 2: 'ii', 3: 'iii', 4: 'iv', 5: 'v', 6: 'vi', 7: 'vii', 8: 'viii', 9: 'ix', 10: 'x', 11: 'xi', 12: 'xii', 13: 'xiii' }, AZD = {}; Object.keys(AZR).forEach((k) => { AZD[AZR[k]] = k; });
+    const azQ = (qq) => { const ws = azN(qq).split(' ').filter(Boolean); const out = []; ws.forEach((w) => { if (AZA[w]) out.push(...AZA[w].split(' ')); else out.push(w); }); return out; };
+    const azHas = (t, w) => t.indexOf(' ' + w) >= 0 || (AZR[w] && t.indexOf(' ' + AZR[w] + ' ') >= 0) || (AZD[w] && t.indexOf(' ' + AZD[w] + ' ') >= 0);
+    const azFind = (list, qq) => { const ws = azQ(qq); if (!ws.length) return []; const qn = ws.join(' '), out = [];
+      for (const c of list) { const t = ' ' + azN(c.title) + ' '; if (!ws.every((w) => azHas(t, w))) continue; const tt = t.trim(); out.push([tt === qn ? 0 : tt.indexOf(qn) === 0 ? 1 : t.indexOf(' ' + qn) >= 0 ? 2 : 3, tt.length, c]); }
       return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]); };
     const siteSearch = async (qq) => {
       const az = azFind(await azWait(), qq); if (az.length) { RS = { q: qq.toLowerCase(), items: az.slice(0, 60) }; return; }
