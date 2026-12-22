@@ -22309,6 +22309,18 @@ Object.assign(A,{
 
 /* Arte nítido para el destacado del Catálogo: busca el juego en Steam y le devuelve su appid a la portada de SteamRip (que baja la imagen grande de la CDN de Steam) */
 const WBSA={q:{}};
+/* Catálogo, página del juego: imágenes en alta calidad e información de IGDB (descripción traducida), guardadas 14 días */
+async function wbGameInfo(js,wv){let r;try{r=JSON.parse(js)}catch(e){return}const nm=String(r&&r.name||'').replace(/[™®©]/g,'').trim();if(!nm)return;
+  const send=g=>{try{wv.executeJavaScript('window.__wtGI&&window.__wtGI('+JSON.stringify(g)+')').catch(()=>{})}catch(e){}};
+  const k=nrm(nm);let C={};try{C=JSON.parse(localStorage.getItem('wt_gi_v1')||'{}')||{}}catch(e){}
+  if(C[k]&&Date.now()-C[k].t<14*864e5){send(C[k].g);return}
+  if(!igOn()||!winteerNative.igdb){send(null);return}
+  let g=null;try{const x=await winteerNative.igdb({id:ST.igid,secret:ST.igsec,name:nm,app:0});
+    if(x&&!x.error&&!x.none&&x.d){const ig=x.ig||{},U=id=>'https://images.igdb.com/igdb/image/upload/t_1080p/'+id+'.jpg';
+      let desc=String(x.d||'').split('\n\n')[0].slice(0,900);try{desc=await toEs(desc)}catch(e){}
+      g={desc,dev:x.dev||[],pub:x.pub||[],gen:x.gen||[],rel:x.rel||0,rt:x.rt||0,img:(Array.isArray(x.igs)&&x.igs.length?x.igs:[ig.shot,ig.art].filter(Boolean)).slice(0,12).map(U)}}}catch(e){}
+  if(g){try{C[k]={t:Date.now(),g};const ks=Object.keys(C);if(ks.length>400)ks.slice(0,120).forEach(z=>delete C[z]);localStorage.setItem('wt_gi_v1',JSON.stringify(C))}catch(e){}}
+  send(g)}
 async function wbSteamArt(js,wv){let r;try{r=JSON.parse(js)}catch(e){return}if(!r||!r.id||!r.name)return;
   const nk=x=>String(x||'').toLowerCase().replace(/[\u2122\u00ae\u00a9]/g,'').replace(/[^a-z0-9]/g,''),k=nk(r.name);if(!k)return;
   /* carátula de SteamGridDB (600x900) cuando hay clave configurada; si no, queda la de Steam */
@@ -22329,7 +22341,7 @@ function webWire(wv){const inp=$('#wbi'),pg=$('#wbpg'),rl=$('#wbrel');
   let cvT=0;const cvOff=()=>{clearTimeout(cvT);cvT=0;wv.classList.remove('wbcov')};
   const cvPoll=(t0)=>{if(!wv.isConnected)return;wv.executeJavaScript("!!document.getElementById('wt-console')||!!document.querySelector('#challenge-form,#challenge-running,.cf-turnstile,[id^=cf-chl]')").then(ok=>{if(ok)setTimeout(cvOff,140);else if(Date.now()-t0<20000)cvT=setTimeout(()=>cvPoll(t0),120);else cvOff()}).catch(()=>{cvT=setTimeout(()=>cvPoll(t0),150)})};
   wv.addEventListener('did-start-navigation',e=>{try{if(!e.isMainFrame||e.isInPlace)return;const h=new URL(e.url).hostname;if(!/(^|\.)(steamrip\.com|fitgirl-repacks\.site)$/i.test(h))return;wv.classList.add('wbcov');clearTimeout(cvT);cvT=setTimeout(()=>cvPoll(Date.now()),200)}catch(x){}});
-  wv.addEventListener('console-message',e=>{const m=String(e.message||'');if(m.indexOf('__WT_SW__')===0)wbSite(m.slice(9).trim());else if(m.indexOf('__WT_SA__')===0)wbSteamArt(m.slice(9).trim(),wv)});
+  wv.addEventListener('console-message',e=>{const m=String(e.message||'');if(m.indexOf('__WT_SW__')===0)wbSite(m.slice(9).trim());else if(m.indexOf('__WT_SA__')===0)wbSteamArt(m.slice(9).trim(),wv);else if(m.indexOf('__WT_GI__')===0)wbGameInfo(m.slice(9).trim(),wv)});
   wv.addEventListener('did-start-loading',()=>{pg&&pg.classList.add('on');rl&&rl.classList.add('spin')});
   wv.addEventListener('did-stop-loading',()=>{pg&&pg.classList.remove('on');rl&&rl.classList.remove('spin');nav()});
   wv.addEventListener('page-title-updated',e=>{const T=wbAct();if(T&&e.title&&wv===WBR.wv){T.t=e.title;wbTabsDraw();wbSave()}});

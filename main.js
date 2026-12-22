@@ -2909,7 +2909,7 @@ async function igdb({ id, secret, name, app }) {
   const co = (flag) => comps.filter(c => c[flag] && c.company).slice(0, 3).map(c => ({ n: c.company.name, s: links(c.company.websites) }));
   const txt = [g.summary, g.storyline].filter(Boolean).map(t => t.trim()).join('\n\n');
   const im = (x) => x && x[0] ? x[0].image_id : '';
-  return { d: txt, u: g.url || '', dev: co('developer'), pub: co('publisher'), gl: links(g.websites), gen: [...(g.genres || []), ...(g.themes || [])].map(x => x.name).slice(0, 5), pcv: 1, rt: g.total_rating || 0, rel: g.first_release_date || 0, ig: { cover: g.cover ? g.cover.image_id : '', art: im(g.artworks), shot: im(g.screenshots) } };
+  return { d: txt, u: g.url || '', dev: co('developer'), pub: co('publisher'), gl: links(g.websites), gen: [...(g.genres || []), ...(g.themes || [])].map(x => x.name).slice(0, 5), pcv: 1, rt: g.total_rating || 0, rel: g.first_release_date || 0, ig: { cover: g.cover ? g.cover.image_id : '', art: im(g.artworks), shot: im(g.screenshots) }, igs: [...(g.screenshots || []), ...(g.artworks || [])].map((x) => x && x.image_id).filter(Boolean).slice(0, 14) };
 }
 
 
