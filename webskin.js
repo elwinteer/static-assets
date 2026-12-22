@@ -744,6 +744,8 @@ function steamripConsole() {
       #w:has(#gr.hub) .hr{display:flex!important;flex-wrap:wrap!important;align-content:flex-start;height:calc(var(--ch) + 16px)!important;column-gap:14px!important;row-gap:40px!important;overflow:hidden!important;margin:0!important;padding:8px 0!important;scroll-snap-type:none!important}
       #w:has(#gr.hub) .hr>.cd,#w:has(#gr.hub) .hr>.sk{width:auto!important;flex:1 1 calc(var(--ch) * .7)!important;min-width:calc(var(--ch) * .7)!important;max-width:calc(var(--ch) * .86)}
       #w:has(#gr.hub) .hs .hh{padding:0!important}
+      .tl h1:after,.tl h1:before{display:none!important}.tl h1{text-decoration:none!important}
+      #w:not(:has(#gr.hub)) #hero{display:none!important}
       .cd .im{position:relative}.cd .im .own{position:absolute;left:10px;top:10px;z-index:3;white-space:nowrap}.cd:has(.rk) .im .own{left:52px}
       .hr .cd .mi{white-space:nowrap}.hr .cd .mi .dd,.hr .cd .mi i,.hr .cd .mi i+svg{display:none}.cd:has(.nb) .im .own{top:42px}.cd .mi .dd{font-style:normal}
     </style>
@@ -1037,10 +1039,11 @@ function steamripConsole() {
       if (!items.length) { try { const r = await fetch(location.origin + '/wp-json/wp/v2/posts?search=' + encodeURIComponent(qq) + '&per_page=30&_embed=wp:featuredmedia&_fields=link,title,_links,_embedded', { credentials: 'include', headers: { Accept: 'application/json' } }); const j = r.ok ? await r.json().catch(() => null) : null; if (Array.isArray(j)) add(j.map((p) => { const m = p._embedded && p._embedded['wp:featuredmedia'] && p._embedded['wp:featuredmedia'][0]; return { href: p.link, title: clean(decH(p.title && p.title.rendered)), img: (m && m.source_url) || '', build: '' }; }).filter((x) => x.href && x.title)); } catch (e) {} }
       RS = { q: qq.toLowerCase(), items };
     };
-    const ssl = $('.ssl'), sq = $('#sq'); let sT = 0, sK = 0;
+    const ssl = $('.ssl'), sq = $('#sq'); let sT = 0, sK = 0, sFromHub = false;
     const sSearch = async (val) => {
       const qq = val.trim(), my = ++sK; ssl.classList.toggle('has', !!val);
-      if ((cur === 'hub' || cur === 'fav') && val.trim()) { cur = 'new'; sh.querySelectorAll('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.k === 'new')); pill(); }
+      if (!val.trim() && sFromHub) { sFromHub = false; ssl.classList.remove('ld'); q = ''; RS = { q: '', items: [] }; sw('hub'); return; }
+      if ((cur === 'hub' || cur === 'fav') && val.trim()) { sFromHub = true; cur = 'new'; sh.querySelectorAll('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.k === 'new')); pill(); }
       if (cur === 'hub' || cur === 'fav') return;
       if (cur !== 'new') { const lq = $('#q'); lq.value = val; lq.oninput({ target: lq }); return; }
       if (qq.length < 2) { ssl.classList.remove('ld'); if (q) { q = ''; RS = { q: '', items: [] }; shown = PAGE; draw(); drawHero(); } return; }
