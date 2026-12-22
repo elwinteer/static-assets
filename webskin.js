@@ -805,9 +805,13 @@ function steamripConsole() {
     /* precarga al apoyar el mouse sobre un juego: página, información e imágenes quedan listas antes del clic */
     { const warm = new Set(); let wt = 0; const pre = (a) => { const h = a && a.href; if (!h || warm.has(h) || warm.size > 60) return; warm.add(h); try { const t = (a.querySelector('.nm b') || {}).textContent || ''; if (t) console.log('__WT_GIP__' + JSON.stringify({ name: shortT(clean(t)) })); } catch (e) {} try { fetch(h, { credentials: 'include' }).catch(() => {}); } catch (e) {} };
       sh.addEventListener('pointerover', (e) => { const a = e.target.closest && e.target.closest('a.cd, a.go'); clearTimeout(wt); if (a) wt = setTimeout(() => pre(a), 140); });
-      window.__wtWarm = pre; }
+      window.__wtWarm = pre;
+      /* información de los juegos a la vista: se pide de a una, sin apuro, para que al abrirlos ya esté */
+      const seen = new Set(), q = []; let qt = 0; const pump = () => { if (qt || !q.length) return; qt = setTimeout(() => { qt = 0; const n = q.shift(); if (n) { try { console.log('__WT_GIP__' + JSON.stringify({ name: n })); } catch (e) {} } pump(); }, 350); };
+      const infoFor = (list) => { for (const a of list) { const t = ((a.querySelector('.nm b') || {}).textContent || '').trim(); if (!t) continue; const n = shortT(clean(t)); if (seen.has(n) || seen.size > 120) continue; seen.add(n); q.push(n); } pump(); };
+      window.__wtInfoVis = () => { try { if (cur === 'hub') infoFor([...gr.querySelectorAll('.hs .hr > a.cd')].filter((a) => a.offsetParent).slice(0, 16)); else infoFor([...gr.querySelectorAll('a.cd')].slice(0, 6)); } catch (e) {} }; }
     { const t0 = Date.now(), img = (u) => new Promise((ok) => { if (!u) return ok(); const i = new Image(); i.onload = i.onerror = () => ok(); i.src = u; }), urlOf = (e) => { const m = e && /url\(["']?([^"')]+)/.exec(getComputedStyle(e).backgroundImage || ''); return m ? m[1] : ''; };
-      const go = () => { if (!w.classList.contains('pre')) return; w.classList.remove('pre'); void w.offsetWidth; w.classList.add('ent'); setTimeout(() => w.classList.remove('ent'), 2800); };
+      const go = () => { if (!w.classList.contains('pre')) return; w.classList.remove('pre'); void w.offsetWidth; w.classList.add('ent'); setTimeout(() => w.classList.remove('ent'), 2800); setTimeout(() => window.__wtInfoVis && window.__wtInfoVis(), 1200); };
       const chk = async () => { if (!w.classList.contains('pre')) return; if (Date.now() - t0 > 3000) return go(); if (cur !== 'hub') return go();
         const cards = [...gr.querySelectorAll('.hs .hr > a.cd img')].slice(0, 16), bg = hero.querySelector('.sl.on .bgi');
         if (!recDone || !bg || cards.length < 6) return setTimeout(chk, 90);
@@ -989,7 +993,7 @@ function steamripConsole() {
         ft.innerHTML = pager(pages, pgN) || (st.err ? '<span class="er">' + esc(st.err) + '</span>' : ''); ft.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { selL = ''; pgN = +b.dataset.p; w.scrollTo({ top: Math.max(0, gr.offsetTop - 120), behavior: 'smooth' }); draw(); }; }); return;
       }
       if (cur === 'new' && q.trim()) {
-        const ok = RS.q === q.trim().toLowerCase(); $('#ts').textContent = ok ? list.length + (list.length === 1 ? ' resultado' : ' resultados') : 'Buscando…';
+        const ok = RS.q === q.trim().toLowerCase(); $('#ts').textContent = ok ? list.length + (list.length === 1 ? ' resultado' : ' resultados') : 'Buscando…'; if (ok) setTimeout(() => window.__wtInfoVis && window.__wtInfoVis(), 400);
         gr.innerHTML = list.length ? list.map(card).join('') : '<div class="em">' + (ok ? 'No hay juegos que coincidan' : 'Buscando en el Catálogo…') + '</div>'; arm(); ft.innerHTML = ''; return;
       }
       if (PAGED(cur)) {
