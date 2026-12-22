@@ -3154,15 +3154,35 @@ async function adLoad() {
   if (all.length > 5000) { adParse(all); try { fs.writeFileSync(f, all); } catch (e) {} }
   else { try { adParse(fs.readFileSync(f, 'utf8')); } catch (e) {} }
 }
+/* Catálogo liviano: en las páginas del Catálogo el diseño es de WINTER, así que lo que la página original traía de afuera
+   (scripts de terceros, marcos de comentarios y publicidad, fuentes, video) no se descarga. Se conserva lo de Cloudflare. */
+const LITE_KEEP = /(^|\.)(cloudflare\.com|cloudflareinsights\.com|steamrip\.com|gstatic\.com|recaptcha\.net|hcaptcha\.com)$/i;
+const liteHit = (d) => {
+  try {
+    const t = d.resourceType; if (t !== 'script' && t !== 'subFrame' && t !== 'font' && t !== 'media') return false;
+    let pg = ''; try { pg = d.webContents ? d.webContents.getURL() : ''; } catch (e) {} if (!pg) pg = d.referrer || '';
+    if (!/^https?:\/\/([^/]+\.)?steamrip\.com\//i.test(pg)) return false;
+    const h = new URL(d.url).hostname; if (t === 'font' || t === 'media') return true;
+    return !LITE_KEEP.test(h);
+  } catch (e) { return false; }
+};
+let liteSet = false;
+function webReqSet() {
+  const ses = session.fromPartition(WEB_PART); liteSet = true;
+  ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (d, cb) => {
+    let hit = false; try { if (adOn && adHit(new URL(d.url).hostname)) { hit = true; adBlocked++; } else if (liteHit(d)) hit = true; } catch (e) {}
+    cb({ cancel: hit });
+  });
+}
 async function adSet(on) {
   const ses = session.fromPartition(WEB_PART);
   try {
     if (on) {
       if (!adLoaded) { if (!adP) adP = adLoad().catch(() => {}); await adP; adLoaded = true; }
-      if (!adOn) { adOn = true; ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (d, cb) => { let hit = false; try { hit = adHit(new URL(d.url).hostname); } catch (e) {} if (hit) adBlocked++; cb({ cancel: hit }); }); }
+      if (!adOn) { adOn = true; webReqSet(); }
       return adHosts.size;
     }
-    if (adOn) { adOn = false; ses.webRequest.onBeforeRequest(null); }
+    if (adOn) { adOn = false; webReqSet(); }
     return 1;
   } catch (e) { adOn = false; return 0; }
 }
@@ -3349,6 +3369,7 @@ function createWindow() {
   win.webContents.on('will-attach-webview', (_e, wp, params) => { delete wp.preload; delete wp.preloadURL; wp.nodeIntegration = false; wp.contextIsolation = true; wp.sandbox = true; params.partition = params.partition === 'persist:wt-vault' ? 'persist:wt-vault' : WEB_PART; });
   win.webContents.on('did-attach-webview', (_e, wc) => {
     try {
+      try { if (!liteSet && wc.session === session.fromPartition(WEB_PART)) webReqSet(); } catch (e) {}
       try { wc.setBackgroundColor('#00000000'); } catch (e) {}
       try { if (wc.session === session.fromPartition('persist:wt-vault')) { wc.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(String(url)) && !adUrlHit(url)) wc.loadURL(url).catch(() => {}); return { action: 'deny' }; }); return; } } catch (e) {}
       const note = (m) => wsend({ st: 'note', msg: m }), own = (u) => /^https?:/i.test(String(u));
