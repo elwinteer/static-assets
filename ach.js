@@ -120,7 +120,7 @@ function emuSchema(fs, path, dir, app) {
   for (const f of [path.join(dir, 'steam_settings', 'achievements.json'), path.join(dir, 'achievements.json')]) {
     try {
       const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (!Array.isArray(j)) continue;
-      const ic = (v) => v ? (/^https?:/.test(v) ? v : /[\\/]/.test(v) ? '' : CDN(app, v)) : '';
+      const ic = (v) => { v = String(v || '').replace(/^achievement_images[\\/]/, ''); return v ? (/^https?:/.test(v) ? v : /[\\/]/.test(v) ? '' : 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + app + '/' + v) : ''; };
       return j.filter((x) => x && x.name).map((x) => ({ id: String(x.name), n: loc(x.displayName) || String(x.name), d: loc(x.description), h: +(x.hidden || 0) ? 1 : 0, ic: ic(x.icon), icg: ic(x.icongray || x.icon_gray) }));
     } catch (e) {}
   }

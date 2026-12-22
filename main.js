@@ -2578,6 +2578,34 @@ function merLocal(exe, nm) {
     return { list, story: ['6'] };
   } catch (e) { return null; }
 }
+/* Juegos con emulador de Steam (GSE/Goldberg, carpeta steam_settings): si falta la lista de logros, se arma sola desde Steam con sus íconos, así el emulador los desbloquea dentro del juego y WINTER los muestra */
+const gseDone = new Set();
+async function gseFix(exe) {
+  try {
+    if (!exe || gseDone.has(exe)) return false; gseDone.add(exe);
+    const f = ACH.findAppId(fs, path, exe); if (!f) return false;
+    let ss = null;
+    for (const d of [path.dirname(exe), f.dir]) { const p = path.join(d, 'steam_settings'); try { if (fs.statSync(p).isDirectory()) { ss = p; break; } } catch (e) {} }
+    if (!ss) return false;
+    const out = path.join(ss, 'achievements.json');
+    if (fs.existsSync(out)) return false;
+    const r = await jreq('https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=' + f.app + '&language=latam', { timeout: 15000 });
+    const L = (r.json && r.json.response && r.json.response.achievements) || [];
+    if (!L.length) return false;
+    const seen = new Set(), arr = [];
+    for (const a of L) {
+      if (!a || !a.internal_name || seen.has(a.internal_name)) continue; seen.add(a.internal_name);
+      arr.push({ name: a.internal_name, displayName: a.localized_name || a.internal_name, description: a.localized_desc || '', hidden: a.hidden ? '1' : '0', icon: a.icon ? 'achievement_images/' + a.icon : '', icongray: a.icon_gray ? 'achievement_images/' + a.icon_gray : '' });
+    }
+    const imgd = path.join(ss, 'achievement_images'); try { fs.mkdirSync(imgd, { recursive: true }); } catch (e) {}
+    const files = [...new Set(L.flatMap((a) => [a.icon, a.icon_gray]).filter((x) => x && /^[\w.-]+$/.test(x)))];
+    let i = 0;
+    const dl = async () => { while (i < files.length) { const fn = files[i++], dst = path.join(imgd, fn); if (fs.existsSync(dst)) continue; try { const rr = await nfetch('https://shared.fastly.steamstatic.com/community_assets/images/apps/' + f.app + '/' + fn, { timeout: 15000 }); if (rr.ok) { const b = Buffer.from(await rr.arrayBuffer()); if (b.length > 100 && b[0] === 0xff && b[1] === 0xd8) fs.writeFileSync(dst, b); } } catch (e) {} } };
+    await Promise.all([dl(), dl(), dl(), dl()]);
+    fs.writeFileSync(out, JSON.stringify(arr, null, 2), { encoding: 'utf8' });
+    return true;
+  } catch (e) { return false; }
+}
 async function achOne(g, ctx) {
   const C = achLoad(), old = C.g[g.id];
   let e = null;
@@ -2593,7 +2621,8 @@ async function achOne(g, ctx) {
     const mr = merLocal(g.exe, g.nm);
     if (mr) { e = { src: 'mer', list: mr.list, story: mr.story }; }
     else {
-    const r = ACH.emuLocal(fs, path, process.env, g.exe);
+    let r = ACH.emuLocal(fs, path, process.env, g.exe);
+    if (r && r.app && (!r.list || r.partial) && await gseFix(g.exe)) r = ACH.emuLocal(fs, path, process.env, g.exe);
     if (r && r.list && r.list.length) e = { src: 'cat', app: r.app, list: r.list, partial: r.partial };
     }
   } else if (g.k === 'xb') {
