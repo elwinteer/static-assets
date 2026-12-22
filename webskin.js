@@ -751,6 +751,11 @@ function steamripConsole() {
       #w:has(#gr.hub) .hs .hh{padding:0!important}
       .tl h1:after,.tl h1:before{display:none!important}.tl h1{text-decoration:none!important}
       #w:not(:has(#gr.hub)) #hero{display:none!important}
+      /* entrada al Catálogo: suave, una sola vez al abrir */
+      @keyframes ce1{from{opacity:0}}@keyframes ce2{from{opacity:0;transform:translateY(10px)}}
+      #w.ent .bar{animation:ce1 .5s ease both}#w.ent .sl.on .bgi,#w.ent .sl.on .sh{animation:ce1 1.1s ease both!important}
+      #w.ent .sl.on .tx{animation:ce2 .7s .12s cubic-bezier(.22,1,.36,1) both!important}
+      #w.ent .hs{animation:ce2 .7s cubic-bezier(.22,1,.36,1) both!important}#w.ent .hs:nth-of-type(1),#w.ent .hs:nth-child(1){animation-delay:.25s!important}#w.ent .hs:nth-child(2){animation-delay:.36s!important}#w.ent .hs:nth-child(3){animation-delay:.47s!important}
       .cd .im{position:relative}.cd .im .own{position:absolute;left:10px;top:10px;z-index:3;white-space:nowrap}.cd:has(.rk) .im .own{left:52px}
       .hr .cd .mi{white-space:nowrap}.hr .cd .mi .dd,.hr .cd .mi i,.hr .cd .mi i+svg{display:none}.cd:has(.nb) .im .own{top:42px}.cd .mi .dd{font-style:normal}
     </style>
@@ -760,6 +765,7 @@ function steamripConsole() {
       <div class="tl"><div><h1 id="tt"></h1><p id="ts"></p></div><div class="ct"><div class="sr"><input id="q" placeholder="Buscar en la lista…"><span class="kb">/</span></div></div></div>
       <div class="azb" id="az"></div><div class="gr" id="gr"></div><div class="ft" id="ft"></div></div>`;
     const $ = (x) => sh.querySelector(x), w = $('#w'), gr = $('#gr'), ft = $('#ft'), hero = $('#hero');
+    w.classList.add('ent'); setTimeout(() => w.classList.remove('ent'), 1800);
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: w, threshold: 0.04, rootMargin: '0px 0px 120px 0px' }) : null;
     const arm = () => gr.querySelectorAll('.rv:not(.in):not([data-a])').forEach((e, i) => { e.dataset.a = 1; e.style.transitionDelay = (i % 9) * 50 + 'ms'; io ? io.observe(e) : e.classList.add('in'); });
     let RS = { q: '', items: [] }; let selL = '';
