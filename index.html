@@ -22264,7 +22264,7 @@ function wbSnap(wv){const ok=()=>{try{wv.executeJavaScript('window.__wtSnapOK&&w
 const WBGI={};let WBES=Promise.resolve();
 const wbEs=t=>{const p=WBES.then(()=>toEs(t));WBES=p.catch(()=>{}).then(()=>new Promise(z=>setTimeout(z,150)));return p};
 async function wbGameInfo(js,wv,warm){let r;try{r=JSON.parse(js)}catch(e){return}const nm=String(r&&r.name||'').replace(/[™®©]/g,'').trim();if(!nm)return;
-  const send=g=>{if(!wv)return;if(warm){if(g&&g.img&&g.img.length){try{wv.executeJavaScript('('+JSON.stringify(g.img.slice(0,2))+').forEach(function(u){var i=new Image();i.src=u})').catch(()=>{})}catch(e){}}return}try{wv.executeJavaScript('window.__wtGI&&window.__wtGI('+JSON.stringify(g)+')').catch(()=>{})}catch(e){}};
+  const send=g=>{if(typeof warm==='function'){warm(g);return}if(!wv)return;if(warm){if(g&&g.img&&g.img.length){try{wv.executeJavaScript('('+JSON.stringify(g.img.slice(0,2))+').forEach(function(u){var i=new Image();i.src=u})').catch(()=>{})}catch(e){}}return}try{wv.executeJavaScript('window.__wtGI&&window.__wtGI('+JSON.stringify(g)+')').catch(()=>{})}catch(e){}};
   const k=nrm(nm);let C={};try{C=JSON.parse(localStorage.getItem('wt_gi_v1')||'{}')||{}}catch(e){}
   if(C[k]&&C[k].g&&!(C[k].g.dev||[]).some(d=>typeof d==='object')&&C[k].g.es!==undefined&&Date.now()-C[k].t<(C[k].g.es?14*864e5:6e5)){send(C[k].g);return}
   if(!igOn()||!winteerNative.igdb){send(null);return}
@@ -22284,7 +22284,10 @@ async function wbSteamArt(js,wv){let r;try{r=JSON.parse(js)}catch(e){return}if(!
   const sgG=async a=>{if(!ST.key||ST.useSgdb===false)return '';let G={};try{G=JSON.parse(localStorage.getItem('wt_sgc_v1')||'{}')||{}}catch(e){}if(G[k]!==undefined)return G[k];let u='';try{const gid=await sgdbGid(a?{app:a}:r.name);if(gid){const q=await nf('https://www.steamgriddb.com/api/v2/grids/'+gid+'?dimensions=600x900&types=static&nsfw=false&humor=false',{headers:{Authorization:'Bearer '+ST.key}});if(q.ok){const j=await q.json();u=((j&&j.data)||[]).map(d=>d.url).find(Boolean)||''}}}catch(e){return ''}try{const c=JSON.parse(localStorage.getItem('wt_sgc_v1')||'{}')||{};c[k]=u;const ks=Object.keys(c);if(ks.length>2000)ks.slice(0,600).forEach(z=>delete c[z]);localStorage.setItem('wt_sgc_v1',JSON.stringify(c))}catch(e){}return u};
   /* fondo grande de SteamGridDB (hero) para cuando Steam no tiene uno o no se encontró el juego */
   const sgH=async a=>{if(!ST.key||ST.useSgdb===false)return '';let H={};try{H=JSON.parse(localStorage.getItem('wt_sgh_v1')||'{}')||{}}catch(e){}if(H[k]!==undefined)return H[k];let u='';try{const gid=await sgdbGid(a?{app:a}:r.name);if(gid){const q=await nf('https://www.steamgriddb.com/api/v2/heroes/game/'+gid+'?dimensions=1920x620,3840x1240&types=static&nsfw=false&humor=false',{headers:{Authorization:'Bearer '+ST.key}});if(q.ok){const j=await q.json();u=((j&&j.data)||[]).map(d=>d.url).find(Boolean)||''}}}catch(e){return ''}try{const c=JSON.parse(localStorage.getItem('wt_sgh_v1')||'{}')||{};c[k]=u;const ks=Object.keys(c);if(ks.length>2000)ks.slice(0,600).forEach(z=>delete c[z]);localStorage.setItem('wt_sgh_v1',JSON.stringify(c))}catch(e){}return u};
-  const send=async a=>{let g='',h='';try{[g,h]=await Promise.all([sgG(a),r.hero?sgH(a):'']);}catch(e){}try{wv.executeJavaScript('window.__wtSA&&window.__wtSA('+JSON.stringify({id:r.id,app:a,grid:g,hero:h})+')').catch(()=>{})}catch(e){}};
+  /* juegos retirados de la tienda: la búsqueda ya no los devuelve, pero sus imágenes siguen publicadas */
+  const send=async a0=>{const a=a0||({forzahorizon4:1293830})[k]||0;let g='',h='';try{[g,h]=await Promise.all([sgG(a),r.hero?sgH(a):'']);}catch(e){}const out=h=>{try{wv.executeJavaScript('window.__wtSA&&window.__wtSA('+JSON.stringify({id:r.id,app:a,grid:g,hero:h})+')').catch(()=>{})}catch(e){}};out(h);
+    /* sin fondo propio: se usa la primera imagen grande de la ficha del juego */
+    if(r.hero&&!h)wbGameInfo(JSON.stringify({name:r.name}),null,q=>{const u=q&&q.img&&q.img[0];if(u)out(u)})};
   let C={};try{C=JSON.parse(localStorage.getItem('wt_sa_v1')||'{}')||{}}catch(e){}
   if(C[k]!==undefined){send(C[k]);return}
   if(WBSA.q[k]){WBSA.q[k].then(send);return}
