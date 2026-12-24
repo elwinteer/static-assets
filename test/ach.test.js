@@ -120,6 +120,17 @@ test('Historia: más formas de detectarla', () => {
       }
     } finally { fs.rmSync(d, { recursive: true, force: true }); }
   });
+  test('Goldberg sin configurar: Youtubers Life 2', () => {
+    const P = 'g/Youtubers Life 2_Data/Plugins/x86_64/', d = mk({ 'g/Youtubers Life 2.exe': '', [P + 'steam_api64.dll']: 'xx steam_settings xx', 'h/Youtubers Life 2.exe': '', 'h/Youtubers Life 2_Data/Plugins/x86_64/steam_api64.dll': 'original' }), exe = path.join(d, 'g', 'Youtubers Life 2.exe');
+    try {
+      const f = A.findAppId(fs, path, exe); assert.deepEqual([f.app, f.dir, f.mk], ['1493760', path.join(d, P).replace(/[\\/]$/, ''), 1]);
+      assert.equal(A.findAppId(fs, path, path.join(d, 'h', 'Youtubers Life 2.exe')), null);
+      const s = path.join(d, P, 'steam_settings'); fs.mkdirSync(s); fs.writeFileSync(path.join(s, 'steam_appid.txt'), '1493760'); fs.writeFileSync(path.join(s, 'achievements.json'), '[{"name":"A","displayName":"Uno"},{"name":"B","displayName":"Dos"}]');
+      const v = path.join(d, 'ap', 'Goldberg SteamEmu Saves', '1493760'); fs.mkdirSync(v, { recursive: true }); fs.writeFileSync(path.join(v, 'achievements.json'), '{"A":{"earned":true,"earned_time":1735395406}}');
+      assert.equal(A.findAppId(fs, path, exe).mk, undefined);
+      assert.deepEqual(A.emuLocal(fs, path, { APPDATA: path.join(d, 'ap') }, exe).list.map((x) => [x.id, x.u]), [['A', 1], ['B', 0]]);
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
   test('OnlineFix: lee los logros desbloqueados', () => {
     const d = mk({ 'g/OnlineFix.ini': 'RealAppId=2737070', 'pub/Documents/OnlineFix/2737070/Stats/Achievements.ini': '[DIE]\nachieved=true\ntimestamp=1794199134\n\n[X]\nachieved=false\n' });
     try { const r = A.emuLocal(fs, path, { PUBLIC: path.join(d, 'pub') }, path.join(d, 'g', 'L.exe')); assert.deepEqual([r.app, r.partial, r.list.map((x) => [x.id, x.u, x.t])], ['2737070', true, [['DIE', 1, 1794199134]]]); } finally { fs.rmSync(d, { recursive: true, force: true }); }

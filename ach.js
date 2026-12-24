@@ -116,8 +116,12 @@ function findAppId(fs, path, exe) {
   /* Razor1911 no deja el número de Steam en ningún archivo: se reconoce por el programa */
   const rz = RZR[path.basename(exe).toLowerCase()];
   if (rz) { d = path.dirname(exe); if (['1911.dll', 'steam_api64.dll.rzr', 'steam_api.dll.rzr'].some((f) => { try { return fs.statSync(path.join(d, f)).isFile(); } catch (e) { return false; } })) return { app: rz.app, dir: d }; }
+  /* Goldberg sin ninguna configuración: no sabe qué juego es ni qué logros tiene. mk = hay que crearle steam_settings */
+  const gb = GBN[path.basename(exe).toLowerCase()];
+  if (gb) { d = path.join(path.dirname(exe), ...gb.dir); try { if (/steam_settings/.test(fs.readFileSync(path.join(d, 'steam_api64.dll'), 'latin1'))) return { app: gb.app, dir: d, mk: 1 }; } catch (e) {} }
   return null;
 }
+const GBN = { 'youtubers life 2.exe': { app: '1493760', dir: ['Youtubers Life 2_Data', 'Plugins', 'x86_64'] } };
 const RZR = { 'rdr.exe': { app: '2668510', dir: 'Red Dead Redemption' }, 'playrdr.exe': { app: '2668510', dir: 'Red Dead Redemption' } };
 function iniParse(t) { const o = {}; let cur = null; for (const l of String(t).split(/\r?\n/)) { const s = /^\s*\[([^\]]+)\]/.exec(l); if (s) { cur = o[s[1]] = {}; continue; } const kv = /^\s*([^=;#]+?)\s*=\s*(.*?)\s*$/.exec(l); if (kv && cur) cur[kv[1].toLowerCase()] = kv[2]; } return o; }
 /* emulador RLD!: cada valor es un número de 32 bits en hexadecimal, con los bytes al revés */

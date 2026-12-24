@@ -2662,6 +2662,7 @@ async function gseFix(exe) {
     const f = ACH.findAppId(fs, path, exe); if (!f) return false;
     let ss = null;
     for (const d of [path.dirname(exe), f.dir]) { const p = path.join(d, 'steam_settings'); try { if (fs.statSync(p).isDirectory()) { ss = p; break; } } catch (e) {} }
+    if (!ss && f.mk) ss = path.join(f.dir, 'steam_settings');
     if (!ss) return false;
     const out = path.join(ss, 'achievements.json');
     if (fs.existsSync(out)) return false;
@@ -2679,6 +2680,7 @@ async function gseFix(exe) {
     const dl = async () => { while (i < files.length) { const fn = files[i++], dst = path.join(imgd, fn); if (fs.existsSync(dst)) continue; try { const rr = await nfetch('https://shared.fastly.steamstatic.com/community_assets/images/apps/' + f.app + '/' + fn, { timeout: 15000 }); if (rr.ok) { const b = Buffer.from(await rr.arrayBuffer()); if (b.length > 100 && b[0] === 0xff && b[1] === 0xd8) fs.writeFileSync(dst, b); } } catch (e) {} } };
     await Promise.all([dl(), dl(), dl(), dl()]);
     fs.writeFileSync(out, JSON.stringify(arr, null, 2), { encoding: 'utf8' });
+    if (f.mk) fs.writeFileSync(path.join(ss, 'steam_appid.txt'), f.app);
     return true;
   } catch (e) { return false; }
 }
