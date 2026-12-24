@@ -42,6 +42,52 @@ const GAMES = [{
     [33, 'Nuevos amigos', 'Agrega un amigo desde las recomendaciones.', 'equipo'],
     [34, 'Sesión de estudio', 'Mira un video tutorial del juego.', 'tactica']
   ]
+}, {
+  /* WWE SmackDown vs. Raw 2011 (port): anota en UserData, dentro de la carpeta del juego. Nombres oficiales en español.
+     El número de cada logro sigue el orden de la lista oficial */
+  key: 'svr2011', title: '5451085D', home: 'UserData', re: /\bsvr\s*2011( launcher)?\.exe\b/i, story: '23',
+  online: [37, 38, 39],
+  L: [
+    [1, 'El número mágico', 'Gana un combate con una cuenta de tres.'],
+    [2, 'Excelencia en la ejecución', 'Vence a 50 rivales con llaves que terminen en cuenta.'],
+    [3, 'A contramano', 'Gana un combate con una inversión de la cuenta.'],
+    [4, 'El pin no lo es todo', 'Gana un combate por sumisión.'],
+    [5, 'El poder del puño', 'Noquea a un rival con un golpe reforzado.'],
+    [6, 'Machacabotones', 'Gana el minijuego del forcejeo.'],
+    [7, 'Trepa para ganar', 'Realiza con éxito un remate desde una escalera.'],
+    [8, 'Bien visto', 'Revierte el remate de un rival.'],
+    [9, 'El hombre de las 1.004 llaves', 'Realiza 1.004 movimientos personales y remates.'],
+    [10, 'El azote de las sillas', 'Destruye 50 sillas.'],
+    [11, '¡Qué obsesión con la madera!', 'Destruye 50 mesas.'],
+    [12, 'Cuidado con las astillas', 'Atraviesa una mesa con un rival desde la cuerda superior de la esquina.'],
+    [13, 'No intentes hacer esto en casa', 'Tira a un rival desde una escalera y rompe una mesa.'],
+    [14, 'Así no durarás mucho', 'Destruye una pared con un remate en un combate Hell in a Cell.'],
+    [15, 'Tortazos entre bastidores', 'Encadena 3 llaves con el escenario en una pelea entre bastidores.'],
+    [16, 'Hablando de resistencia...', 'Escapa de la cuenta tras el Tombstone Piledriver de Undertaker en dificultad Leyenda.'],
+    [17, 'Por quién doblan las campanas', 'Vence a Undertaker en la arena de WrestleMania en dificultad Leyenda.'],
+    [18, 'Gracias, Shawn', 'Vence a Shawn Michaels con Undertaker en la arena de WrestleMania en dificultad Leyenda.'],
+    [19, 'Narradores THQ', 'Crea una historia con al menos 2 momentos.'],
+    [20, 'Un diseño original', 'Crea un logo con la herramienta de dibujo.'],
+    [21, 'Sin caerse del cartel', 'Crea un cartel del público con la herramienta de dibujo.'],
+    [22, 'Creativo con las llaves', 'Crea un remate de frente, uno desde la cuerda superior y uno desde la esquina.'],
+    [23, 'Romperrachas', 'Completa el Road to WrestleMania contra Undertaker.'],
+    [24, 'Randy, ¡estás despedido!', 'Completa el Road to WrestleMania de John Cena.'],
+    [25, 'Campeón a la fuga', 'Completa el Road to WrestleMania de Chris Jericho.'],
+    [26, 'La pose de 5 segundos', 'Completa el Road to WrestleMania de Christian.'],
+    [27, 'Basta de misterios', 'Completa el Road to WrestleMania de Rey Mysterio.'],
+    [28, 'Un paso más cerca del oro', 'Conviértete en el primer aspirante a un título con un luchador creado.'],
+    [29, 'Campeón de campeones', 'Consigue el título de WWE o el mundial con un luchador creado.'],
+    [30, 'Campeón de los EE. UU.', 'Gana el United States Championship con un luchador creado.'],
+    [31, 'Campeón intercontinental', 'Gana el Intercontinental Championship con un luchador creado.'],
+    [32, 'Campeones del Unified Tag', 'Gana los títulos en parejas con un luchador creado.'],
+    [33, 'Mr. Money in the Bank', 'Gana el combate Money in the Bank con un luchador creado.'],
+    [34, 'El cobrador sin frac', 'Cobra el Money in the Bank y gana con un luchador creado.'],
+    [35, 'Buen estudiante', 'Completa el 50 % de los consejos de la zona de entrenamiento.'],
+    [36, 'Magna cum laude', 'Completa todos los consejos de la zona de entrenamiento.'],
+    [37, 'Lo importante es participar', 'Llega al final de un Royal Rumble en línea.'],
+    [38, 'El último en pie', 'Gana un Royal Rumble en línea.'],
+    [39, 'Mi granito de arena', 'Comparte al menos una creación de cada categoría.']
+  ]
 }];
 const find = (nm) => GAMES.find((g) => g.re.test(String(nm || ''))) || null;
 /* { número: fecha en segundos } */
@@ -53,12 +99,13 @@ function parse(t) {
   }
   return U;
 }
-function sync(fs, path, docs, g, stFile) {
+function sync(fs, path, docs, g, stFile, exe) {
   let st = {}, U = null; try { st = JSON.parse(fs.readFileSync(stFile, 'utf8')) || {}; } catch (e) {}
-  for (const d of g.dirs) { try { U = parse(fs.readFileSync(path.join(docs, d, 'achievements', g.title + '.toml'), 'utf8')); break; } catch (e) {} }
-  if (!U && !Object.keys(st).length) return null;
+  const roots = g.home ? (exe ? [path.join(path.dirname(exe), g.home)] : []) : g.dirs.map((d) => path.join(docs, d));
+  for (const d of roots) { try { U = parse(fs.readFileSync(path.join(d, 'achievements', g.title + '.toml'), 'utf8')); break; } catch (e) {} }
+  if (!U && !Object.keys(st).length && !g.home) return null;
   let dirty = false; for (const k in U || {}) if (st[k] === undefined) { st[k] = U[k]; dirty = true; }
   if (dirty) { try { const t = stFile + '.tmp'; fs.writeFileSync(t, JSON.stringify(st)); fs.renameSync(t, stFile); } catch (e) {} }
-  return g.L.filter(([id]) => !(g.online || []).includes(id) || st[id] !== undefined).map(([id, n, d, ic]) => ({ id: String(id), n, d, h: 0, ic: 'img/' + g.img + '/' + ic + '.svg', icg: '', u: st[id] !== undefined ? 1 : 0, t: st[id] || 0 }));
+  return g.L.filter(([id]) => !(g.online || []).includes(id) || st[id] !== undefined).map(([id, n, d, ic]) => ({ id: String(id), n, d, h: 0, ic: ic ? 'img/' + g.img + '/' + ic + '.svg' : '@', icg: '', u: st[id] !== undefined ? 1 : 0, t: st[id] || 0 }));
 }
 module.exports = { GAMES, find, parse, sync };
