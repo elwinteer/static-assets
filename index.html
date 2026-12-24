@@ -4533,7 +4533,8 @@ body.sea-xmas .brand::after{content:"";width:38px;height:32px;right:auto;left:9p
 .lk-fe{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.lk-fe .lk-o{padding:12px 14px}.lk-fe .lk-o b{display:block}.lk-fe .lk-o small{display:block}
 .lk-fe .lk-s{grid-column:1/-1;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 2px 0}
 
-.h2-c .sub0{font-size:13px;color:var(--muted)}#wbi{font-family:inherit}.ob-bg8 .ob-bn{text-overflow:ellipsis;white-space:nowrap}
+.h2-c .sub0{font-size:13px;color:var(--muted)}#wbi{font-family:inherit}
+#stexp{position:fixed;right:24px;bottom:24px;z-index:9200;width:330px;box-sizing:border-box;padding:18px;border-radius:18px;background:var(--surf,#17171b);color:var(--text);border:1px solid rgba(128,128,140,.28);box-shadow:0 18px 44px rgba(0,0,0,.4);animation:fade .3s both}#stexp b{display:block;font-size:15px}#stexp small{display:block;margin:6px 0 14px;font-size:13px;line-height:1.45;color:var(--muted)}#stexp div{display:flex;gap:8px}#stexp .hm-gh{background:rgba(128,128,140,.16)!important;border:1px solid rgba(128,128,140,.28)!important;color:var(--text)!important;box-shadow:none!important}#stexp button{height:38px;padding:0 16px;border-radius:12px;font-size:13px}body.bpon #stexp{display:none}.ob-bg8 .ob-bn{text-overflow:ellipsis;white-space:nowrap}
 
 /* ===== HALLOWEEN ===== */
 body.sea-hall{--sea-e:none}
@@ -10194,6 +10195,8 @@ const A={
     save();if(lab)lab.textContent=n?`Se agregaron ${n} juegos.`:'No hay juegos nuevos para agregar.';toast(n?`Importados ${n} juegos de ${s==='epic'?'Epic':'Xbox'}`:'No hay juegos nuevos');
     if(n){setTimeout(()=>{autoSg();autoInfo()},500)}},
   acctgog:async a=>{const lab=$('#imp-goa'),t0=a.textContent;a.disabled=true;a.textContent='Esperando…';if(lab)lab.textContent='Se abrió una ventana para iniciar sesión.';let r=null;try{r=await winteerNative.achConnect('gog')}catch(e){}a.disabled=false;a.textContent=t0;if(!r||!r.ok){if(lab)lab.textContent='No se pudo conectar la cuenta.';return}if(lab)lab.textContent='Cuenta conectada.';toast('Cuenta de GOG conectada');setTimeout(()=>{try{Object.keys(LGE).forEach(x=>delete LGE[x]);achSyncFor(G.filter(x=>/^gog_/.test(x.id)),1)}catch(e){}},800)},
+  stexpx:()=>{const e=$('#stexp');if(e)e.remove()},
+  stexpgo:()=>{A.stexpx();S.stab='lib';S.inPf=0;go('settings');setTimeout(()=>{const b=document.querySelector('[data-a=acct][data-s=steam]');if(b)b.click()},500)},
   acct:async a=>{const s=a.dataset.s,lab=$('#imp-'+(s==='epic'?'epa':s==='steam'?'sta':'xba')),btn=a,t0=btn.textContent;let o={};
     if(a.dataset.usecode){const c=($('#ac-c')||{}).value||'';if(!c.trim()){toast('Pegá el código primero');return}o={code:c};$$('.modal').forEach(m=>m.remove())}
     btn.disabled=true;btn.textContent='Esperando…';if(lab)lab.textContent=a.dataset.usecode?'Conectando…':'Se abrió una ventana: iniciá sesión ahí.';
@@ -10202,7 +10205,7 @@ const A={
     if(r&&r.cancel){if(lab)lab.textContent='Cancelaste el inicio de sesión.';return}
     if(!r||!r.ok){if(lab)lab.textContent='No se pudo: '+((r&&r.err)||'error');acctDiag(s,r);return}
     setTimeout(()=>{try{Object.keys(LGE).forEach(x=>delete LGE[x]);achSyncFor(G.filter(x=>s==='epic'?isEpicG(x):s==='steam'?isSteamG(x):isXbG(x)),1)}catch(e){}},1500);
-    if(s==='steam'){const ds=ts=>new Date(ts*1000).toLocaleDateString('es-AR');let add=0,upd=0;
+    if(s==='steam'){delete ST.stExp;const ds=ts=>new Date(ts*1000).toLocaleDateString('es-AR');let add=0,upd=0;
       for(const x of r.list){let g=G.find(q=>q.app!=null&&String(q.app)===String(x.appid));
         if(g){if(x.min/60>g.hours)g.hours=x.min/60;if(x.last&&!g.last)g.last=ds(x.last);upd++}
         else{GPUSH({id:'g'+x.appid,app:x.appid,name:x.name,hours:x.min/60,status:'',last:x.last?ds(x.last):'',notes:''});add++}}
@@ -10712,11 +10715,14 @@ async function autoScan(force){if(!WN||autoScan.b)return;const now=Date.now();if
   }finally{autoScan.b=0;setTimeout(()=>{const l=$('#scl');if(l)l.classList.remove('on')},600)}}
 setTimeout(()=>{try{scanBadge()}catch(e){}},1500);setTimeout(()=>{try{autoScan()}catch(e){}},9000);setTimeout(()=>{try{if(!ST.mono2){ST.mono2=1;['bgm','ice','gth','auo'].forEach(k=>delete ST[k]);if(ST.accent!==DEFA){ST.accent=DEFA;try{setAccent(DEFA)}catch(e){}}applyTheme();applyPrefs();save()}}catch(e){}},2500);setTimeout(()=>{try{autoAcct()}catch(e){}},30000);
 /* Juegos nuevos en las cuentas (comprados o reclamados, aunque no estén instalados): consulta Steam, Epic y Xbox en segundo plano con la sesión ya iniciada. La primera vez solo toma nota de lo que ya existe. */
+/* aviso único cuando la sesión de Steam vence del todo; vuelve a estar disponible después de reconectar */
+function stExpShow(){const o=$('#stexp');if(o)o.remove();const d=document.createElement('div');d.id='stexp';d.innerHTML='<b>La sesión de Steam venció</b><small>Es necesario reconectar la cuenta para seguir detectando juegos nuevos.</small><div><button class="hm-go" data-a="stexpgo">Reconectar</button><button class="hm-gh" data-a="stexpx">Ahora no</button></div>';document.body.appendChild(d)}
 async function autoAcct(force){if(!WN||autoAcct.b)return;const now=Date.now();if(!force&&ST.acctT&&now-ST.acctT<3*36e5)return;autoAcct.b=1;
   try{const sn=ST.acctSeen=ST.acctSeen||{};let n=0;const names=[];
     const have=()=>new Set(G.map(g=>nrm(g.name))),ids=()=>new Set(G.map(g=>g.id));
     for(const s of ['steam','epic','xbox']){let r=null;try{r=await (s==='steam'?winteerNative.steamImport({silent:true}):s==='epic'?winteerNative.epicImport({silent:true}):winteerNative.xboxImport({silent:true}))}catch(e){}
-      if(!r||!r.ok||!Array.isArray(r.list)||!r.list.length)continue;
+      if(s==='steam'&&r&&r.expired&&sn.steam&&!ST.stExp){ST.stExp=1;stExpShow()}
+      if(!r||!r.ok||!Array.isArray(r.list)||!r.list.length)continue;if(s==='steam'){delete ST.stExp;const e=$('#stexp');if(e)e.remove()}
       const key=x=>s==='steam'?'g'+x.appid:x.id,first=!sn[s],old=new Set(sn[s]||[]),H=have(),I=ids();
       for(const x of r.list){const k=key(x);if(first||old.has(k))continue;if(I.has(k)||H.has(nrm(x.name)))continue;if(s==='steam'&&(!x.name||SCSKIP.test(x.name)))continue;if(s==='steam'&&G.some(q=>q.app!=null&&String(q.app)===String(x.appid)))continue;
         let g;if(s==='steam')g={id:k,app:x.appid,name:x.name,hours:(x.min||0)/60,status:'',last:'',notes:'',isNew:now};
