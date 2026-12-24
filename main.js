@@ -2417,19 +2417,32 @@ async function steamSess() {
   try { const cs = await session.fromPartition('persist:wt-steam').cookies.get({ url: 'https://store.steampowered.com/', name: 'steamLoginSecure' }); for (const c of cs) { const r = steamCookieParse(c.value); if (r) return r; } } catch (e) {}
   return null;
 }
+/* el acceso dura 24 horas: se renueva en segundo plano con la sesión recordada de Steam (dura unos 6 meses), igual que lo hace un navegador */
+let steamRnw = null;
+function steamRenew() {
+  if (!steamRnw) steamRnw = (async () => {
+    const ses = session.fromPartition('persist:wt-steam');
+    try { const c = await ses.cookies.get({ url: 'https://login.steampowered.com/', name: 'steamRefresh_steam' }); if (!c.length) return null; } catch (e) { return null; }
+    const r = await loginWin('https://login.steampowered.com/jwt/refresh?redir=' + encodeURIComponent('https://store.steampowered.com/about/'), async (u) => (/^https:\/\/store\.steampowered\.com\//.test(u) ? steamSess() : null), 'Steam', { part: 'persist:wt-steam', silent: true, timeout: 20000, poll: 1500 });
+    if (r) { try { await ses.cookies.flushStore(); } catch (e) {} }
+    return r;
+  })().finally(() => { steamRnw = null; });
+  return steamRnw;
+}
 async function steamImport(o) {
   const diag = [], silent = !!(o && o.silent);
-  /* con la sesión todavía vigente no hace falta abrir ninguna ventana */
-  const cfg = (await steamSess()) || await loginWin('https://store.steampowered.com/login/?redir=' + encodeURIComponent('about/') + '&redir_ssl=1', async (u) => {
+  /* sesión vigente o renovada: no se abre ninguna ventana; el inicio de sesión se pide solo si hace falta de verdad */
+  const cfg = (await steamSess()) || (await steamRenew()) || (silent ? null : await loginWin('https://store.steampowered.com/login/?redir=' + encodeURIComponent('about/') + '&redir_ssl=1', async (u) => {
     if (!/^https:\/\/store\.steampowered\.com\//.test(u) || /\/login/.test(u)) return null;
     return steamSess();
-  }, 'Steam · Iniciar sesión', { part: 'persist:wt-steam', silent, timeout: 20000, poll: 2500 });
+  }, 'Steam · Iniciar sesión', { part: 'persist:wt-steam', poll: 2500 }));
+  if (cfg && !silent) { try { await session.fromPartition('persist:wt-steam').cookies.flushStore(); } catch (e) {} }
   if (!cfg) return silent ? { ok: false, silent: true } : { ok: false, cancel: true };
   const A = 'https://api.steampowered.com/', T = 'access_token=' + encodeURIComponent(cfg.tok);
   const map = new Map();
   const own = await jreq(A + 'IPlayerService/GetOwnedGames/v1/?' + T + '&steamid=' + cfg.id + '&include_appinfo=1&include_played_free_games=1&language=spanish');
   /* sesión cerrada desde otro lado: se descarta y se vuelve a pedir el inicio de sesión una sola vez */
-  if ((own.status === 401 || own.status === 403) && !(o && o.re)) { try { await session.fromPartition('persist:wt-steam').cookies.remove('https://store.steampowered.com/', 'steamLoginSecure'); } catch (e) {} if (!silent) return steamImport({ re: 1 }); }
+  if ((own.status === 401 || own.status === 403) && !(o && o.re)) { try { await session.fromPartition('persist:wt-steam').cookies.remove('https://store.steampowered.com/', 'steamLoginSecure'); } catch (e) {} return steamImport({ silent, re: 1 }); }
   const og = own.json && own.json.response && own.json.response.games;
   diag.push('propios ' + own.status + ' ' + (og ? og.length : 0));
   (og || []).forEach((x) => map.set(+x.appid, { appid: +x.appid, name: x.name, min: x.playtime_forever || 0, last: x.rtime_last_played || 0, own: true }));
