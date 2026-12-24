@@ -2509,6 +2509,16 @@ async function xboxImport(o) {
 }
 /* ===== logros de todas las plataformas ===== */
 const ACH = require('./ach.js');
+const FLS = require('./flsave.js');
+/* Football Life / PES 2021: logros propios leídos de la partida guardada de la Liga Máster (solo lectura) */
+function flLocal(g) {
+  try {
+    const nm = String(g.nm || '') + ' ' + path.basename(String(g.exe || ''));
+    if (!flIs(nm)) return null;
+    const dirs = FLS.saveDirs(fs, path, app.getPath('documents'), nm); if (!dirs.length) return null;
+    return FLS.sync(fs, path, dirs, path.join(app.getPath('userData'), 'fl-logros.json'));
+  } catch (e) { return null; }
+}
 const ACCTF = path.join(app.getPath('userData'), 'cuentas-logros.json');
 function acctAll() { try { return JSON.parse(fs.readFileSync(ACCTF, 'utf8')) || {}; } catch (e) { return {}; } }
 function acctGet(k) { const j = acctAll()[k]; if (!j) return null; const o = Object.assign({}, j); if (o.rt) { try { const { safeStorage } = require('electron'); o.rt = o.enc ? safeStorage.decryptString(Buffer.from(o.rt, 'base64')) : Buffer.from(o.rt, 'base64').toString('utf8'); } catch (e) { o.rt = ''; } } return o; }
@@ -2657,8 +2667,9 @@ async function achOne(g, ctx) {
       if (!e && r && r.list.length) e = { src: 'steam', app: g.app, list: r.list };
     } else if (old) return old;
   } else if (g.k === 'emu' && g.exe) {
-    const mr = merLocal(g.exe, g.nm);
-    if (mr) { e = { src: 'mer', list: mr.list, story: mr.story }; }
+    const fl = flLocal(g), mr = fl ? null : merLocal(g.exe, g.nm);
+    if (fl) { e = { src: 'fl', list: fl, story: [] }; }
+    else if (mr) { e = { src: 'mer', list: mr.list, story: mr.story }; }
     else {
     let r = ACH.emuLocal(fs, path, process.env, g.exe);
     if (r && r.app && (!r.list || r.partial) && await gseFix(g.exe)) r = ACH.emuLocal(fs, path, process.env, g.exe);
@@ -2701,6 +2712,7 @@ async function achOne(g, ctx) {
   if (e.app) { pct = await achPct(e.app); if (pct) e.list.forEach((a) => { if (typeof pct[a.id] === 'number') a.p = pct[a.id]; }); }
   e.story = e.story || ACH.storyPick(e.list, pct) || [];
   e.ts = Date.now();
+  if (old && old.src === e.src && JSON.stringify([old.list, old.story, old.partial, old.cur, old.app]) === JSON.stringify([e.list, e.story, e.partial, e.cur, e.app])) { old.ts = e.ts; return old; } /* sin cambios: no se reescribe el archivo cada pocos segundos */
   C.g[g.id] = e; achSave();
   return e;
 }

@@ -35,6 +35,7 @@
       "dl.js",
       "src.js",
       "ach.js",
+      "flsave.js",
       "bt.js",
       "spotify.js",
       "overlay.tpl.html",
