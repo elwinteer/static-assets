@@ -879,7 +879,7 @@ function achShow(o, done) {
   const pl = !!o.plat, c = pl ? '#9fd8ff' : '#ff4d6a';
   const PH = pl ? 84 : 68, D = pl ? 1.5 : 0, ICE = '#9fd8ff', ACC = pl ? ICE : '#e0687d', NF = pl ? 18.5 : 16.5;
   /* dibujo local -> data: ; los de la web van directo y, si no cargan, queda el dibujo local de respaldo (fb) */
-  const loc = (x) => { x = String(x || ''); if (!x || /^(https?:|data:image\/)/i.test(x)) return x; try { const f = path.join(__dirname, x); return f.startsWith(__dirname) && fs.existsSync(f) ? 'data:image/' + (/\.svg$/i.test(f) ? 'svg+xml' : 'png') + ';base64,' + fs.readFileSync(f).toString('base64') : ''; } catch (e) { return ''; } };
+  const loc = (x) => { x = String(x || ''); if (!x || /^(https?:|data:image\/)/i.test(x)) return x; try { const ud = path.join(app.getPath('userData'), path.sep), fu = /^file:/i.test(x), f = fu ? fileURLToPath(x) : path.join(__dirname, x); return f.startsWith(fu ? ud : __dirname) && fs.existsSync(f) ? 'data:image/' + (/\.svg$/i.test(f) ? 'svg+xml' : 'png') + ';base64,' + fs.readFileSync(f).toString('base64') : ''; } catch (e) { return ''; } };
   const img = loc(o.img), fb = loc(o.fb);
   if (achWin && !achWin.isDestroyed()) achWin.destroy();
   const d = screen.getPrimaryDisplay(), w = 680, h = pl ? 176 : 120, wa = d.workArea;
@@ -2518,7 +2518,7 @@ async function xboxImport(o) {
 }
 /* ===== logros de todas las plataformas ===== */
 const ACH = require('./ach.js');
-const FLS = require('./flsave.js'), F16 = require('./fifasave.js'), COT = require('./crashsave.js'), ZEL = require('./zeldasave.js'), REX = require('./rexach.js'), JOU = require('./journeysave.js'), FUS = require('./fusersave.js'), FH2 = require('./fh2save.js');
+const FLS = require('./flsave.js'), F16 = require('./fifasave.js'), COT = require('./crashsave.js'), ZEL = require('./zeldasave.js'), REX = require('./rexach.js'), JOU = require('./journeysave.js'), FUS = require('./fusersave.js'), FH2 = require('./fh2save.js'), DCS = require('./dcsave.js');
 /* Football Life / PES 2021 (Liga Máster), FIFA 16 (modo Carrera), Crash of the Titans y Zelda: Ocarina of Time: logros propios leídos de la partida guardada (solo lectura) */
 /* íconos de RetroAchievements para los logros leídos de la partida: se piden una vez por mes con la cuenta conectada; sin cuenta quedan los dibujos locales */
 const raIcoT = {};
@@ -2554,6 +2554,7 @@ function flLocal(g) {
     if (JOU.match(nm)) { const l = JOU.sync(fs, path, app.getPath('documents'), path.join(app.getPath('userData'), 'fifa17-logros.json')); return l && { src: 'f17', list: l, story: ['fin'] }; }
     if (g.exe && FUS.match(nm)) { const l = FUS.sync(fs, path, process.env.LOCALAPPDATA || '', path.join(app.getPath('userData'), 'fuser-logros.json'), steamIcons(FUS.APP)); return l && { src: 'fus', list: l, story: ['s6'] }; }
     if (g.exe && FH2.match(nm)) { const l = FH2.sync(fs, path, path.dirname(String(g.exe)), path.join(app.getPath('userData'), 'fh2-logros.json')); return l && { src: 'fh2', list: l, story: ['campeon'] }; }
+    if (g.exe && DCS.match(nm)) { const U = app.getPath('userData'), l = DCS.sync(fs, path, path.dirname(String(g.exe)), path.join(U, 'driveclub-logros.json'), path.join(U, 'driveclub-trofeos')); return l && { src: 'dc', list: l, story: ['31'] }; }
     const rx = REX.find(nm); if (rx) { const l = REX.sync(fs, path, app.getPath('documents'), rx, path.join(app.getPath('userData'), rx.key + '-logros.json')); return l && { src: 'rex', list: l, story: [rx.story] }; }
     if (!flIs(nm)) return null;
     const dirs = FLS.saveDirs(fs, path, app.getPath('documents'), nm); if (!dirs.length) return null;
