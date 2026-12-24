@@ -18031,8 +18031,8 @@ const _sv=A.sv;A.sv=a=>{_sv(a);if(a.dataset.k==='sea'){seaApply();initSnow()}};
 function lgChip(g){if(!WN)return '';const a=ACHL[g.id];if(!a||!(a.t>0))return '';return `<button class="info infb lgc" data-a="tab" data-id="ach" title="Ver logros">${ic('trophy')}<div><small>Logros</small><b id="lgc">${a.u} / ${a.t}</b></div></button>`}
 /* ===== pestaña Logros: lista real de la tienda ===== */
 const LGE={},LGP={};
-const LGSRC={steam:'Steam',gog:'GOG',xbox:'Xbox',epic:'Epic Games',cat:'Catálogo',mer:'Logros del juego',fl:'Logros de la Liga Máster',ra:'RetroAchievements'};
-function lgLoad(g){const id=g.id;if(LGP[id])return;const a=ACHL[id],ts=Math.max(a&&a.ts||0,LGE[id+':t']||0),stale=Date.now()-ts>(a&&(a.src==='mer'||a.src==='fl')?15e3:6e5);
+const LGSRC={steam:'Steam',gog:'GOG',xbox:'Xbox',epic:'Epic Games',cat:'Catálogo',mer:'Logros del juego',fl:'Logros de la Liga Máster',f16:'Logros del modo Carrera',ra:'RetroAchievements'};
+function lgLoad(g){const id=g.id;if(LGP[id])return;const a=ACHL[id],ts=Math.max(a&&a.ts||0,LGE[id+':t']||0),stale=Date.now()-ts>(a&&/^(mer|fl|f16)$/.test(a.src)?15e3:6e5);
   if(LGE[id]!==undefined&&!stale)return;LGP[id]=1;
   (async()=>{try{if(stale&&achDesc(g)){const r=await winteerNative.achSync([Object.assign(achDesc(g),{force:1})]);achApply(r,1)}const r=await winteerNative.achGet(id);LGE[id]=r&&r.ok?r.e:false}catch(e){LGE[id]=false}
     delete LGP[id];LGE[id+':t']=Date.now();if(S.view==='games'&&S.sel===id&&S.tab==='ach'&&$('#tabc'))renderTab()})()}

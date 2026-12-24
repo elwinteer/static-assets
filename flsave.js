@@ -162,32 +162,33 @@ const LIST = [
   ['pen', 'Nervios de acero', 'Gana una definición por penales.', 'pen', 1, 'guante']
 ];
 
-/* Estado guardado aparte: los partidos se borran del juego al cambiar de temporada, los logros no. */
-function sync(fs, path, dirs, stFile) {
+/* Estado guardado aparte: los partidos se borran del juego al cambiar de temporada, los logros no.
+   read(buffer) devuelve los datos de la carrera o null si el archivo no es una carrera. */
+function syncWith(fs, files, stFile, L, read) {
   let st = null, dirty = false; try { st = JSON.parse(fs.readFileSync(stFile, 'utf8')); } catch (e) {}
   if (!st || !st.f || !st.u) st = { v: 1, f: {}, u: {}, init: 0 };
-  let any = Object.keys(st.f).length > 0;
-  for (const d of dirs) {
-    let l = []; try { l = fs.readdirSync(d).filter((n) => /^ML\d{8}$/i.test(n)); } catch (e) { continue; }
-    for (const n of l) {
-      const f = path.join(d, n);
-      try {
-        const s = fs.statSync(f), old = st.f[f], m = Math.round(s.mtimeMs);
-        any = true;
-        if (old && old.m === m && old.s === s.size && old.v === LIST.length) continue;
-        const r = decrypt(fs.readFileSync(f)), c = r && r.type === 'ML' ? career(r.data) : null, s2 = fs.statSync(f);
-        if (Math.round(s2.mtimeMs) !== m) continue;
-        if (!c) continue;
-        const F = facts(c), pr = {}, neu = old ? Math.floor(m / 1000) : 0;
-        for (const [id, , , k, meta] of LIST) { const v = F[k] || 0; if (v >= meta) { if (st.u[id] === undefined) st.u[id] = st.init ? (neu || Math.floor(m / 1000)) : 0; } else if (meta > 1 && v > 0) pr[id] = Math.min(99, Math.floor(v / meta * 100)); }
-        st.f[f] = { m, s: s.size, v: LIST.length, pr }; dirty = true;
-      } catch (e) {}
-    }
+  const seen = new Set();
+  for (const f of files) {
+    try {
+      const s = fs.statSync(f), old = st.f[f], m = Math.round(s.mtimeMs); seen.add(f);
+      if (old && old.m === m && old.s === s.size && old.v === L.length) continue;
+      const F = read(fs.readFileSync(f)), s2 = fs.statSync(f);
+      if (Math.round(s2.mtimeMs) !== m || s2.size !== s.size) continue; /* el juego lo estaba escribiendo */
+      const pr = F ? {} : (old && old.pr) || {};
+      if (F) { for (const [id, , , k, meta] of L) { const v = F[k] || 0; if (v >= meta) { if (st.u[id] === undefined) st.u[id] = st.init ? Math.floor(m / 1000) : 0; } else if (meta > 1 && v > 0) pr[id] = Math.min(99, Math.floor(v / meta * 100)); } st.init = 1; }
+      st.f[f] = { m, s: s.size, v: L.length, pr }; dirty = true;
+    } catch (e) {}
   }
-  if (!any) return null;
-  if (dirty) { st.init = 1; try { const t = stFile + '.tmp'; fs.writeFileSync(t, JSON.stringify(st)); fs.renameSync(t, stFile); } catch (e) {} }
+  if (!seen.size && !Object.keys(st.u).length) return null;
+  for (const f in st.f) if (!seen.has(f)) { delete st.f[f]; dirty = true; }
+  if (dirty) { try { const t = stFile + '.tmp'; fs.writeFileSync(t, JSON.stringify(st)); fs.renameSync(t, stFile); } catch (e) {} }
   const P = Object.values(st.f).map((x) => x.pr || {});
-  return LIST.map(([id, n, d, , , ic]) => { const u = st.u[id] !== undefined; return { id, n, d, h: 0, ic: 'img/fl/' + ic + '.png', icg: 'img/fl/' + ic + '-g.png', u: u ? 1 : 0, t: u ? st.u[id] : 0, pr: u ? 0 : Math.max(0, ...P.map((x) => x[id] || 0)) }; });
+  return L.map(([id, n, d, , , ic]) => { const u = st.u[id] !== undefined; return { id, n, d, h: 0, ic: 'img/fl/' + ic + '.png', icg: 'img/fl/' + ic + '-g.png', u: u ? 1 : 0, t: u ? st.u[id] : 0, pr: u ? 0 : Math.max(0, ...P.map((x) => x[id] || 0)) }; });
+}
+function sync(fs, path, dirs, stFile) {
+  const files = [];
+  for (const d of dirs) { try { fs.readdirSync(d).forEach((n) => { if (/^ML\d{8}$/i.test(n)) files.push(path.join(d, n)); }); } catch (e) {} }
+  return syncWith(fs, files, stFile, LIST, (b) => { const r = decrypt(b), c = r && r.type === 'ML' ? career(r.data) : null; return c && facts(c); });
 }
 /* carpetas de partidas de cada juego */
 function saveDirs(fs, path, docs, name) {
@@ -197,4 +198,4 @@ function saveDirs(fs, path, docs, name) {
   for (const r of roots) { let l = []; try { l = fs.readdirSync(r); } catch (e) { continue; } for (const x of l) { const d = path.join(r, x, 'save'); try { if (fs.statSync(d).isDirectory()) out.push(d); } catch (e) {} } }
   return out;
 }
-module.exports = { decrypt, career, facts, sync, saveDirs, LIST, _t: { stream, xl, KEYS, O } };
+module.exports = { decrypt, career, facts, sync, syncWith, saveDirs, LIST, _t: { stream, xl, KEYS, O } };

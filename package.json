@@ -36,6 +36,7 @@
       "src.js",
       "ach.js",
       "flsave.js",
+      "fifasave.js",
       "bt.js",
       "spotify.js",
       "overlay.tpl.html",
