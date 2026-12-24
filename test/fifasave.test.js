@@ -48,3 +48,8 @@ test('FIFA 16: guarda lo ganado aunque se borre la carrera', () => {
   fs.rmSync(d, { recursive: true }); r = go(); assert.deepEqual([r.liga.u, r.w50.pr], [1, 0]);
   assert.equal(new Set(F.LIST.map((x) => x[0])).size, F.LIST.length); F.LIST.forEach((x) => assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'fl', x[5] + '.png'))));
 });
+test('FIFA 16: metas largas', () => {
+  const h = (s, team, lg, o) => ({ s, team, lg, P: 50, W: 41, D: 9, gf: 120, ga: 25, liga: 1, ...o });
+  const a = fx({ seas: 4, H: [h(1, 5, 13), h(2, 5, 13, { L: 2 }), h(3, 7, 353, { copa: 2, cont: 1 }), h(4, 7, 353, { P: 10, liga: 0 })], C: [{ s: 3, c: 1, won: 1 }, { s: 3, c: 2, won: 1 }] });
+  assert.deepEqual([a.gT, a.fid, a.best, a.sr, a.tcl, a.lcl, a.nac2, a.arg, a.def, a.few, a.pct, a.zero, a.big, a.titles], [480, 2, 4, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 6]);
+});

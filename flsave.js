@@ -80,7 +80,7 @@ function career(b) {
     const c = b.readUInt16LE(o + 4), H = side(o + 36), played = H.length > 0;
     const s = b.slice(o + 28, o + 34), me = h === T, q = me ? [s[0], s[1], s[2], s[3], s[4], s[5]] : [s[3], s[4], s[5], s[0], s[1], s[2]];
     const gf = q[0] + q[1], ga = q[3] + q[4];
-    M.push({ i, c: c & 0xff, dt, played, gf, ga, reg: q[0] - q[3], pen: q[2] - q[5], r: gf > ga ? 1 : gf < ga ? -1 : q[2] > q[5] ? 1 : q[2] < q[5] ? -1 : 0, pl: played ? (me ? H : side(o + 36 + 272)) : [] });
+    M.push({ i, home: me ? 1 : 0, c: c & 0xff, dt, played, gf, ga, reg: q[0] - q[3], pen: q[2] - q[5], r: gf > ga ? 1 : gf < ga ? -1 : q[2] > q[5] ? 1 : q[2] < q[5] ? -1 : 0, pl: played ? (me ? H : side(o + 36 + 272)) : [] });
   }
   M.sort((x, y) => x.dt - y.dt || x.i - y.i);
   return { seasons, P, W, D, clubs: clubs.size, matches: M };
@@ -93,9 +93,21 @@ const SUPER = new Set([0x56, 0x57, 0x58, 0x59, 0x5a, 0x5b, 0x5c, 0x5f, 0x61, 0x8
 const TOP = new Set([2, 3, 4, 8, 9, 0xa, 0xf, 0x10]), SECOND = new Set([5, 6]);
 const has = (s, K) => s.won.some((c) => K.has(c));
 const most = (l, f) => { let c = 0, m = 0; for (const x of l) { c = f(x) ? c + 1 : 0; if (c > m) m = c; } return m; };
-function facts(c) {
+const SECDIV = new Set([0x4f, 0x50, 0x51, 0x52, 0xa3]), BIG5 = [0x11, 0x12, 0x13, 0x14, 0x32], UCL = new Set([2, 3, 4]), LIB = new Set([8, 9, 0xa]), ARG = new Set([0x1e]);
+/* Totales de la carrera: el juego borra los partidos al cambiar de temporada, así que se guarda el total de cada una. */
+function tally(c, prev) {
+  const id = c.seasons[0].from + ':' + c.seasons[0].team, a = prev && prev.id === id && c.P >= prev.P ? { id, P: c.P, s: Object.assign({}, prev.s) } : { id, P: c.P, s: {} };
+  const of = c.matches.filter((m) => m.played && !FRIEND.has(m.c)), t = [0, 0, 0, 0, 0];
+  of.forEach((m) => { t[0] += m.gf; t[1] += m.pl.filter((p) => p[1] >= 3).length; if (m.ga === 0) t[2]++; if (m.gf === m.ga && m.pen > 0) t[3]++; if (m.gf - m.ga >= 5) t[4]++; });
+  a.s[c.seasons[c.seasons.length - 1].from] = t; return a;
+}
+function facts(c, acc) {
+  acc = acc || tally(c); const T = (i) => Object.values(acc.s).reduce((n, x) => n + (x[i] || 0), 0);
   const S = c.seasons, of = c.matches.filter((m) => m.played && !FRIEND.has(m.c)), top = (f) => of.reduce((m, x) => Math.max(m, f(x)), 0);
-  const scor = {}; of.forEach((m) => m.pl.forEach(([p, g]) => { scor[p] = (scor[p] || 0) + g; }));
+  const scor = {}, asi = {}; of.forEach((m) => m.pl.forEach(([p, g, a]) => { scor[p] = (scor[p] || 0) + g; asi[p] = (asi[p] || 0) + a; }));
+  const all = new Set(S.flatMap((s) => s.won)), an = (K) => [...K].some((x) => all.has(x)), clubsWith = (K) => new Set(S.filter((s) => has(s, K)).map((s) => s.team)).size;
+  let fid = 0, run = 0; S.slice(0, -1).forEach((s, i) => { run = i && S[i - 1].team === s.team ? run + 1 : 1; fid = Math.max(fid, run); });
+  const tre = (s) => has(s, LEAGUE) && has(s, CUP) && (has(s, TOP) || has(s, SECOND));
   const cur = S[S.length - 1], lg = c.matches.filter((m) => LEAGUE.has(m.c)), done = lg.length >= 20 && lg.every((m) => m.played) && has(cur, LEAGUE);
   return {
     P: c.P, W: c.W, clubs: c.clubs, seas: S.length - 1, titles: S.reduce((n, s) => n + s.won.length, 0), best: Math.max(...S.map((s) => s.won.length)),
@@ -106,6 +118,10 @@ function facts(c) {
     dif: top((m) => m.gf - m.ga), lluvia: top((m) => m.gf + m.ga), hat: top((m) => Math.max(0, ...m.pl.map((p) => p[1]))), asis: top((m) => Math.max(0, ...m.pl.map((p) => p[2]))),
     gol: Math.max(0, ...Object.values(scor)), unb: most(of, (m) => m.r >= 0), wrow: most(of, (m) => m.r > 0), cs: most(of, (m) => m.ga === 0),
     et: of.some((m) => m.reg === 0 && m.gf > m.ga) ? 1 : 0, pen: of.some((m) => m.gf === m.ga && m.pen > 0) ? 1 : 0,
+    sr: most(S, (s) => s.won.length > 0), dist: all.size, crow: most(S, (s) => has(s, CUP)), dbls: S.filter((s) => has(s, LEAGUE) && has(s, CUP)).length, tris: S.filter(tre).length, tcl: new Set(S.filter((s) => s.won.length).map((s) => s.team)).size, topc: clubsWith(TOP),
+    seg: S.some((s) => has(s, SECDIV)) ? 1 : 0, big: BIG5.filter((x) => all.has(x)).length, ucl: an(UCL) ? 1 : 0, lib: an(LIB) ? 1 : 0, two: an(UCL) && an(LIB) ? 1 : 0, arg: an(ARG) ? 1 : 0, fid,
+    col: [LEAGUE, CUP, SUPER, TOP, SECOND, new Set([1])].filter(an).length, asg: Math.max(0, ...Object.values(asi)), vis: top((m) => m.home ? 0 : m.gf - m.ga), gls: top((m) => m.gf), mar: top((m) => m.pl.filter((p) => p[1] > 0).length),
+    gT: T(0), hT: T(1), cT: T(2), pT: T(3), mT: T(4), wS: of.filter((m) => m.r > 0).length,
     gfs: of.reduce((n, m) => n + m.gf, 0), inv: done && lg.every((m) => m.r >= 0) ? 1 : 0, pts: done ? lg.reduce((n, m) => n + (m.r > 0 ? 3 : m.r === 0 ? 1 : 0), 0) : 0
   };
 }
@@ -159,7 +175,75 @@ const LIST = [
   ['un15', 'Difíciles de vencer', 'Suma 15 partidos oficiales seguidos sin perder en una temporada.', 'unb', 15, 'fuego'],
   ['cs5', 'Muralla', 'Suma 5 partidos oficiales seguidos sin recibir goles.', 'cs', 5, 'guante'],
   ['et', 'Hasta el final', 'Gana un partido oficial en la prórroga.', 'et', 1, 'reloj'],
-  ['pen', 'Nervios de acero', 'Gana una definición por penales.', 'pen', 1, 'guante']
+  ['pen', 'Nervios de acero', 'Gana una definición por penales.', 'pen', 1, 'guante'],
+  /* a largo plazo */
+  ['w500', 'Quinientas alegrías', 'Gana 500 partidos.', 'W', 500, 'balon'],
+  ['w1000', 'Mil victorias', 'Gana 1000 partidos.', 'W', 1000, 'corona'],
+  ['p500', 'Medio millar', 'Dirige 500 partidos.', 'P', 500, 'banco'],
+  ['p1000', 'Mil noches de fútbol', 'Dirige 1000 partidos.', 'P', 1000, 'banco'],
+  ['s15', 'Quince años de oficio', 'Completa 15 temporadas.', 'seas', 15, 'calendario'],
+  ['s20', 'Dos décadas', 'Completa 20 temporadas.', 'seas', 20, 'calendario'],
+  ['s25', 'Eterno', 'Completa 25 temporadas.', 'seas', 25, 'calendario'],
+  ['fid5', 'Hombre de la casa', 'Completa 5 temporadas seguidas en el mismo club.', 'fid', 5, 'escudo'],
+  ['fid10', 'Una vida, un club', 'Completa 10 temporadas seguidas en el mismo club.', 'fid', 10, 'escudo'],
+  ['c3', 'Trotamundos', 'Dirige a 3 clubes distintos.', 'clubs', 3, 'globo'],
+  ['c5', 'Pasaporte lleno', 'Dirige a 5 clubes distintos.', 'clubs', 5, 'globo'],
+  ['t50', 'Medio siglo de títulos', 'Gana 50 títulos oficiales.', 'titles', 50, 'corona'],
+  ['t100', 'El más grande', 'Gana 100 títulos oficiales.', 'titles', 100, 'corona'],
+  ['sr3', 'Costumbre de ganar', 'Gana al menos un título en 3 temporadas seguidas.', 'sr', 3, 'copa'],
+  ['sr10', 'Era dorada', 'Gana al menos un título en 10 temporadas seguidas.', 'sr', 10, 'corona'],
+  ['tcl2', 'Ganador en todas partes', 'Gana títulos con 2 clubes distintos.', 'tcl', 2, 'escudo'],
+  ['tcl4', 'Sello propio', 'Gana títulos con 4 clubes distintos.', 'tcl', 4, 'escudo'],
+  ['d5', 'Coleccionista', 'Gana 5 competiciones distintas.', 'dist', 5, 'copa'],
+  ['d10', 'Museo personal', 'Gana 10 competiciones distintas.', 'dist', 10, 'copa'],
+  ['d20', 'Sala de trofeos', 'Gana 20 competiciones distintas.', 'dist', 20, 'corona'],
+  ['col', 'Colección completa', 'Gana la liga, la copa, la supercopa, los dos torneos continentales y el Mundial de Clubes en una misma carrera.', 'col', 6, 'medalla'],
+  ['l5', 'Cinco ligas', 'Gana 5 ligas.', 'liga', 5, 'corona'],
+  ['l10', 'Diez ligas', 'Gana 10 ligas.', 'liga', 10, 'corona'],
+  ['l20', 'Veinte ligas', 'Gana 20 ligas.', 'liga', 20, 'corona'],
+  ['lr5', 'Pentacampeón', 'Gana la liga cinco temporadas seguidas.', 'lrow', 5, 'corona'],
+  ['pais3', 'Embajador del fútbol', 'Gana la liga en 3 países distintos.', 'paises', 3, 'globo'],
+  ['pais5', 'Ciudadano del mundo', 'Gana la liga en 5 países distintos.', 'paises', 5, 'globo'],
+  ['big5', 'Las cinco grandes', 'Gana las ligas de Inglaterra, España, Italia, Alemania y Francia en una misma carrera.', 'big', 5, 'globo'],
+  ['arg', 'Campeón argentino', 'Gana la Liga Profesional de Fútbol argentina.', 'arg', 1, 'estrella'],
+  ['seg', 'Desde abajo', 'Gana un torneo de segunda división.', 'seg', 1, 'fuego'],
+  ['cp3', 'Especialista en copas', 'Gana 3 copas nacionales.', 'copa', 3, 'copa'],
+  ['cp10', 'Copero', 'Gana 10 copas nacionales.', 'copa', 10, 'copa'],
+  ['cpr3', 'La copa es nuestra', 'Gana una copa nacional tres temporadas seguidas.', 'crow', 3, 'copa'],
+  ['sp5', 'Superdominio', 'Gana 5 supercopas nacionales.', 'sup', 5, 'estrella'],
+  ['ucl', 'La Orejona', 'Gana la Champions League.', 'ucl', 1, 'estrella'],
+  ['lib', 'La gloria eterna', 'Gana la Copa Libertadores.', 'lib', 1, 'estrella'],
+  ['two', 'De América a Europa', 'Gana la Libertadores y la Champions League en una misma carrera.', 'two', 1, 'globo'],
+  ['top3', 'Tricampeón continental', 'Gana 3 veces el máximo torneo continental.', 'top', 3, 'estrella'],
+  ['top7', 'Realeza continental', 'Gana 7 veces el máximo torneo continental.', 'top', 7, 'corona'],
+  ['tr3', 'Trono intocable', 'Gana el máximo torneo de tu continente tres temporadas seguidas.', 'trow', 3, 'corona'],
+  ['topc2', 'La gloria se muda', 'Gana el máximo torneo continental con 2 clubes distintos.', 'topc', 2, 'estrella'],
+  ['cwc3', 'Dueño del mundo', 'Gana 3 Mundiales de Clubes.', 'cwc', 3, 'globo'],
+  ['db3', 'Doblete habitual', 'Gana liga y copa en 3 temporadas.', 'dbls', 3, 'medalla'],
+  ['tri2', 'La historia se repite', 'Consigue el triplete en 2 temporadas.', 'tris', 2, 'medalla'],
+  ['b6', 'Sextete', 'Gana 6 títulos en una sola temporada.', 'best', 6, 'medalla'],
+  ['dif10', 'Paliza histórica', 'Gana un partido oficial por 10 goles o más de diferencia.', 'dif', 10, 'red'],
+  ['vis4', 'Conquista ajena', 'Gana un partido oficial de visitante por 4 goles o más de diferencia.', 'vis', 4, 'red'],
+  ['mar5', 'Fiesta de todos', 'Cinco jugadores distintos de tu equipo marcan en un mismo partido oficial.', 'mar', 5, 'balon'],
+  ['h5', 'Repóker', 'Un jugador de tu equipo marca 5 goles en un partido oficial.', 'hat', 5, 'botin'],
+  ['gol30', 'Artillero', 'Un jugador de tu equipo marca 30 goles en una temporada.', 'gol', 30, 'botin'],
+  ['gol60', 'Fuera de serie', 'Un jugador de tu equipo marca 60 goles en una temporada.', 'gol', 60, 'botin'],
+  ['as15', 'Cerebro del equipo', 'Un jugador de tu equipo da 15 asistencias en una temporada.', 'asg', 15, 'botin'],
+  ['as30', 'Rey del último pase', 'Un jugador de tu equipo da 30 asistencias en una temporada.', 'asg', 30, 'botin'],
+  ['gf150', 'Vendaval', 'Marca 150 goles oficiales en una temporada.', 'gfs', 150, 'red'],
+  ['ws40', 'Cuarenta victorias', 'Gana 40 partidos oficiales en una temporada.', 'wS', 40, 'balon'],
+  ['wr20', 'Máquina perfecta', 'Gana 20 partidos oficiales seguidos en una temporada.', 'wrow', 20, 'fuego'],
+  ['un30', 'Imbatibles', 'Suma 30 partidos oficiales seguidos sin perder en una temporada.', 'unb', 30, 'fuego'],
+  ['un50', 'Récord eterno', 'Suma 50 partidos oficiales seguidos sin perder en una temporada.', 'unb', 50, 'corona'],
+  ['cs10', 'Candado', 'Suma 10 partidos oficiales seguidos sin recibir goles.', 'cs', 10, 'guante'],
+  ['gT500', 'Quinientos goles', 'Marca 500 goles oficiales a lo largo de la carrera.', 'gT', 500, 'red'],
+  ['gT1000', 'Mil goles', 'Marca 1000 goles oficiales a lo largo de la carrera.', 'gT', 1000, 'red'],
+  ['hT10', 'Fábrica de hat-tricks', 'Tus jugadores suman 10 hat-tricks oficiales a lo largo de la carrera.', 'hT', 10, 'botin'],
+  ['hT50', 'Llévate la pelota', 'Tus jugadores suman 50 hat-tricks oficiales a lo largo de la carrera.', 'hT', 50, 'botin'],
+  ['cT50', 'Arco cerrado', 'Termina 50 partidos oficiales sin recibir goles a lo largo de la carrera.', 'cT', 50, 'guante'],
+  ['cT200', 'Fortaleza', 'Termina 200 partidos oficiales sin recibir goles a lo largo de la carrera.', 'cT', 200, 'guante'],
+  ['pT5', 'Doce pasos', 'Gana 5 definiciones por penales a lo largo de la carrera.', 'pT', 5, 'guante'],
+  ['mT25', 'Goleador serial', 'Gana 25 partidos oficiales por 5 goles o más a lo largo de la carrera.', 'mT', 25, 'red']
 ];
 
 /* Estado guardado aparte: los partidos se borran del juego al cambiar de temporada, los logros no.
@@ -172,11 +256,11 @@ function syncWith(fs, files, stFile, L, read) {
     try {
       const s = fs.statSync(f), old = st.f[f], m = Math.round(s.mtimeMs); seen.add(f);
       if (old && old.m === m && old.s === s.size && old.v === L.length) continue;
-      const F = read(fs.readFileSync(f)), s2 = fs.statSync(f);
+      const F = read(fs.readFileSync(f), old && old.acc), s2 = fs.statSync(f);
       if (Math.round(s2.mtimeMs) !== m || s2.size !== s.size) continue; /* el juego lo estaba escribiendo */
       const pr = F ? {} : (old && old.pr) || {};
-      if (F) { for (const [id, , , k, meta] of L) { const v = F[k] || 0; if (v >= meta) { if (st.u[id] === undefined) st.u[id] = st.init ? Math.floor(m / 1000) : 0; } else if (meta > 1 && v > 0) pr[id] = Math.min(99, Math.floor(v / meta * 100)); } st.init = 1; }
-      st.f[f] = { m, s: s.size, v: L.length, pr }; dirty = true;
+      if (F) { for (const [id, , , k, meta] of L) { const v = F[k] || 0; if (v >= meta) { if (st.u[id] === undefined) st.u[id] = st.init && !(old && old.m === m) ? Math.floor(m / 1000) : 0; } else if (meta > 1 && v > 0) pr[id] = Math.min(99, Math.floor(v / meta * 100)); } st.init = 1; }
+      st.f[f] = { m, s: s.size, v: L.length, pr }; const ac = F ? F._acc : old && old.acc; if (ac) st.f[f].acc = ac; dirty = true;
     } catch (e) {}
   }
   if (!seen.size && !Object.keys(st.u).length) return null;
@@ -188,7 +272,7 @@ function syncWith(fs, files, stFile, L, read) {
 function sync(fs, path, dirs, stFile) {
   const files = [];
   for (const d of dirs) { try { fs.readdirSync(d).forEach((n) => { if (/^ML\d{8}$/i.test(n)) files.push(path.join(d, n)); }); } catch (e) {} }
-  return syncWith(fs, files, stFile, LIST, (b) => { const r = decrypt(b), c = r && r.type === 'ML' ? career(r.data) : null; return c && facts(c); });
+  return syncWith(fs, files, stFile, LIST, (b, prev) => { const r = decrypt(b), c = r && r.type === 'ML' ? career(r.data) : null; if (!c) return null; const a = tally(c, prev); return Object.assign(facts(c, a), { _acc: a }); });
 }
 /* carpetas de partidas de cada juego */
 function saveDirs(fs, path, docs, name) {
@@ -198,4 +282,4 @@ function saveDirs(fs, path, docs, name) {
   for (const r of roots) { let l = []; try { l = fs.readdirSync(r); } catch (e) { continue; } for (const x of l) { const d = path.join(r, x, 'save'); try { if (fs.statSync(d).isDirectory()) out.push(d); } catch (e) {} } }
   return out;
 }
-module.exports = { decrypt, career, facts, sync, syncWith, saveDirs, LIST, _t: { stream, xl, KEYS, O } };
+module.exports = { decrypt, career, facts, tally, sync, syncWith, saveDirs, LIST, _t: { stream, xl, KEYS, O } };

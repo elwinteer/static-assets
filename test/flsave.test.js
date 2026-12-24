@@ -54,3 +54,10 @@ test('Football Life: busca en todas las ediciones, también futuras', () => {
   for (const n of ['SP Football Life FL_2027.exe', 'x FL_2028.exe', 'SP Football Life 2026 FL_2026.exe']) assert.equal(F.saveDirs(fs, path, doc, n).length, 3, n);
   assert.equal(F.saveDirs(fs, path, doc, 'eFootball PES 2021 PES2021.exe').length, 1);
 });
+test('Football Life: totales de carrera que sobreviven al cambio de temporada', () => {
+  const S = [{ y: 2026, won: [0x12] }, { y: 2027, won: [0x12, 0x18] }, { y: 2028, won: [] }], m = (y) => [{ c: 0x12, y, s: [6, 0, 0, 0, 0, 0] }, { c: 0x12, y, s: [2, 0, 0, 1, 0, 0] }];
+  let a = F.tally(F.career(data({ seasons: S.slice(0, 2), P: 60, W: 1, m: m(2027) }))); assert.deepEqual(Object.values(a.s), [[8, 1, 1, 0, 1]]);
+  a = F.tally(F.career(data({ seasons: S.slice(0, 2), P: 60, W: 1, m: m(2027) })), a); /* releer no duplica */
+  const c = F.career(data({ seasons: S, P: 62, W: 1, m: m(2028) })), b = F.tally(c, a), f = F.facts(c, b); assert.deepEqual([f.gT, f.hT, f.cT, f.mT, f.fid, f.dist, f.lrow, f.sr], [16, 2, 2, 2, 2, 2, 2, 2]);
+  assert.equal(F.facts(c, F.tally(F.career(data({ seasons: S.slice(0, 1), P: 3, W: 1, m: [] })), b)).gT, 0); /* carrera nueva en el mismo lugar */
+});
