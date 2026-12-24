@@ -10672,7 +10672,7 @@ function achDesc(g){if(!g||vIs(g))return null;if(isSteamG(g))return {id:g.id,k:'
   if(g.emu){try{const c=EMSYS[g.emu.s]&&EMSYS[g.emu.s][1];return c?{id:g.id,k:'ra',con:c,nm:g.name}:null}catch(e){return null}}
   if(g.exe&&!g.emu&&!g.uri&&!g.shellApp)return {id:g.id,k:'emu',exe:g.exe,nm:g.name};return null}
 function achLive(){if(ACHLV)return ACHLV;const o={};G.forEach(g=>{const a=ACHL[g.id];if(a&&a.d&&Object.keys(a.d).length)o[achK(g)]=a.d});return ACHLV=o}
-function achApply(r,quiet){if(!r||!r.ok)return;ACHL=Object.assign({},ACHL,r.sum||{});ACHX={xb:!!r.xb,ep:!!r.ep,gog:!!r.gog};ACHLV=null;let n=0;G.forEach(g=>{n+=autoDone(g,0)});if(n)save();
+function achApply(r,quiet){if(!r||!r.ok)return;ACHL=Object.assign({},ACHL,r.sum||{});for(const k in ACHL)if(!ACHL[k])delete ACHL[k];ACHX={xb:!!r.xb,ep:!!r.ep,gog:!!r.gog};ACHLV=null;let n=0;G.forEach(g=>{n+=autoDone(g,0)});if(n)save();
   if(S.view==='games'){try{const g=gm(S.sel),a=g&&ACHL[g.id],c=$('#lgc');if(a&&a.t>0){if(c)c.textContent=a.u+' / '+a.t;else if(quiet&&$('.detail'))renderDetail(false)}}catch(e){}}
   if(!quiet&&S.view==='games'){try{const g=gm(S.sel);if(n)renderList();if(g&&S.tab==='ach'&&$('#tabc'))renderTab();else if(n)renderDetail(false)}catch(e){}}}
 async function achSyncFor(list,quiet){if(!WN||!winteerNative.achSync)return;const l=list.map(achDesc).filter(Boolean);if(!l.length)return;try{achApply(await winteerNative.achSync(l),quiet)}catch(e){}}

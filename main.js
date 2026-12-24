@@ -2193,7 +2193,7 @@ function cueFix(exe, args) {
 }
 /* Football Life / PES 2021: el juego pierde el mapeo del mando si se abre con otro mando enchufado (o sin mando).
    Guardamos el mapeo bueno y lo ponemos de nuevo antes de abrir el juego. Solo se toca si el archivo tiene el formato esperado. */
-const flIs = (n) => /football\s*life|efootball\s*pes|pes\s*20\d\d|\bfl_?\d{4}\.exe/i.test(String(n || ''));
+const flIs = (n) => FLS.is(n);
 function flFiles() { try { const d = app.getPath('documents'); return [{ f: path.join(d, 'SPGAME', 'Football Life', 'settings.dat'), g: 'fl-mapeo-bueno.dat' }, { f: path.join(d, 'KONAMI', 'eFootball PES 2021 SEASON UPDATE', 'settings.dat'), g: 'fl-mapeo-bueno-pes.dat' }].filter((x) => fs.existsSync(x.f)); } catch (e) { return []; } }
 const flOk = (b) => b && b.length === 612 && b.slice(0, 4).toString('latin1') === 'WECF';
 const flHas = (b, o) => b.slice(o + 10, o + 14).toString('latin1') === 'DEST';
@@ -2734,6 +2734,8 @@ async function achOne(g, ctx) {
     const sj = await q(ACH.EPQ_SCHEMA, { sandboxId: g.ns, locale: 'es-MX' });
     if (sj) { const uj = await q(ACH.EPQ_USER, { epicAccountId: ctx.ep.acc, sandboxId: g.ns }); const l = ACH.epList(sj, uj); if (l.length) e = { src: 'epic', list: l }; }
   }
+  /* logros de Football Life guardados por error en otro PES */
+  if (!e && old && old.src === 'fl' && g.k === 'emu' && !flIs(String(g.nm || '') + ' ' + path.basename(String(g.exe || '')))) { delete C.g[g.id]; achSave(); return null; }
   if (!e) return old || null;
   let pct = null;
   if (e.app) { pct = await achPct(e.app); if (pct) e.list.forEach((a) => { if (typeof pct[a.id] === 'number') a.p = pct[a.id]; }); }
@@ -2759,7 +2761,7 @@ async function achSync(list) {
     if (list.some((g) => g.k === 'ep')) { try { ctx.ep = await epAuth(false); } catch (e) {} }
     if (list.some((g) => g.k === 'gog')) { try { ctx.gog = await gogAuth(false); } catch (e) {} }
     const out = {}; let i = 0;
-    const work = async () => { while (i < list.length) { const g = list[i++]; if ((g.k === 'xb' && !ctx.xb) || (g.k === 'ep' && !ctx.ep) || (g.k === 'gog' && !ctx.gog)) { const o = C.g[g.id]; if (o) out[g.id] = achSum(o); continue; } try { const e = await achOne(g, ctx); if (e) out[g.id] = achSum(e); } catch (err) {} } };
+    const work = async () => { while (i < list.length) { const g = list[i++]; if ((g.k === 'xb' && !ctx.xb) || (g.k === 'ep' && !ctx.ep) || (g.k === 'gog' && !ctx.gog)) { const o = C.g[g.id]; if (o) out[g.id] = achSum(o); continue; } try { const e = await achOne(g, ctx); if (e) out[g.id] = achSum(e); else out[g.id] = null; } catch (err) {} } };
     await Promise.all([work(), work(), work(), work()]);
     return { ok: true, sum: out, xb: !!acctGet('xb'), ep: !!acctGet('ep'), gog: !!acctGet('gog') };
   })();

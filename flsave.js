@@ -394,4 +394,6 @@ function saveDirs(fs, path, docs, name) {
   for (const r of roots) { let l = []; try { l = fs.readdirSync(r); } catch (e) { continue; } for (const x of l) { const d = path.join(r, x, 'save'); try { if (fs.statSync(d).isDirectory()) out.push(d); } catch (e) {} } }
   return out;
 }
-module.exports = { icon, decrypt, career, facts, tally, sync, syncWith, saveDirs, LIST, _t: { stream, xl, KEYS, O } };
+/* solo Football Life y PES 2021 (mismo motor y mismas partidas); los demás PES guardan distinto */
+const is = (n) => /football\s*life|(efootball\s*pes|\bpes|pro\s*evolution\s*soccer)\s*_?2021|efootball\s*pes(?!\s*20\d\d)|\bfl_?\d{4}\.exe/i.test(String(n || ''));
+module.exports = { is, icon, decrypt, career, facts, tally, sync, syncWith, saveDirs, LIST, _t: { stream, xl, KEYS, O } };

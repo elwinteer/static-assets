@@ -67,3 +67,8 @@ test('Football Life: rivales, goleadores, visitante y países', () => {
   assert.deepEqual([f.uno, f.aT, f.iT, f.opp, f.ido, f.prow, f.lev, f.cero, f.olv, f.esp, f.eng, f.arg, f.segl, f.tsc, f.ret], [1, 1, 1, 1, 5, 1, 1, 1, 5, 1, 0, 1, 1, 3, 0]);
   const g = F.facts(F.career(data({ seasons: S, P: 9, W: 9, m: [w, w, w, [0, 0, 0, 1, 0, 0], w].map((s) => ({ c: 0x13, s })) }))); assert.deepEqual([g.prow, g.grow, g.hrow, g.ido, g.uno], [3, 3, 3, 4, 4]);
 });
+require('node:test')('Football Life y PES 2021 sí; los otros PES no', () => {
+  const a = require('node:assert/strict'), { is } = require('../flsave.js');
+  for (const n of ['SP Football Life FL_2027.exe', 'Football Life 2026 FL_2026.exe', 'eFootball PES 2021 SEASON UPDATE PES2021.exe', 'Juego PES2021.exe', 'Pro Evolution Soccer 2021 x.exe']) a.equal(is(n), true, n);
+  for (const n of ['Pro Evolution Soccer 2015 PES2015.exe', 'Pro Evolution Soccer 2006 PES6.exe', 'Pro Evolution Soccer 2013: PS2 ', 'PES 2017 PES2017.exe', 'eFootball PES 2020 PES2020.exe', 'FIFA 17 FIFA17.exe']) a.equal(is(n), false, n);
+});
