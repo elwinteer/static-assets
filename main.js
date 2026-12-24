@@ -2322,6 +2322,7 @@ function loginWin(url, check, title, opt) {
     w.webContents.on('did-navigate', (_e, u) => probe(u));
     w.webContents.on('did-navigate-in-page', (_e, u) => probe(u));
     w.webContents.on('did-finish-load', () => probe(w.webContents.getURL()));
+    if (opt.poll) { const pt = setInterval(() => { if (done || w.isDestroyed()) { clearInterval(pt); return; } probe(w.webContents.getURL()); }, opt.poll); }
     w.on('closed', () => fin(null));
     w.webContents.setWindowOpenHandler(({ url: u }) => { w.loadURL(u).catch(() => {}); return { action: 'deny' }; });
     w.loadURL(url, { userAgent: UA_CHROME }).catch(() => {});
@@ -2405,26 +2406,30 @@ async function epicImport(o) {
 }
 
 /* ===== Steam: biblioteca de la cuenta + juegos del grupo familiar ===== */
-const STEAM_CFG_JS = "fetch('/pointssummary/ajaxgetasyncconfig',{credentials:'include'}).then(function(r){return r.text()}).catch(function(){return ''})";
-function steamCfgParse(t) {
-  t = String(t || ''); const i = t.indexOf('{'), k = t.lastIndexOf('}'); if (i < 0 || k < i) return null; t = t.slice(i, k + 1);
-  let tok = '', id = '';
-  try { const j = JSON.parse(t); const d = j.data || j; tok = String((d && d.webapi_token) || ''); id = String((d && d.steamid) || ''); } catch (e) { const m = /"webapi_token"\s*:\s*"([^"]+)"/.exec(t); if (m) tok = m[1]; }
-  if (!tok) return null;
-  if (!/^\d{15,20}$/.test(id)) { try { const pl = JSON.parse(Buffer.from(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')); id = String(pl.sub || ''); } catch (e) { id = ''; } }
-  return /^\d{15,20}$/.test(id) ? { tok, id } : null;
+/* Steam retiró en diciembre de 2026 la página que entregaba el acceso; ahora se toma de la sesión iniciada (cookie "id||acceso") */
+function steamCookieParse(v, now) {
+  let t = String(v || ''); try { t = decodeURIComponent(t); } catch (e) {}
+  const m = /^(\d{15,20})\|\|([\w-]+\.[\w-]+\.[\w-]+)$/.exec(t); if (!m) return null;
+  try { const pl = JSON.parse(Buffer.from(m[2].split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')); if (pl.exp && pl.exp * 1000 < (now || Date.now()) + 60000) return null; } catch (e) { return null; }
+  return { tok: m[2], id: m[1] };
+}
+async function steamSess() {
+  try { const cs = await session.fromPartition('persist:wt-steam').cookies.get({ url: 'https://store.steampowered.com/', name: 'steamLoginSecure' }); for (const c of cs) { const r = steamCookieParse(c.value); if (r) return r; } } catch (e) {}
+  return null;
 }
 async function steamImport(o) {
   const diag = [], silent = !!(o && o.silent);
-  const cfg = await loginWin('https://store.steampowered.com/login/?redir=' + encodeURIComponent('pointssummary/ajaxgetasyncconfig') + '&redir_ssl=1', async (u, w) => {
+  /* con la sesión todavía vigente no hace falta abrir ninguna ventana */
+  const cfg = (await steamSess()) || await loginWin('https://store.steampowered.com/login/?redir=' + encodeURIComponent('about/') + '&redir_ssl=1', async (u) => {
     if (!/^https:\/\/store\.steampowered\.com\//.test(u) || /\/login/.test(u)) return null;
-    const t = await w.webContents.executeJavaScript(STEAM_CFG_JS);
-    return steamCfgParse(t);
-  }, 'Steam · Iniciar sesión', { part: 'persist:wt-steam', silent, timeout: 20000 });
+    return steamSess();
+  }, 'Steam · Iniciar sesión', { part: 'persist:wt-steam', silent, timeout: 20000, poll: 2500 });
   if (!cfg) return silent ? { ok: false, silent: true } : { ok: false, cancel: true };
   const A = 'https://api.steampowered.com/', T = 'access_token=' + encodeURIComponent(cfg.tok);
   const map = new Map();
   const own = await jreq(A + 'IPlayerService/GetOwnedGames/v1/?' + T + '&steamid=' + cfg.id + '&include_appinfo=1&include_played_free_games=1&language=spanish');
+  /* sesión cerrada desde otro lado: se descarta y se vuelve a pedir el inicio de sesión una sola vez */
+  if ((own.status === 401 || own.status === 403) && !(o && o.re)) { try { await session.fromPartition('persist:wt-steam').cookies.remove('https://store.steampowered.com/', 'steamLoginSecure'); } catch (e) {} if (!silent) return steamImport({ re: 1 }); }
   const og = own.json && own.json.response && own.json.response.games;
   diag.push('propios ' + own.status + ' ' + (og ? og.length : 0));
   (og || []).forEach((x) => map.set(+x.appid, { appid: +x.appid, name: x.name, min: x.playtime_forever || 0, last: x.rtime_last_played || 0, own: true }));
@@ -2437,7 +2442,7 @@ async function steamImport(o) {
       const sh = await jreq(A + 'IFamilyGroupsService/GetSharedLibraryApps/v1/?' + T + '&family_groupid=' + gid + '&steamid=' + cfg.id + '&include_own=true&include_excluded=true&include_free=true&include_non_games=false&language=spanish');
       const ap = sh.json && sh.json.response && sh.json.response.apps;
       diag.push('compartidos ' + sh.status + ' ' + (ap ? ap.length : 0));
-      (ap || []).forEach((x) => { const id = +x.appid; if (!id) return; if (!map.has(id)) { map.set(id, { appid: id, name: x.name || ('Juego ' + id), min: 0, last: 0, own: false }); fam++; } });
+      (ap || []).forEach((x) => { const id = +x.appid; if (!id) return; if (!map.has(id)) { const mine = (x.owner_steamids || []).map(String).includes(cfg.id); map.set(id, { appid: id, name: x.name || ('Juego ' + id), min: 0, last: 0, own: mine }); if (!mine) fam++; } });
     }
   } catch (e) { diag.push('familia error ' + e); }
   if (!map.size) return { ok: false, err: 'Steam no devolvió ningún juego (si el perfil tiene los detalles de juego privados puede pasar).', diag: diag.join(' | ') };
