@@ -2522,6 +2522,18 @@ const FLS = require('./flsave.js'), F16 = require('./fifasave.js'), COT = requir
 /* Football Life / PES 2021 (Liga Máster), FIFA 16 (modo Carrera), Crash of the Titans y Zelda: Ocarina of Time: logros propios leídos de la partida guardada (solo lectura) */
 /* íconos de RetroAchievements para los logros leídos de la partida: se piden una vez por mes con la cuenta conectada; sin cuenta quedan los dibujos locales */
 const raIcoT = {};
+/* RetroAchievements en español (el sitio solo los tiene en inglés) */
+let RATR = null;
+const raTr = () => RATR || (RATR = require('./ratr.js').make(fs, path.join(app.getPath('userData'), 'ra-es.json'), async (t) => {
+  try { const r = await nfetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=' + encodeURIComponent(t), { timeout: 12000 }); if (!r.ok) return null; const j = JSON.parse(await r.text()); return Array.isArray(j && j[0]) ? j[0].map((x) => (x && x[0]) || '').join('') : null; } catch (e) { return null; }
+}));
+/* cada logro guarda su texto original en o; si algo todavía no está traducido, queda en inglés y se completa la próxima vez */
+async function raEs(e, ms) {
+  try {
+    const T = raTr(), L = e.list, P = L.map((a) => a.o || [a.n, a.d]); await T.need(P, ms); let ch = 0;
+    L.forEach((a, i) => { const n = T.es(P[i][0]), d = T.es(P[i][1]); if (!a.o || a.n !== n || a.d !== d) { a.o = P[i]; a.n = n; a.d = d; ch = 1; } }); return ch;
+  } catch (er) { return 0; }
+}
 function raIcons(gid) {
   const f = path.join(app.getPath('userData'), 'ra-ico-' + gid + '.json'); let j = null; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {}
   if ((!j || Date.now() - j.t > 30 * 864e5) && cfg.raUser && cfg.raKey && Date.now() - (raIcoT[gid] || 0) > 6e5) {
@@ -2732,11 +2744,12 @@ async function achOne(g, ctx) {
     if (r && r.list && r.list.length) e = { src: 'cat', app: r.app, list: r.list, partial: r.partial, story: stid ? [stid] : undefined };
     }
   } else if (g.k === 'ra') {
-    if (old && !g.force && Date.now() - (old.ts || 0) < 6 * 36e5) return old;
+    if (old && !g.force && Date.now() - (old.ts || 0) < 6 * 36e5) { if (old.src === 'ra' && await raEs(old, 8000)) achSave(); return old; }
     const r = await raGame({ console: g.con, name: g.nm, force: g.force });
     if (r && r.ok && r.total) {
       const ts = (v) => { const t = Date.parse(String(v).replace(' ', 'T') + 'Z'); return t > 0 ? Math.floor(t / 1000) : 1; };
       e = { src: 'ra', list: r.list.map((a) => ({ id: a.id || a.t, n: a.t || '', d: a.d || '', h: 0, ic: a.b ? 'https://media.retroachievements.org/Badge/' + a.b + '.png' : '', icg: a.b ? 'https://media.retroachievements.org/Badge/' + a.b + '_lock.png' : '', u: a.e ? 1 : 0, t: a.e ? ts(a.e) : 0 })) };
+      e.story = ACH.storyPick(e.list, null) || []; await raEs(e, 8000); /* el final de la historia se reconoce con el texto original */
     } else return old || null;
   } else if (g.k === 'xb') {
     const t = ctx.xbt && ctx.xbt[g.pfn]; if (!t || !t.titleId) return old || null;
@@ -4691,7 +4704,7 @@ app.whenReady().then(() => {
   ipcMain.handle('steamImport', async (_e, o) => { try { return await steamImport(o || {}); } catch (e) { return { ok: false, err: 'Error inesperado con Steam', diag: String(e && e.message || e) }; } });
   ipcMain.handle('achSync', async (_e, l) => { try { return await achSync(Array.isArray(l) ? l.slice(0, 3000) : []); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achCached', async () => { try { return achCached(); } catch (e) { return { ok: false }; } });
-  ipcMain.handle('achGet', async (_e, id) => { try { const e = achLoad().g[String(id)]; return e ? { ok: true, e } : { ok: false }; } catch (e) { return { ok: false }; } });
+  ipcMain.handle('achGet', async (_e, id) => { try { const e = achLoad().g[String(id)]; if (e && e.src === 'ra' && await raEs(e, 6000)) achSave(); return e ? { ok: true, e } : { ok: false }; } catch (e) { return { ok: false }; } });
   ipcMain.handle('achConnect', async (_e, k) => { try { const r = k === 'xb' ? await xbAuth(true) : k === 'ep' ? await epAuth(true) : k === 'gog' ? await gogAuth(true) : null; return { ok: !!r }; } catch (e) { return { ok: false }; } });
   ipcMain.handle('xboxImport', async (_e, o) => { try { return await xboxImport(o || {}); } catch (e) { return { ok: false, err: 'Error inesperado con Xbox', diag: String(e && e.message || e) }; } });
   ipcMain.handle('scanXbox', async () => { try { return await scanXbox(); } catch (e) { return { found: false, list: [] }; } });
@@ -4876,7 +4889,7 @@ app.whenReady().then(() => {
   ipcMain.handle('emStates', (_e, o) => { try { return emStates(o || {}); } catch (e) { return []; } });
   ipcMain.handle('emPick', async (_e, t) => { const r = await dialog.showOpenDialog(win, { title: String(t || 'Elegí el emulador'), properties: ['openFile'], filters: [{ name: 'Programa', extensions: ['exe'] }] }); return r.canceled ? '' : r.filePaths[0]; });
   ipcMain.handle('raSet', (_e, o) => { if (o && typeof o.u === 'string') { cfg.raUser = o.u.trim().slice(0, 40); if (o.k) cfg.raKey = String(o.k).trim().slice(0, 80); if (!cfg.raUser) { delete cfg.raKey; } saveCfg(); RAC.game = {}; } return { u: cfg.raUser || '', has: !!cfg.raKey }; });
-  ipcMain.handle('raGame', (_e, o) => raGame(o || {}));
+  ipcMain.handle('raGame', async (_e, o) => { const r = await raGame(o || {}); if (!r || !r.ok) return r; try { const T = raTr(); await T.need(r.list.map((a) => [a.t, a.d]), 8000); return Object.assign({}, r, { list: r.list.map((a) => Object.assign({}, a, { t: T.es(a.t), d: T.es(a.d) })) }); } catch (e) { return r; } });
   ipcMain.handle('aiStatus', () => aiStatus());
   ipcMain.handle('aiListen', () => aiListen());
   ipcMain.handle('aiSetup', (_e, m, f) => aiSetup(m, f));
