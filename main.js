@@ -4337,6 +4337,31 @@ app.whenReady().then(() => {
     } catch (e) { track.delete(o.id); return { ok: false, fail: 1, err: String(e) }; }
     return { ok: true, tracking };
   });
+  /* programas de la barra lateral: estado, horas propias, ícono real y apertura en un clic */
+  const PRG = require('./progs.js'), prg = PRG.make({ fs, file: path.join(app.getPath('userData'), 'programas.json'), names: listNamesN, emit: send });
+  let prgT = null, prgSt = ''; const prgIco = {};
+  const prgExe = (it) => { try { if (it.app) { const k = PRG.info(it), d = k && installDir(it.app, prgSt); if (d) for (const n of k.exe) { const f = path.join(d, n); if (fs.existsSync(f)) return f; } return ''; } return it.exe && fs.existsSync(String(it.exe)) ? String(it.exe) : ''; } catch (e) { return ''; } };
+  ipcMain.handle('progsSet', async (_e, o) => {
+    try {
+      prgSt = String((o && o.steamDir) || ''); const r = prg.set(o && o.list), ico = {};
+      for (const it of prg.items()) { if (prgIco[it.id] === undefined) { const f = prgExe(it); if (f) { try { const im = await app.getFileIcon(f, { size: 'large' }); prgIco[it.id] = im && !im.isEmpty() ? im.toDataURL() : ''; } catch (e) { prgIco[it.id] = ''; } } } if (prgIco[it.id]) ico[it.id] = prgIco[it.id]; }
+      if (prg.items().length && !prgT && process.platform === 'win32') { prgT = setInterval(() => prg.scan().catch(() => {}), 60000); setTimeout(() => prg.scan().catch(() => {}), 1500); }
+      if (!prg.items().length && prgT) { clearInterval(prgT); prgT = null; }
+      return { ok: true, ico, ...r };
+    } catch (e) { return { ok: false }; }
+  });
+  ipcMain.handle('progsOpen', async (_e, id) => {
+    try {
+      const it = prg.items().find((x) => x.id === id); if (!it) return { ok: false }; const k = PRG.info(it), f = prgExe(it); await prg.scan().catch(() => {});
+      const open = !!prg.state().on[id];
+      if (open && k) { const r = await new Promise((res) => execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', PRG.front(k.win)], { windowsHide: true, timeout: 8000 }, (_x, out) => res(String(out || '').trim() === '1'))); if (r) return { ok: true, front: 1 }; }
+      /* ya abierto pero sin ventana (en la bandeja): al ejecutarlo de nuevo, muestra la suya */
+      if ((open || !it.app) && f) { const c = spawn(f, [], { cwd: path.dirname(f), detached: true, stdio: 'ignore' }); c.on('error', () => {}); c.unref(); }
+      else if (it.app) await shell.openExternal('steam://rungameid/' + (+it.app)); else return { ok: false };
+      for (const t of [2500, 7000, 15000, 30000]) setTimeout(() => prg.scan().catch(() => {}), t);
+      return { ok: true };
+    } catch (e) { return { ok: false }; }
+  });
   ipcMain.handle('exportFile', async (_e, o) => {
     try { const f = path.join(app.getPath('desktop'), String(o.name).replace(/[^\w.-]/g, '_')); fs.writeFileSync(f, o.json, 'utf8'); return { ok: true, file: f }; }
     catch (e) { return { ok: false, err: String(e) }; }

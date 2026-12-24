@@ -2875,6 +2875,17 @@ body.eg-twd .brand svg{filter:grayscale(1) contrast(1.4)}
 .pfm{width:min(660px,94vw)}.pfm .cols .col{width:30px;height:30px}
 /* mascotas v3 */
 .navbot{display:flex;flex-direction:column;gap:6px}
+/* programas: acceso directo en la barra lateral */
+#nav3{padding-bottom:10px;margin-bottom:4px;position:relative}#nav3[hidden]{display:none}#nav3::after{content:"";position:absolute;left:50%;bottom:0;width:24px;height:1px;margin-left:-12px;background:rgba(255,255,255,.12)}
+#nav3 .swi{position:relative;flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:background-color .2s,transform .2s}
+#nav3 a:hover .swi{background:rgba(255,255,255,.12)}#nav3 a:active .swi{transform:scale(.94)}
+#nav3 .swi>img{width:24px;height:24px;object-fit:contain}#nav3 .swi .th{width:26px;height:26px;margin:0;border-radius:8px}
+#nav3 .swi>i{position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:#3ddc84;border:2px solid #141416;box-sizing:content-box;opacity:0;transform:scale(.4);transition:opacity .25s,transform .25s}#nav3 a.on .swi>i{opacity:1;transform:none}
+#nav3 a.bsy .swi>*:first-child{animation:swBsy .8s ease-in-out infinite alternate}@keyframes swBsy{to{opacity:.35}}
+#dtt{white-space:pre-line!important}
+body.sb-ico #nav3 .swi{margin-right:8px}body.sb-ico #nav3::after{margin-left:-16px}
+@media(max-height:760px){.navwrap{margin-top:14px!important}.nav a{height:40px!important}.navbot,.navbot .nav,.navwrap .nav{gap:3px!important}#nav3{padding-bottom:6px;margin-bottom:2px}#nav3 .swi{width:36px;height:36px}}
+body.light #nav3 .swi{background:rgba(0,0,0,.05);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}body.light #nav3 a:hover .swi{background:rgba(0,0,0,.1)}body.light #nav3 .swi>i{border-color:#f1f1f4}body.light #nav3::after{background:rgba(0,0,0,.12)}
 #petmini{padding:0 4px;margin:0}
 .pm{padding:8px 12px 8px 8px;background:linear-gradient(135deg,rgba(var(--argb),.16),var(--card))}
 .pm .pt-svg,.pm .pt-ph{width:48px;height:48px}.pm-t{min-width:0;flex:1}.pm-t small{display:block;white-space:nowrap}
@@ -8635,6 +8646,7 @@ body.light.dsm .st3 .s3sw button.on{background:#17171d!important;color:#fff!impo
       </div>
     </div>
     <div class="navbot">
+    <nav class="nav" id="nav3" hidden></nav>
     <nav class="nav" id="nav2">
       <a data-v="profile"><span id="i-meprof"></span>Mi perfil</a>
       <a data-v="settings"><span id="i-settings"></span>Ajustes</a>
@@ -8861,7 +8873,7 @@ try{const _d=s=>atob(s).split('').reverse().join('');if(!ST.igid)ST.igid=_d('ZGE
 let SVT=0,SVT0=0;const save=()=>{const n=Date.now();if(SVT){clearTimeout(SVT);/* si se piden guardados sin parar, igual se escribe a los 1,5 s como máximo */if(n-SVT0>1500){saveNow();return}}else SVT0=n;SVT=setTimeout(saveNow,300)};
 const saveFlush=()=>{if(SVT)saveNow();try{if(SIT)saveInfoNow()}catch(e){}};
 addEventListener('pagehide',saveFlush);addEventListener('beforeunload',saveFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveFlush()});
-function saveNow(){if(SVT){clearTimeout(SVT);SVT=0}if(window.__svLock)return;XPC_T=0;try{vPurge()}catch(e){}try{checkGASoon()}catch(e){}let js;try{js=JSON.stringify({ST,G})}catch(e){return}try{localStorage.setItem('winteer2',js)}catch(e){saveRescue(js,e)}}
+function saveNow(){if(SVT){clearTimeout(SVT);SVT=0}if(window.__svLock)return;XPC_T=0;try{swMig()}catch(e){}try{vPurge()}catch(e){}try{checkGASoon()}catch(e){}let js;try{js=JSON.stringify({ST,G})}catch(e){return}try{localStorage.setItem('winteer2',js)}catch(e){saveRescue(js,e)}}
 /* el espacio de datos se llenó: se liberan copias de seguridad viejas y cachés que se pueden volver a bajar, y se reintenta; si no alcanza, se avisa en vez de perder cambios en silencio */
 function saveRescue(js,err){for(const k of ['winteer_prelink','winteer_prerestore','winteer_good','winteer_info']){try{if(localStorage.getItem(k)==null)continue;localStorage.removeItem(k)}catch(x){}
     try{localStorage.setItem('winteer2',js);try{window.winteerNative&&winteerNative.uiErr&&winteerNative.uiErr('espacio lleno: se liberó '+k)}catch(x){}return true}catch(x){}}
@@ -8869,6 +8881,8 @@ function saveRescue(js,err){for(const k of ['winteer_prelink','winteer_prerestor
   if(!window.__svF){window.__svF=1;try{toast('No se pudieron guardar los cambios: el espacio de datos está lleno. Hacé una copia de seguridad desde Ajustes')}catch(x){}}return false}
 const gm=id=>G.find(g=>g.id===id);
 const SWRE=/^(lossless scaling|wallpaper engine)$/i,swOf=g=>!!g&&((g.tags||[]).includes('Software')||SWRE.test(String(g.name||'').trim())),GP=()=>G.filter(g=>!swOf(g));
+/* los programas llevan su propio registro (swh horas, swl última vez): con hours y last vacíos no entran en estadísticas, recientes ni recomendaciones */
+function swMig(){let ch=0;for(const g of G){if(!swOf(g)||!(g.hours>0||g.last))continue;g.swh=Math.max(+g.swh||0,+g.hours||0);if(g.last&&lastTs(g)>lastTs({last:g.swl||''}))g.swl=g.last;g.hours=0;g.last='';ch=1}return ch}
 const vL=()=>ST.vlt&&Array.isArray(ST.vlt.g)?ST.vlt:null;
 const vIsId=id=>{const L=vL();return !!(L&&id&&L.g.some(v=>v.id===id))};
 const vX=id=>{const L=vL();if(!L)return {};L.x=L.x||{};return L.x[id]=L.x[id]||{}};
@@ -8912,7 +8926,7 @@ async function wpImg(g){if(g.wimg||g.app||(g.wno&&Date.now()-g.wno<7*864e5))retu
 /* de a 3 por vez (antes salían todos los pedidos juntos al abrir); los que no tienen imagen se reintentan a la semana */
 setTimeout(()=>{const q=G.filter(g=>g&&!g.wimg&&!g.app&&!(g.wno&&Date.now()-g.wno<7*864e5));const w=async()=>{while(q.length){const g=q.shift();try{await wpImg(g)}catch(e){}}};w();w();w()},1500);
 /* corrección única: juegos terminados en 2025 */
-const S={view:'home',sel:(G.find(g=>stOf(g)==='Jugando')||G[0]||{}).id,q:'',playing:null,tab:'info',fs:'',fc:'',wy:new Date().getFullYear()};
+const S={view:'home',sel:(G.find(g=>!swOf(g)&&stOf(g)==='Jugando')||G.find(g=>!swOf(g))||G[0]||{}).id,q:'',playing:null,tab:'info',fs:'',fc:'',wy:new Date().getFullYear()};
 
 const toHsl=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2;let h=0,s=0;if(M!==m){const d=M-m;s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s*100,l*100]};
 const hslRgb=(h,s,l)=>{h/=360;s/=100;l/=100;const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)].map(x=>Math.round(x*255))};
@@ -9075,7 +9089,7 @@ V.games=()=>`<div class="lib lgm">
 const isNewG=g=>!!(g.isNew&&Date.now()-g.isNew<7*864e5);
 const PS=['','Nuevos','Favoritos','Jugando','Pausado','Sin empezar','Completado','Instalados'];
 const fsOk=g=>!S.fs||(S.fs==='Nuevos'?isNewG(g):S.fs==='Favoritos'?g.fav:S.fs==='Instalados'?instOf(g):stOf(g)===S.fs);
-const stN=o=>G.filter(g=>!o||(o==='Nuevos'?isNewG(g):o==='Favoritos'?g.fav:o==='Instalados'?instOf(g):stOf(g)===o)).length;
+const stN=o=>GP().filter(g=>!o||(o==='Nuevos'?isNewG(g):o==='Favoritos'?g.fav:o==='Instalados'?instOf(g):stOf(g)===o)).length;
 const FIC={'':'▦',Nuevos:'✦',Favoritos:'★',Jugando:'▶',Pausado:'❚❚','Sin empezar':'○',Completado:'✔',Instalados:'⬇'};
 function fLabel(){const p=[];if(S.fs)p.push(S.fs);if(S.fc)p.push(S.fc);return p.length?p.join(' · '):'Filtros'}
 const fNrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -9093,11 +9107,11 @@ function fPanel(){const tot=new Set();G.forEach(g=>tagsOf(g).forEach(t=>tot.add(
   <div class="ff"><button class="fok" data-a="fopen">Ver <b id="fn"></b> juegos</button></div>`}
 function fRef(){const l=$('#flab');if(l)l.textContent=fLabel();const b=$('#fbtn');if(b)b.classList.toggle('act',!!(S.fs||S.fc||(S.so&&S.so!=='az')));const p=$('#fpan');if(p&&!p.hidden){p.innerHTML=fPanel();renderList();const n=$('#fn');if(n)n.textContent=$('#list').querySelectorAll('.it').length}else renderList()}
 function listHTML(){THN=0;
-  const qm=srMatcher(S.q),arr=G.filter(g=>qm(g.name)&&fsOk(g)&&(!S.fc||tagsOf(g).includes(S.fc))).sort((a,b)=>S.so==='hrs'?(b.hours||0)-(a.hours||0):S.so==='rec'?(lastTs(b)-lastTs(a))||NCOL.compare(a.name,b.name):NCOL.compare(a.name,b.name));
+  const qm=srMatcher(S.q),arr=G.filter(g=>qm(g.name)&&fsOk(g)&&(!S.fc||tagsOf(g).includes(S.fc))).sort((a,b)=>S.so==='hrs'?(b.hours||0)-(a.hours||0):S.so==='rec'?(lastTs(b)-lastTs(a))||NCOL.compare(a.name,b.name):NCOL.compare(a.name,b.name)).filter(g=>S.fc==='Software'||S.q||!swOf(g));
   if(!arr.length)return '<p style="color:var(--muted);padding:14px;font-size:13px">'+(G.length?'Sin resultados':'Tu biblioteca está vacía')+'</p>';
   return arr.map(g=>{const run=S.playing&&S.playing.id===g.id;
     return `<div class="it ${g.id===S.sel?'sel':''} ${stOf(g)==='Completado'?'done':''}" data-a="sel" data-id="${g.id}">${thumb(g)}<div style="min-width:0;flex:1"><b>${g.fav?'<em class="fv">★</em> ':''}${esc(g.name)}${g.isNew&&Date.now()-g.isNew<7*864e5?' <u class="nwl">Nuevo</u>':''}</b></div>${(()=>{const t=run?'Jugando':stOf(g);return t==='Jugando'?'<i class="sdt g" title="Jugando"></i>':t==='Pausado'?'<i class="sdt b" title="Pausado"></i>':''})()}</div>`}).join('')}
-function renderList(){const l=$('#list');if(l)l.innerHTML=listHTML();const c=$('#cnt');if(c){const n=l?l.querySelectorAll('.it').length:0;c.textContent=l?n+(n===1?' juego':' juegos'):''}}
+function renderList(){const l=$('#list');if(l)l.innerHTML=listHTML();const c=$('#cnt');if(c){const n=l?l.querySelectorAll('.it').length:0;c.textContent=l?n+(S.fc==='Software'?(n===1?' programa':' programas'):n===1?' juego':' juegos'):''}}
 /* Detalle de juego: no parpadea al re-armarse (reusa el banner si es el mismo) y al cambiar de juego hace un cruce suave con el anterior */
 function renderDetail(swap=true){
   const d=$('#detail');if(!d)return renderDetail0(swap);
@@ -9133,10 +9147,10 @@ function renderDetail0(swap=true){
     <div class="dtop">${eg?`<div class="eghud">${EGH[eg]}</div>`:''}${cp?'<div class="cphud"><i></i>NIGHT CITY // CONEXIÓN ESTABLECIDA<b>_</b><em id="cpclk"></em></div>':''}<button class="chip btn2" data-a="gcard" data-id="${g.id}" style="margin-right:8px">${ic('star')} Tarjeta</button><button class="chip btn2" data-a="edit">${ic('edit')} Editar</button></div>
     <div class="logo"><img src="${art.logo(g)}" data-txt="${esc(g.name)}" alt="${esc(g.name)}"></div>
     <div class="tool">
-      <button class="play ${run?'run':''}${run&&S.plStart&&Date.now()-S.plStart<900?' start':''}${lostG(g)&&!run?' off':''}${!run&&dlOf(g)?(' inst'+(dlOf(g).p<0?' ind':'')):''}" data-a="play" data-dl="${!run&&dlOf(g)?1:''}" style="--p:${(dlOf(g)&&dlOf(g).p>0?dlOf(g).p:0)}%">${!run&&dlOf(g)?'<i class="pl-sp"></i>':ic(run?'stop':'play')}<span id="pl">${run?elapsed():dlOf(g)?plDl(dlOf(g)):(lostG(g)?'No instalado':!canPlay(g)?(isEpicG(g)?'Instalar en Epic':isXbG(g)?'Instalar en Xbox':'Instalar en Steam'):cp?'Entrar a Night City':eg?EGP[eg]:'Jugar')}</span></button>
-      <div class="info">${ic('clock')}<div><small>Tiempo jugado</small><b>${fh(g.hours)}</b></div></div>
-      <div class="info">${ic('cal')}<div><small>Última vez</small><b>${g.last||'—'}</b></div></div>
-      ${lgChip(g)||(!manualOk(g)?`<div class="info" title="Se marca solo al llegar a ${fh(hlm(g))} (HowLongToBeat)">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></div>`:`<button class="info infb" data-a="donem" title="${g.status==='Terminado'?'Editar fecha o quitar completado':'Marcar como completado'}">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></button>`)}
+      <button class="play ${run?'run':''}${run&&S.plStart&&Date.now()-S.plStart<900?' start':''}${lostG(g)&&!run?' off':''}${!run&&dlOf(g)?(' inst'+(dlOf(g).p<0?' ind':'')):''}" data-a="play" data-dl="${!run&&dlOf(g)?1:''}" style="--p:${(dlOf(g)&&dlOf(g).p>0?dlOf(g).p:0)}%">${!run&&dlOf(g)?'<i class="pl-sp"></i>':ic(run?'stop':'play')}<span id="pl">${run?elapsed():dlOf(g)?plDl(dlOf(g)):(lostG(g)?'No instalado':!canPlay(g)?(isEpicG(g)?'Instalar en Epic':isXbG(g)?'Instalar en Xbox':'Instalar en Steam'):cp?'Entrar a Night City':eg?EGP[eg]:swOf(g)?'Abrir':'Jugar')}</span></button>
+      <div class="info">${ic('clock')}<div><small>${swOf(g)?'Tiempo de uso':'Tiempo jugado'}</small><b>${fh(swOf(g)?g.swh:g.hours)}</b></div></div>
+      <div class="info">${ic('cal')}<div><small>Última vez</small><b>${(swOf(g)?g.swl:g.last)||'—'}</b></div></div>
+      ${swOf(g)?'':lgChip(g)||(!manualOk(g)?`<div class="info" title="Se marca solo al llegar a ${fh(hlm(g))} (HowLongToBeat)">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></div>`:`<button class="info infb" data-a="donem" title="${g.status==='Terminado'?'Editar fecha o quitar completado':'Marcar como completado'}">${ic('check')}<div><small>Estado</small><b id="stl">${stOf(g)}</b></div></button>`)}
       ${g.rate?`<div class="info">${ic('star')}<div><small>Mi nota</small><b style="color:#ffd66b;letter-spacing:2px">${'★'.repeat(g.rate)}</b></div></div>`:''}${g.size?`<div class="info">${ic('hash')}<div><small>Tamaño</small><b>${g.size}</b></div></div>`:''}</div>
     <div class="gl panel"><div class="tabs"></div><div id="tabc"></div></div></div>`;
   renderTab();
@@ -10053,7 +10067,7 @@ function go(v,o){if(v==='social'){v='friends';S.frX=0}if(v==='friends'||v==='pro
 
 (()=>{let t;document.addEventListener('scroll',e=>{const el=e.target;if(!el||el.nodeType!==1||!(el.id==='view'||el.closest('#view')))return;if(!document.body.classList.contains('scr')&&!document.querySelector('#view .game,#view .gc'))return;document.body.classList.add('scr');clearTimeout(t);t=setTimeout(()=>document.body.classList.remove('scr'),180)},true)})();
 /* ---------- acciones ---------- */
-function rollGame(){const m=$('.mb.rnd');if(!m)return;hcnt('roll');const pool=G.filter(g=>stOf(g)==='Sin empezar'||stOf(g)==='Pausado'||stOf(g)==='Sin estado'),L=pool.length?pool:G;if(!L.length)return;
+function rollGame(){const m=$('.mb.rnd');if(!m)return;hcnt('roll');const pool=GP().filter(g=>stOf(g)==='Sin empezar'||stOf(g)==='Pausado'||stOf(g)==='Sin estado'),L=pool.length?pool:G;if(!L.length)return;
   const fin=L[Math.floor(Math.random()*L.length)],seq=[];for(let i=0;i<13;i++)seq.push(L[Math.floor(Math.random()*L.length)]);seq.push(fin);
   const cv=m.querySelector('.rcv'),im=cv.querySelector('.rin img'),bg=m.querySelector('.rbg img'),nm=m.querySelector('.rnm'),ch=m.querySelector('.rch'),pb=m.querySelector('.rp');
   m.classList.remove('done');cv.classList.add('roll');cv.classList.remove('land');ch.innerHTML='';nm.textContent='…';pb.dataset.id='';pb.disabled=true;
@@ -10221,7 +10235,7 @@ const A={
     if(g&&dlOf(g)&&!(S.playing&&S.playing.id===g.id)){const d=dlOf(g);toast(plDl(d));if(isSteamG(g))location.href='steam://open/downloads';else if(isEpicG(g))location.href='com.epicgames.launcher://store/library';return}
     if(g&&!canPlay(g)&&(isSteamG(g)||isEpicG(g)))setTimeout(()=>{isSteamG(g)?detInst(true):detEpic(true)},6000);
     if(g&&lostG(g)&&!S.forceLost&&!(S.playing&&S.playing.id===g.id)){modal(`<div class="lmi">${ic('folder')}</div><h3>${esc(g.name)}</h3><p class="lms">No está instalado en tu PC</p><button class="lmo pri" data-a="lostcat" data-id="${g.id}"><i>${ic('search')}</i><span><b>Buscarlo en el Catálogo</b><small>Encontralo y descargalo desde el Catálogo</small></span><em>›</em></button><button class="lmo" data-a="lostexe" data-id="${g.id}"><i>${ic('folder')}</i><span><b>Ya lo tengo</b><small>Indicá dónde está el archivo para jugarlo</small></span><em>›</em></button><button class="lmo" data-a="lostgo" data-id="${g.id}"><i>${ic('play')}</i><span><b>Intentar abrirlo igual</b><small>Probar abrirlo con la ruta guardada</small></span><em>›</em></button><button class="lmc" data-a="mclose">Cancelar</button>`,'lm');return}
-    if(swOf(g)&&canPlay(g)&&!(S.playing&&S.playing.id===g.id)){toast('Abriendo '+g.name+'…');launchGame(g,1);return}
+    if(swOf(g)&&canPlay(g)&&!(S.playing&&S.playing.id===g.id)){swGo(g);return}
     if(S.playing&&S.playing.id===g.id){const h=Math.max(0,((S.playing.end||Date.now())-S.playing.t)/3600000),d=new Date(Math.min(Date.now(),S.playing.end||Date.now()));
       g.hours+=h;try{autoDone(g,1)}catch(e){}try{const _g=g;setTimeout(()=>achSyncFor([Object.assign({},_g,{})]),9000)}catch(e){}const dsp=daySplit(S.playing.t,S.playing.end||Date.now(),h);dsp.forEach(([k,x])=>{ST.log[k]=(ST.log[k]||0)+x});try{(ST.ses=ST.ses||[]).push({g:g.id,s:S.playing.t,h:+h.toFixed(3)});if(ST.ses.length>1500)ST.ses=ST.ses.slice(-1500)}catch(e){}{ST.gl=ST.gl||{};dsp.forEach(([tk,x])=>{ST.gl[tk]=ST.gl[tk]||{};ST.gl[tk][g.id]=(ST.gl[tk][g.id]||0)+x})}g.last=d.toLocaleDateString('es-AR');S.playing=null;save();try{localStorage.removeItem('winteer_pp')}catch(e){}
       toast(`Sesión guardada: ${Math.max(1,Math.round(h*60))} min`)}
@@ -19579,18 +19593,34 @@ function edit(id,v){EV=v?1:0;const g=EV?vG(id):gm(id);if(!g)return;EG=g;EP={};ET
     im.addEventListener('drop',e=>{e.preventDefault();im.classList.remove('drop');const fl=e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))setEP(EDI.k,fl)})}}
 document.addEventListener('paste',e=>{if(!$('.mb.wide2'))return;const it=[...(e.clipboardData||{}).items||[]].find(i=>/^image\//.test(i.type));if(!it)return;e.preventDefault();setEP(EH,it.getAsFile());toast('Imagen pegada en: '+(EK.find(x=>x[0]===EH)||[])[1])});
 function ctxClose(){const c=$('#ctx');if(c)c.remove()}
-document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it[data-id],.game[data-id]');if(!el){ctxClose();return}
+document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it[data-id],.game[data-id],#nav3 a[data-id]');if(!el){ctxClose();return}
   const id=el.dataset.id;if(S.view==='vault'&&S.vu&&vG(id)){e.preventDefault();ctxClose();return vCtx(e,id)}const g=gm(id);if(!g)return;e.preventDefault();ctxClose();
   const c=document.createElement('div');c.id='ctx';
-  c.innerHTML=`<div class="t">${esc(g.name)}</div><button data-c="edit">${ic('edit')}Editar</button><button data-c="play">${ic('play')}Jugar</button><button data-c="open">${ic('games')}Abrir en biblioteca</button><hr><button data-c="del" style="color:#ff8aa0">${ic('trash')}Quitar de la biblioteca</button>`;
+  c.innerHTML=`<div class="t">${esc(g.name)}</div><button data-c="edit">${ic('edit')}Editar</button><button data-c="play">${ic('play')}${swOf(g)?'Abrir':'Jugar'}</button>${swOf(g)?'':`<button data-c="open">${ic('games')}Abrir en biblioteca</button>`}<hr><button data-c="del" style="color:#ff8aa0">${ic('trash')}Quitar de la biblioteca</button>`;
   document.body.appendChild(c);
   c.style.left=Math.max(8,Math.min(e.clientX,innerWidth-c.offsetWidth-8))+'px';c.style.top=Math.max(8,Math.min(e.clientY,innerHeight-c.offsetHeight-8))+'px';
   c.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ctxClose();
-    ({edit:()=>edit(id),play:()=>{S.sel=id;A.play()},open:()=>go('games',{sel:id,q:''}),del:()=>{S.sel=id;A.delm()}})[b.dataset.c]()})});
+    ({edit:()=>edit(id),play:()=>{if(swOf(g)&&canPlay(g))return swGo(g);S.sel=id;A.play()},open:()=>go('games',{sel:id,q:''}),del:()=>{S.sel=id;A.delm()}})[b.dataset.c]()})});
 document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))ctxClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxClose()});
 window.addEventListener('blur',ctxClose);
 
+/* ---------- Programas: acceso directo en la barra lateral y registro de horas propio ---------- */
+const SWP={on:{},ico:{},sig:'',bsy:{}};
+const swList=()=>G.filter(g=>swOf(g)&&!g.hide&&instOf(g)&&!vIs(g)).sort((a,b)=>NCOL.compare(a.name,b.name)).slice(0,4);
+function swDraw(){const n=$('#nav3');if(!n)return;const l=swList(),h=l.map(g=>`<a data-a="swgo" data-id="${esc(g.id)}" class="${SWP.on[g.id]?'on':''}${SWP.bsy[g.id]?' bsy':''}" data-tt="${esc(g.name+'\n'+(g.swh>0?fh(+g.swh)+' de uso':'Sin uso registrado')+(SWP.on[g.id]?' · Abierto':g.swl?' · Última vez: '+g.swl:''))}"><span class="swi">${SWP.ico[g.id]?`<img src="${SWP.ico[g.id]}" alt="">`:thumb(g)}<i></i></span>${esc(g.name)}</a>`).join('');
+  n.hidden=!l.length;if(n._h!==h){n._h=h;n.innerHTML=h}}
+function swEv(ev){let ch=0;const t=new Date().toLocaleDateString('es-AR');SWP.on=ev.on||{};for(const id in SWP.on)delete SWP.bsy[id];
+  for(const id in ev.add||{}){const g=gm(id);if(g&&swOf(g)){g.swh=(+g.swh||0)+ev.add[id]/36e5;g.swl=t;ch=1}}
+  for(const id in SWP.on){const g=gm(id);if(g&&g.swl!==t){g.swl=t;ch=1}}
+  if(ch)save();swDraw();const sg=gm(S.sel);if(ch&&S.view==='games'&&sg&&swOf(sg))renderDetail(false)}
+async function swSync(){if(swMig())save();const l=swList();swDraw();if(!(window.winteerNative&&winteerNative.progsSet))return;const sg=l.map(g=>g.id+'|'+(g.exe||'')).join();if(sg===SWP.sig)return;SWP.sig=sg;
+  try{const r=await winteerNative.progsSet({steamDir:ST.steamDir||'',list:l.map(g=>({id:g.id,app:isSteamG(g)?g.app:0,exe:g.exe||''}))});if(r&&r.ok){Object.assign(SWP.ico,r.ico||{});swEv(r)}}catch(e){}}
+async function swGo(g){if(!(window.winteerNative&&winteerNative.progsOpen)||!swList().includes(g)){toast('Abriendo '+g.name+'…');launchGame(g,1);return}
+  if(SWP.bsy[g.id])return;SWP.bsy[g.id]=1;swDraw();setTimeout(()=>{delete SWP.bsy[g.id];swDraw()},SWP.on[g.id]?1500:12000);await swSync();let r=null;try{r=await winteerNative.progsOpen(g.id)}catch(e){}
+  if(!r||!r.ok){delete SWP.bsy[g.id];swDraw();toast('No se pudo abrir '+g.name)}else if(r.front){delete SWP.bsy[g.id];swDraw()}}
+A.swgo=a=>{const g=gm(a.dataset.id);if(g)swGo(g)};
+setTimeout(swSync,600);setTimeout(swSync,4000);setInterval(swSync,30000);window.addEventListener('focus',()=>setTimeout(swSync,2500));
 /* ---------- Electron: detección de juego abierto / cerrado ---------- */
 if(window.winteerNative&&winteerNative.cfgGet){winteerNative.cfgGet().then(c=>{BGC=c}).catch(()=>{});winteerNative.onBp(a=>{if(a==='open'){if(!BP)bpOpen()}else bpToggle()})}
 setTimeout(()=>{detInst(true);detEpic(true);detXbox(true)},1200);setTimeout(()=>detOwn(true),9000);window.addEventListener('focus',()=>{detInst();detEpic();detXbox();detOwn()});
@@ -19627,6 +19657,7 @@ if(window.winteerNative)winteerNative.onGame(ev=>{if(!ev)return;/* la PC se susp
 if(window.winteerNative&&winteerNative.winCtl){const tb=document.getElementById('tbar');if(tb){tb.hidden=false;document.body.classList.add('wtb');tb.addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(b)winteerNative.winCtl(b.dataset.wc)});tb.addEventListener('dblclick',e=>{if(!e.target.closest('.tb-r'))winteerNative.winCtl('max')});winteerNative.onGame(ev=>{if(ev&&ev.type==='wst'){tb.hidden=!!ev.fs;document.body.classList.toggle('wtb',!ev.fs);const m=document.getElementById('tbmx');if(m)m.innerHTML=ev.max?'<svg viewBox="0 0 10 10"><rect x=".5" y="2.5" width="7" height="7"/><path d="M2.5 2.5v-2h7v7h-2"/></svg>':'<svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg>'}})}}
 if(window.winteerNative)winteerNative.onGame(ev=>{
   if(ev.type==='upd'){updUI(ev);return}
+  if(ev.type==='progs'){swEv(ev);return}
   if(ev&&ev.id&&vIsId(ev.id)){vEv(ev);return}
   if(ev.type==='clkey'){try{clHotkey(ev.k)}catch(e){}return}
   if(ev.type==='friend-open'){if(ev.c&&FR().c[ev.c]){S.frSel=ev.c;S.frTab='chat'}go('friends');return}
