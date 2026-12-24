@@ -35,8 +35,8 @@ test('Crash of the Titans: junta las ranuras y conserva lo desbloqueado', () => 
     w(1, {}, 1700000900); assert.equal(un().length, 3);
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
-test('Crash of the Titans: nombres e íconos', () => {
+test('Crash of the Titans: nombres e imágenes', () => {
   assert.ok(C.match('Crash of the Titans Definitive Edition CrashLauncher.exe') && C.match('Mi juego CrashOTTDE.exe') && !C.match('Crash Bandicoot N. Sane Trilogy'));
   assert.equal(new Set(C.LIST.map((x) => x[0])).size, C.LIST.length); assert.equal(new Set(C.LIST.map((x) => x[1])).size, C.LIST.length);
-  for (const x of C.LIST) assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'crash', C.icon(x))) && /^https:\/\/cdn\.wikimg\.net\/.+_achievement\.jpg$/.test(C.pic(x[0])), x[0]);
+  for (const x of C.LIST) assert.match(C.pic(x[0]), /^https:\/\/cdn\.wikimg\.net\/.+_achievement\.jpg$/, x[0]);
 });

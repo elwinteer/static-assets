@@ -36,74 +36,74 @@ function facts(b) {
   F.ganon = v(H.ganon) === DONE || v(ev('Dm_Ending_0000')) ? 1 : 0;
   return F;
 }
-/* id, nombre, descripción, dato, meta, ícono local, título en RetroAchievements (de ahí sale el ícono) */
+/* id, nombre, descripción, dato, meta, título en RetroAchievements (de ahí sale el ícono; si no hay, el del juego: '@') */
 const LIST = [
-  ['s1', 'La misión del Árbol Deku', 'Obtén la Piedra Espiritual del Bosque.', 'bosque', 1, 'gema_v', 'Entrusted Mission'],
-  ['talon', 'Arriba, dormilón', 'Ayuda a Malon a encontrar a su padre.', 'talon', 1, 'gallo', 'Rise and Shine!!'],
-  ['guardia', 'Alborotador', 'Hazte descubrir por un guardia del castillo.', 'guardia', 1, 'ojo', 'Troublemaker'],
-  ['zelda', 'Firma de la realeza', 'Conoce a la princesa Zelda.', 'carta', 1, 'carta', 'A Royal Autograph'],
-  ['darunia', 'Baile en el fuego', 'Visita a Darunia en la Ciudad Goron y recibe su regalo.', 'brazal', 1, 'puno', 'Dance Into the Fire'],
-  ['s2', 'Hermanos del alma', 'Obtén la Piedra Espiritual del Fuego.', 'fuego', 1, 'gema_r', 'Soul Brothers'],
-  ['s3', 'Anillo de compromiso', 'Obtén la Piedra Espiritual del Agua.', 'agua', 1, 'gema_a', 'Wedding Band'],
-  ['ocarina', 'Reliquia real', 'Presencia la huida de Zelda y obtén la Ocarina del Tiempo.', 'ocarina', 1, 'nota', 'Damsel in Distress'],
-  ['heroe', 'Héroe del Tiempo', 'Empuña la Espada Maestra y despierta como adulto.', 'maestra', 1, 'espada', 'Hero of Time'],
-  ['epona', 'La gran fuga', 'Consigue a Epona.', 'epona', 1, 'herradura', 'The Great Escape'],
-  ['m1', 'Despertar', 'Obtén el Medallón del Bosque.', 'mBosque', 1, 'medallon_v', 'Awakening'],
-  ['m2', 'Hermandad eterna', 'Obtén el Medallón del Fuego.', 'mFuego', 1, 'medallon_r', 'Eternal Brothers'],
-  ['m3', 'Futura esposa', 'Obtén el Medallón del Agua.', 'mAgua', 1, 'medallon_a', 'Bride to Be'],
-  ['m4', 'La sombra de los hylianos', 'Obtén el Medallón de la Sombra.', 'mSombra', 1, 'medallon_s', 'The Shadow of the Hylians'],
-  ['m5', 'Mente liberada', 'Obtén el Medallón del Espíritu.', 'mEspiritu', 1, 'medallon_n', 'Brainwashed'],
-  ['luz', 'Al rescate', 'Reencuéntrate con Zelda y recibe las Flechas de Luz.', 'luz', 1, 'arco', 'To the Rescue'],
-  ['ganon', 'Hogar, dulce hogar', 'Derrota a Ganon y completa la historia.', 'ganon', 1, 'corona', 'Home Sweet Home'],
+  ['s1', 'La misión del Árbol Deku', 'Obtén la Piedra Espiritual del Bosque.', 'bosque', 1, 'Entrusted Mission'],
+  ['talon', 'Arriba, dormilón', 'Ayuda a Malon a encontrar a su padre.', 'talon', 1, 'Rise and Shine!!'],
+  ['guardia', 'Alborotador', 'Hazte descubrir por un guardia del castillo.', 'guardia', 1, 'Troublemaker'],
+  ['zelda', 'Firma de la realeza', 'Conoce a la princesa Zelda.', 'carta', 1, 'A Royal Autograph'],
+  ['darunia', 'Baile en el fuego', 'Visita a Darunia en la Ciudad Goron y recibe su regalo.', 'brazal', 1, 'Dance Into the Fire'],
+  ['s2', 'Hermanos del alma', 'Obtén la Piedra Espiritual del Fuego.', 'fuego', 1, 'Soul Brothers'],
+  ['s3', 'Anillo de compromiso', 'Obtén la Piedra Espiritual del Agua.', 'agua', 1, 'Wedding Band'],
+  ['ocarina', 'Reliquia real', 'Presencia la huida de Zelda y obtén la Ocarina del Tiempo.', 'ocarina', 1, 'Damsel in Distress'],
+  ['heroe', 'Héroe del Tiempo', 'Empuña la Espada Maestra y despierta como adulto.', 'maestra', 1, 'Hero of Time'],
+  ['epona', 'La gran fuga', 'Consigue a Epona.', 'epona', 1, 'The Great Escape'],
+  ['m1', 'Despertar', 'Obtén el Medallón del Bosque.', 'mBosque', 1, 'Awakening'],
+  ['m2', 'Hermandad eterna', 'Obtén el Medallón del Fuego.', 'mFuego', 1, 'Eternal Brothers'],
+  ['m3', 'Futura esposa', 'Obtén el Medallón del Agua.', 'mAgua', 1, 'Bride to Be'],
+  ['m4', 'La sombra de los hylianos', 'Obtén el Medallón de la Sombra.', 'mSombra', 1, 'The Shadow of the Hylians'],
+  ['m5', 'Mente liberada', 'Obtén el Medallón del Espíritu.', 'mEspiritu', 1, 'Brainwashed'],
+  ['luz', 'Al rescate', 'Reencuéntrate con Zelda y recibe las Flechas de Luz.', 'luz', 1, 'To the Rescue'],
+  ['ganon', 'Hogar, dulce hogar', 'Derrota a Ganon y completa la historia.', 'ganon', 1, 'Home Sweet Home'],
   /* equipo */
-  ['gancho', 'Bien sujeto', 'Obtén el Gancho.', 'gancho', 1, 'ancla', 'Hook Me Away'],
-  ['botas', 'Al fondo del agua', 'Obtén las Botas de Hierro.', 'botas', 1, 'bota', 'Bring Me to the Bottom of the Oceans'],
-  ['goron', 'A prueba de calor', 'Obtén la Túnica Goron.', 'goron', 1, 'tunica_r', 'Heat Resistant Tunic'],
-  ['zora', 'Bocanada de aire fresco', 'Obtén la Túnica Zora.', 'zora', 1, 'tunica_a', 'A Breath of Fresh Air'],
-  ['plata', 'Guantes de leyenda', 'Obtén los Guantes de Plata.', 'plata', 1, 'puno', 'Infamous Silver Gauntlets'],
-  ['escama', 'Aprender a bucear', 'Consigue la recompensa del juego de buceo de los zora.', 'escama', 1, 'ola', 'The Way the World Learns to Dive'],
-  ['lupa', 'Ver para creer', 'Obtén la Lupa de la Verdad.', 'lupa', 1, 'ojo', 'Seeing Is Believing'],
-  ['bombchu', 'Ratones explosivos', 'Obtén bombchus.', 'bombchu', 1, 'golpe', 'Mouse Ka-Boom'],
-  ['ffuego', 'Flecha ardiente', 'Obtén la Flecha de Fuego.', 'flechaFuego', 1, 'fuego', 'The Flaming Arrow'],
-  ['fhielo', 'Graduado gerudo', 'Supera el Centro de Instrucción Gerudo y obtén la Flecha de Hielo.', 'hielo', 1, 'arco', "Graduate of Gerudo's Training Ground"],
-  ['gerudo', 'Una más del grupo', 'Obtén el pase de socio gerudo.', 'gerudo', 1, 'carta', "Gerudo's Fan Club"],
-  ['big', 'La espada de Biggoron', 'Obtén la espada de Biggoron.', 'biggoron', 1, 'espada', "Biggoron's Sword"],
+  ['gancho', 'Bien sujeto', 'Obtén el Gancho.', 'gancho', 1, 'Hook Me Away'],
+  ['botas', 'Al fondo del agua', 'Obtén las Botas de Hierro.', 'botas', 1, 'Bring Me to the Bottom of the Oceans'],
+  ['goron', 'A prueba de calor', 'Obtén la Túnica Goron.', 'goron', 1, 'Heat Resistant Tunic'],
+  ['zora', 'Bocanada de aire fresco', 'Obtén la Túnica Zora.', 'zora', 1, 'A Breath of Fresh Air'],
+  ['plata', 'Guantes de leyenda', 'Obtén los Guantes de Plata.', 'plata', 1, 'Infamous Silver Gauntlets'],
+  ['escama', 'Aprender a bucear', 'Consigue la recompensa del juego de buceo de los zora.', 'escama', 1, 'The Way the World Learns to Dive'],
+  ['lupa', 'Ver para creer', 'Obtén la Lupa de la Verdad.', 'lupa', 1, 'Seeing Is Believing'],
+  ['bombchu', 'Ratones explosivos', 'Obtén bombchus.', 'bombchu', 1, 'Mouse Ka-Boom'],
+  ['ffuego', 'Flecha ardiente', 'Obtén la Flecha de Fuego.', 'flechaFuego', 1, 'The Flaming Arrow'],
+  ['fhielo', 'Graduado gerudo', 'Supera el Centro de Instrucción Gerudo y obtén la Flecha de Hielo.', 'hielo', 1, "Graduate of Gerudo's Training Ground"],
+  ['gerudo', 'Una más del grupo', 'Obtén el pase de socio gerudo.', 'gerudo', 1, "Gerudo's Fan Club"],
+  ['big', 'La espada de Biggoron', 'Obtén la espada de Biggoron.', 'biggoron', 1, "Biggoron's Sword"],
   /* magia y grandes hadas */
-  ['giro', 'Vueltas y más vueltas', 'Aprende el ataque circular mágico.', 'giro', 1, 'portal', 'You Spin Me Round'],
-  ['din', 'En llamas', 'Aprende el Fuego de Din.', 'din', 1, 'fuego', 'On Fire'],
-  ['farore', 'Llévame lejos', 'Aprende el Viento de Farore.', 'farore', 1, 'portal', 'Take Me Away'],
-  ['nayru', 'El amor de Nayru', 'Aprende el Amor de Nayru.', 'nayru', 1, 'gema_a', "Nayru's Love"],
-  ['defensa', 'Duro como la roca', 'Reduce a la mitad el daño recibido.', 'defensa', 1, 'escudo', 'The Rock'],
+  ['giro', 'Vueltas y más vueltas', 'Aprende el ataque circular mágico.', 'giro', 1, 'You Spin Me Round'],
+  ['din', 'En llamas', 'Aprende el Fuego de Din.', 'din', 1, 'On Fire'],
+  ['farore', 'Llévame lejos', 'Aprende el Viento de Farore.', 'farore', 1, 'Take Me Away'],
+  ['nayru', 'El amor de Nayru', 'Aprende el Amor de Nayru.', 'nayru', 1, "Nayru's Love"],
+  ['defensa', 'Duro como la roca', 'Reduce a la mitad el daño recibido.', 'defensa', 1, 'The Rock'],
   /* mejoras */
-  ['q1', 'Tirador de élite', 'Amplía el carcaj por primera vez.', 'aljaba', 1, 'diana', 'Sniper Elite'],
-  ['q2', 'Maestro de la monta', 'Consigue el carcaj más grande.', 'aljaba', 2, 'diana', 'Ultimate Horse Master'],
-  ['b1', 'Furia del tirador', 'Amplía la bolsa de semillas por primera vez.', 'semillas', 1, 'diana', 'Sniper Fury'],
-  ['b2', 'En el centro', 'Consigue la bolsa de semillas más grande.', 'semillas', 2, 'diana', 'Bullseye!!'],
-  ['z1', 'Rueda sin parar', 'Amplía la bolsa de bombas por primera vez.', 'bombas', 1, 'golpe', 'Roll Roll and Away'],
-  ['z2', 'Estrella de los bolos', 'Consigue la bolsa de bombas más grande.', 'bombas', 2, 'golpe', 'Bombchu Bowling Star'],
-  ['p1', 'Un montón de ramas', 'Amplía la cantidad de palos deku que puedes llevar.', 'palos', 1, 'tronco', 'Bunches of Twigs'],
-  ['p2', 'Una cara bonita', 'Consigue la capacidad máxima de palos deku.', 'palos', 2, 'tronco', 'A Pretty Face'],
-  ['u1', 'Provisión de nueces', 'Amplía la cantidad de nueces deku que puedes llevar.', 'nueces', 1, 'semilla', 'Stocking Nuts'],
-  ['u2', 'Una cara horrible', 'Consigue la capacidad máxima de nueces deku.', 'nueces', 2, 'semilla', 'A Horrible Face'],
+  ['q1', 'Tirador de élite', 'Amplía el carcaj por primera vez.', 'aljaba', 1, 'Sniper Elite'],
+  ['q2', 'Maestro de la monta', 'Consigue el carcaj más grande.', 'aljaba', 2, 'Ultimate Horse Master'],
+  ['b1', 'Furia del tirador', 'Amplía la bolsa de semillas por primera vez.', 'semillas', 1, 'Sniper Fury'],
+  ['b2', 'En el centro', 'Consigue la bolsa de semillas más grande.', 'semillas', 2, 'Bullseye!!'],
+  ['z1', 'Rueda sin parar', 'Amplía la bolsa de bombas por primera vez.', 'bombas', 1, 'Roll Roll and Away'],
+  ['z2', 'Estrella de los bolos', 'Consigue la bolsa de bombas más grande.', 'bombas', 2, 'Bombchu Bowling Star'],
+  ['p1', 'Un montón de ramas', 'Amplía la cantidad de palos deku que puedes llevar.', 'palos', 1, 'Bunches of Twigs'],
+  ['p2', 'Una cara bonita', 'Consigue la capacidad máxima de palos deku.', 'palos', 2, 'A Pretty Face'],
+  ['u1', 'Provisión de nueces', 'Amplía la cantidad de nueces deku que puedes llevar.', 'nueces', 1, 'Stocking Nuts'],
+  ['u2', 'Una cara horrible', 'Consigue la capacidad máxima de nueces deku.', 'nueces', 2, 'A Horrible Face'],
   /* secundarias y coleccionables */
-  ['judia', 'Judías mágicas', 'Obtén una judía mágica.', 'judia', 1, 'semilla', 'Magic Beans'],
-  ['leche', 'Leche fresca', 'Consigue leche de una vaca.', 'leche', 1, 'botella', 'You Make Me Feel So Good'],
-  ['gorro', 'Héroe travieso', 'Haz que el dueño del estanque pierda su gorro.', 'gorro', 1, 'gorro', 'Mischievous Hero'],
-  ['pierre', 'Pierre, el errante', 'Consigue la ayuda de Pierre, el espantapájaros.', 'pierre', 1, 'nota', 'Pierre the Wanderer'],
-  ['rana', 'Un beso a la rana', 'Consigue la rana de ojos saltones del Rey Zora.', 'rana', 1, 'ola', 'Kiss That Frog'],
-  ['mascaras', 'Vendedor de felicidad', 'Completa la misión del vendedor de máscaras.', 'mascaras', 1, 'mascara', 'Happy Mask Salesman'],
-  ['botellas', 'Bien surtido', 'Consigue 4 botellas.', 'botellas', 4, 'botella', 'Drunkard'],
-  ['poes', 'Coleccionista de poes', 'Derrota a 10 poes grandes.', 'poes', 10, 'fantasma', 'Poe Collector'],
-  ['musico', 'Músico', 'Aprende las 12 canciones.', 'canciones', 12, 'nota', 'Musician'],
-  ['vida', 'Lleno de corazones', 'Consigue los 20 corazones.', 'corazones', 20, 'corazon', 'Plenty of Hearts'],
-  ['a10', 'El mejor amigo del hombre', 'Reúne 10 skulltulas doradas.', 'aranas', 10, 'arana', "A Man's Best Friend"],
-  ['a20', 'Detector de secretos', 'Reúne 20 skulltulas doradas.', 'aranas', 20, 'arana', 'Secrets Detector'],
-  ['a30', 'La mejor amiga', 'Reúne 30 skulltulas doradas.', 'aranas', 30, 'arana', "A Woman's Best Friend"],
-  ['a40', 'Caza explosiva', 'Reúne 40 skulltulas doradas.', 'aranas', 40, 'arana', 'Bombchu'],
-  ['a50', 'Corazón roto', 'Reúne 50 skulltulas doradas.', 'aranas', 50, 'arana', 'My Broken Heart'],
-  ['a100', 'Reunión familiar', 'Reúne las 100 skulltulas doradas.', 'aranas', 100, 'arana', 'Family Reunion']
+  ['judia', 'Judías mágicas', 'Obtén una judía mágica.', 'judia', 1, 'Magic Beans'],
+  ['leche', 'Leche fresca', 'Consigue leche de una vaca.', 'leche', 1, 'You Make Me Feel So Good'],
+  ['gorro', 'Héroe travieso', 'Haz que el dueño del estanque pierda su gorro.', 'gorro', 1, 'Mischievous Hero'],
+  ['pierre', 'Pierre, el errante', 'Consigue la ayuda de Pierre, el espantapájaros.', 'pierre', 1, 'Pierre the Wanderer'],
+  ['rana', 'Un beso a la rana', 'Consigue la rana de ojos saltones del Rey Zora.', 'rana', 1, 'Kiss That Frog'],
+  ['mascaras', 'Vendedor de felicidad', 'Completa la misión del vendedor de máscaras.', 'mascaras', 1, 'Happy Mask Salesman'],
+  ['botellas', 'Bien surtido', 'Consigue 4 botellas.', 'botellas', 4, 'Drunkard'],
+  ['poes', 'Coleccionista de poes', 'Derrota a 10 poes grandes.', 'poes', 10, 'Poe Collector'],
+  ['musico', 'Músico', 'Aprende las 12 canciones.', 'canciones', 12, 'Musician'],
+  ['vida', 'Lleno de corazones', 'Consigue los 20 corazones.', 'corazones', 20, 'Plenty of Hearts'],
+  ['a10', 'El mejor amigo del hombre', 'Reúne 10 skulltulas doradas.', 'aranas', 10, "A Man's Best Friend"],
+  ['a20', 'Detector de secretos', 'Reúne 20 skulltulas doradas.', 'aranas', 20, 'Secrets Detector'],
+  ['a30', 'La mejor amiga', 'Reúne 30 skulltulas doradas.', 'aranas', 30, "A Woman's Best Friend"],
+  ['a40', 'Caza explosiva', 'Reúne 40 skulltulas doradas.', 'aranas', 40, 'Bombchu'],
+  ['a50', 'Corazón roto', 'Reúne 50 skulltulas doradas.', 'aranas', 50, 'My Broken Heart'],
+  ['a100', 'Reunión familiar', 'Reúne las 100 skulltulas doradas.', 'aranas', 100, 'Family Reunion']
 ];
-const icon = (x) => x[5] + (x[4] > 2 ? '-' + x[4] : '') + '.svg', RA = 10113;
+const RA = 10113;
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 /* partidas: <juego>/user/save/<perfil>/slot_NN/progress.sav */
 function files(fs, path, dir) {
@@ -116,7 +116,7 @@ const match = (nm) => /\bhookshot\.exe\b/i.test(String(nm || ''));
 const BAD = { entrustedmission: 158118, riseandshine: 158119, aroyalautograph: 158120, danceintothefire: 158121, soulbrothers: 158123, weddingband: 158125, damselindistress: 158126, herooftime: 158127, thegreatescape: 158128, awakening: 158130, eternalbrothers: 158132, bringmetothebottomoftheoceans: 158133, abreathoffreshair: 158134, bridetobe: 158136 };
 /* bad: { título normalizado: número de insignia } de RetroAchievements, si ya se bajó */
 const sync = (fs, path, dir, stFile, bad) => {
-  const l = syncWith(fs, files(fs, path, dir), stFile, LIST, facts, (x) => 'img/zelda/' + icon(x)); if (!l) return l;
-  return l.map((a, i) => { const k = norm(LIST[i][6]), b = String((bad && bad[k]) || BAD[k] || ''); return b && /^\w+$/.test(b) ? { ...a, ic: 'https://media.retroachievements.org/Badge/' + b + '.png', fb: a.ic } : a; });
+  const l = syncWith(fs, files(fs, path, dir), stFile, LIST, facts, () => '@'); if (!l) return l;
+  return l.map((a, i) => { const k = norm(LIST[i][5]), b = String((bad && bad[k]) || BAD[k] || ''); return b && /^\w+$/.test(b) ? { ...a, ic: 'https://media.retroachievements.org/Badge/' + b + '.png', fb: '@' } : a; });
 };
-module.exports = { facts, files, sync, match, icon, norm, mm3, LIST, RA, H, G, DONE, got, ev };
+module.exports = { facts, files, sync, match, norm, mm3, LIST, RA, H, G, DONE, got, ev };

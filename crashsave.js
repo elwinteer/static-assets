@@ -26,58 +26,58 @@ function facts(b) {
   F.pct = Math.floor((art.size + bio.size + rooms.size + sk.size + 1 + m2 + 1 + pts) / 187 * 100);
   return F;
 }
-/* id, nombre, descripción, dato, meta, ícono */
+/* id, nombre, descripción, dato, meta */
 const LIST = [
   /* aventura */
-  ['isla', 'Guardián de la isla', 'Completa los episodios de la isla Wumpa.', 'isla', 1, 'palmera'],
-  ['templo', 'Secretos del templo', 'Completa el episodio del templo.', 'templo', 1, 'templo'],
-  ['aserradero', 'Árbol caído', 'Completa los episodios del aserradero.', 'aserradero', 1, 'tronco'],
-  ['lava', 'Desvío ardiente', 'Completa el episodio de la lava.', 'lava', 1, 'volcan'],
-  ['playa', 'Desembarco', 'Completa los episodios de la playa.', 'playa', 1, 'sombrilla'],
-  ['fabrica', 'Fin de la producción', 'Completa los episodios de la fábrica.', 'fabrica', 1, 'fabrica'],
-  ['arbol', 'Hasta la copa', 'Completa los episodios del árbol gigante.', 'arbol', 1, 'arbol'],
-  ['fin', 'Venganza cumplida', 'Completa el último episodio de la historia.', 'fin', 1, 'trofeo'],
+  ['isla', 'Guardián de la isla', 'Completa los episodios de la isla Wumpa.', 'isla', 1],
+  ['templo', 'Secretos del templo', 'Completa el episodio del templo.', 'templo', 1],
+  ['aserradero', 'Árbol caído', 'Completa los episodios del aserradero.', 'aserradero', 1],
+  ['lava', 'Desvío ardiente', 'Completa el episodio de la lava.', 'lava', 1],
+  ['playa', 'Desembarco', 'Completa los episodios de la playa.', 'playa', 1],
+  ['fabrica', 'Fin de la producción', 'Completa los episodios de la fábrica.', 'fabrica', 1],
+  ['arbol', 'Hasta la copa', 'Completa los episodios del árbol gigante.', 'arbol', 1],
+  ['fin', 'Venganza cumplida', 'Completa el último episodio de la historia.', 'fin', 1],
   /* criaturas */
-  ['f13', 'Docena de fraile', 'Domina 13 criaturas fuertes.', 'fuertes', 13, 'puno'],
-  ['f75', 'Encantador de monstruos', 'Domina 75 criaturas fuertes o de ataque a distancia.', 'dom', 75, 'puno'],
-  ['t20', 'Puntería fina', 'Domina 20 criaturas de ataque a distancia.', 'tiro', 20, 'diana'],
-  ['c10', 'El más grande del lugar', 'Domina 10 capitanes.', 'cap', 10, 'yunque'],
-  ['s15', 'Menú de degustación', 'Domina al menos una vez a cada una de las 15 criaturas.', 'esp', 15, 'pata'],
-  ['s15x5', 'Banquete brutal', 'Domina 5 veces a cada una de las 15 criaturas.', 'esp5', 15, 'corona'],
-  ['yuk', 'Pato, pato, pulpo', 'Domina al Yuktopus.', 'yuk', 1, 'tentaculo'],
-  ['uka', 'Mucho ruido', 'Domina a Uka Uka.', 'uka', 1, 'tiki'],
-  ['nina', 'Manos pegajosas', 'Domina a la Arachnina.', 'nina', 1, 'arana'],
+  ['f13', 'Docena de fraile', 'Domina 13 criaturas fuertes.', 'fuertes', 13],
+  ['f75', 'Encantador de monstruos', 'Domina 75 criaturas fuertes o de ataque a distancia.', 'dom', 75],
+  ['t20', 'Puntería fina', 'Domina 20 criaturas de ataque a distancia.', 'tiro', 20],
+  ['c10', 'El más grande del lugar', 'Domina 10 capitanes.', 'cap', 10],
+  ['s15', 'Menú de degustación', 'Domina al menos una vez a cada una de las 15 criaturas.', 'esp', 15],
+  ['s15x5', 'Banquete brutal', 'Domina 5 veces a cada una de las 15 criaturas.', 'esp5', 15],
+  ['yuk', 'Pato, pato, pulpo', 'Domina al Yuktopus.', 'yuk', 1],
+  ['uka', 'Mucho ruido', 'Domina a Uka Uka.', 'uka', 1],
+  ['nina', 'Manos pegajosas', 'Domina a la Arachnina.', 'nina', 1],
   /* combate y exploración */
-  ['x200', 'Maestro del daño', 'Derrota a 200 esbirros.', 'min', 200, 'golpe'],
-  ['b100', 'Locura por las cajas', 'Rompe 100 cajas.', 'cajas', 100, 'caja'],
-  ['v5', 'Cinco de cinco', 'Consigue 5 vidas extra.', 'vidas', 5, 'vida'],
-  ['v9', 'Como un gato', 'Consigue 9 vidas extra.', 'vidas', 9, 'vida'],
-  ['v15', 'Sigue con vida', 'Consigue 15 vidas extra.', 'vidas', 15, 'vida'],
+  ['x200', 'Maestro del daño', 'Derrota a 200 esbirros.', 'min', 200],
+  ['b100', 'Locura por las cajas', 'Rompe 100 cajas.', 'cajas', 100],
+  ['v5', 'Cinco de cinco', 'Consigue 5 vidas extra.', 'vidas', 5],
+  ['v9', 'Como un gato', 'Consigue 9 vidas extra.', 'vidas', 9],
+  ['v15', 'Sigue con vida', 'Consigue 15 vidas extra.', 'vidas', 15],
   /* mojo y mejoras */
-  ['r1', 'Magia pura', 'Supera el desafío de una sala de mojo.', 'salas', 1, 'portal'],
-  ['r10', 'Fiebre de mojo', 'Supera 10 desafíos de salas de mojo.', 'salas', 10, 'portal'],
-  ['r20', 'Euforia de mojo', 'Supera los 20 desafíos de las salas de mojo.', 'salas', 20, 'portal'],
-  ['h26', 'Poder absoluto', 'Desbloquea todas las mejoras.', 'mov', 26, 'rayo'],
-  ['salud', 'Salud de hierro', 'Mejora la salud al máximo.', 'salud', 1, 'corazon'],
-  ['patada', 'Patada libre', 'Desbloquea la patada libre.', 'patada', 1, 'bota'],
+  ['r1', 'Magia pura', 'Supera el desafío de una sala de mojo.', 'salas', 1],
+  ['r10', 'Fiebre de mojo', 'Supera 10 desafíos de salas de mojo.', 'salas', 10],
+  ['r20', 'Euforia de mojo', 'Supera los 20 desafíos de las salas de mojo.', 'salas', 20],
+  ['h26', 'Poder absoluto', 'Desbloquea todas las mejoras.', 'mov', 26],
+  ['salud', 'Salud de hierro', 'Mejora la salud al máximo.', 'salud', 1],
+  ['patada', 'Patada libre', 'Desbloquea la patada libre.', 'patada', 1],
   /* colección */
-  ['i5', 'Botín fácil', 'Encuentra 5 ídolos ocultos.', 'idolos', 5, 'idolo'],
-  ['i20', 'Cazador de tesoros', 'Encuentra los 20 ídolos ocultos.', 'idolos', 20, 'idolo'],
-  ['k1', 'Como un guante', 'Consigue un traje.', 'trajes', 1, 'traje'],
-  ['k5', 'Guardarropa', 'Consigue 5 trajes.', 'trajes', 5, 'traje'],
-  ['k10', 'Alta costura', 'Consigue 10 trajes.', 'trajes', 10, 'traje'],
-  ['k19', 'Maestro del disfraz', 'Consigue todos los trajes.', 'trajes', 19, 'traje'],
+  ['i5', 'Botín fácil', 'Encuentra 5 ídolos ocultos.', 'idolos', 5],
+  ['i20', 'Cazador de tesoros', 'Encuentra los 20 ídolos ocultos.', 'idolos', 20],
+  ['k1', 'Como un guante', 'Consigue un traje.', 'trajes', 1],
+  ['k5', 'Guardarropa', 'Consigue 5 trajes.', 'trajes', 5],
+  ['k10', 'Alta costura', 'Consigue 10 trajes.', 'trajes', 10],
+  ['k19', 'Maestro del disfraz', 'Consigue todos los trajes.', 'trajes', 19],
   /* medallas */
-  ['o1', 'Fiebre del oro', 'Consigue el oro en un episodio.', 'oro', 1, 'medalla'],
-  ['o5', 'Coleccionista de oro', 'Consigue el oro en 5 episodios.', 'oro', 5, 'medalla'],
-  ['o10', 'El toque de Midas', 'Consigue el oro en 10 episodios.', 'oro', 10, 'medalla'],
-  ['o20', 'Oro macizo', 'Consigue el oro en los 20 episodios.', 'oro', 20, 'medalla'],
+  ['o1', 'Fiebre del oro', 'Consigue el oro en un episodio.', 'oro', 1],
+  ['o5', 'Coleccionista de oro', 'Consigue el oro en 5 episodios.', 'oro', 5],
+  ['o10', 'El toque de Midas', 'Consigue el oro en 10 episodios.', 'oro', 10],
+  ['o20', 'Oro macizo', 'Consigue el oro en los 20 episodios.', 'oro', 20],
   /* curiosidades y progreso */
-  ['g10', 'Manos ociosas', 'Deja que Crash haga 10 gracias mientras espera.', 'gracias', 10, 'nota'],
-  ['ch5', 'Oído indiscreto', 'Escucha 5 conversaciones entre criaturas.', 'charlas', 5, 'globo'],
-  ['q100', 'Rey de la isla', 'Completa el juego al 100 %.', 'pct', 100, 'corona']
+  ['g10', 'Manos ociosas', 'Deja que Crash haga 10 gracias mientras espera.', 'gracias', 10],
+  ['ch5', 'Oído indiscreto', 'Escucha 5 conversaciones entre criaturas.', 'charlas', 5],
+  ['q100', 'Rey de la isla', 'Completa el juego al 100 %.', 'pct', 100]
 ];
-/* ícono original de cada logro en Xbox 360 (se muestra desde la web, como los de Steam); el dibujo local queda de respaldo si no carga */
+/* ícono original de cada logro en Xbox 360 (se muestra desde la web, como los de Steam); si no carga queda el ícono del juego ('@') */
 const PIC = {
   isla: '2/26/Crash_of_the_Titans_Whumpa_Warrior',
   yuk: '6/6d/Crash_of_the_Titans_Goose_Goose_Duck%21',
@@ -122,7 +122,6 @@ const PIC = {
   ch5: '3/3a/Crash_of_the_Titans_Eavesdropper'
 };
 const pic = (id) => (PIC[id] ? 'https://cdn.wikimg.net/en/strategywiki/images/' + PIC[id] + '_achievement.jpg' : '');
-const icon = (x) => x[5] + (x[4] > 1 ? '-' + x[4] : '') + '.svg';
 const match = (nm) => /crash\s*of\s*the\s*titans|\bcrashottde\.exe/i.test(String(nm || ''));
 /* partidas: <juego>/userdata/content/<perfil>/565507E4/00000001/CrashOTT GameSlot N/CrashOTT GameSlot N */
 function files(fs, path, dir) {
@@ -131,7 +130,7 @@ function files(fs, path, dir) {
   return out;
 }
 const sync = (fs, path, dir, stFile) => {
-  const l = syncWith(fs, files(fs, path, dir), stFile, LIST, facts, (x) => 'img/crash/' + icon(x));
-  return l && l.map((a) => ({ ...a, ic: pic(a.id) || a.ic, fb: a.ic }));
+  const l = syncWith(fs, files(fs, path, dir), stFile, LIST, facts, (x) => pic(x[0]) || '@');
+  return l && l.map((a) => ({ ...a, fb: '@' }));
 };
-module.exports = { facts, files, sync, match, icon, pic, LIST, SIZE };
+module.exports = { facts, files, sync, match, pic, LIST, SIZE };

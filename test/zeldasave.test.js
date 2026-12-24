@@ -28,9 +28,8 @@ test('Zelda OoT: ranuras, íconos y respaldo', () => {
   try {
     fs.mkdirSync(p, { recursive: true }); fs.writeFileSync(path.join(p, 'progress.sav'), save([g('Item_ZeldaLetter')]));
     const l = Z.sync(fs, path, d, path.join(d, 's.json'), { [Z.norm('A Royal Autograph')]: '158120' }), a = l.find((x) => x.id === 'zelda');
-    assert.deepEqual([a.u, a.ic, a.fb], [1, 'https://media.retroachievements.org/Badge/158120.png', 'img/zelda/carta.svg']); assert.equal(l.filter((x) => x.u).length, 1);
+    assert.deepEqual([a.u, a.ic, a.fb], [1, 'https://media.retroachievements.org/Badge/158120.png', '@']); assert.equal(l.filter((x) => x.u).length, 1);
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
   assert.ok(Z.match('Zelda hookshot.exe') && !Z.match('Zelda Ocarina of Time retroarch.exe'));
-  for (const x of Z.LIST) assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'zelda', Z.icon(x))), x[0]);
-  for (const k of [0, 1, 6]) assert.equal(new Set(Z.LIST.map((x) => x[k])).size, Z.LIST.length);
+  for (const k of [0, 1, 5]) assert.equal(new Set(Z.LIST.map((x) => x[k])).size, Z.LIST.length);
 });
