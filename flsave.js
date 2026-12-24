@@ -192,7 +192,9 @@ function sync(fs, path, dirs, stFile) {
 /* carpetas de partidas de cada juego */
 function saveDirs(fs, path, docs, name) {
   const roots = /football\s*life|\bfl_?\d{4}/i.test(name || '') ? [path.join(docs, 'SPGAME', 'Football Life'), path.join(docs, 'KONAMI', 'eFootball PES 2021 SEASON UPDATE')] : [path.join(docs, 'KONAMI', 'eFootball PES 2021 SEASON UPDATE')];
-  for (const r of roots) { let l = []; try { l = fs.readdirSync(r); } catch (e) { continue; } const o = l.map((x) => path.join(r, x, 'save')).filter((x) => { try { return fs.statSync(x).isDirectory(); } catch (e) { return false; } }); if (o.length) return o; }
-  return [];
+  /* todas las ediciones instaladas (2026, 2027, las que vengan), cada una en su carpeta */
+  const out = [];
+  for (const r of roots) { let l = []; try { l = fs.readdirSync(r); } catch (e) { continue; } for (const x of l) { const d = path.join(r, x, 'save'); try { if (fs.statSync(d).isDirectory()) out.push(d); } catch (e) {} } }
+  return out;
 }
 module.exports = { decrypt, career, facts, sync, saveDirs, LIST, _t: { stream, xl, KEYS, O } };
