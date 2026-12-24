@@ -149,5 +149,5 @@ if (require.main === module) {
     for (const x of L) { const f = ic(x); if (done.has(f)) continue; done.add(f); const m = /^([a-z0-9_]+?)(?:-(\d+))?\.svg$/.exec(f); fs.writeFileSync(path.join(dir, f), svg(m[1], +m[2] || 0, T)); }
     console.log(done.size + ' íconos en ' + path.basename(dir));
   };
-  gen(out, A.concat(B), icon, M); gen(path.join(__dirname, '..', 'img', 'crash'), C.LIST, C.icon, CR); gen(path.join(__dirname, '..', 'img', 'zelda'), Z.LIST, Z.icon, ZL);
+  gen(out, A.concat(B), icon, M); gen(path.join(__dirname, '..', 'img', 'crash'), C.LIST, C.icon, CR); gen(path.join(__dirname, '..', 'img', 'zelda'), Z.LIST, Z.icon, ZL); for (const g of require('../rexach.js').GAMES) gen(path.join(__dirname, '..', 'img', g.img), g.L, (x) => x[3] + '.svg', M);
 }
