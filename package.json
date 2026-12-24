@@ -37,6 +37,7 @@
       "ach.js",
       "flsave.js",
       "fifasave.js",
+      "crashsave.js",
       "bt.js",
       "spotify.js",
       "overlay.tpl.html",

@@ -1,5 +1,5 @@
 'use strict';
-/* Dibuja los íconos de los logros de fútbol (img/fl/*.svg). Uso: node scripts/iconos-futbol.js */
+/* Dibuja los íconos de los logros propios: fútbol (img/fl/*.svg) y Crash of the Titans (img/crash/*.svg). Uso: node scripts/iconos-logros.js */
 const fs = require('fs'), path = require('path');
 const { LIST: A, icon } = require('../flsave.js'), { LIST: B } = require('../fifasave.js');
 const out = path.join(__dirname, '..', 'img', 'fl');
@@ -71,16 +71,61 @@ Object.assign(M, {
   f_esp: flag(hz(['#c8202f', 10, 34], ['#f8c630', 18.500, 17]) + '<rect x="18" y="22.500" width="7" height="9" rx="2" fill="#c8202f"/>'), f_ale: flag(hz(['#17181c', 10, 11.400], ['#d62a35', 21.400, 11.300], ['#f8c630', 32.700, 11.300])), f_hol: flag(hz(['#c22c3c', 10, 11.400], ['#fff', 21.400, 11.300], ['#2450a8', 32.700, 11.300])),
   f_por: flag(vt(['#13784a', 11, 18], ['#d8303c', 29, 28]) + '<circle cx="29" cy="27" r="7" fill="#f8c630"/><path fill="#d8303c" d="M25.500 23h7v5c0 3-2 4-3.500 4.700-1.500-.7-3.500-1.700-3.500-4.700z"/>'), f_bra: flag(hz(['#159a52', 10, 34]) + '<path fill="#fbd12f" d="M34 14l18 13-18 13-18-13z"/><circle cx="34" cy="27" r="7" fill="#264a9c"/>'), f_chi: flag(hz(['#fff', 10, 17], ['#d8303c', 27, 17]) + `<path fill="#2450a8" d="M11 10h17v17H11z"/><path fill="#fff" d="${starP}" transform="translate(13 12) scale(.2)"/>`)
 });
+
+/* aventura: motivos genéricos para Crash of the Titans */
+const claw = `<path ${F} d="M12 58C8 40 10 22 20 6c1 18 1 34 4 50zM28 57c-4-18-2-36 8-52 1 18 1 34 3 50zM43 55c-3-15-1-30 9-43 2 15 2 28 1 41z"/><path fill="#fff" opacity=".4" d="M18 14c-5 12-6 24-4 38-4-14-3-27 4-38zM34 13c-5 13-6 25-4 38-4-14-3-27 4-38z"/>`;
+const gem = `<path ${F} d="M18 8h28l12 16-26 34L6 24z"/><path ${S} d="M6 24h52L32 58z" opacity=".75"/><path fill="#fff" opacity=".45" d="M18 8l5 16H6zM23 24L32 8l9 16z"/><path fill="#fff" opacity=".22" d="M23 24h18l-9 34z"/>`;
+const medal = `<path fill="#d8404c" d="M16 4h12l8 20H24z"/><path fill="#a52433" d="M48 4H36l-8 20h12z"/><circle cx="32" cy="41" r="18" ${F}/><circle cx="32" cy="41" r="13" ${S}/><path fill="#fff" d="${starP}" transform="translate(17.500 26) scale(.455)"/>`;
+const heart = `<path ${F} d="M32 57C12 43 6 33 7 22 8 9 25 6 32 18 39 6 56 9 57 22c1 11-5 21-25 35z"/><path fill="#fff" opacity=".5" d="M13 23c0-6 4-10 9-10-4 3-6 7-6 14 0 3-3 1-3-4z"/>`;
+const CR = {
+  huella: ['naranja', at(2, 6, .6, `<path ${S} d="M16 8c9-1 13 7 12 17s-3 14-9 14-10-6-11-15 1-15 8-16zM12 44h15c1 9-2 14-8 14s-8-5-7-14z"/>`) + at(24, 0, .72, `<path ${F} d="M34 8c-9-1-13 7-12 17s3 14 9 14 10-6 11-15-1-15-8-16zM38 44H23c-1 9 2 14 8 14s8-5 7-14z"/>`)],
+  palmera: ['verde', `<ellipse cx="32" cy="55" rx="25" ry="6" fill="#f3d08a"/><path fill="#a4622c" d="M29 55c-1-14 0-24 5-33l5 2c-4 9-4 19-3 31z"/><path ${F} d="M36 23C30 10 18 8 8 17c9-1 13 1 16 5-8 0-13 5-14 13 7-8 16-9 26-12zM36 23C41 9 53 7 61 18c-9-2-13 0-16 4 8 1 12 6 13 14-6-8-13-11-22-13zM36 23c-3-8-1-15 7-19 1 8 0 14-7 19z"/><circle cx="33" cy="26" r="3.600" fill="#6d3d18"/><circle cx="40" cy="27" r="3.600" fill="#8a5124"/>`],
+  templo: ['oro', `<path ${S} d="M4 58V48h56v10zM11 48V37h42v11zM18 37V26h28v11z"/><path ${F} d="M24 26V13h16v13zM20 13h24V7H20z"/><path fill="#23180a" d="M27 58V44a5 5 0 0 1 10 0v14z"/><path fill="#fff" opacity=".25" d="M4 48h56v2.500H4zM11 37h42v2.500H11zM18 26h28v2.500H18z"/>`],
+  tronco: ['naranja', `<path fill="#8a4c1f" d="M14 22h36v24H14z"/><path fill="#6b3814" d="M14 38h36v8H14z"/><ellipse cx="50" cy="34" rx="8" ry="12" fill="#f0c98d"/><path ${line('#a86b32', 1.800)} d="M50 26.500c5 0 5 15 0 15s-5-15 0-15M50 31c2 0 2 6 0 6"/><ellipse cx="14" cy="34" rx="8" ry="12" fill="#7a421a"/><path ${line('#5a2d0e', 2)} d="M18 29h22M20 40h18"/><path ${line('#c9925a', 4)} d="M22 58L42 7"/><path ${F} d="M39 6c8-5 15-2 18 5-6 1-10 4-13 9l-9-4z"/>`],
+  volcan: ['rojo', `<path fill="#4b2a2c" d="M4 57l18-35h20l18 35z"/><path fill="#2f1819" d="M42 22l18 35H38z"/><path ${line('#ff9640', 5)} d="M28 24c-2 8 4 11 0 20M36 24c3 9-1 13 5 22"/><path ${F} d="M20 23c4-3 20-3 24 0-4 4-20 4-24 0z"/><path fill="#ffcf5a" d="M31 19c-6-4-5-9-1-14 0 4 3 4 4 1 4 5 5 9 0 13z"/><circle cx="17" cy="12" r="3" ${F}/><circle cx="48" cy="10" r="3.600" ${F}/>`],
+  sombrilla: ['celeste', `<ellipse cx="32" cy="55" rx="27" ry="6" fill="#f3d08a"/><path ${line('#eef2f8', 3.400)} d="M36 14l-7 42"/><path fill="#fff" d="M7 30C9 12 25 4 38 8s21 16 17 31c-5-5-10-5-15-1-5-6-11-8-17-4-5-6-10-7-16-4z"/><path fill="#f2595a" d="M38 8C27 9 23 20 23 34c-5-6-10-7-16-4C9 12 25 4 38 8zM38 8c5 7 5 18 2 30 5-4 10-4 15 1C59 24 51 12 38 8z"/>`],
+  fabrica: ['plata', `<path ${S} d="M43 32l2-26h9l3 26z"/><path fill="#e2434f" d="M44.600 12h9.700l.5 5H44.200z"/><path ${F} d="M5 58V32l13 8v-8l13 8v-8h27v26z"/><path fill="#ffe27a" d="M11 46h8v7h-8zM25 46h8v7h-8zM39 40h7v7h-7zM49 40h5v7h-5z"/><path ${line('#c3cbd9', 4)} opacity=".6" d="M48 5C42 1 36 5 31 2"/>`],
+  arbol: ['verde', `<path fill="#7a4522" d="M26 58c3-9 3-17 2-26h9c-1 9 0 17 4 26l8 2H18z"/><path ${line('#7a4522', 4)} d="M30 40l-9-8M35 38l9-7"/><path ${S} d="M10 34c-8-6-4-16 4-16C15 6 29 2 35 8c10-4 19 3 18 12 8 3 7 14-1 16-7 4-14 2-19-1-7 4-16 4-23-1z"/><path ${F} d="M14 28c-4-4-1-9 4-9 2-8 11-10 16-5 8-2 13 3 12 8 4 3 1 8-3 8-9 1-20 3-29-2z"/>`],
+  trofeo: ['oro', cup],
+  garra: ['naranja', claw],
+  puno: ['rojo', `<path ${F} d="M12 24c0-6 8-7 9-1 0-8 9-9 10-2 1-7 10-6 10 1 2-5 10-4 10 3v14c0 9-6 14-15 14H27c-9 0-15-5-15-14z"/><path ${S} d="M24 53h18v7H24z"/><path ${line('rgba(0,0,0,.32)', 2.400)} d="M21 23v9M31 21v11M41 22v10M14 38c8-5 16-4 21 0-4 4-7 5-12 5"/><path ${line('#ffe27a', 3)} d="M16 11l-3-6M31 8V2M46 11l3-6"/>`],
+  diana: ['azul', `<circle cx="29" cy="35" r="24" ${W}/><circle cx="29" cy="35" r="18.500" fill="#e2434f"/><circle cx="29" cy="35" r="12.500" ${W}/><circle cx="29" cy="35" r="6.500" fill="#e2434f"/><path ${line('#23262f', 4)} d="M29 35L50 14"/><path ${F} d="M46 18l2-10 8-6 1 8 6 1-6 7z"/>`],
+  yunque: ['plata', `<path ${F} d="M5 18h12v-4h42c0 9-7 14-17 15v8h7v8H18v-8h7v-8C14 29 6 26 5 18z"/><path ${S} d="M13 45h41v11H13z"/><path fill="#fff" opacity=".5" d="M17 14h42l-.8 4H17z"/><path ${line('#ffe27a', 3)} d="M24 8l-3-6M34 7V1M44 8l3-6"/>`],
+  pata: ['violeta', `<path ${F} d="M32 30c9 0 18 10 18 18 0 9-9 9-18 7-9 2-18 2-18-7 0-8 9-18 18-18z"/><ellipse cx="11" cy="28" rx="6" ry="8.500" ${F} transform="rotate(-24 11 28)"/><ellipse cx="24" cy="15" rx="6.500" ry="9.500" ${F}/><ellipse cx="40" cy="15" rx="6.500" ry="9.500" ${F}/><ellipse cx="53" cy="28" rx="6" ry="8.500" ${F} transform="rotate(24 53 28)"/>`],
+  corona: ['oro', crown], corazon: ['rojo', heart],
+  tentaculo: ['violeta', `<path ${line('url(#m)', 10)} d="M19 58c-8-22 8-24 10-34C31 12 45 8 50 17c4 9-9 14-11 5"/><path ${line('url(#s)', 7)} d="M44 58c-2-10 5-12 11-17"/><g fill="#fff" opacity=".7"><circle cx="16.500" cy="49" r="2.200"/><circle cx="19.500" cy="40" r="2.200"/><circle cx="25.500" cy="31.500" r="2.200"/><circle cx="29.500" cy="21" r="2"/></g><path ${line('#5b9df5', 3)} d="M5 58c5-4 9-4 14 0s9 4 14 0 9-4 14 0 8 4 12 0"/>`],
+  tiki: ['rojo', `<path ${S} d="M20 14L11 3l13 6 8-8 8 8 13-6-9 11z"/><path ${F} d="M15 13h34l3 22c0 13-9 23-20 23S12 48 12 35z"/><path fill="#2a0c10" d="M18 25l12 4c-1 6-11 5-12-4zM46 25l-12 4c1 6 11 5 12-4zM20 43h24c-1 8-6 11-12 11s-11-3-12-11z"/><path fill="#fff" d="M23 43h5l-2.500 5zM30 43h5l-2.500 5zM37 43h5l-2.500 5z"/><path ${line('#ffe27a', 2.400)} d="M32 16v8M22 18l5 2M42 18l-5 2"/>`],
+  arana: ['plata', `<path ${line('url(#s)', 4)} d="M23 32L11 22 5 32M22 38L9 38 4 50M25 43l-9 6 1 10M41 32l12-10 6 10M42 38l13 0 5 12M39 43l9 6-1 10"/><circle cx="32" cy="36" r="13" ${F}/><circle cx="32" cy="17" r="9" ${S}/><circle cx="32" cy="36" r="6" fill="#e2434f"/><circle cx="30" cy="34" r="2" ${W}/><circle cx="28.500" cy="16" r="2" fill="#ffe27a"/><circle cx="35.500" cy="16" r="2" fill="#ffe27a"/>`],
+  golpe: ['oro', `<path ${F} d="M32 3l6 13 14-7-4 14 14 6-13 7 6 14-14-3-4 14-9-11-11 8 0-14-14-1 9-11-9-11 14 0z"/><path fill="#e2434f" d="M32 17l3.500 8 8-3-2 8 7 4-8 3 3 8-8-2-3 8-5-7-7 4 1-8-8-1 6-6-5-7 8 1z"/><circle cx="32" cy="32" r="5" ${W}/>`],
+  caja: ['naranja', `<rect x="7" y="8" width="50" height="49" rx="3" fill="#8a4c1f"/><path fill="#c98242" d="M14 15h36v35H14z"/><path ${line('#a4622c', 1.800)} d="M23 15v35M32 15v35M41 15v35"/><path ${line('#e2a262', 7)} d="M17 18l30 29"/><path ${line('#7a421a', 6)} d="M10.500 11.500h43v42h-43z"/><g fill="#ffe27a"><circle cx="11" cy="12" r="2"/><circle cx="53" cy="12" r="2"/><circle cx="11" cy="53" r="2"/><circle cx="53" cy="53" r="2"/></g>`],
+  vida: ['verde', heart + `<path fill="#fff" d="M28.500 23h7v8h8v7h-8v8h-7v-8h-8v-7h8z"/>`],
+  gema: ['violeta', gem],
+  portal: ['cian', `<circle cx="32" cy="32" r="26" ${S}/><circle cx="32" cy="32" r="20" fill="#0a2a38"/><path ${line('url(#m)', 4.500)} d="M32 32c1-5 9-3 8 3-1 8-14 9-17 0-3-11 10-19 20-13"/><path ${line('#fff', 2)} opacity=".6" d="M20 44c8 7 21 5 26-5"/><path fill="#ffe27a" d="M32 2l2.500 5.500L32 13l-2.500-5.500zM32 51l2.500 5.500L32 62l-2.500-5.500zM2 32l5.500-2.500L13 32l-5.500 2.500zM51 32l5.500-2.500L62 32l-5.500 2.500z"/>`],
+  rayo: ['naranja', M.rayo[1]], bota: ['azul', at(0, -1, 1, boot)],
+  idolo: ['verde', `<path ${S} d="M14 50h36v8H14z"/><path ${F} d="M20 6h24v20c0 4-3 6-5 7v4h7v13H18V37h7v-4c-2-1-5-3-5-7z"/><path fill="#0d3a22" d="M24 14h6v5h-6zM34 14h6v5h-6zM26 25h12v3.500H26z"/><path fill="#fff" opacity=".35" d="M20 6h24v4H20z"/><path fill="#ffe27a" d="M29 40h6v6h-6z"/>`],
+  traje: ['rojo', M.camiseta[1].split('<path fill="#fff"')[0] + `<path fill="#ffe27a" d="M25 24h14l-7 9zM32 33l-7 9h14z"/>`],
+  calabaza: ['naranja', `<path ${line('#4cc774', 5)} d="M32 16c0-6 3-9 8-10"/><ellipse cx="18" cy="37" rx="13" ry="18" ${S}/><ellipse cx="46" cy="37" rx="13" ry="18" ${S}/><ellipse cx="32" cy="37" rx="14" ry="20" ${F}/><path fill="#2a1204" d="M16 33l6-7 6 7zM36 33l6-7 6 7zM16 40c5 3 27 3 32 0-2 9-8 12-16 12s-14-3-16-12z"/><path fill="#ff9640" d="M25 41.800h5V46h-5zM36 47h4.500v4H36z"/>`],
+  libro: ['azul', `<path ${S} d="M5 12h25l2 3 2-3h25v42H34l-2 3-2-3H5z"/><path fill="#f4f7fb" d="M9 9c9-2 17 0 23 5v38c-6-4-14-5-23-3zM55 9c-9-2-17 0-23 5v38c6-4 14-5 23-3z"/><path ${line('#b9c1d0', 1.800)} d="M14 18c5-.6 9 0 13 2M14 25c5-.6 9 0 13 2M14 32c5-.6 9 0 13 2M32 14v38"/>${at(35.500, 18, .3, claw)}`],
+  medalla: ['oro', medal], medalla2: ['plata', medal],
+  nota: ['cian', `<path ${F} d="M22 13l30-7v35a9 7.500 0 1 1-6-7V20l-18 4v25a9 7.500 0 1 1-6-7z"/><path fill="#fff" opacity=".35" d="M22 13l30-7v6l-30 7z"/>`],
+  globo: ['celeste', `<path ${S} d="M27 22h26a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-2v9l-9-9H27z"/><path ${F} d="M11 7h30a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H24l-11 10V37h-2a6 6 0 0 1-6-6V13a6 6 0 0 1 6-6z"/><g fill="#1f5578"><circle cx="17" cy="22" r="3"/><circle cx="26" cy="22" r="3"/><circle cx="35" cy="22" r="3"/></g>`],
+  brujula: ['cian', `<circle cx="32" cy="32" r="27" ${S}/><circle cx="32" cy="32" r="21" fill="#f4f7fb"/><path fill="#e2434f" d="M44 16l-7 21-10-10z"/><path fill="#5b6478" d="M20 48l7-21 10 10z"/><circle cx="32" cy="32" r="3" ${W}/><path ${line('#737d92', 2)} d="M32 13v4M32 47v4M13 32h4M47 32h4"/>`],
+  reloj: ['celeste', M.reloj[1]]
+};
 const lbl = (n) => n >= 1e6 ? n / 1e6 + 'M' : n >= 1e4 ? n / 1e3 + 'K' : String(n);
-function svg(k, n) {
-  const [pal, g] = M[k], c = P[pal], t = n > 1 ? lbl(n) : '', w = 14 + t.length * 11;
+function svg(k, n, T) {
+  const [pal, g] = (T || M)[k], c = P[pal], t = n > 1 ? lbl(n) : '', w = 14 + t.length * 11;
   const gr = (id, a, b, d) => `<linearGradient id="${id}" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="${a}"/><stop offset="${d || 1}" stop-color="${b}"/></linearGradient>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><defs>${gr('m', c[0], c[1], .62)}${gr('s', c[1], c[2])}${gr('bg', c[3], c[4])}<radialGradient id="b" cx=".35" cy=".28" r=".8"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c1d0"/></radialGradient></defs><rect width="96" height="96" fill="url(#bg)"/><g transform="translate(${t ? 13 : 14} ${t ? 9 : 14}) scale(${t ? 1.03 : 1.06})">${g}</g>${t ? `<rect x="${92 - w}" y="68" width="${w}" height="24" rx="8" fill="#0c0d12"/><text x="${92 - w / 2}" y="86" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="18" fill="${c[0]}">${t}</text>` : ''}</svg>`;
 }
-module.exports = { M };
+module.exports = { M, CR };
 if (require.main === module) {
-  fs.readdirSync(out).forEach((f) => fs.unlinkSync(path.join(out, f)));
-  const done = new Set();
-  for (const x of A.concat(B)) { const f = icon(x); if (done.has(f)) continue; done.add(f); const m = /^([a-z0-9_]+?)(?:-(\d+))?\.svg$/.exec(f); fs.writeFileSync(path.join(out, f), svg(m[1], +m[2] || 0)); }
-  console.log(done.size + ' íconos');
+  const C = require('../crashsave.js');
+  const gen = (dir, L, ic, T) => {
+    fs.mkdirSync(dir, { recursive: true }); fs.readdirSync(dir).forEach((f) => fs.unlinkSync(path.join(dir, f)));
+    const done = new Set();
+    for (const x of L) { const f = ic(x); if (done.has(f)) continue; done.add(f); const m = /^([a-z0-9_]+?)(?:-(\d+))?\.svg$/.exec(f); fs.writeFileSync(path.join(dir, f), svg(m[1], +m[2] || 0, T)); }
+    console.log(done.size + ' íconos en ' + path.basename(dir));
+  };
+  gen(out, A.concat(B), icon, M); gen(path.join(__dirname, '..', 'img', 'crash'), C.LIST, C.icon, CR);
 }

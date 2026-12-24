@@ -2519,12 +2519,13 @@ async function xboxImport(o) {
 }
 /* ===== logros de todas las plataformas ===== */
 const ACH = require('./ach.js');
-const FLS = require('./flsave.js'), F16 = require('./fifasave.js');
-/* Football Life / PES 2021 (Liga Máster) y FIFA 16 (modo Carrera): logros propios leídos de la partida guardada (solo lectura) */
+const FLS = require('./flsave.js'), F16 = require('./fifasave.js'), COT = require('./crashsave.js');
+/* Football Life / PES 2021 (Liga Máster), FIFA 16 (modo Carrera) y Crash of the Titans: logros propios leídos de la partida guardada (solo lectura) */
 function flLocal(g) {
   try {
     const nm = String(g.nm || '') + ' ' + path.basename(String(g.exe || ''));
     if (/\bfifa\s*_?16\b|\bfifa16\.exe/i.test(nm)) { const l = F16.sync(fs, path, app.getPath('documents'), path.join(app.getPath('userData'), 'fifa16-logros.json')); return l && { src: 'f16', list: l }; }
+    if (g.exe && COT.match(nm)) { const l = COT.sync(fs, path, path.dirname(String(g.exe)), path.join(app.getPath('userData'), 'crash-titans-logros.json')); return l && { src: 'cot', list: l, story: ['fin'] }; }
     if (!flIs(nm)) return null;
     const dirs = FLS.saveDirs(fs, path, app.getPath('documents'), nm); if (!dirs.length) return null;
     const l = FLS.sync(fs, path, dirs, path.join(app.getPath('userData'), 'fl-logros.json')); return l && { src: 'fl', list: l };
@@ -2679,7 +2680,7 @@ async function achOne(g, ctx) {
     } else if (old) return old;
   } else if (g.k === 'emu' && g.exe) {
     const fl = flLocal(g), mr = fl ? null : merLocal(g.exe, g.nm);
-    if (fl) { e = { src: fl.src, list: fl.list, story: [] }; }
+    if (fl) { e = { src: fl.src, list: fl.list, story: fl.story || [] }; }
     else if (mr) { e = { src: 'mer', list: mr.list, story: mr.story }; }
     else {
     let r = ACH.emuLocal(fs, path, process.env, g.exe);

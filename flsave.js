@@ -138,7 +138,7 @@ function facts(c, acc) {
     gfs: of.reduce((n, m) => n + m.gf, 0), inv: done && lg.every((m) => m.r >= 0) ? 1 : 0, pts: done ? lg.reduce((n, m) => n + (m.r > 0 ? 3 : m.r === 0 ? 1 : 0), 0) : 0
   };
 }
-/* ícono de cada dato (los dibuja scripts/iconos-futbol.js); si la meta es más de 1, lleva el número */
+/* ícono de cada dato (los dibuja scripts/iconos-logros.js); si la meta es más de 1, lleva el número */
 const ICO = { P: 'tactica', W: 'balon', wS: 'balon', ws: 'balon', seas: 'calendario', clubs: 'avion', vis: 'avion', nat: 'bandera', titles: 'copa', men: 'copa2', tcl: 'copa', best: 'podio', liga: 'plato', lcl: 'plato', pts: 'plato', lrow: 'corona', paises: 'globo', big: 'globo', two: 'globo',
   copa: 'copa2', nrow: 'copa2', cprow: 'copa2', sup: 'supercopa', usc: 'supercopa', top: 'orejona', trow: 'orejona', topc: 'orejona', ucl: 'orejona', cont: 'orejona', crow: 'orejona', lib: 'libertadores', sec: 'europa', cwc: 'mundo', dbl: 'doblete', dbls: 'doblete', nac2: 'doblete', tri: 'triplete', trih: 'triplete', tris: 'triplete',
   inv: 'invicto', unb: 'invicto', ini: 'invicto', zero: 'invicto', few: 'invicto', dif: 'arco', mT: 'arco', lluvia: 'arco', gf: 'arco', gfs: 'arco', gT: 'arco', hat: 'sombrero', hT: 'sombrero', asis: 'pase', asg: 'pase', gol: 'botin', wrow: 'fuego', sr: 'fuego', pct: 'fuego', cs: 'guante', cT: 'guante', def: 'guante', et: 'reloj', pen: 'penal', pT: 'penal',
@@ -360,10 +360,10 @@ const LIST = [
 
 /* Estado guardado aparte: los partidos se borran del juego al cambiar de temporada, los logros no.
    read(buffer) devuelve los datos de la carrera o null si el archivo no es una carrera. */
-function syncWith(fs, files, stFile, L, read) {
+function syncWith(fs, files, stFile, L, read, pic) {
   let st = null, dirty = false; try { st = JSON.parse(fs.readFileSync(stFile, 'utf8')); } catch (e) {}
   if (!st || !st.f || !st.u) st = { v: 1, f: {}, u: {}, init: 0 };
-  const seen = new Set();
+  const seen = new Set(), ini = st.init; /* en la primera lectura no se conoce la fecha real de ningún logro, haya una partida o varias */
   for (const f of files) {
     try {
       const s = fs.statSync(f), old = st.f[f], m = Math.round(s.mtimeMs); seen.add(f);
@@ -371,7 +371,7 @@ function syncWith(fs, files, stFile, L, read) {
       const F = read(fs.readFileSync(f), old && old.acc), s2 = fs.statSync(f);
       if (Math.round(s2.mtimeMs) !== m || s2.size !== s.size) continue; /* el juego lo estaba escribiendo */
       const pr = F ? {} : (old && old.pr) || {};
-      if (F) { for (const [id, , , k, meta] of L) { const v = F[k] || 0; if (v >= meta) { if (st.u[id] === undefined) st.u[id] = st.init && !(old && old.m === m) ? Math.floor(m / 1000) : 0; } else if (meta > 1 && v > 0) pr[id] = Math.min(99, Math.floor(v / meta * 100)); } st.init = 1; }
+      if (F) { for (const [id, , , k, meta] of L) { const v = F[k] || 0; if (v >= meta) { if (st.u[id] === undefined) st.u[id] = ini && !(old && old.m === m) ? Math.floor(m / 1000) : 0; } else if (meta > 1 && v > 0) pr[id] = Math.min(99, Math.floor(v / meta * 100)); } st.init = 1; }
       st.f[f] = { m, s: s.size, v: L.length, pr }; const ac = F ? F._acc : old && old.acc; if (ac) st.f[f].acc = ac; dirty = true;
     } catch (e) {}
   }
@@ -379,7 +379,7 @@ function syncWith(fs, files, stFile, L, read) {
   for (const f in st.f) if (!seen.has(f)) { delete st.f[f]; dirty = true; }
   if (dirty) { try { const t = stFile + '.tmp'; fs.writeFileSync(t, JSON.stringify(st)); fs.renameSync(t, stFile); } catch (e) {} }
   const P = Object.values(st.f).map((x) => x.pr || {});
-  return L.map((x0) => { const [id, n, d] = x0; const u = st.u[id] !== undefined; return { id, n, d, h: 0, ic: 'img/fl/' + icon(x0), icg: '', u: u ? 1 : 0, t: u ? st.u[id] : 0, pr: u ? 0 : Math.max(0, ...P.map((x) => x[id] || 0)) }; });
+  return L.map((x0) => { const [id, n, d] = x0; const u = st.u[id] !== undefined; return { id, n, d, h: 0, ic: pic ? pic(x0) : 'img/fl/' + icon(x0), icg: '', u: u ? 1 : 0, t: u ? st.u[id] : 0, pr: u ? 0 : Math.max(0, ...P.map((x) => x[id] || 0)) }; });
 }
 function sync(fs, path, dirs, stFile) {
   const files = [];
