@@ -77,6 +77,51 @@ const LIST = [
   ['ch5', 'Oído indiscreto', 'Escucha 5 conversaciones entre criaturas.', 'charlas', 5, 'globo'],
   ['q100', 'Rey de la isla', 'Completa el juego al 100 %.', 'pct', 100, 'corona']
 ];
+/* ícono original de cada logro en Xbox 360 (se muestra desde la web, como los de Steam); el dibujo local queda de respaldo si no carga */
+const PIC = {
+  isla: '2/26/Crash_of_the_Titans_Whumpa_Warrior',
+  yuk: '6/6d/Crash_of_the_Titans_Goose_Goose_Duck%21',
+  templo: '3/3b/Crash_of_the_Titans_Temple_Of_Boom',
+  aserradero: '4/45/Crash_of_the_Titans_Harder_They_Fall',
+  lava: '9/92/Crash_of_the_Titans_Tiny_Detour',
+  playa: '9/95/Crash_of_the_Titans_Beach_Blanket_Bombardment',
+  fabrica: 'd/d0/Crash_of_the_Titans_Facts_of_Strife',
+  uka: '1/16/Crash_of_the_Titans_All_Bark%2C_No_Might',
+  arbol: 'c/cd/Crash_of_the_Titans_Barking_Up_The_Wronged_Tree',
+  nina: '1/11/Crash_of_the_Titans_Sticky_Fingers',
+  fin: '3/30/Crash_of_the_Titans_Courting_Catastrophe',
+  o1: 'e/ec/Crash_of_the_Titans_Gold_Digger',
+  r1: 'c/ce/Crash_of_the_Titans_Mojo_Magic',
+  v5: '3/3e/Crash_of_the_Titans_Five_By_Five',
+  i5: 'f/f0/Crash_of_the_Titans_Easy_Pickings',
+  o5: 'a/a9/Crash_of_the_Titans_Ringer',
+  k5: 'f/fd/Crash_of_the_Titans_Soaking_In_It',
+  v9: '3/37/Crash_of_the_Titans_Like_A_Cat',
+  r10: 'b/b6/Crash_of_the_Titans_Mojo_Mania',
+  v15: '2/2d/Crash_of_the_Titans_Stayin%27_Alive',
+  b100: '2/22/Crash_of_the_Titans_Crate_Crazy',
+  t20: 'd/df/Crash_of_the_Titans_Aiming_To_Please',
+  s15x5: '2/22/Crash_of_the_Titans_Brutal_Buffet',
+  f13: '1/18/Crash_of_the_Titans_Baker%27s_Dozen',
+  c10: '2/28/Crash_of_the_Titans_Carry_A_Bigger_Stick',
+  k1: 'c/c1/Crash_of_the_Titans_Fits_Like_A_Glove',
+  k10: '3/34/Crash_of_the_Titans_Gimme_Some_Skin',
+  o10: 'a/a9/Crash_of_the_Titans_Ringer',
+  x200: 'b/bd/Crash_of_the_Titans_Master_At_Harms',
+  r20: '4/4c/Crash_of_the_Titans_Mojophoria%21',
+  i20: '2/2e/Crash_of_the_Titans_Treasure_Hunter',
+  s15: '1/1a/Crash_of_the_Titans_Sampler_Pack',
+  f75: 'c/c6/Crash_of_the_Titans_Monster_Whisperer',
+  salud: '3/34/Crash_of_the_Titans_Self-Help_Guru',
+  h26: 'a/a2/Crash_of_the_Titans_Mojofied',
+  k19: '4/48/Crash_of_the_Titans_Master_Of_Disguise',
+  q100: 'c/c2/Crash_of_the_Titans_JACK_KING',
+  patada: 'f/f3/Crash_of_the_Titans_Alive_%26_Kicking',
+  o20: '1/1f/Crash_of_the_Titans_Hard_Knocks',
+  g10: '3/30/Crash_of_the_Titans_Idle_Hands',
+  ch5: '3/3a/Crash_of_the_Titans_Eavesdropper'
+};
+const pic = (id) => (PIC[id] ? 'https://cdn.wikimg.net/en/strategywiki/images/' + PIC[id] + '_achievement.jpg' : '');
 const icon = (x) => x[5] + (x[4] > 1 ? '-' + x[4] : '') + '.svg';
 const match = (nm) => /crash\s*of\s*the\s*titans|\bcrashottde\.exe/i.test(String(nm || ''));
 /* partidas: <juego>/userdata/content/<perfil>/565507E4/00000001/CrashOTT GameSlot N/CrashOTT GameSlot N */
@@ -85,5 +130,8 @@ function files(fs, path, dir) {
   for (const p of ls(root)) { const d = path.join(root, p, '565507E4', '00000001'); for (const s of ls(d)) if (/^CrashOTT GameSlot \d+$/i.test(s)) { const f = path.join(d, s, s); try { if (fs.statSync(f).size === SIZE) out.push(f); } catch (e) {} } }
   return out;
 }
-const sync = (fs, path, dir, stFile) => syncWith(fs, files(fs, path, dir), stFile, LIST, facts, (x) => 'img/crash/' + icon(x));
-module.exports = { facts, files, sync, match, icon, LIST, SIZE };
+const sync = (fs, path, dir, stFile) => {
+  const l = syncWith(fs, files(fs, path, dir), stFile, LIST, facts, (x) => 'img/crash/' + icon(x));
+  return l && l.map((a) => ({ ...a, ic: pic(a.id) || a.ic, fb: a.ic }));
+};
+module.exports = { facts, files, sync, match, icon, pic, LIST, SIZE };
