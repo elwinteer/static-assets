@@ -55,9 +55,23 @@ const M = {
   camiseta: ['rojo', `<path ${F} d="M22 8c4 5 16 5 20 0l16 8-6 14-7-3v29H19V27l-7 3L6 16z"/><path ${S} d="M22 8c4 5 16 5 20 0l3 1.500c-5 8-21 8-26 0z"/><path fill="#fff" d="${starP}" transform="translate(20 22) scale(.375)"/>`],
   equipo: ['rojo', (() => { const j = 'M22 8c4 5 16 5 20 0l16 8-6 14-7-3v29H19V27l-7 3L6 16z'; return at(-6, 8, .6, `<path ${S} d="${j}"/>`) + at(32, 8, .6, `<path ${S} d="${j}"/>`) + at(8, 12, .75, `<path ${F} d="${j}"/>`); })()],
   maletin: ['verde', `<path ${line('url(#s)', 4)} d="M23 18v-5a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v5"/><rect x="6" y="17" width="52" height="37" rx="6" ${F}/><path ${S} d="M6 31h52v6H6z"/><circle cx="32" cy="35" r="10.500" fill="#ffe27a"/><path ${line('#8a5a0c', 2.600)} d="M36 30.500c-1.500-1.800-7.500-1.800-7.500 1.300 0 3.400 7.800 2 7.800 5.600 0 3.300-6.600 3.400-8.300 1.100M32 27.500v15"/>`],
-  venta: ['naranja', `<path ${line('url(#s)', 4)} d="M23 18v-5a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v5"/><rect x="6" y="17" width="52" height="37" rx="6" ${F}/><path ${S} d="M6 31h52v6H6z"/><circle cx="32" cy="35" r="10.500" ${W}/><path ${line('#157040', 3.400)} d="M27 39l10-9M37 30l-6 .3M37 30l-.4 6"/>`]
+  venta: ['naranja', `<path ${line('url(#s)', 4)} d="M23 18v-5a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v5"/><rect x="6" y="17" width="52" height="37" rx="6" ${F}/><path ${S} d="M6 31h52v6H6z"/><circle cx="32" cy="35" r="10.500" ${W}/><path ${line('#157040', 3.400)} d="M27 39l10-9M37 30l-6 .3M37 30l-.4 6"/>`],
+  candado: ['plata', `<path ${line('url(#s)', 6)} d="M20 29V20a12 12 0 0 1 24 0v9"/><rect x="11" y="28" width="42" height="30" rx="7" ${F}/><path fill="#23262f" d="M32 36a5 5 0 0 1 2.500 9.300V51h-5v-5.700A5 5 0 0 1 32 36z"/>`],
+  rayo: ['naranja', `<path ${F} d="M37 4L11 36h16l-5 24 31-35H35z"/><path fill="#fff" opacity=".45" d="M35 9L17 33h6z"/>`],
+  casa: ['verde', `<path ${S} d="M6 30c0-8 52-8 52 0v22c-8 5-44 5-52 0z"/><ellipse cx="32" cy="30" rx="26" ry="12" ${F}/><ellipse cx="32" cy="31" rx="17" ry="7" fill="#1d6b41"/><path ${line('#fff', 1.300)} opacity=".8" d="M32 24v14M27 31a5 2.500 0 0 0 10 0 5 2.500 0 0 0-10 0"/><path ${line('#eef2f8', 2.400)} d="M10 24V10M54 24V10"/><path fill="#ffe27a" d="M10 7l9 3.500-9 3.500zM54 7l-9 3.500 9 3.500z"/>`],
+  grafico: ['cian', `<path ${S} d="M9 40h10v16H9zM23 32h10v24H23z"/><path ${F} d="M37 23h10v33H37z"/><path ${line('#ffe27a', 3.600)} d="M9 29l13-10 9 5L51 8M51 8l-8 .5M51 8l-1 8"/>`],
+  nube: ['plata', `<path ${F} d="M18 38C8 38 5 25 15 22c1-11 17-15 23-5 10-3 19 5 16 13-1 5-5 8-10 8z"/><path ${line('#5b9df5', 4)} d="M20 45l-3 8M32 45l-3 10M44 45l-3 8"/>`],
+  lupa: ['azul', `<path ${line('url(#s)', 8)} d="M42 42l13 13"/><circle cx="27" cy="27" r="19" ${F}/><circle cx="27" cy="27" r="14" fill="#eef5ff"/>${at(13.500, 12.500, .43, `<circle cx="32" cy="20" r="11" ${S}/><path ${S} d="M10 56c0-14 8-22 22-22s22 8 22 22z"/>`)}`],
+  brote: ['verde', `<path ${S} d="M14 44h36l-4 14H18z"/><path fill="#7a4a22" d="M12 40h40v6H12z"/><path ${line('url(#m)', 4)} d="M32 41V24"/><path ${F} d="M32 27C30 13 20 8 7 9c0 13 10 21 25 18zM32 24c1-12 10-18 24-18 1 12-8 20-24 18z"/>`]
 };
-const lbl = (n) => n >= 1e6 ? n / 1e6 + 'M' : String(n);
+/* banderas: franjas simples sobre un mástil */
+const flag = (g) => ['azul', `<path ${line('#dfe6f2', 4)} d="M9 7v51"/><g>${g}</g><path fill="#fff" opacity=".13" d="M11 10h46v11c-16-5-30 6-46 1z"/>`], hz = (...c) => c.map(([f, y, h]) => `<path fill="${f}" d="M11 ${y}h46v${h}H11z"/>`).join(''), vt = (...c) => c.map(([f, x, w]) => `<path fill="${f}" d="M${x} 10h${w}v34H${x}z"/>`).join('');
+Object.assign(M, {
+  f_eng: flag(hz(['#fff', 10, 34]) + '<path fill="#d6273a" d="M30 10h8v34h-8zM11 23h46v8H11z"/>'), f_ita: flag(vt(['#199a55', 11, 15.400], ['#fff', 26.400, 15.300], ['#d8333f', 41.700, 15.300])), f_fra: flag(vt(['#2450b8', 11, 15.400], ['#fff', 26.400, 15.300], ['#e0374a', 41.700, 15.300])), f_mex: flag(vt(['#0f8a4b', 11, 15.400], ['#fff', 26.400, 15.300], ['#d8333f', 41.700, 15.300]) + '<circle cx="34" cy="27" r="4" fill="#a8763a"/>'),
+  f_esp: flag(hz(['#c8202f', 10, 34], ['#f8c630', 18.500, 17]) + '<rect x="18" y="22.500" width="7" height="9" rx="2" fill="#c8202f"/>'), f_ale: flag(hz(['#17181c', 10, 11.400], ['#d62a35', 21.400, 11.300], ['#f8c630', 32.700, 11.300])), f_hol: flag(hz(['#c22c3c', 10, 11.400], ['#fff', 21.400, 11.300], ['#2450a8', 32.700, 11.300])),
+  f_por: flag(vt(['#13784a', 11, 18], ['#d8303c', 29, 28]) + '<circle cx="29" cy="27" r="7" fill="#f8c630"/><path fill="#d8303c" d="M25.500 23h7v5c0 3-2 4-3.500 4.700-1.500-.7-3.500-1.700-3.500-4.700z"/>'), f_bra: flag(hz(['#159a52', 10, 34]) + '<path fill="#fbd12f" d="M34 14l18 13-18 13-18-13z"/><circle cx="34" cy="27" r="7" fill="#264a9c"/>'), f_chi: flag(hz(['#fff', 10, 17], ['#d8303c', 27, 17]) + `<path fill="#2450a8" d="M11 10h17v17H11z"/><path fill="#fff" d="${starP}" transform="translate(13 12) scale(.2)"/>`)
+});
+const lbl = (n) => n >= 1e6 ? n / 1e6 + 'M' : n >= 1e4 ? n / 1e3 + 'K' : String(n);
 function svg(k, n) {
   const [pal, g] = M[k], c = P[pal], t = n > 1 ? lbl(n) : '', w = 14 + t.length * 11;
   const gr = (id, a, b, d) => `<linearGradient id="${id}" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="${a}"/><stop offset="${d || 1}" stop-color="${b}"/></linearGradient>`;
@@ -67,6 +81,6 @@ module.exports = { M };
 if (require.main === module) {
   fs.readdirSync(out).forEach((f) => fs.unlinkSync(path.join(out, f)));
   const done = new Set();
-  for (const x of A.concat(B)) { const f = icon(x); if (done.has(f)) continue; done.add(f); const m = /^([a-z0-9]+?)(?:-(\d+))?\.svg$/.exec(f); fs.writeFileSync(path.join(out, f), svg(m[1], +m[2] || 0)); }
+  for (const x of A.concat(B)) { const f = icon(x); if (done.has(f)) continue; done.add(f); const m = /^([a-z0-9_]+?)(?:-(\d+))?\.svg$/.exec(f); fs.writeFileSync(path.join(out, f), svg(m[1], +m[2] || 0)); }
   console.log(done.size + ' íconos');
 }

@@ -80,7 +80,7 @@ function career(b) {
     const c = b.readUInt16LE(o + 4), H = side(o + 36), played = H.length > 0;
     const s = b.slice(o + 28, o + 34), me = h === T, q = me ? [s[0], s[1], s[2], s[3], s[4], s[5]] : [s[3], s[4], s[5], s[0], s[1], s[2]];
     const gf = q[0] + q[1], ga = q[3] + q[4];
-    M.push({ i, home: me ? 1 : 0, c: c & 0xff, dt, played, gf, ga, reg: q[0] - q[3], pen: q[2] - q[5], r: gf > ga ? 1 : gf < ga ? -1 : q[2] > q[5] ? 1 : q[2] < q[5] ? -1 : 0, pl: played ? (me ? H : side(o + 36 + 272)) : [] });
+    M.push({ i, home: me ? 1 : 0, opp: me ? a : h, c: c & 0xff, dt, played, gf, ga, reg: q[0] - q[3], pen: q[2] - q[5], r: gf > ga ? 1 : gf < ga ? -1 : q[2] > q[5] ? 1 : q[2] < q[5] ? -1 : 0, pl: played ? (me ? H : side(o + 36 + 272)) : [] });
   }
   M.sort((x, y) => x.dt - y.dt || x.i - y.i);
   return { seasons, P, W, D, clubs: clubs.size, matches: M };
@@ -94,11 +94,15 @@ const TOP = new Set([2, 3, 4, 8, 9, 0xa, 0xf, 0x10]), SECOND = new Set([5, 6]);
 const has = (s, K) => s.won.some((c) => K.has(c));
 const most = (l, f) => { let c = 0, m = 0; for (const x of l) { c = f(x) ? c + 1 : 0; if (c > m) m = c; } return m; };
 const SECDIV = new Set([0x4f, 0x50, 0x51, 0x52, 0xa3]), BIG5 = [0x11, 0x12, 0x13, 0x14, 0x32], UCL = new Set([2, 3, 4]), LIB = new Set([8, 9, 0xa]), ARG = new Set([0x1e]);
+/* competiciones con logro propio */
+const ONE = { eng: 0x11, ita: 0x12, esp: 0x13, fra: 0x14, ale: 0x32, hol: 0x15, por: 0x16, bra: 0x1d, chi: 0x43, fac: 0x17, cit: 0x18, rey: 0x19, cfr: 0x1a, dfb: 0x35, car: 0x3b, cbr: 0x1f };
+const INTL = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xf, 0x10]);
 /* Totales de la carrera: el juego borra los partidos al cambiar de temporada, así que se guarda el total de cada una. */
 function tally(c, prev) {
   const id = c.seasons[0].from + ':' + c.seasons[0].team, a = prev && prev.id === id && c.P >= prev.P ? { id, P: c.P, s: Object.assign({}, prev.s) } : { id, P: c.P, s: {} };
-  const of = c.matches.filter((m) => m.played && !FRIEND.has(m.c)), t = [0, 0, 0, 0, 0];
-  of.forEach((m) => { t[0] += m.gf; t[1] += m.pl.filter((p) => p[1] >= 3).length; if (m.ga === 0) t[2]++; if (m.gf === m.ga && m.pen > 0) t[3]++; if (m.gf - m.ga >= 5) t[4]++; });
+  const of = c.matches.filter((m) => m.played && !FRIEND.has(m.c)), t = [0, 0, 0, 0, 0, 0, 0, 0, {}, [], 0], beat = new Set();
+  of.forEach((m) => { t[0] += m.gf; t[1] += m.pl.filter((p) => p[1] >= 3).length; if (m.ga === 0) t[2]++; if (m.gf === m.ga && m.pen > 0) t[3]++; if (m.gf - m.ga >= 5) t[4]++; if (m.r > 0) { beat.add(m.opp); if (m.gf === 1 && m.ga === 0) t[5]++; if (!m.home) t[6]++; if (INTL.has(m.c)) t[7]++; } m.pl.forEach(([p, g]) => { if (g) t[8][p] = (t[8][p] || 0) + g; }); });
+  t[9] = [...beat]; const L = c.matches.filter((m) => LEAGUE.has(m.c)); t[10] = L.length >= 20 && L.every((m) => m.played && m.r >= 0) && c.seasons[c.seasons.length - 1].won.some((x) => LEAGUE.has(x)) ? 1 : 0;
   a.s[c.seasons[c.seasons.length - 1].from] = t; return a;
 }
 function facts(c, acc) {
@@ -108,7 +112,11 @@ function facts(c, acc) {
   const all = new Set(S.flatMap((s) => s.won)), an = (K) => [...K].some((x) => all.has(x)), clubsWith = (K) => new Set(S.filter((s) => has(s, K)).map((s) => s.team)).size;
   let fid = 0, run = 0; S.slice(0, -1).forEach((s, i) => { run = i && S[i - 1].team === s.team ? run + 1 : 1; fid = Math.max(fid, run); });
   const tre = (s) => has(s, LEAGUE) && has(s, CUP) && (has(s, TOP) || has(s, SECOND));
-  const cur = S[S.length - 1], lg = c.matches.filter((m) => LEAGUE.has(m.c)), done = lg.length >= 20 && lg.every((m) => m.played) && has(cur, LEAGUE);
+  const ys = Object.values(acc.s), life = {}, opp = new Set(); ys.forEach((y) => { for (const p in y[8] || {}) life[p] = (life[p] || 0) + y[8][p]; (y[9] || []).forEach((x) => opp.add(x)); });
+  const byT = {}; S.forEach((s) => { byT[s.team] = (byT[s.team] || 0) + s.won.length; });
+  const hatBy = {}, sr2 = Object.values(scor).filter((x) => x > 0).sort((a, b) => b - a); let prow = 0; const pr = {}; of.forEach((m, i) => m.pl.forEach(([p, g]) => { if (g >= 3) hatBy[p] = (hatBy[p] || 0) + 1; if (g > 0) { const q = pr[p]; pr[p] = [i, q && q[0] === i - 1 ? q[1] + 1 : 1]; prow = Math.max(prow, pr[p][1]); } }));
+  const home = of.filter((m) => m.home), away = of.filter((m) => !m.home), tm = S.map((s) => s.team).filter((t, i, a) => t !== a[i - 1]);
+  const cur = S[S.length - 1], topM = of.filter((m) => TOP.has(m.c)), lg = c.matches.filter((m) => LEAGUE.has(m.c)), done = lg.length >= 20 && lg.every((m) => m.played) && has(cur, LEAGUE);
   return {
     P: c.P, W: c.W, clubs: c.clubs, seas: S.length - 1, titles: S.reduce((n, s) => n + s.won.length, 0), best: Math.max(...S.map((s) => s.won.length)),
     liga: S.filter((s) => has(s, LEAGUE)).length, lrow: most(S, (s) => has(s, LEAGUE)), copa: S.filter((s) => has(s, CUP)).length, sup: S.filter((s) => has(s, SUPER)).length,
@@ -121,6 +129,11 @@ function facts(c, acc) {
     sr: most(S, (s) => s.won.length > 0), dist: all.size, cprow: most(S, (s) => has(s, CUP)), dbls: S.filter((s) => has(s, LEAGUE) && has(s, CUP)).length, tris: S.filter(tre).length, tcl: new Set(S.filter((s) => s.won.length).map((s) => s.team)).size, topc: clubsWith(TOP),
     seg: S.some((s) => has(s, SECDIV)) ? 1 : 0, big: BIG5.filter((x) => all.has(x)).length, ucl: an(UCL) ? 1 : 0, lib: an(LIB) ? 1 : 0, two: an(UCL) && an(LIB) ? 1 : 0, arg: an(ARG) ? 1 : 0, fid,
     col: [LEAGUE, CUP, SUPER, TOP, SECOND, new Set([1])].filter(an).length, asg: Math.max(0, ...Object.values(asi)), vis: top((m) => m.home ? 0 : m.gf - m.ga), gls: top((m) => m.gf), mar: top((m) => m.pl.filter((p) => p[1] > 0).length),
+    ido: Math.max(0, ...Object.values(life)), opp: opp.size, uno: T(5), aT: T(6), iT: T(7), inv2: T(10), tsc: Math.max(0, ...Object.values(byT)), ret: new Set(tm).size < tm.length ? 1 : 0,
+    segl: S.some((s, i) => has(s, SECDIV) && S.slice(i + 1).some((z) => z.team === s.team && has(z, LEAGUE))) ? 1 : 0, topi: has(cur, TOP) && topM.length >= 7 && topM.every((m) => m.r >= 0) ? 1 : 0,
+    grow: most(of, (m) => m.gf > 0), prow, hat3: Math.max(0, ...Object.values(hatBy)), dup: sr2[1] || 0, rep: sr2.length, lev: of.some((m, i) => i && of[i - 1].r < 0 && m.gf - m.ga >= 3) ? 1 : 0, hrow: most(home, (m) => m.r > 0), vrow: most(away, (m) => m.r > 0),
+    hper: done && lg.every((m) => !m.home || m.r > 0) ? 1 : 0, dg: done ? lg.reduce((n, m) => n + m.gf - m.ga, 0) : 0, olv: top((m) => m.ga - m.gf), cero: of.some((m) => m.gf + m.ga === 0) ? 1 : 0, loc: top((m) => Math.min(m.gf, m.ga)),
+    ...Object.fromEntries(Object.entries(ONE).map(([k, x]) => [k, all.has(x) ? 1 : 0])),
     gT: T(0), hT: T(1), cT: T(2), pT: T(3), mT: T(4), wS: of.filter((m) => m.r > 0).length,
     gfs: of.reduce((n, m) => n + m.gf, 0), inv: done && lg.every((m) => m.r >= 0) ? 1 : 0, pts: done ? lg.reduce((n, m) => n + (m.r > 0 ? 3 : m.r === 0 ? 1 : 0), 0) : 0
   };
@@ -129,6 +142,9 @@ function facts(c, acc) {
 const ICO = { P: 'tactica', W: 'balon', wS: 'balon', ws: 'balon', seas: 'calendario', clubs: 'avion', vis: 'avion', nat: 'bandera', titles: 'copa', men: 'copa2', tcl: 'copa', best: 'podio', liga: 'plato', lcl: 'plato', pts: 'plato', lrow: 'corona', paises: 'globo', big: 'globo', two: 'globo',
   copa: 'copa2', nrow: 'copa2', cprow: 'copa2', sup: 'supercopa', usc: 'supercopa', top: 'orejona', trow: 'orejona', topc: 'orejona', ucl: 'orejona', cont: 'orejona', crow: 'orejona', lib: 'libertadores', sec: 'europa', cwc: 'mundo', dbl: 'doblete', dbls: 'doblete', nac2: 'doblete', tri: 'triplete', trih: 'triplete', tris: 'triplete',
   inv: 'invicto', unb: 'invicto', ini: 'invicto', zero: 'invicto', few: 'invicto', dif: 'arco', mT: 'arco', lluvia: 'arco', gf: 'arco', gfs: 'arco', gT: 'arco', hat: 'sombrero', hT: 'sombrero', asis: 'pase', asg: 'pase', gol: 'botin', wrow: 'fuego', sr: 'fuego', pct: 'fuego', cs: 'guante', cT: 'guante', def: 'guante', et: 'reloj', pen: 'penal', pT: 'penal',
+  eng: 'f_eng', ita: 'f_ita', esp: 'f_esp', fra: 'f_fra', ale: 'f_ale', hol: 'f_hol', por: 'f_por', bra: 'f_bra', chi: 'f_chi', mex: 'f_mex', fac: 'copa2', cit: 'copa2', rey: 'copa2', cfr: 'copa2', dfb: 'copa2', car: 'copa2', cbr: 'copa2',
+  ido: 'botin', opp: 'invicto', uno: 'candado', aT: 'avion', vrow: 'avion', iT: 'globo', inv2: 'invicto', topi: 'orejona', tsc: 'corazon', psc: 'corazon', ret: 'corazon', segl: 'flecha', upl: 'flecha', up2: 'flecha', grow: 'arco', prow: 'fuego', hat3: 'sombrero', dup: 'equipo', rep: 'equipo', lev: 'rayo', hrow: 'casa', hper: 'casa', dg: 'grafico', loc: 'arco', cero: 'candado', olv: 'nube',
+  earn: 'maletin', wage: 'maletin', scout: 'lupa', youth: 'brote', wr: 'grafico', avg: 'arco', r9n: 'camiseta', r8d: 'equipo',
   up: 'flecha', seg: 'flecha', fid: 'corazon', dist: 'vitrina', col: 'vitrina', arg: 'argentina', mar: 'equipo', rate: 'camiseta', buy: 'maletin', sell: 'venta' };
 const icon = ([, , , k, meta]) => (k === 'hat' && meta > 3 ? 'naipes' : ICO[k] || 'copa') + (meta > 1 ? '-' + meta : '') + '.svg';
 /* id, nombre, descripción, dato, meta */
@@ -249,7 +265,97 @@ const LIST = [
   ['cT50', 'Arco cerrado', 'Termina 50 partidos oficiales sin recibir goles a lo largo de la carrera.', 'cT', 50],
   ['cT200', 'Fortaleza', 'Termina 200 partidos oficiales sin recibir goles a lo largo de la carrera.', 'cT', 200],
   ['pT5', 'Doce pasos', 'Gana 5 definiciones por penales a lo largo de la carrera.', 'pT', 5],
-  ['mT25', 'Goleador serial', 'Gana 25 partidos oficiales por 5 goles o más a lo largo de la carrera.', 'mT', 25]
+  ['mT25', 'Goleador serial', 'Gana 25 partidos oficiales por 5 goles o más a lo largo de la carrera.', 'mT', 25],
+  /* países y copas */
+  ['eng', 'Rey de Inglaterra', 'Gana la Premier League.', 'eng', 1],
+  ['esp', 'Rey de España', 'Gana LaLiga.', 'esp', 1],
+  ['ita', 'Rey de Italia', 'Gana la Serie A italiana.', 'ita', 1],
+  ['ale', 'Rey de Alemania', 'Gana la Bundesliga.', 'ale', 1],
+  ['fra', 'Rey de Francia', 'Gana la Ligue 1.', 'fra', 1],
+  ['hol', 'Rey de Países Bajos', 'Gana la Eredivisie.', 'hol', 1],
+  ['por', 'Rey de Portugal', 'Gana la liga de Portugal.', 'por', 1],
+  ['bra', 'Rey de Brasil', 'Gana el Brasileirão.', 'bra', 1],
+  ['chi', 'Rey de Chile', 'Gana la Liga de Primera de Chile.', 'chi', 1],
+  ['fac', 'La copa más antigua', 'Gana la FA Cup.', 'fac', 1],
+  ['rey', 'Copa del Rey', 'Gana la Copa del Rey.', 'rey', 1],
+  ['cit', 'Noche en Roma', 'Gana la Coppa Italia.', 'cit', 1],
+  ['dfb', 'Noche en Berlín', 'Gana la DFB Pokal.', 'dfb', 1],
+  ['cfr', 'Noche en París', 'Gana la Coupe de France.', 'cfr', 1],
+  ['car', 'Copa federal', 'Gana la Copa Argentina.', 'car', 1],
+  ['cbr', 'Mata-mata', 'Gana la Copa do Brasil.', 'cbr', 1],
+  /* escalones de carrera */
+  ['p200', 'Doscientos partidos', 'Dirige 200 partidos.', 'P', 200],
+  ['w150', 'Mentalidad ganadora', 'Gana 150 partidos.', 'W', 150],
+  ['w350', 'Hambre de más', 'Gana 350 partidos.', 'W', 350],
+  ['w750', 'Rumbo a las mil', 'Gana 750 partidos.', 'W', 750],
+  ['s7', 'Siete temporadas', 'Completa 7 temporadas.', 'seas', 7],
+  ['t15', 'Quince títulos', 'Gana 15 títulos oficiales.', 'titles', 15],
+  ['t35', 'Leyenda viva', 'Gana 35 títulos oficiales.', 'titles', 35],
+  ['t75', 'Sin lugar en la vitrina', 'Gana 75 títulos oficiales.', 'titles', 75],
+  ['sr5', 'Lustro de gloria', 'Gana al menos un título en 5 temporadas seguidas.', 'sr', 5],
+  ['l3', 'Tres ligas', 'Gana 3 ligas.', 'liga', 3],
+  ['l15', 'Quince ligas', 'Gana 15 ligas.', 'liga', 15],
+  ['lr7', 'Siete en fila', 'Gana la liga siete temporadas seguidas.', 'lrow', 7],
+  ['cp5', 'Cinco copas', 'Gana 5 copas nacionales.', 'copa', 5],
+  ['sp10', 'Supercoleccionista', 'Gana 10 supercopas nacionales.', 'sup', 10],
+  ['sec3', 'Especialista europeo', 'Gana 3 veces la Europa League.', 'sec', 3],
+  ['usc3', 'Supercampeón de Europa', 'Gana 3 Supercopas de Europa.', 'usc', 3],
+  ['top5', 'Cinco coronas', 'Gana 5 veces el máximo torneo continental.', 'top', 5],
+  ['top10', 'Diez coronas', 'Gana 10 veces el máximo torneo continental.', 'top', 10],
+  ['db5', 'Doblete de oro', 'Gana liga y copa en 5 temporadas.', 'dbls', 5],
+  ['tri4', 'Maestro del triplete', 'Consigue el triplete en 4 temporadas.', 'tris', 4],
+  ['b7', 'Septete', 'Gana 7 títulos en una sola temporada.', 'best', 7],
+  ['tcl3', 'Triunfador nómada', 'Gana títulos con 3 clubes distintos.', 'tcl', 3],
+  /* historia con los clubes */
+  ['ts5', 'Ídolo del club', 'Gana 5 títulos con un mismo club.', 'tsc', 5],
+  ['ts15', 'Estatua en la puerta', 'Gana 15 títulos con un mismo club.', 'tsc', 15],
+  ['ts30', 'El estadio lleva tu nombre', 'Gana 30 títulos con un mismo club.', 'tsc', 30],
+  ['ret', 'Segunda etapa', 'Vuelve a dirigir a un club en el que ya estuviste.', 'ret', 1],
+  ['segl', 'De abajo hacia la cima', 'Gana la segunda división y más adelante la liga de primera con el mismo club.', 'segl', 1],
+  ['inv2', 'Invencibles, otra vez', 'Gana la liga invicto en 2 temporadas.', 'inv2', 2],
+  ['topi', 'Campaña perfecta', 'Gana el máximo torneo continental sin perder ningún partido.', 'topi', 1],
+  /* temporada */
+  ['hper', 'Localía perfecta', 'Gana la liga con victoria en todos los partidos de local.', 'hper', 1],
+  ['dg50', 'Diferencia abismal', 'Gana la liga con 50 goles o más de diferencia.', 'dg', 50],
+  ['dg90', 'Otra categoría', 'Gana la liga con 90 goles o más de diferencia.', 'dg', 90],
+  ['hr10', 'En casa mando yo', 'Gana 10 partidos oficiales seguidos de local en una temporada.', 'hrow', 10],
+  ['vr5', 'Visitante incómodo', 'Gana 5 partidos oficiales seguidos de visitante en una temporada.', 'vrow', 5],
+  ['vr10', 'Ninguna cancha pesa', 'Gana 10 partidos oficiales seguidos de visitante en una temporada.', 'vrow', 10],
+  ['gr15', 'Siempre hay gol', 'Marca en 15 partidos oficiales seguidos en una temporada.', 'grow', 15],
+  ['gr40', 'Gol garantizado', 'Marca en 40 partidos oficiales seguidos en una temporada.', 'grow', 40],
+  ['un20', 'Paso de campeón', 'Suma 20 partidos oficiales seguidos sin perder en una temporada.', 'unb', 20],
+  ['wr15', 'Quince al hilo', 'Gana 15 partidos oficiales seguidos en una temporada.', 'wrow', 15],
+  ['gf120', 'Fútbol total', 'Marca 120 goles oficiales en una temporada.', 'gfs', 120],
+  /* jugadores */
+  ['pr5', 'Racha goleadora', 'Un jugador marca en 5 partidos oficiales seguidos del equipo.', 'prow', 5],
+  ['pr10', 'Imposible de marcar', 'Un jugador marca en 10 partidos oficiales seguidos del equipo.', 'prow', 10],
+  ['h3s', 'Coleccionista de balones', 'Un mismo jugador consigue 3 hat-tricks en una temporada.', 'hat3', 3],
+  ['dup15', 'Dupla letal', 'Dos jugadores marcan 15 goles o más cada uno en una temporada.', 'dup', 15],
+  ['dup25', 'Sociedad perfecta', 'Dos jugadores marcan 25 goles o más cada uno en una temporada.', 'dup', 25],
+  ['rep12', 'Gol repartido', 'Doce jugadores distintos marcan en una temporada.', 'rep', 12],
+  ['gol50', 'Medio centenar', 'Un jugador de tu equipo marca 50 goles en una temporada.', 'gol', 50],
+  ['as4', 'Asistencia perfecta', 'Un jugador de tu equipo da 4 asistencias en un partido oficial.', 'asis', 4],
+  ['ido50', 'Referente', 'Un jugador suma 50 goles oficiales bajo tu mando.', 'ido', 50],
+  ['ido100', 'Goleador histórico', 'Un jugador suma 100 goles oficiales bajo tu mando.', 'ido', 100],
+  ['ido250', 'Inmortal', 'Un jugador suma 250 goles oficiales bajo tu mando.', 'ido', 250],
+  /* a lo largo de la carrera */
+  ['op25', 'Rivales de sobra', 'Vence a 25 equipos distintos en partidos oficiales.', 'opp', 25],
+  ['op75', 'Conquistador', 'Vence a 75 equipos distintos en partidos oficiales.', 'opp', 75],
+  ['op150', 'Nadie se salva', 'Vence a 150 equipos distintos en partidos oficiales.', 'opp', 150],
+  ['uno10', 'Lo justo y necesario', 'Gana 10 partidos oficiales por 1 a 0 a lo largo de la carrera.', 'uno', 10],
+  ['uno50', 'El arte del 1 a 0', 'Gana 50 partidos oficiales por 1 a 0 a lo largo de la carrera.', 'uno', 50],
+  ['aT50', 'Buen viajero', 'Gana 50 partidos oficiales de visitante a lo largo de la carrera.', 'aT', 50],
+  ['aT200', 'Dueño de casa ajena', 'Gana 200 partidos oficiales de visitante a lo largo de la carrera.', 'aT', 200],
+  ['iT25', 'Noches internacionales', 'Gana 25 partidos de torneos internacionales a lo largo de la carrera.', 'iT', 25],
+  ['iT100', 'Jerarquía internacional', 'Gana 100 partidos de torneos internacionales a lo largo de la carrera.', 'iT', 100],
+  ['gT250', 'Doscientos cincuenta gritos', 'Marca 250 goles oficiales a lo largo de la carrera.', 'gT', 250],
+  ['gT2500', 'Historia del gol', 'Marca 2500 goles oficiales a lo largo de la carrera.', 'gT', 2500],
+  ['cT100', 'Cien candados', 'Termina 100 partidos oficiales sin recibir goles a lo largo de la carrera.', 'cT', 100],
+  /* partidos especiales */
+  ['lev', 'Respuesta inmediata', 'Gana por 3 goles o más el partido siguiente a una derrota.', 'lev', 1],
+  ['loc4', 'Partido de locos', 'Juega un partido oficial en el que los dos equipos marcan 4 goles o más.', 'loc', 4],
+  ['cero', 'Partido trabado', 'Termina un partido oficial 0 a 0.', 'cero', 1],
+  ['olv', 'Noche para olvidar', 'Pierde un partido oficial por 4 goles o más de diferencia.', 'olv', 4]
 ];
 
 /* Estado guardado aparte: los partidos se borran del juego al cambiar de temporada, los logros no.

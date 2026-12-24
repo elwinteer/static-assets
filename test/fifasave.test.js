@@ -17,7 +17,7 @@ function save(o) {
   return Buffer.concat([Buffer.from('SaveType_Career\0'), Buffer.alloc(120000, 1), db({
     mPrV: { f: [['Hwev', 'type', -1], ['CXJt', 'seas'], ['daeI', 'nat', -1]], r: [{ type: o.type === undefined ? 1 : o.type, seas: o.seas, nat: o.nat === undefined ? -1 : o.nat }] }, zgrE: { f: HF, r: o.H },
     NgwF: { f: [['vojK', 's'], ['OvfW', 'c'], ['SDel', 'won']], r: o.C || [] }, ShPa: { f: [['vojK', 's'], ['OvfW', 'c']], r: o.A || [] },
-    biWl: { f: [['dpNU', 'gf'], ['NtPP', 'ga'], ['RNQE', 'dt', 20080101]], r: [o.big || { dt: 20080101 }] }, TtHG: { f: [['Xxmh', 'r', -1], ['Amxm', 'm', -1]], r: o.R || [] } }),
+    biWl: { f: [['dpNU', 'gf'], ['NtPP', 'ga'], ['RNQE', 'dt', 20080101], ['CcXR', 'lu'], ['OmXJ', 'lo'], ['cFQO', 'ld', 20080101], ['UFeS', 'earn'], ['cmGX', 'wage']], r: [{ dt: 20080101, ld: 20080101, ...o.big }] }, TtHG: { f: [['Xxmh', 'r', -1], ['Amxm', 'm', -1], ['HBfc', 'd', 0]], r: o.R || [] } }),
   db({ onMQ: { f: [['aQrQ', 'id', 1], ['paPI', 'lv', 1]], r: [{ id: 13, lv: 1 }, { id: 14, lv: 2 }] } })]);
 }
 const fx = (o) => F.facts(F.career(save(o)));
@@ -52,4 +52,9 @@ test('FIFA 16: metas largas', () => {
   const h = (s, team, lg, o) => ({ s, team, lg, P: 50, W: 41, D: 9, gf: 120, ga: 25, liga: 1, ...o });
   const a = fx({ seas: 4, H: [h(1, 5, 13), h(2, 5, 13, { L: 2 }), h(3, 7, 353, { copa: 2, cont: 1 }), h(4, 7, 353, { P: 10, liga: 0 })], C: [{ s: 3, c: 1, won: 1 }, { s: 3, c: 2, won: 1 }] });
   assert.deepEqual([a.gT, a.fid, a.best, a.sr, a.tcl, a.lcl, a.nac2, a.arg, a.def, a.few, a.pct, a.zero, a.big, a.titles], [480, 2, 4, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 6]);
+});
+test('FIFA 16: clubes, países, sueldo y valoraciones', () => {
+  const h = (s, team, lg, o) => ({ s, team, lg, P: 60, W: 45, D: 9, L: 6, gf: 160, ga: 50, ...o }), Q = Array.from({ length: 6 }, () => ({ r: 9, m: 90 }));
+  const a = fx({ seas: 6, H: [h(1, 9, 14), h(2, 9, 13), h(3, 9, 13, { liga: 1 }), h(4, 5, 53, { liga: 1 }), h(5, 9, 14)], R: Q, big: { dt: 20250830, gf: 3, lu: 0, lo: 5, ld: 20250901, earn: 6e6, wage: 1e5 } });
+  assert.deepEqual([a.eng, a.esp, a.ita, a.upl, a.up2, a.ret, a.psc, a.tsc, a.wr, a.avg, a.dg, a.r9n, a.r8d, a.olv, a.earn, a.wage], [1, 1, 0, 1, 1, 1, 240, 1, 1, 1, 110, 6, 6, 5, 6e6, 1e5]);
 });

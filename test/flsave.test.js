@@ -56,8 +56,14 @@ test('Football Life: busca en todas las ediciones, también futuras', () => {
 });
 test('Football Life: totales de carrera que sobreviven al cambio de temporada', () => {
   const S = [{ y: 2026, won: [0x12] }, { y: 2027, won: [0x12, 0x18] }, { y: 2028, won: [] }], m = (y) => [{ c: 0x12, y, s: [6, 0, 0, 0, 0, 0] }, { c: 0x12, y, s: [2, 0, 0, 1, 0, 0] }];
-  let a = F.tally(F.career(data({ seasons: S.slice(0, 2), P: 60, W: 1, m: m(2027) }))); assert.deepEqual(Object.values(a.s), [[8, 1, 1, 0, 1]]);
+  let a = F.tally(F.career(data({ seasons: S.slice(0, 2), P: 60, W: 1, m: m(2027) }))); assert.deepEqual(Object.values(a.s), [[8, 1, 1, 0, 1, 0, 0, 0, { 1000: 8 }, [109], 0]]);
   a = F.tally(F.career(data({ seasons: S.slice(0, 2), P: 60, W: 1, m: m(2027) })), a); /* releer no duplica */
   const c = F.career(data({ seasons: S, P: 62, W: 1, m: m(2028) })), b = F.tally(c, a), f = F.facts(c, b); assert.deepEqual([f.gT, f.hT, f.cT, f.mT, f.fid, f.dist, f.lrow, f.sr], [16, 2, 2, 2, 2, 2, 2, 2]);
   assert.equal(F.facts(c, F.tally(F.career(data({ seasons: S.slice(0, 1), P: 3, W: 1, m: [] })), b)).gT, 0); /* carrera nueva en el mismo lugar */
+});
+test('Football Life: rivales, goleadores, visitante y países', () => {
+  const S = [{ y: 2026, won: [0x50, 0x1e] }, { y: 2027, won: [0x13] }], w = [1, 0, 0, 0, 0, 0], v = [0, 0, 0, 2, 0, 0];
+  const f = F.facts(F.career(data({ seasons: S, P: 9, W: 9, m: [{ c: 0x13, s: w }, { c: 4, away: 1, s: v }, { c: 0x13, s: [0, 0, 0, 5, 0, 0] }, { c: 0x13, s: [4, 0, 0, 0, 0, 0] }, { c: 0x13, s: [0, 0, 0, 0, 0, 0] }] })));
+  assert.deepEqual([f.uno, f.aT, f.iT, f.opp, f.ido, f.prow, f.lev, f.cero, f.olv, f.esp, f.eng, f.arg, f.segl, f.tsc, f.ret], [1, 1, 1, 1, 5, 1, 1, 1, 5, 1, 0, 1, 1, 3, 0]);
+  const g = F.facts(F.career(data({ seasons: S, P: 9, W: 9, m: [w, w, w, [0, 0, 0, 1, 0, 0], w].map((s) => ({ c: 0x13, s })) }))); assert.deepEqual([g.prow, g.grow, g.hrow, g.ido, g.uno], [3, 3, 3, 4, 4]);
 });
