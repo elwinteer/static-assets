@@ -88,3 +88,22 @@ test('Historia: más formas de detectarla', () => {
   assert.equal(pk(['Campeón', 'Win the cup final', 10], ['Temporada', 'Finish a season', 30], ['Gol', 'Score a goal', 90]), undefined);
   assert.equal(pk(['Single', 'Complete the single player campaign', 38], ['Coop', 'Complete the co-op campaign', 15], ['C', 'z', 70]), 'a0');
 });
+
+/* dónde deja su configuración el emulador según el motor del juego */
+{
+  const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), os = require('os'), path = require('path'), A = require('../ach.js');
+  const mk = (files) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'appid-')); for (const f in files) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), files[f]); } return d; };
+  test('findAppId: Unity, Unreal, OnlineFix y número de relleno', () => {
+    const c = [
+      [{ 'J_Data/Plugins/x86_64/steam_emu.ini': '[Settings]\nAppId=1118520\n' }, 'J.exe', '1118520'],
+      [{ 'Engine/Binaries/ThirdParty/Steamworks/Steamv157/Win64/steam_emu.ini': 'AppId=2129530' }, 'Ev/Binaries/Win64/R.exe', '2129530'],
+      [{ 'OnlineFix.ini': '[Main]\nRealAppId=2737070\nFakeAppId=480\n', 'steam_appid.txt': '480' }, 'L.exe', '2737070'],
+      [{ 'steam_appid.txt': '6148994\r\n', 'T_Data/Plugins/x86_64/steam_emu.ini': 'AppId=760640' }, 'T.exe', '760640'],
+      [{ 'steam_appid.txt': '814380' }, 'S.exe', '814380'], [{ 'steam_appid.txt': '480' }, 'S.exe', null]];
+    for (const [f, exe, app] of c) { const d = mk(f); try { const r = A.findAppId(fs, path, path.join(d, exe)); assert.equal(r && r.app, app); } finally { fs.rmSync(d, { recursive: true, force: true }); } }
+  });
+  test('OnlineFix: lee los logros desbloqueados', () => {
+    const d = mk({ 'g/OnlineFix.ini': 'RealAppId=2737070', 'pub/Documents/OnlineFix/2737070/Stats/Achievements.ini': '[DIE]\nachieved=true\ntimestamp=1794199134\n\n[X]\nachieved=false\n' });
+    try { const r = A.emuLocal(fs, path, { PUBLIC: path.join(d, 'pub') }, path.join(d, 'g', 'L.exe')); assert.deepEqual([r.app, r.partial, r.list.map((x) => [x.id, x.u, x.t])], ['2737070', true, [['DIE', 1, 1794199134]]]); } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
+}

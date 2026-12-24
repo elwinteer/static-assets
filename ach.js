@@ -98,10 +98,19 @@ function steamXml(t) {
 
 /* ---------- juegos del Catálogo: emulador de Steam en la carpeta del juego ---------- */
 function findAppId(fs, path, exe) {
+  const ls = (d) => { try { return fs.readdirSync(d); } catch (e) { return []; } };
+  const ini = (d) => { for (const f of ['steam_emu.ini', 'OnlineFix.ini', 'cream_api.ini', 'ColdClientLoader.ini', path.join('steam_settings', 'configs.app.ini')]) { try { const v = /appid\s*=\s*(\d{2,8})/i.exec(fs.readFileSync(path.join(d, f), 'utf8')); if (v) return v[1]; } catch (e) {} } return ''; };
+  const txt = (d) => { for (const f of [['steam_appid.txt'], ['steam_settings', 'steam_appid.txt']]) { try { const v = fs.readFileSync(path.join(d, ...f), 'utf8').trim().match(/^\d{2,8}/); if (v && v[0] !== '480') return v[0]; } catch (e) {} } return ''; };
+  /* el .ini del emulador manda: el steam_appid.txt a veces trae un número de relleno (480 u otro) */
   let d = path.dirname(exe);
   for (let k = 0; k < 4 && d; k++) {
-    for (const f of [['steam_appid.txt'], ['steam_settings', 'steam_appid.txt']]) { try { const v = fs.readFileSync(path.join(d, ...f), 'utf8').trim().match(/^\d{2,8}/); if (v) return { app: v[0], dir: d }; } catch (e) {} }
-    for (const f of ['steam_emu.ini', 'cream_api.ini', 'ColdClientLoader.ini', path.join('steam_settings', 'configs.app.ini')]) { try { const v = /appid\s*=\s*(\d{2,8})/i.exec(fs.readFileSync(path.join(d, f), 'utf8')); if (v) return { app: v[1], dir: d }; } catch (e) {} }
+    const sub = [];
+    /* Unity: <Juego>_Data/Plugins/x86_64 */
+    if (k === 0) for (const n of ls(d)) if (/_Data$/i.test(n)) sub.push(path.join(d, n, 'Plugins', 'x86_64'), path.join(d, n, 'Plugins', 'x86'), path.join(d, n, 'Plugins'));
+    /* Unreal: Engine/Binaries/ThirdParty/Steamworks/<versión>/Win64 */
+    const sw = path.join(d, 'Engine', 'Binaries', 'ThirdParty', 'Steamworks'); for (const n of ls(sw)) sub.push(path.join(sw, n, 'Win64'), path.join(sw, n, 'Win32'));
+    for (const x of [d, ...sub]) { const v = ini(x); if (v) return { app: v, dir: x }; }
+    for (const x of [d, ...sub]) { const v = txt(x); if (v) return { app: v, dir: x }; }
     const p = path.dirname(d); if (p === d) break; d = p;
   }
   return null;
