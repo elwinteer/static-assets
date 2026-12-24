@@ -201,6 +201,7 @@ function steamripConsole() {
   };
   const fgTabs = (tabs) => tabs.map((x, j) => '<button style="--j:' + j + ';--c1:#eef0fb;--c2:#aeb4d2;--rgb:226,229,248" data-k="' + x.k + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (FGI[x.k === 'top' ? 'pop' : x.k] || '') + '</svg><span>' + x.t + '</span>' + (x.k === 'fav' ? '<i class="fvc" style="display:none"></i>' : '') + '</button>').join('');
   /* al cambiar de página dentro del Catálogo, WINTER congela la imagen actual y la cruza con la nueva cuando está lista: se siente como parte del launcher, no como una web que recarga */
+  const bye = (x) => { if (!x || x.classList.contains('bye')) return; x.classList.add('bye'); x.inert = true; try { x.animate({ opacity: [1, 0] }, { duration: 150, easing: 'ease', fill: 'forwards' }); const b = x.querySelector('.fvb') || x; b.animate({ transform: ['none', 'translateY(-4px) scale(.98)'] }, { duration: 150, easing: 'ease', fill: 'forwards' }); } catch (e) {} setTimeout(() => x.remove(), 150); };
   const leave = (cb) => { let done = false; const go = () => { if (done) return; done = true; window.__wtSnapOK = null; cb(); }; window.__wtSnapOK = go; try { console.log('__WT_SNAP__'); } catch (e) {} setTimeout(go, 450); };
   const IC = { new: '<path d="M12 3l2.2 6.3L21 11l-6.8 1.7L12 19l-2.2-6.3L3 11l6.8-1.7z"/>', top: '<path d="M6 20v-9M12 20V4M18 20v-6"/>', upd: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', all: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', back: '<path d="M15 5l-7 7 7 7"/>' };
   const ic = (k) => '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg>';
@@ -387,6 +388,10 @@ function steamripConsole() {
       .inf .irs{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.inf .irs div{min-width:0}.inf .irs small{display:block;font-size:11px;color:#9a99a5}.inf .irs b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .inf .ild{flex:1;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.08),rgba(255,255,255,.04));background-size:200% 100%;animation:shm 1.4s linear infinite}
 
+      /* menús y detalles con el mismo movimiento que las listas */
+      .fvm{animation:fvin .24s cubic-bezier(.22,1,.36,1)!important}@keyframes fvin{from{opacity:0;transform:translateY(-6px) scale(.97)}}.bye{pointer-events:none!important}
+      @keyframes hpop{35%{transform:scale(1.35)}65%{transform:scale(.92)}}#fvb.pop svg{animation:hpop .45s cubic-bezier(.22,1,.36,1)!important}
+      .app .inf .ids,.app .inf .irs{animation:ge1 .4s ease both}
     </style>
     <div class="base"></div><div class="bg" style="background-image:url('${esc(d.cover)}')"></div>${AMB}
     <div class="app"><div class="bar fg"><button class="ob" id="back">${ic('back')}Volver</button><label class="gsq"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gsq" placeholder="Buscar en el Catálogo" spellcheck="false" autocomplete="off"></label><div class="tbw hubtb" id="nv"><span class="ac"></span>${fgTabs(tabs)}</div><button class="ob" id="fvb" type="button"></button></div>
@@ -435,18 +440,18 @@ function steamripConsole() {
     cv.addEventListener('mousemove', (e) => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; cv.style.transition = 'transform .08s linear,box-shadow .5s'; cv.style.transform = 'perspective(900px) rotateY(' + ((x - .5) * 10) + 'deg) rotateX(' + ((.5 - y) * 10) + 'deg) scale(1.02)'; cv.style.setProperty('--mx', x * 100 + '%'); cv.style.setProperty('--my', y * 100 + '%'); });
     cv.addEventListener('mouseleave', () => { cv.style.transition = 'transform .7s cubic-bezier(.22,1,.36,1),box-shadow .5s'; cv.style.transform = ''; });
     { const mo = $('#more'); if (mo) mo.onclick = () => { const m = document.createElement('div'); m.className = 'md'; m.innerHTML = '<div>' + d.info.map((b) => '<h3>' + esc(b.h) + '</h3>' + b.p.map((x) => '<p>' + esc(x) + '</p>').join('')).join('') + '</div>'; m.onclick = (e) => { if (e.target === m) m.remove(); }; sh.appendChild(m); }; }
-    { const dd = $('#dd'); const artOut = () => { try { console.log('__WT_GA__' + JSON.stringify(window.__wtArt || {})); } catch (x) {} }; dd.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.ddm a')) artOut(); }, true); $('#dlb').addEventListener('click', (e) => { e.stopPropagation(); artOut(); const a = dd.querySelector('.ddm a.rec') || dd.querySelector('.ddm a'); if (a) a.click(); else dd.classList.toggle('open'); }); $('#dlc').addEventListener('click', (e) => { e.stopPropagation(); dd.classList.toggle('open'); }); sh.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('#dd')) dd.classList.remove('open'); if (!e.target.closest || (!e.target.closest('.fvm') && !e.target.closest('#fvb'))) { const m = sh.querySelector('.fvm'); if (m) m.remove(); } }); }
+    { const dd = $('#dd'); const artOut = () => { try { console.log('__WT_GA__' + JSON.stringify(window.__wtArt || {})); } catch (x) {} }; dd.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.ddm a')) artOut(); }, true); $('#dlb').addEventListener('click', (e) => { e.stopPropagation(); artOut(); const a = dd.querySelector('.ddm a.rec') || dd.querySelector('.ddm a'); if (a) a.click(); else dd.classList.toggle('open'); }); $('#dlc').addEventListener('click', (e) => { e.stopPropagation(); dd.classList.toggle('open'); }); sh.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('#dd')) dd.classList.remove('open'); if (!e.target.closest || (!e.target.closest('.fvm') && !e.target.closest('#fvb'))) { const m = sh.querySelector('.fvm:not(.bye)'); if (m) bye(m); } }); }
     { const KEY = 'wt_sr_fav_v1', HE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.500-4.600-9.600-9.300C.9 8.300 3 5 6.300 5c2 0 3.600 1.100 5.700 3.200C14.100 6.100 15.700 5 17.700 5 21 5 23.100 8.300 21.600 11.700 19.500 16.400 12 21 12 21z"/></svg>';
       const ld = () => { try { const z = JSON.parse(localStorage.getItem(KEY) || 'null'); if (z && z.i && Array.isArray(z.f)) return z; } catch (e) {} return { i: {}, f: [] }; };
       const href = location.origin + location.pathname, fb = $('#fvb');
       const paint = () => { const on = !!ld().i[href]; fb.classList.toggle('on', on); fb.innerHTML = HE + '<span>' + (on ? 'Guardado' : 'Guardar') + '</span>'; }; paint();
-      fb.onclick = (e) => { e.stopPropagation(); const old = sh.querySelector('.fvm'); if (old) { old.remove(); return; } const V = ld(), have = V.i[href], r = fb.getBoundingClientRect(), m = document.createElement('div'); m.className = 'fvm';
+      fb.onclick = (e) => { e.stopPropagation(); const old = sh.querySelector('.fvm:not(.bye)'); if (old) { bye(old); return; } const V = ld(), have = V.i[href], r = fb.getBoundingClientRect(), m = document.createElement('div'); m.className = 'fvm';
         m.innerHTML = '<div class="fvh">Guardar en…</div><button data-f="">♥ &nbsp;Mi lista (sin carpeta)' + (have && !have.f ? '<b>✓</b>' : '') + '</button>' + V.f.map((f) => '<button data-f="' + esc(f.id) + '">' + esc(f.e) + ' &nbsp;' + esc(f.n) + (have && have.f === f.id ? '<b>✓</b>' : '') + '</button>').join('') + (have ? '<button class="rm">Quitar de Mi lista</button>' : '');
         sh.appendChild(m); m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.max(8, Math.min(r.right - 260, innerWidth - 268)) + 'px';
-        m.onclick = (ev) => { ev.stopPropagation(); const b = ev.target.closest('button'); if (!b) return; const W = ld(); if (b.classList.contains('rm')) delete W.i[href]; else W.i[href] = { t: d.title, im: d.cover, f: b.dataset.f, ts: (W.i[href] || {}).ts || Date.now() }; try { localStorage.setItem(KEY, JSON.stringify(W)); } catch (x) {} m.remove(); paint(); }; }; }
+        m.onclick = (ev) => { ev.stopPropagation(); const b = ev.target.closest('button'); if (!b) return; const W = ld(); if (b.classList.contains('rm')) delete W.i[href]; else W.i[href] = { t: d.title, im: d.cover, f: b.dataset.f, ts: (W.i[href] || {}).ts || Date.now() }; try { localStorage.setItem(KEY, JSON.stringify(W)); } catch (x) {} bye(m); const had = fb.classList.contains('on'); paint(); if (!had && fb.classList.contains('on')) { fb.classList.add('pop'); setTimeout(() => fb.classList.remove('pop'), 500); } }; }; }
     { const SK = 'wt_sr_sa_v1', h0 = location.origin + location.pathname; let M = {}; try { M = JSON.parse(localStorage.getItem(SK) || '{}') || {}; } catch (e) {}
       const hb = $('#hbg'), nm = d.title.replace(/\s*[\(\[].*$/, '').replace(/\s+(free download|v\d.*|build.*)$/i, '').trim();
-      const apply = (app) => { if (!app) return; const B = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + app + '/'; const im = new Image(); im.onload = () => { hb.style.backgroundImage = 'url(\'' + im.src + '\')'; hb.classList.add('on'); }; im.src = B + 'library_hero.jpg'; const cm = new Image(); cm.onload = () => { if (cm.naturalWidth < 300) return; const ci = cv.querySelector('img'); if (ci) ci.src = cm.src; cv.style.setProperty('--cvimg', 'url(\'' + cm.src + '\')'); }; cm.src = B + 'library_600x900.jpg'; };
+      const apply = (app) => { if (!app) return; const B = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + app + '/'; const im = new Image(); im.onload = () => { hb.style.backgroundImage = 'url(\'' + im.src + '\')'; hb.classList.add('on'); }; im.src = B + 'library_hero.jpg'; const cm = new Image(); cm.onload = () => { if (cm.naturalWidth < 300) return; const ci = cv.querySelector('img'); if (ci && ci.src !== cm.src) { const nx = ci.cloneNode(); nx.src = cm.src; nx.style.cssText = 'position:absolute;inset:0;opacity:0;transition:opacity .45s ease'; ci.after(nx); requestAnimationFrame(() => requestAnimationFrame(() => { nx.style.opacity = 1; })); setTimeout(() => { ci.src = cm.src; nx.remove(); }, 520); } cv.style.setProperty('--cvimg', 'url(\'' + cm.src + '\')'); }; cm.src = B + 'library_600x900.jpg'; };
       if (M[h0]) apply(M[h0]); else if (M[h0] === undefined && nm) { try { console.log('__WT_SA__ ' + JSON.stringify({ id: h0, name: nm })); } catch (e) {} }
       window.__wtSA = (r) => { if (!r || !r.id) return; try { const z = JSON.parse(localStorage.getItem(SK) || '{}') || {}; z[r.id] = r.app || 0; localStorage.setItem(SK, JSON.stringify(z)); } catch (e) {} if (r.id === h0) apply(r.app); }; }
     { const pgE = $('.pg'), bE = $('.app > .bar'); pgE.addEventListener('scroll', () => bE.classList.toggle('sc', pgE.scrollTop > 330), { passive: true }); }
@@ -830,6 +835,21 @@ function steamripConsole() {
       #w #tb .ac,#w #tb:before,#w #tb:after{display:none!important}#w #tb{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}
       .cd .nm b,.cd:hover .nm b{background-image:none!important;background-size:0 0!important;text-decoration:none!important}
       #w .ssl button{top:50%!important;right:10px!important;margin-top:-13px;width:26px!important;height:26px!important;border-radius:8px!important;background:transparent!important;color:#9a99a5!important;font-size:0!important}#w .ssl button:before{content:'';width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat}#w .ssl button:hover{color:#fff!important;background:rgba(255,255,255,.08)!important;transform:none!important}
+      /* movimiento del Catálogo: una sola curva, solo opacidad y posición */
+      #w{--ez:cubic-bezier(.22,1,.36,1)}
+      #w .cd .im:before{display:none!important;animation:none!important}
+      #w .cd .im{transition:transform .45s var(--ez),box-shadow .45s var(--ez)!important}#w .cd:hover .im{transform:translateY(-5px)!important;box-shadow:0 18px 36px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)!important}
+      #w .cd .im img{transition:transform .8s var(--ez),opacity .4s ease!important}#w .cd:hover .im img{transform:scale(1.045)!important}#w .cd .im img.wl{opacity:0!important}
+      #w .cd .nm{transition:transform .45s var(--ez)!important}#w .hr .cd:hover .nm,#w .fvg .cd:hover .nm,#w #gr.fit .cd:hover .nm{transform:translateY(-7px)!important}
+      #w .cd:active .im{transform:translateY(-1px) scale(.975)!important;transition-duration:.14s!important}
+      #w .cd .fv{transform:translateY(-5px) scale(.9);transition:opacity .25s ease,transform .35s var(--ez),background .2s,border-color .2s!important}#w .cd:hover .fv,#w .cd .fv.on{transform:none}#w .cd .fv:hover{transform:scale(1.08)}#w .cd .fv:active{transform:scale(.9)}
+      @keyframes hpop{35%{transform:scale(1.35)}65%{transform:scale(.92)}}#w .fv.pop svg{animation:hpop .45s var(--ez)}
+      #w .hs .hg{transition:color .2s!important;transform:none!important}#w .hs .hg:hover{color:#fff!important}#w .hs .hg svg{transition:transform .35s var(--ez)}#w .hs .hg:hover svg{transform:translateX(4px)}
+      @keyframes xl{from{opacity:0;transform:translateX(24px)}}@keyframes xr{from{opacity:0;transform:translateX(-24px)}}@keyframes ol{to{opacity:0;transform:translateX(-14px)}}@keyframes or{to{opacity:0;transform:translateX(14px)}}
+      .gr.ol,.gr.or{animation-duration:.14s!important;animation-fill-mode:both!important;animation-timing-function:cubic-bezier(.4,0,1,1)!important}
+      #hero{transition-duration:.2s,.45s!important}#w .tl,#w .tl *{filter:none!important}#w .tl h1,#w .tl p,#w .tl h1 *{animation:none!important}
+      .fvm{animation:fvin .24s cubic-bezier(.22,1,.36,1)!important}.fvd{animation:ef .2s ease}.fvd .fvb{animation:fvbi .32s cubic-bezier(.22,1,.36,1)}@keyframes fvbi{from{opacity:0;transform:translateY(12px) scale(.97)}}
+      .bye{pointer-events:none!important}
       /* listas completas (Lanzamientos, Actualizados, Mi lista, resultados): todo entra en la ventana, sin desplazamiento ni juegos cortados; páginas arriba a la derecha */
       #w:not(:has(#gr.hub)){overflow:hidden!important}#w::-webkit-scrollbar{display:none}
       #w #gr.fit{display:flex!important;flex-wrap:wrap!important;gap:var(--fg,16px)!important;align-content:flex-start;grid-template-columns:none!important}#w #gr.fit>a.cd{width:var(--fw)!important;flex:none!important;margin:0!important}#w #gr.fit>.pzf{flex:0 0 100%!important;display:flex!important;gap:8px!important;height:auto!important;margin:0!important}#w #gr.fit>.pzf button{height:34px!important;width:auto!important;border-radius:11px!important;padding:0 14px!important;flex:none!important}#w #gr.fit>a.cd .im{height:calc(var(--fw) * var(--fk,1.38))!important;width:100%!important;aspect-ratio:auto!important}
@@ -892,7 +912,11 @@ function steamripConsole() {
         await Promise.race([Promise.all([img(urlOf(bg)), ...cards.map((c) => c.complete ? 0 : img(c.src))]), new Promise((z) => setTimeout(z, 900))]); go(); };
       setTimeout(chk, 60); }
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: w, threshold: 0.04, rootMargin: '0px 0px 120px 0px' }) : null;
-    const arm = () => gr.querySelectorAll('.rv:not(.in):not([data-a])').forEach((e, i) => { e.dataset.a = 1; e.style.transitionDelay = (i % 9) * 50 + 'ms'; io ? io.observe(e) : e.classList.add('in'); });
+    const imW = (n) => { if (n.nodeType !== 1) return; (n.tagName === 'IMG' ? [n] : [...n.querySelectorAll('.im img')]).forEach((x) => { if (!x.complete && !x.classList.contains('wl')) x.classList.add('wl'); }); };
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(imW))).observe(gr, { childList: true, subtree: true });
+    ['load', 'error'].forEach((ev) => gr.addEventListener(ev, (e) => { if (e.target.classList) e.target.classList.remove('wl'); }, true));
+    const mvC = () => gr.classList.contains('xl') ? ' xl' : gr.classList.contains('xr') ? ' xr' : '';
+    const arm = () => gr.querySelectorAll('.rv:not(.in):not([data-a])').forEach((e, i) => { e.dataset.a = 1; e.style.transitionDelay = Math.min(i, 16) * 22 + 'ms'; setTimeout(() => { e.style.transitionDelay = ''; }, 1400); io ? io.observe(e) : e.classList.add('in'); });
     let RS = { q: '', items: [] }; let selL = '';
     const filt = () => { const it = (ST[cur].items || []), qq = q.trim().toLowerCase(); if (!qq) return it; if (cur === 'new') return RS.q === qq ? RS.items : []; const loc = it.filter((c) => c.title.toLowerCase().includes(qq)); if (RS.q !== qq) return loc; const have = new Set(loc.map((c) => c.href)); return loc.concat(RS.items.filter((c) => !have.has(c.href))); };
     const pill = () => { const b = sh.querySelector('#tb button.on'), p = sh.querySelector('#tb .ac'); if (b && p) { p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; } };
@@ -975,8 +999,8 @@ function steamripConsole() {
     const fvItems = () => Object.keys(FV.i).map((h) => ({ href: h, title: FV.i[h].t, img: FV.i[h].im, f: FV.i[h].f || '', ts: FV.i[h].ts || 0, build: '' })).sort((a, b) => fvSort === 'a' ? a.title.localeCompare(b.title) : b.ts - a.ts);
     const EMO = ['⚡', '👥', '🎮', '🕒', '⭐', '🔥', '🎯', '🧩'];
     let fvOpen = '';
-    const fvMenuClose = () => { const m = sh.querySelector('.fvm'); if (m) m.remove(); };
-    const fvAfter = () => { fvSave(); sh.querySelectorAll('.fv').forEach((x) => { x.classList.toggle('on', !!FV.i[x.dataset.fv]); if (x.classList.contains('hfv')) x.textContent = FV.i[x.dataset.fv] ? '✓ En Mi lista' : '＋ Mi lista'; }); if (cur === 'fav') drawFav(); else if (cur === 'hub') draw(); };
+    const fvMenuClose = () => { bye(sh.querySelector('.fvm:not(.bye)')); };
+    const fvAfter = () => { fvSave(); sh.querySelectorAll('.fv').forEach((x) => { const was = x.classList.contains('on'), now = !!FV.i[x.dataset.fv]; x.classList.toggle('on', now); if (now && !was) { x.classList.add('pop'); setTimeout(() => x.classList.remove('pop'), 500); } if (x.classList.contains('hfv')) x.textContent = FV.i[x.dataset.fv] ? '✓ En Mi lista' : '＋ Mi lista'; }); if (cur === 'fav') drawFav(); else if (cur === 'hub') draw(); };
     const fvMenu = (btn) => {
       fvMenuClose(); const href = btn.dataset.fv, t = btn.dataset.t, im = btn.dataset.im, r = btn.getBoundingClientRect(); const m = document.createElement('div'); m.className = 'fvm';
       const put = (f) => { FV.i[href] = { t, im, f, ts: (FV.i[href] || {}).ts || Date.now() }; fvAfter(); fvMenuClose(); };
@@ -985,17 +1009,17 @@ function steamripConsole() {
       sh.appendChild(m); const mw = 270, x = r.right - mw >= 8 ? Math.min(r.right - mw, innerWidth - mw - 8) : Math.min(r.left, innerWidth - mw - 8), y = r.bottom + 8 + m.offsetHeight > innerHeight ? Math.max(8, r.top - m.offsetHeight - 8) : r.bottom + 8; m.style.left = x + 'px'; m.style.top = y + 'px';
       m.onclick = (e) => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('rm')) { delete FV.i[href]; fvAfter(); fvMenuClose(); } else if (b.classList.contains('nw')) { fvNew((id) => put(id)); } else put(b.dataset.f); };
     };
-    const fvAsk = (title, text, yes, cb) => { fvMenuClose(); sh.querySelectorAll('.fvd').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'fvd'; d.innerHTML = '<div class="fvb"><h4>' + esc(title) + '</h4><p style="margin:0 0 18px;color:#a9a8b3;font-size:14px;line-height:1.5">' + esc(text) + '</p><div class="fva"><button class="c">Cancelar</button><button class="ok" style="background:#e14b63;color:#fff">' + esc(yes) + '</button></div></div>'; sh.appendChild(d); const close = () => { d.remove(); window.removeEventListener('keydown', kd, true); }; const kd = (e) => { if (!d.isConnected) { window.removeEventListener('keydown', kd, true); return; } if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'Enter') { e.stopPropagation(); close(); cb(); } }; window.addEventListener('keydown', kd, true); d.querySelector('.ok').onclick = () => { close(); cb(); }; d.querySelector('.c').onclick = close; d.onclick = (e) => { if (e.target === d) close(); }; };
+    const fvAsk = (title, text, yes, cb) => { fvMenuClose(); sh.querySelectorAll('.fvd').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'fvd'; d.innerHTML = '<div class="fvb"><h4>' + esc(title) + '</h4><p style="margin:0 0 18px;color:#a9a8b3;font-size:14px;line-height:1.5">' + esc(text) + '</p><div class="fva"><button class="c">Cancelar</button><button class="ok" style="background:#e14b63;color:#fff">' + esc(yes) + '</button></div></div>'; sh.appendChild(d); const close = () => { bye(d); window.removeEventListener('keydown', kd, true); }; const kd = (e) => { if (!d.isConnected) { window.removeEventListener('keydown', kd, true); return; } if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'Enter') { e.stopPropagation(); close(); cb(); } }; window.addEventListener('keydown', kd, true); d.querySelector('.ok').onclick = () => { close(); cb(); }; d.querySelector('.c').onclick = close; d.onclick = (e) => { if (e.target === d) close(); }; };
     const fvNew = (done, ren) => {
       fvMenuClose(); sh.querySelectorAll('.fvd').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'fvd'; let em = ren ? ren.e : EMO[FV.f.length % EMO.length];
       d.innerHTML = '<div class="fvb"><h4>' + (ren ? 'Editar carpeta' : 'Nueva carpeta') + '</h4><input maxlength="28" placeholder="Ej: Coop con amigos" value="' + (ren ? esc(ren.n) : '') + '"><div class="fve">' + EMO.map((x) => '<button' + (x === em ? ' class="on"' : '') + '>' + x + '</button>').join('') + '</div><div class="fva"><button class="c">Cancelar</button><button class="ok">' + (ren ? 'Guardar' : 'Crear') + '</button></div></div>';
       sh.appendChild(d); const inp = d.querySelector('input'); inp.focus(); inp.select();
       d.querySelectorAll('.fve button').forEach((b) => { b.onclick = () => { em = b.textContent; d.querySelectorAll('.fve button').forEach((x) => x.classList.toggle('on', x === b)); }; });
-      const ok = () => { const n = inp.value.trim(); if (!n) { inp.focus(); return; } let id; if (ren) { ren.n = n; ren.e = em; id = ren.id; } else { id = 'f' + Date.now().toString(36); FV.f.push({ id, n, e: em }); } d.remove(); fvSave(); if (done) done(id); else fvAfter(); };
-      d.querySelector('.ok').onclick = ok; d.querySelector('.c').onclick = () => d.remove(); d.onclick = (e) => { if (e.target === d) d.remove(); }; inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') ok(); else if (e.key === 'Escape') d.remove(); };
+      const ok = () => { if (d.inert) return; const n = inp.value.trim(); if (!n) { inp.focus(); return; } let id; if (ren) { ren.n = n; ren.e = em; id = ren.id; } else { id = 'f' + Date.now().toString(36); FV.f.push({ id, n, e: em }); } bye(d); fvSave(); if (done) done(id); else fvAfter(); };
+      d.querySelector('.ok').onclick = ok; d.querySelector('.c').onclick = () => bye(d); d.onclick = (e) => { if (e.target === d) bye(d); }; inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') ok(); else if (e.key === 'Escape') bye(d); };
     };
     const drawFav = () => {
-      gr.className = 'gr fav'; $('#az').style.display = 'none'; ft.innerHTML = ''; $('.tl').style.display = 'none'; hero.innerHTML = '';
+      gr.className = 'gr fav' + mvC(); $('#az').style.display = 'none'; ft.innerHTML = ''; $('.tl').style.display = 'none'; hero.innerHTML = '';
       const all = fvItems(), fo = FV.f.find((f) => f.id === fvOpen); if (fvOpen && !fo) fvOpen = '';
       { const k2 = fvOpen + '|' + fvSort; if (k2 !== fvKey) { fvKey = k2; fvPg = 1; } }
       let h = '', pgH = '';
@@ -1021,7 +1045,7 @@ function steamripConsole() {
     };
     const hubSec = (k, title, sub, items) => '<section class="hs"><div class="hh"><div><h3>' + title + '</h3><p>' + sub + '</p></div><button class="hg" data-go="' + k + '">' + (k === 'fav' ? 'Abrir' : 'Ver todos') + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="hr">' + (items && items.length ? items.map((c, i) => card(c, i)).join('') : ST[k] && ST[k].err ? '<p class="hna">No disponible en este momento. Se vuelve a intentar automáticamente.</p>' : Array.from({ length: 9 }, () => '<div class="sk"></div>').join('')) + '</div></section>';
     const drawHub = () => {
-      gr.className = 'gr hub'; $('#az').style.display = 'none'; ft.innerHTML = ''; $('.tl').style.display = 'none';
+      gr.className = 'gr hub' + mvC(); $('#az').style.display = 'none'; ft.innerHTML = ''; $('.tl').style.display = 'none';
       const pk = (k) => ((ST[k].items || []).length ? ST[k].items : (Array.isArray(HC[k]) ? HC[k] : [])), nw = pk('new'), tp = pk('top'), ud = pk('upd');
       const a = nw.length > 12 ? nw.slice(5, 23) : nw.slice(0, 18); a.forEach((c, i) => { c.__hn = i < 6; });
       const b = tp.slice(0, 18); b.forEach((c) => { c.__hr = 1; });
@@ -1030,7 +1054,7 @@ function steamripConsole() {
       if (tabs.some((x) => x.k === 'top')) h += hubSec('top', 'Más populares', 'Los más descargados', b);
       if (tabs.some((x) => x.k === 'upd')) h += hubSec('upd', 'Actualizados', 'Con versión nueva', ud.slice(0, 18));
       if (tabs.some((x) => x.k === 'all')) { const n = (ST.all.items || []).length; h += '<section class="hs"><button class="hall" data-go="all"><span class="ha"><b>A</b><b>Z</b></span><span class="ht"><strong>Todos los juegos</strong><small>' + (n ? n.toLocaleString('es-AR') + ' juegos, de la A a la Z' : 'La lista completa, de la A a la Z') + '</small></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></section>'; }
-      const again = gr.dataset.h === '1'; if (again && gr.__sig === h && gr.querySelector('.hs')) return; gr.__sig = h; if (again) gr.classList.add('noan'); gr.innerHTML = h; gr.dataset.h = '1'; if (again) gr.querySelectorAll('.rv').forEach((e) => { e.classList.add('in'); e.dataset.a = 1; e.style.transitionDelay = '0ms'; }); else arm();
+      const again = gr.dataset.h === '1'; if (again && gr.__sig === h && gr.querySelector('.hs')) return; gr.__sig = h; if (again) gr.classList.add('noan'); gr.innerHTML = h; gr.dataset.h = '1'; if (again) gr.querySelectorAll('.rv').forEach((e) => { e.classList.add('in'); e.dataset.a = 1; e.style.transitionDelay = '0ms'; }); else arm(); if (again) requestAnimationFrame(() => requestAnimationFrame(() => gr.classList.remove('noan')));
       gr.querySelectorAll('[data-go]').forEach((bt) => { bt.onclick = () => sw(bt.dataset.go); });
       if (ioC) [...gr.querySelectorAll('.ph')].map((p) => p.closest('.cd')).forEach((cd) => { if (cd && !cd.dataset.cv) { cd.dataset.cv = 1; ioC.observe(cd); } });
     };
@@ -1058,7 +1082,7 @@ function steamripConsole() {
       const t = tabs.find((x) => x.k === cur), st = ST[cur], list = filt();
       $('.tl .ct').style.display = 'none';
       $('#tt').textContent = q ? 'Resultados para “' + q + '”' : t.t; $('#ts').textContent = st.items ? list.length + ' juegos' + (st.next && !q ? ' · hay más para cargar' : '') : 'Cargando…';
-      gr.className = 'gr' + (cur === 'upd' ? ' ud pzg' : cur === 'all' ? ' ud a3' : '');
+      gr.className = 'gr' + mvC() + (cur === 'upd' ? ' ud pzg' : cur === 'all' ? ' ud a3' : '');
       if (!q && (cur === 'new' || cur === 'top' || cur === 'upd')) { drawVP(); return; }
       if (!st.items) { gr.innerHTML = Array.from({ length: 14 }, () => '<div class="' + (cur === 'upd' ? 'sk2' : 'sk') + '"></div>').join(''); ft.innerHTML = ''; hero.innerHTML = ''; return; }
       const az = $('#az'); az.style.display = cur === 'all' && st.items ? 'flex' : 'none';
@@ -1114,7 +1138,7 @@ function steamripConsole() {
       const st = ST[k], fw = n > st.cur; st.cur = n;
       if (k !== cur) { st.items = st.pages[n]; return; }
       clearTimeout(swT); gr.classList.remove('xl', 'xr', 'ol', 'or'); void gr.offsetWidth; gr.classList.add(fw ? 'ol' : 'or'); hero.classList.add('o');
-      swT = setTimeout(() => { st.items = st.pages[n]; gr.classList.remove('ol', 'or'); draw(); gr.classList.add(fw ? 'xl' : 'xr'); hero.classList.remove('o'); drawHero(); w.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => gr.classList.remove('xl', 'xr'), 700); }, 230);
+      swT = setTimeout(() => { st.items = st.pages[n]; gr.classList.remove('ol', 'or'); draw(); gr.classList.add(fw ? 'xl' : 'xr'); hero.classList.remove('o'); drawHero(); w.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => gr.classList.remove('xl', 'xr'), 700); }, 140);
     };
     const decH = (h) => { const d = document.createElement('textarea'); d.innerHTML = String(h || ''); return d.value; };
     const wpPage = async (n, per) => {
@@ -1198,7 +1222,7 @@ function steamripConsole() {
         cur = k; shown = PAGE; pgN = 1; if (!keep) VPG[k] = 1; q = ''; sFromHub = ''; $('#q').value = ''; $('#sq').value = ''; $('.ssl').classList.remove('has', 'ld'); gr.classList.remove('ol', 'or'); draw(); gr.classList.add(fw ? 'xl' : 'xr'); hero.classList.remove('o');
         if (k === 'fav') { fvOpen = ''; drawFav(); } else if (k === 'hub') { hubLoad(); drawHero(); } else if (ST[k].items) drawHero(); else if (PAGED(k)) goPage(k, 1); else fetchTab(k, tabs.find((x) => x.k === k).url);
         setTimeout(() => gr.classList.remove('xl', 'xr'), 700);
-      }, 230);
+      }, 140);
     };
     sh.querySelectorAll('#tb button').forEach((b) => { b.onclick = () => b.dataset.k !== cur && sw(b.dataset.k); });
     const remote = async (val) => {
