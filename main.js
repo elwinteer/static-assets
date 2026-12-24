@@ -2518,7 +2518,7 @@ async function xboxImport(o) {
 }
 /* ===== logros de todas las plataformas ===== */
 const ACH = require('./ach.js');
-const FLS = require('./flsave.js'), F16 = require('./fifasave.js'), COT = require('./crashsave.js'), ZEL = require('./zeldasave.js'), REX = require('./rexach.js'), JOU = require('./journeysave.js'), FUS = require('./fusersave.js'), FH2 = require('./fh2save.js'), DCS = require('./dcsave.js'), MC3 = require('./mc3save.js'), WOLF = require('./wolfsave.js');
+const FLS = require('./flsave.js'), F16 = require('./fifasave.js'), COT = require('./crashsave.js'), ZEL = require('./zeldasave.js'), REX = require('./rexach.js'), JOU = require('./journeysave.js'), FUS = require('./fusersave.js'), FH2 = require('./fh2save.js'), DCS = require('./dcsave.js'), MC3 = require('./mc3save.js'), WOLF = require('./wolfsave.js'), CYC = require('./cyclosave.js');
 /* Football Life / PES 2021 (Liga Máster), FIFA 16 (modo Carrera), Crash of the Titans y Zelda: Ocarina of Time: logros propios leídos de la partida guardada (solo lectura) */
 /* íconos de RetroAchievements para los logros leídos de la partida: se piden una vez por mes con la cuenta conectada; sin cuenta quedan los dibujos locales */
 const raIcoT = {};
@@ -2567,6 +2567,7 @@ function flLocal(g) {
     if (g.exe && FUS.match(nm)) { const l = FUS.sync(fs, path, process.env.LOCALAPPDATA || '', path.join(app.getPath('userData'), 'fuser-logros.json'), steamIcons(FUS.APP)); return l && { src: 'fus', list: l, story: ['s6'] }; }
     if (g.exe && MC3.match(nm)) { const l = MC3.sync(fs, path, path.dirname(String(g.exe)), path.join(app.getPath('userData'), 'mc3-logros.json'), raIcons(MC3.RA)); return l && { src: 'mc3', list: l, story: ['camp'] }; }
     if (g.exe && WOLF.match(nm) && fs.existsSync(path.join(path.dirname(String(g.exe)), 'Galaxy.dll'))) return { src: 'wolf', list: WOLF.list(steamIcons(WOLF.APP)), story: ['e5'] };
+    if (g.exe && CYC.match(nm)) return { src: 'cyc', list: CYC.sync(fs, path, process.env.LOCALAPPDATA || '', path.join(app.getPath('userData'), 'cyclo2-logros.json')), story: ['villanos'] };
     if (g.exe && FH2.match(nm)) { const l = FH2.sync(fs, path, path.dirname(String(g.exe)), path.join(app.getPath('userData'), 'fh2-logros.json')); return l && { src: 'fh2', list: l, story: ['campeon'] }; }
     if (g.exe && DCS.match(nm)) { const U = app.getPath('userData'), l = DCS.sync(fs, path, path.dirname(String(g.exe)), path.join(U, 'driveclub-logros.json'), path.join(U, 'driveclub-trofeos')); return l && { src: 'dc', list: l, story: ['31'] }; }
     const rx = REX.find(nm); if (rx) { const l = REX.sync(fs, path, app.getPath('documents'), rx, path.join(app.getPath('userData'), rx.key + '-logros.json')); return l && { src: 'rex', list: l, story: [rx.story] }; }
