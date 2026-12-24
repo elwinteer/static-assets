@@ -102,6 +102,14 @@ test('Historia: más formas de detectarla', () => {
       [{ 'steam_appid.txt': '814380' }, 'S.exe', '814380'], [{ 'steam_appid.txt': '480' }, 'S.exe', null]];
     for (const [f, exe, app] of c) { const d = mk(f); try { const r = A.findAppId(fs, path, path.join(d, exe)); assert.equal(r && r.app, app); } finally { fs.rmSync(d, { recursive: true, force: true }); } }
   });
+  test('RLD!: número con ceros, usuario propio y valores en hexadecimal', () => {
+    const d = mk({ 'g/steam_api.ini': '[Steam]\r\nAppId=0000287680\r\nDLC001=0000000000\r\n[Settings]\r\nUserName=Tobi\r\n', 'pd/Steam/Tobi/287680/stats/achievements.ini': '[Steam]\r\nACHCount=2\r\n[A_1]\r\nState=01000000\r\nTime=00F15365\r\n[A_2]\r\nState=00000000\r\nTime=00000000\r\n' });
+    const run = () => A.emuLocal(fs, path, { PROGRAMDATA: path.join(d, 'pd') }, path.join(d, 'g', 'PES2015.exe'));
+    try {
+      const r = run(); assert.deepEqual([r.app, r.list.map((x) => [x.id, x.u, x.t])], ['287680', [['A_1', 1, 0x6553f100]]]);
+      fs.writeFileSync(path.join(d, 'pd/Steam/Tobi/287680/stats/achievements.ini'), '[Steam]\r\nACHCount=0\r\n'); assert.deepEqual(run(), { app: '287680', list: null });
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
   test('OnlineFix: lee los logros desbloqueados', () => {
     const d = mk({ 'g/OnlineFix.ini': 'RealAppId=2737070', 'pub/Documents/OnlineFix/2737070/Stats/Achievements.ini': '[DIE]\nachieved=true\ntimestamp=1794199134\n\n[X]\nachieved=false\n' });
     try { const r = A.emuLocal(fs, path, { PUBLIC: path.join(d, 'pub') }, path.join(d, 'g', 'L.exe')); assert.deepEqual([r.app, r.partial, r.list.map((x) => [x.id, x.u, x.t])], ['2737070', true, [['DIE', 1, 1794199134]]]); } finally { fs.rmSync(d, { recursive: true, force: true }); }
