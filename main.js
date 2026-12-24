@@ -2518,13 +2518,27 @@ async function xboxImport(o) {
 }
 /* ===== logros de todas las plataformas ===== */
 const ACH = require('./ach.js');
-const FLS = require('./flsave.js'), F16 = require('./fifasave.js'), COT = require('./crashsave.js');
-/* Football Life / PES 2021 (Liga Máster), FIFA 16 (modo Carrera) y Crash of the Titans: logros propios leídos de la partida guardada (solo lectura) */
+const FLS = require('./flsave.js'), F16 = require('./fifasave.js'), COT = require('./crashsave.js'), ZEL = require('./zeldasave.js');
+/* Football Life / PES 2021 (Liga Máster), FIFA 16 (modo Carrera), Crash of the Titans y Zelda: Ocarina of Time: logros propios leídos de la partida guardada (solo lectura) */
+/* íconos de RetroAchievements para los logros leídos de la partida: se piden una vez por mes con la cuenta conectada; sin cuenta quedan los dibujos locales */
+const raIcoT = {};
+function raIcons(gid) {
+  const f = path.join(app.getPath('userData'), 'ra-ico-' + gid + '.json'); let j = null; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {}
+  if ((!j || Date.now() - j.t > 30 * 864e5) && cfg.raUser && cfg.raKey && Date.now() - (raIcoT[gid] || 0) > 6e5) {
+    raIcoT[gid] = Date.now();
+    raApi('API_GetGameInfoAndUserProgress', { g: gid, u: cfg.raUser }).then((r) => {
+      const b = {}; for (const a of Object.values((!r.err && r.data && r.data.Achievements) || {})) if (a && a.Title && a.BadgeName) b[ZEL.norm(a.Title)] = String(a.BadgeName);
+      if (Object.keys(b).length) fs.writeFileSync(f, JSON.stringify({ t: Date.now(), b }));
+    }).catch(() => {});
+  }
+  return j && j.b;
+}
 function flLocal(g) {
   try {
     const nm = String(g.nm || '') + ' ' + path.basename(String(g.exe || ''));
     if (/\bfifa\s*_?16\b|\bfifa16\.exe/i.test(nm)) { const l = F16.sync(fs, path, app.getPath('documents'), path.join(app.getPath('userData'), 'fifa16-logros.json')); return l && { src: 'f16', list: l }; }
     if (g.exe && COT.match(nm)) { const l = COT.sync(fs, path, path.dirname(String(g.exe)), path.join(app.getPath('userData'), 'crash-titans-logros.json')); return l && { src: 'cot', list: l, story: ['fin'] }; }
+    if (g.exe && ZEL.match(nm)) { const l = ZEL.sync(fs, path, path.dirname(String(g.exe)), path.join(app.getPath('userData'), 'zelda-oot-logros.json'), raIcons(ZEL.RA)); return l && { src: 'zel', list: l, story: ['ganon'] }; }
     if (!flIs(nm)) return null;
     const dirs = FLS.saveDirs(fs, path, app.getPath('documents'), nm); if (!dirs.length) return null;
     const l = FLS.sync(fs, path, dirs, path.join(app.getPath('userData'), 'fl-logros.json')); return l && { src: 'fl', list: l };

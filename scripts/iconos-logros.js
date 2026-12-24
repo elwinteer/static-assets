@@ -1,5 +1,5 @@
 'use strict';
-/* Dibuja los íconos de los logros propios: fútbol (img/fl/*.svg) y Crash of the Titans (img/crash/*.svg). Uso: node scripts/iconos-logros.js */
+/* Dibuja los íconos de los logros propios: fútbol (img/fl/*.svg) Crash of the Titans (img/crash/*.svg) y Zelda (img/zelda/*.svg). Uso: node scripts/iconos-logros.js */
 const fs = require('fs'), path = require('path');
 const { LIST: A, icon } = require('../flsave.js'), { LIST: B } = require('../fifasave.js');
 const out = path.join(__dirname, '..', 'img', 'fl');
@@ -112,20 +112,42 @@ const CR = {
   brujula: ['cian', `<circle cx="32" cy="32" r="27" ${S}/><circle cx="32" cy="32" r="21" fill="#f4f7fb"/><path fill="#e2434f" d="M44 16l-7 21-10-10z"/><path fill="#5b6478" d="M20 48l7-21 10 10z"/><circle cx="32" cy="32" r="3" ${W}/><path ${line('#737d92', 2)} d="M32 13v4M32 47v4M13 32h4M47 32h4"/>`],
   reloj: ['celeste', M.reloj[1]]
 };
+
+/* fantasía: motivos genéricos para Zelda: Ocarina of Time */
+const med = (d) => `<circle cx="32" cy="32" r="26" ${S}/><circle cx="32" cy="32" r="21" ${F}/>${d}`;
+const tunic = `<path ${F} d="M20 8c4 6 20 6 24 0l14 9-6 13-7-3 5 29H14l5-29-7 3-6-13z"/><path ${S} d="M17 38h30l.8 6H16.200z"/><path fill="#ffe27a" d="M28 37h8v8h-8z"/><path fill="#fff" opacity=".35" d="M20 8c4 6 20 6 24 0l3 2c-5 8-25 8-30 0z"/>`;
+const bow = `<path ${line('url(#m)', 5)} d="M16 6c28 4 40 22 42 42"/><path ${line('#eef2f8', 1.800)} d="M16 6l42 42"/><path ${line('url(#s)', 4)} d="M8 56l38-38"/><path ${F} d="M54 10l-4 14-10-10z"/><path ${S} d="M6 48l10 10-10 2z"/>`;
+const ZL = {
+  gema_v: ['verde', gem], gema_r: ['rojo', gem], gema_a: ['azul', gem], corona: ['oro', crown], corazon: ['rojo', heart], nota: ['cian', CR.nota[1]], puno: CR.puno, bota: ['plata', boot], arana: ['oro', CR.arana[1]], golpe: CR.golpe, portal: CR.portal, tronco: CR.tronco, diana: CR.diana, fuego: ['naranja', flame], mascara: ['violeta', CR.tiki[1]], arco: ['celeste', bow],
+  medallon_v: ['verde', med(`<path fill="#fff" d="M32 15c10 6 13 15 8 24l-6 3v7h-4v-7l-6-3c-5-9-2-18 8-24z"/>`)], medallon_r: ['rojo', med(at(14, 13, .56, `<path fill="#fff" d="M35 4c1 10 16 17 16 33 0 12-8 21-19 21S13 49 13 38c0-9 5-14 9-20 1 5 3 8 7 9 2-8 0-16 6-23z"/>`))], medallon_a: ['azul', med(`<path fill="#fff" d="M32 14c8 11 12 17 12 23a12 12 0 0 1-24 0c0-6 4-12 12-23z"/>`)],
+  medallon_s: ['violeta', med(`<path fill="#fff" d="M38 15a18 18 0 1 0 9 26 15 15 0 0 1-9-26z"/>`)], medallon_n: ['naranja', med(`<path fill="#fff" d="M32 14l4 11 12-4-7 11 7 11-12-4-4 11-4-11-12 4 7-11-7-11 12 4z"/>`)],
+  espada: ['plata', `<path ${F} d="M32 2l6 8v30H26V10z"/><path fill="#fff" opacity=".5" d="M32 2v38h-6V10z"/><path fill="#5b9df5" d="M12 38c6 3 34 3 40 0l2 8c-8 3-36 3-44 0z"/><path fill="#3b2a66" d="M28 47h8v10h-8z"/><circle cx="32" cy="59" r="4" fill="#ffe27a"/>`],
+  escudo: ['azul', shield + `<path ${line('#fff', 3)} d="M32 15v32M20 27h24"/>`], tunica_r: ['rojo', tunic], tunica_a: ['azul', tunic],
+  gallo: ['naranja', `<path ${S} d="M46 34c8-2 13-10 11-19-5 1-9 4-11 9z"/><path fill="#f4f7fb" d="M16 20c0-10 14-12 16-2 1 6 5 9 15 8 8 0 8 24-10 27-14 2-22-6-21-18z"/><path fill="#e2434f" d="M15 15c-2-6 2-8 4-5 1-5 6-5 6 0 3-2 6 0 4 5zM17 26c-3 4-3 8 0 9 3-1 3-5 2-9z"/><path fill="#ffb43f" d="M16 19l-9 4 9 4z"/><circle cx="22" cy="20" r="2" fill="#23262f"/><path ${line('#ffb43f', 3)} d="M29 53v6M37 53v6"/>`],
+  ojo: ['violeta', `<path ${F} d="M3 32C14 14 50 14 61 32 50 50 14 50 3 32z"/><circle cx="32" cy="32" r="12" fill="#fff"/><circle cx="32" cy="32" r="6.500" fill="#e2434f"/><path ${line('url(#s)', 4)} d="M32 50v9M18 47l-4 8M46 47l4 8"/>`],
+  carta: ['celeste', `<rect x="6" y="14" width="52" height="38" rx="4" fill="#f4f7fb"/><path ${S} d="M6 18l26 20 26-20v-1a3 3 0 0 0-3-3H9a3 3 0 0 0-3 3z"/><circle cx="32" cy="37" r="7" fill="#e2434f"/><path fill="#fff" d="M32 32.500l1.500 3 3.300.4-2.400 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.300 3.300-.4z"/>`],
+  herradura: ['oro', `<path ${line('url(#m)', 11)} d="M17 55C6 38 8 11 32 11s26 27 15 44"/><g fill="#3a2608"><circle cx="13.500" cy="34" r="2.200"/><circle cx="18" cy="20" r="2.200"/><circle cx="32" cy="12" r="2.200"/><circle cx="46" cy="20" r="2.200"/><circle cx="50.500" cy="34" r="2.200"/></g>`],
+  ancla: ['plata', `<path ${line('url(#s)', 4)} stroke-dasharray="7 5" d="M8 56l24-24"/><path ${F} d="M28 28l22-22 8 8-22 22z"/><path ${line('url(#m)', 5)} d="M40 6c8-3 19 7 18 18M32 32l-9-3M32 32l3 9"/>`],
+  ola: ['azul', `<path ${F} d="M4 46C4 20 26 6 44 14c10 5 12 17 4 22-6 4-13-1-11-7-10 2-10 17 6 19 7 1 13-1 17-4v14H4z"/><path ${line('#fff', 2.600)} opacity=".6" d="M10 44c1-14 11-24 24-25"/><circle cx="52" cy="9" r="3" ${W}/><circle cx="59" cy="16" r="2" ${W}/>`],
+  semilla: ['naranja', `<path ${F} d="M32 14c16 0 22 12 20 24-2 13-11 20-20 20s-18-7-20-20c-2-12 4-24 20-24z"/><path ${S} d="M9 26C10 12 22 9 32 9s22 3 23 17c-8 5-38 5-46 0z"/><path ${line('#4cc774', 4)} d="M32 10c0-5 2-7 7-8"/><path fill="#fff" opacity=".4" d="M19 31c-2 8 0 15 5 20-1-7-2-13-5-20z"/>`],
+  botella: ['cian', `<path fill="#e9f6fa" opacity=".9" d="M25 12h14v11c10 4 13 11 13 19 0 10-7 16-20 16s-20-6-20-16c0-8 3-15 13-19z"/><path ${F} d="M13 40c8-4 14 3 20 0s12-3 18 0c1 11-6 17-19 17S12 51 13 40z"/><path fill="#a56a35" d="M24 4h16v9H24z"/><path fill="#fff" opacity=".7" d="M20 30c-3 4-4 8-3 13 2-5 3-9 6-13z"/>`],
+  gorro: ['verde', `<path ${F} d="M10 44C10 20 30 8 58 8c-6 4-8 8-8 14 6 6 6 14 4 22z"/><path ${S} d="M6 42h52v12H6z"/><path fill="#fff" opacity=".3" d="M17 38c1-12 9-20 20-24-8 7-12 14-13 24z"/>`],
+  fantasma: ['violeta', `<path ${line('#dfe6f2', 3)} d="M54 6v10"/><circle cx="54" cy="24" r="8" fill="#ffe27a"/><path ${F} d="M8 58C6 26 12 8 28 8s22 16 20 38c-1 8-6 5-9 2-2 7-7 8-10 2-4 8-9 8-12 1-3 5-6 7-9 7z"/><circle cx="22" cy="26" r="4" fill="#23102f"/><circle cx="35" cy="26" r="4" fill="#23102f"/><path fill="#23102f" d="M23 36h11c-1 5-10 5-11 0z"/>`]
+};
 const lbl = (n) => n >= 1e6 ? n / 1e6 + 'M' : n >= 1e4 ? n / 1e3 + 'K' : String(n);
 function svg(k, n, T) {
   const [pal, g] = (T || M)[k], c = P[pal], t = n > 1 ? lbl(n) : '', w = 14 + t.length * 11;
   const gr = (id, a, b, d) => `<linearGradient id="${id}" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="${a}"/><stop offset="${d || 1}" stop-color="${b}"/></linearGradient>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><defs>${gr('m', c[0], c[1], .62)}${gr('s', c[1], c[2])}${gr('bg', c[3], c[4])}<radialGradient id="b" cx=".35" cy=".28" r=".8"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c1d0"/></radialGradient></defs><rect width="96" height="96" fill="url(#bg)"/><g transform="translate(${t ? 13 : 14} ${t ? 9 : 14}) scale(${t ? 1.03 : 1.06})">${g}</g>${t ? `<rect x="${92 - w}" y="68" width="${w}" height="24" rx="8" fill="#0c0d12"/><text x="${92 - w / 2}" y="86" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="18" fill="${c[0]}">${t}</text>` : ''}</svg>`;
 }
-module.exports = { M, CR };
+module.exports = { M, CR, ZL };
 if (require.main === module) {
-  const C = require('../crashsave.js');
+  const C = require('../crashsave.js'), Z = require('../zeldasave.js');
   const gen = (dir, L, ic, T) => {
     fs.mkdirSync(dir, { recursive: true }); fs.readdirSync(dir).forEach((f) => fs.unlinkSync(path.join(dir, f)));
     const done = new Set();
     for (const x of L) { const f = ic(x); if (done.has(f)) continue; done.add(f); const m = /^([a-z0-9_]+?)(?:-(\d+))?\.svg$/.exec(f); fs.writeFileSync(path.join(dir, f), svg(m[1], +m[2] || 0, T)); }
     console.log(done.size + ' íconos en ' + path.basename(dir));
   };
-  gen(out, A.concat(B), icon, M); gen(path.join(__dirname, '..', 'img', 'crash'), C.LIST, C.icon, CR);
+  gen(out, A.concat(B), icon, M); gen(path.join(__dirname, '..', 'img', 'crash'), C.LIST, C.icon, CR); gen(path.join(__dirname, '..', 'img', 'zelda'), Z.LIST, Z.icon, ZL);
 }

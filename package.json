@@ -38,6 +38,7 @@
       "flsave.js",
       "fifasave.js",
       "crashsave.js",
+      "zeldasave.js",
       "bt.js",
       "spotify.js",
       "overlay.tpl.html",
