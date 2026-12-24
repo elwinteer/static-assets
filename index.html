@@ -2875,17 +2875,13 @@ body.eg-twd .brand svg{filter:grayscale(1) contrast(1.4)}
 .pfm{width:min(660px,94vw)}.pfm .cols .col{width:30px;height:30px}
 /* mascotas v3 */
 .navbot{display:flex;flex-direction:column;gap:6px}
-/* programas: acceso directo en la barra lateral */
-#nav3{padding-bottom:10px;margin-bottom:4px;position:relative}#nav3[hidden]{display:none}#nav3::after{content:"";position:absolute;left:50%;bottom:0;width:24px;height:1px;margin-left:-12px;background:rgba(255,255,255,.12)}
-#nav3 .swi{position:relative;flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:background-color .2s,transform .2s}
-#nav3 a:hover .swi{background:rgba(255,255,255,.12)}#nav3 a:active .swi{transform:scale(.94)}
-#nav3 .swi>img{width:24px;height:24px;object-fit:contain}#nav3 .swi .th{width:26px;height:26px;margin:0;border-radius:8px}
-#nav3 .swi>i{position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:#3ddc84;border:2px solid #141416;box-sizing:content-box;opacity:0;transform:scale(.4);transition:opacity .25s,transform .25s}#nav3 a.on .swi>i{opacity:1;transform:none}
-#nav3 a.bsy .swi>*:first-child{animation:swBsy .8s ease-in-out infinite alternate}@keyframes swBsy{to{opacity:.35}}
-#dtt{white-space:pre-line!important}
-body.sb-ico #nav3 .swi{margin-right:8px}body.sb-ico #nav3::after{margin-left:-16px}
-@media(max-height:760px){.navwrap{margin-top:14px!important}.nav a{height:40px!important}.navbot,.navbot .nav,.navwrap .nav{gap:3px!important}#nav3{padding-bottom:6px;margin-bottom:2px}#nav3 .swi{width:36px;height:36px}}
-body.light #nav3 .swi{background:rgba(0,0,0,.05);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}body.light #nav3 a:hover .swi{background:rgba(0,0,0,.1)}body.light #nav3 .swi>i{border-color:#f1f1f4}body.light #nav3::after{background:rgba(0,0,0,.12)}
+/* programas: accesos discretos en la línea del contador de la biblioteca */
+.cntr{display:flex;align-items:center;justify-content:space-between;gap:10px}#swb{display:flex;gap:4px;margin:-6px 2px -4px 0}#swb[hidden]{display:none}
+#swb a{position:relative;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;cursor:pointer;opacity:.5;transition:opacity .2s,background-color .2s}#swb a.on{opacity:.8}#swb a:hover{opacity:1;background:rgba(255,255,255,.08)}
+#swb a>img,#swb .th,#swb .th img{width:17px;height:17px;object-fit:contain;margin:0;border-radius:5px}
+#swb a>i{position:absolute;right:2px;bottom:2px;width:5px;height:5px;border-radius:50%;background:#3ddc84;opacity:0;transition:opacity .25s}#swb a.on>i{opacity:1}
+#swb a.bsy>*:first-child{animation:swBsy .8s ease-in-out infinite alternate}@keyframes swBsy{to{opacity:.35}}
+#dtt{white-space:pre-line!important}body.light #swb a:hover{background:rgba(0,0,0,.07)}
 #petmini{padding:0 4px;margin:0}
 .pm{padding:8px 12px 8px 8px;background:linear-gradient(135deg,rgba(var(--argb),.16),var(--card))}
 .pm .pt-svg,.pm .pt-ph{width:48px;height:48px}.pm-t{min-width:0;flex:1}.pm-t small{display:block;white-space:nowrap}
@@ -8646,7 +8642,6 @@ body.light.dsm .st3 .s3sw button.on{background:#17171d!important;color:#fff!impo
       </div>
     </div>
     <div class="navbot">
-    <nav class="nav" id="nav3" hidden></nav>
     <nav class="nav" id="nav2">
       <a data-v="profile"><span id="i-meprof"></span>Mi perfil</a>
       <a data-v="settings"><span id="i-settings"></span>Ajustes</a>
@@ -9029,7 +9024,7 @@ const TIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){TIO.
 let TSC=0;new MutationObserver(()=>{if(TSC)return;TSC=1;requestAnimationFrame(()=>{TSC=0;document.querySelectorAll('img.tq:not([data-o])').forEach(i=>{i.dataset.o=1;TIO.observe(i)})})}).observe(document.body,{childList:true,subtree:true});
 const DSNI={home:'<path d="M4.5 10.6 12 4.3l7.5 6.3V19a1.6 1.6 0 0 1-1.6 1.6H6.1A1.6 1.6 0 0 1 4.5 19z" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M4.5 10.6 12 4.3l7.5 6.3V19a1.6 1.6 0 0 1-1.6 1.6H6.1A1.6 1.6 0 0 1 4.5 19z"/><path d="M10 20.6v-4.4a2 2 0 0 1 4 0v4.4"/><path d="M2.8 12 12 4.2 21.2 12"/>',web:'<rect x="3.8" y="3.8" width="7" height="7" rx="2" fill="currentColor" fill-opacity=".22" stroke="none"/><rect x="3.8" y="3.8" width="7" height="7" rx="2"/><rect x="13.2" y="3.8" width="7" height="7" rx="2"/><rect x="3.8" y="13.2" width="7" height="7" rx="2"/><path d="M16.7 13.6v6.2M13.6 16.7h6.2"/>',games:'<path d="M7 7h10a4.6 4.6 0 0 1 4.5 5.6l-.9 4a2.7 2.7 0 0 1-4.6 1.3L14.2 16H9.8L8 17.9a2.7 2.7 0 0 1-4.6-1.3l-.9-4A4.6 4.6 0 0 1 7 7z" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M7 7h10a4.6 4.6 0 0 1 4.5 5.6l-.9 4a2.7 2.7 0 0 1-4.6 1.3L14.2 16H9.8L8 17.9a2.7 2.7 0 0 1-4.6-1.3l-.9-4A4.6 4.6 0 0 1 7 7z"/><path d="M8 10.2v3.6M6.2 12h3.6"/><circle cx="15.6" cy="10.9" r="1" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.1" r="1" fill="currentColor" stroke="none"/>',prog:'<path d="M7.2 3.8h9.6v5.6a4.8 4.8 0 0 1-9.6 0z" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M7.2 3.8h9.6v5.6a4.8 4.8 0 0 1-9.6 0z"/><path d="M7.2 5.6H4.6v1a3.4 3.4 0 0 0 3 3.4M16.8 5.6h2.6v1a3.4 3.4 0 0 1-3 3.4"/><path d="M12 14.2v3.3M8.3 20.4h7.4l-.6-2.9H8.9z"/><path d="m12 6.3.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z" fill="currentColor" stroke="none"/>',sagas:'<rect x="8" y="8" width="12.2" height="12.2" rx="2.6" fill="currentColor" fill-opacity=".22" stroke="none"/><rect x="8" y="8" width="12.2" height="12.2" rx="2.6"/><path d="M5.9 15.9V7.4a1.6 1.6 0 0 1 1.6-1.6h8.5"/><path d="M3.8 13.8V5.3a1.6 1.6 0 0 1 1.6-1.6h8.5" opacity=".6"/>',social:'<circle cx="9" cy="8.3" r="3.3" fill="currentColor" fill-opacity=".22" stroke="none"/><circle cx="9" cy="8.3" r="3.3"/><path d="M3.2 19.8c.4-3.3 2.7-5.3 5.8-5.3s5.4 2 5.8 5.3z" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M3.2 19.8c.4-3.3 2.7-5.3 5.8-5.3s5.4 2 5.8 5.3"/><path d="M15.2 5.4a3 3 0 0 1 0 5.8M17 14.7c2.2.6 3.5 2.4 3.8 5.1"/>'};
 function dsnIcons(on){document.querySelectorAll('#app nav.nav a[data-v]').forEach(a=>{const k=a.dataset.v,sv=a.querySelector('svg');if(!DSNI[k]||!sv)return;if(on){if(!a._oi)a._oi=sv.outerHTML;sv.outerHTML=`<svg class="i dsi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${DSNI[k]}</svg>`}else if(a._oi){a.querySelector('svg').outerHTML=a._oi;a._oi=null}})}
-(function(){let tt=null,cur=null;const sel='body.dsn .nav a,body.sb-ico .nav a,body.dsn .gl.panel .tabs .tab';
+(function(){let tt=null,cur=null;const sel='body.dsn .nav a,body.sb-ico .nav a,body.dsn .gl.panel .tabs .tab,#swb a';
 const hide=()=>{cur=null;if(tt)tt.classList.remove('on')};
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest(sel);if(t===cur)return;if(!t)return hide();
   if(t.title){t.dataset.tt=t.title;t.removeAttribute('title')}const l=t.dataset.tt||t.textContent.trim();if(!l)return hide();
@@ -9083,7 +9078,7 @@ V.games=()=>`<div class="lib lgm">
   <section class="libl"><div class="lh"><h2>Biblioteca</h2><div style="display:flex;gap:8px"><button class="ib" data-a="addexe" title="Agregar un juego de otra tienda (.exe)">${ic('bolt')}</button></div></div>
     <div class="ls">${ic('search')}<input id="lq" placeholder="Buscar en tu biblioteca…" value="${esc(S.q)}"><button class="fbtn ${(S.fs||S.fc||(S.so&&S.so!=='az'))?'act':''}" id="fbtn" data-a="fopen" title="Filtrar y ordenar">${ic('filter')}</button></div>
     <div class="fpan" id="fpan" hidden></div>
-    <div class="cnt" id="cnt"></div>
+    <div class="cntr"><div class="cnt" id="cnt"></div><div id="swb" hidden></div></div>
     <div class="list" id="list">${listHTML()}</div></section>
   <section class="detail" id="detail"></section></div>`;
 const isNewG=g=>!!(g.isNew&&Date.now()-g.isNew<7*864e5);
@@ -9111,7 +9106,7 @@ function listHTML(){THN=0;
   if(!arr.length)return '<p style="color:var(--muted);padding:14px;font-size:13px">'+(G.length?'Sin resultados':'Tu biblioteca está vacía')+'</p>';
   return arr.map(g=>{const run=S.playing&&S.playing.id===g.id;
     return `<div class="it ${g.id===S.sel?'sel':''} ${stOf(g)==='Completado'?'done':''}" data-a="sel" data-id="${g.id}">${thumb(g)}<div style="min-width:0;flex:1"><b>${g.fav?'<em class="fv">★</em> ':''}${esc(g.name)}${g.isNew&&Date.now()-g.isNew<7*864e5?' <u class="nwl">Nuevo</u>':''}</b></div>${(()=>{const t=run?'Jugando':stOf(g);return t==='Jugando'?'<i class="sdt g" title="Jugando"></i>':t==='Pausado'?'<i class="sdt b" title="Pausado"></i>':''})()}</div>`}).join('')}
-function renderList(){const l=$('#list');if(l)l.innerHTML=listHTML();const c=$('#cnt');if(c){const n=l?l.querySelectorAll('.it').length:0;c.textContent=l?n+(S.fc==='Software'?(n===1?' programa':' programas'):n===1?' juego':' juegos'):''}}
+function renderList(){const l=$('#list');if(l)l.innerHTML=listHTML();const c=$('#cnt');if(c){const n=l?l.querySelectorAll('.it').length:0;c.textContent=l?n+(S.fc==='Software'?(n===1?' programa':' programas'):n===1?' juego':' juegos'):''}try{swDraw()}catch(e){}}
 /* Detalle de juego: no parpadea al re-armarse (reusa el banner si es el mismo) y al cambiar de juego hace un cruce suave con el anterior */
 function renderDetail(swap=true){
   const d=$('#detail');if(!d)return renderDetail0(swap);
@@ -19593,7 +19588,7 @@ function edit(id,v){EV=v?1:0;const g=EV?vG(id):gm(id);if(!g)return;EG=g;EP={};ET
     im.addEventListener('drop',e=>{e.preventDefault();im.classList.remove('drop');const fl=e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))setEP(EDI.k,fl)})}}
 document.addEventListener('paste',e=>{if(!$('.mb.wide2'))return;const it=[...(e.clipboardData||{}).items||[]].find(i=>/^image\//.test(i.type));if(!it)return;e.preventDefault();setEP(EH,it.getAsFile());toast('Imagen pegada en: '+(EK.find(x=>x[0]===EH)||[])[1])});
 function ctxClose(){const c=$('#ctx');if(c)c.remove()}
-document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it[data-id],.game[data-id],#nav3 a[data-id]');if(!el){ctxClose();return}
+document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it[data-id],.game[data-id],#swb a[data-id]');if(!el){ctxClose();return}
   const id=el.dataset.id;if(S.view==='vault'&&S.vu&&vG(id)){e.preventDefault();ctxClose();return vCtx(e,id)}const g=gm(id);if(!g)return;e.preventDefault();ctxClose();
   const c=document.createElement('div');c.id='ctx';
   c.innerHTML=`<div class="t">${esc(g.name)}</div><button data-c="edit">${ic('edit')}Editar</button><button data-c="play">${ic('play')}${swOf(g)?'Abrir':'Jugar'}</button>${swOf(g)?'':`<button data-c="open">${ic('games')}Abrir en biblioteca</button>`}<hr><button data-c="del" style="color:#ff8aa0">${ic('trash')}Quitar de la biblioteca</button>`;
@@ -19605,10 +19600,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))ctxClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxClose()});
 window.addEventListener('blur',ctxClose);
 
-/* ---------- Programas: acceso directo en la barra lateral y registro de horas propio ---------- */
+/* ---------- Programas: acceso directo y registro de horas propio ---------- */
 const SWP={on:{},ico:{},sig:'',bsy:{}};
 const swList=()=>G.filter(g=>swOf(g)&&!g.hide&&instOf(g)&&!vIs(g)).sort((a,b)=>NCOL.compare(a.name,b.name)).slice(0,4);
-function swDraw(){const n=$('#nav3');if(!n)return;const l=swList(),h=l.map(g=>`<a data-a="swgo" data-id="${esc(g.id)}" class="${SWP.on[g.id]?'on':''}${SWP.bsy[g.id]?' bsy':''}" data-tt="${esc(g.name+'\n'+(g.swh>0?fh(+g.swh)+' de uso':'Sin uso registrado')+(SWP.on[g.id]?' · Abierto':g.swl?' · Última vez: '+g.swl:''))}"><span class="swi">${SWP.ico[g.id]?`<img src="${SWP.ico[g.id]}" alt="">`:thumb(g)}<i></i></span>${esc(g.name)}</a>`).join('');
+function swDraw(){const n=$('#swb');if(!n)return;const l=swList(),h=l.map(g=>`<a data-a="swgo" data-id="${esc(g.id)}" class="${SWP.on[g.id]?'on':''}${SWP.bsy[g.id]?' bsy':''}" data-tt="${esc(g.name+'\n'+(g.swh>0?fh(+g.swh)+' de uso':'Sin uso registrado')+(SWP.on[g.id]?' · Abierto':g.swl?' · Última vez: '+g.swl:''))}">${SWP.ico[g.id]?`<img src="${SWP.ico[g.id]}" alt="">`:thumb(g)}<i></i></a>`).join('');
   n.hidden=!l.length;if(n._h!==h){n._h=h;n.innerHTML=h}}
 function swEv(ev){let ch=0;const t=new Date().toLocaleDateString('es-AR');SWP.on=ev.on||{};for(const id in SWP.on)delete SWP.bsy[id];
   for(const id in ev.add||{}){const g=gm(id);if(g&&swOf(g)){g.swh=(+g.swh||0)+ev.add[id]/36e5;g.swl=t;ch=1}}

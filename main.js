@@ -4337,7 +4337,7 @@ app.whenReady().then(() => {
     } catch (e) { track.delete(o.id); return { ok: false, fail: 1, err: String(e) }; }
     return { ok: true, tracking };
   });
-  /* programas de la barra lateral: estado, horas propias, ícono real y apertura en un clic */
+  /* programas de la biblioteca: estado, horas propias, ícono real y apertura en un clic */
   const PRG = require('./progs.js'), prg = PRG.make({ fs, file: path.join(app.getPath('userData'), 'programas.json'), names: listNamesN, emit: send });
   let prgT = null, prgSt = ''; const prgIco = {};
   const prgExe = (it) => { try { if (it.app) { const k = PRG.info(it), d = k && installDir(it.app, prgSt); if (d) for (const n of k.exe) { const f = path.join(d, n); if (fs.existsSync(f)) return f; } return ''; } return it.exe && fs.existsSync(String(it.exe)) ? String(it.exe) : ''; } catch (e) { return ''; } };
