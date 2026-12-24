@@ -112,9 +112,11 @@ function files(fs, path, dir) {
   return out;
 }
 const match = (nm) => /\bhookshot\.exe\b/i.test(String(nm || ''));
+/* insignias conocidas; el resto llega con la lista completa de RetroAchievements (bad) */
+const BAD = { entrustedmission: 158118, riseandshine: 158119, aroyalautograph: 158120, danceintothefire: 158121, soulbrothers: 158123, weddingband: 158125, damselindistress: 158126, herooftime: 158127, thegreatescape: 158128, awakening: 158130, eternalbrothers: 158132, bringmetothebottomoftheoceans: 158133, abreathoffreshair: 158134, bridetobe: 158136 };
 /* bad: { título normalizado: número de insignia } de RetroAchievements, si ya se bajó */
 const sync = (fs, path, dir, stFile, bad) => {
   const l = syncWith(fs, files(fs, path, dir), stFile, LIST, facts, (x) => 'img/zelda/' + icon(x)); if (!l) return l;
-  return l.map((a, i) => { const b = bad && bad[norm(LIST[i][6])]; return b && /^\w+$/.test(b) ? { ...a, ic: 'https://media.retroachievements.org/Badge/' + b + '.png', fb: a.ic } : a; });
+  return l.map((a, i) => { const k = norm(LIST[i][6]), b = String((bad && bad[k]) || BAD[k] || ''); return b && /^\w+$/.test(b) ? { ...a, ic: 'https://media.retroachievements.org/Badge/' + b + '.png', fb: a.ic } : a; });
 };
 module.exports = { facts, files, sync, match, icon, norm, mm3, LIST, RA, H, G, DONE, got, ev };
