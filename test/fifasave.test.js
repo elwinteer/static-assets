@@ -46,7 +46,7 @@ test('FIFA 16: guarda lo ganado aunque se borre la carrera', () => {
   w({ seas: 1, H: [{ s: 1, team: 5, lg: 13, P: 1, W: 1 }] }); let r = go(); assert.deepEqual([r.w1.u, r.w1.t, r.liga.u], [1, 0, 0]);
   w({ seas: 2, H: [{ s: 1, team: 5, lg: 13, P: 60, W: 30, L: 2, liga: 1 }] }); fs.utimesSync(path.join(d, 'DATA'), 1900000000, 1900000000); r = go(); assert.deepEqual([r.liga.u, r.liga.t, r.w50.pr], [1, 1900000000, 60]);
   fs.rmSync(d, { recursive: true }); r = go(); assert.deepEqual([r.liga.u, r.w50.pr], [1, 0]);
-  assert.equal(new Set(F.LIST.map((x) => x[0])).size, F.LIST.length); F.LIST.forEach((x) => assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'fl', x[5] + '.png'))));
+  assert.equal(new Set(F.LIST.map((x) => x[0])).size, F.LIST.length); F.LIST.forEach((x) => assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'fl', require('../flsave.js').icon(x)))));
 });
 test('FIFA 16: metas largas', () => {
   const h = (s, team, lg, o) => ({ s, team, lg, P: 50, W: 41, D: 9, gf: 120, ga: 25, liga: 1, ...o });

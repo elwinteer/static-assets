@@ -9915,7 +9915,7 @@ const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<butto
     </div>`]}
   if(t==='avi')return [
     sH('Hitos'),
-    sR('Volumen de los hitos','Establece el volumen del aviso sonoro que se reproduce al desbloquear un hito.',`<input type="range" id="hvol" min="0" max="1" step="0.05" value="${ST.hvol==null?.6:ST.hvol}">`),
+    sR('Volumen de hitos y logros','Establece el volumen del aviso sonoro que se reproduce al desbloquear un hito o un logro.',`<input type="range" id="hvol" min="0" max="1" step="0.05" value="${ST.hvol==null?.6:ST.hvol}">`),
     
     sH('Mensajes de amigos'),
     ...(typeof frSndPane==='function'?frSndPane():[]),
@@ -10670,7 +10670,7 @@ function achApply(r,quiet){if(!r||!r.ok)return;ACHL=Object.assign({},ACHL,r.sum|
   if(!quiet&&S.view==='games'){try{const g=gm(S.sel);if(n)renderList();if(g&&S.tab==='ach'&&$('#tabc'))renderTab();else if(n)renderDetail(false)}catch(e){}}}
 async function achSyncFor(list,quiet){if(!WN||!winteerNative.achSync)return;const l=list.map(achDesc).filter(Boolean);if(!l.length)return;try{achApply(await winteerNative.achSync(l),quiet)}catch(e){}}
 const ACHNEW=new Set();setInterval(()=>{try{if(!WN||!window.winteerNative||!winteerNative.achSync||!ACHSY)return;const l=G.filter(g=>!ACHL[g.id]&&!ACHNEW.has(g.id)&&achDesc(g)).slice(0,20);l.forEach(g=>ACHNEW.add(g.id));if(l.length)achSyncFor(l,1)}catch(e){}},60000);
-let ACHW=null;setInterval(async()=>{try{if(!WN||!window.winteerNative||!winteerNative.achWatch)return;if(!S.playing){if(ACHW){winteerNative.achWatchEnd(ACHW);ACHW=null}return}const g=gm(S.playing.id),d=g&&achDesc(g);if(!d)return;ACHW=g.id;const r=await winteerNative.achWatch(Object.assign({},d,{nm:g.name}));if(r&&r.n){delete LGE[g.id];achApply({ok:true,sum:r.sum,xb:ACHX&&ACHX.xb,ep:ACHX&&ACHX.ep,gog:ACHX&&ACHX.gog},1);if(S.view==='games'&&S.sel===g.id&&S.tab==='ach'&&$('#tabc'))renderTab()}}catch(e){}},5000);
+let ACHW=null;setInterval(async()=>{try{if(!WN||!window.winteerNative||!winteerNative.achWatch)return;if(!S.playing){if(ACHW){winteerNative.achWatchEnd(ACHW);ACHW=null}return}const g=gm(S.playing.id),d=g&&achDesc(g);if(!d)return;ACHW=g.id;const r=await winteerNative.achWatch(Object.assign({},d,{nm:g.name,vol:ST.hvol==null?.6:+ST.hvol}));if(r&&r.n){delete LGE[g.id];achApply({ok:true,sum:r.sum,xb:ACHX&&ACHX.xb,ep:ACHX&&ACHX.ep,gog:ACHX&&ACHX.gog},1);if(S.view==='games'&&S.sel===g.id&&S.tab==='ach'&&$('#tabc'))renderTab()}}catch(e){}},5000);
 if(WN&&window.winteerNative&&winteerNative.achCached){setTimeout(async()=>{try{achApply(await winteerNative.achCached(),1)}catch(e){}},900);setTimeout(()=>{ACHSY=Date.now();achSyncFor(G)},25000);setInterval(()=>{if(!S.playing){ACHSY=Date.now();achSyncFor(G,1)}},3*36e5)}
 const hlm=g=>parseFloat((g.hl||{}).m)||0,manualOk=g=>achHas(g)?!achStoryOf(g):!(hlm(g)>0);
 function autoDone(g,live){if(g&&g.status==='Terminado'&&g.doneBy!=='u'&&g.doneBy!=='ach'&&achHas(g)){const sa=achStoryOf(g);if(sa&&sa.st){g.doneBy='ach';return 1}const m0=hlm(g);if(g.doneBy==='hl'||g.doneBy==='no'||(m0>0&&(g.hours||0)>=m0)){g.status='';delete g.doneAt;g.doneBy='no';return 1}}
@@ -12976,7 +12976,7 @@ function ggXP(){let t=0;try{for(const id in (ST.gg||{}))for(const k in ST.gg[id]
 let GGT=[];
 function ggUnlock(g,d,retro){if(vIsId(g.id)){vGgU(g,d);return}ST.gg=ST.gg||{};const u=ST.gg[g.id]=ST.gg[g.id]||{};if(u[d[0]])return;u[d[0]]=retro?-Date.now():Date.now();save();if(retro)return;
   const xp=GGX[d[4]];let inGame=false;try{inGame=!!(S.playing&&S.playing.id===g.id)}catch(e){}
-  if(inGame&&WN)try{winteerNative.achToast({n:d[1],d:d[2]+' · '+g.name,r:d[4],x:xp})}catch(e){}
+  if(inGame&&WN)try{winteerNative.achToast({n:d[1],d:d[2]+' · '+g.name,r:d[4],x:xp,v:ST.hvol==null?.6:+ST.hvol})}catch(e){}
   else{const a=[d[0],d[1],d[2]+' · '+g.name,d[3],d[4]];a.pts=xp;a.gg=1;a.gm=g.name;a.gid=g.id;hitoQ.push(a);hitoRun()}
   try{if(S.view==='games'&&S.sel===g.id&&S.tab==='ach')renderTab()}catch(e){}try{checkGA()}catch(e){}}
 function ggCheck(g,retro){if(!ggOwn(g))return;const u=ggU(g);for(const d of GGL){if(!u[d[0]]){let ok=false;try{ok=d[5](g)}catch(e){}if(ok)ggUnlock(g,d,retro)}}}
@@ -16972,7 +16972,7 @@ function vTab(){const g=vG(S.vsel),el=$('#vtabc');if(!g||!el)return;
 function vggHTML(g){let h=ggHTML(g);h=h.replace(/<small>[^<]*XP[^<]*<\/small>/g,'').replace(/<small>ya lo tenías<\/small>/g,'').replace(/<div class="gg-t">[^<]*<\/div>/,'').replace('Suman un poco de XP.','No suman XP ni hitos.');return h}
 /* logros propios de la Bóveda: se guardan adentro y no pasan por hitos, XP ni nada del resto */
 function vGgU(g,d){const x=vX(g.id);x.gg=x.gg||{};if(x.gg[d[0]])return;x.gg[d[0]]=Date.now();save();
-  if(S.vplay&&S.vplay.id===g.id&&WN)try{winteerNative.achToast({n:d[1],d:d[2]+' · '+g.name,r:d[4],x:0})}catch(e){}
+  if(S.vplay&&S.vplay.id===g.id&&WN)try{winteerNative.achToast({n:d[1],d:d[2]+' · '+g.name,r:d[4],x:0,v:ST.hvol==null?.6:+ST.hvol})}catch(e){}
   try{if(S.view==='vault'&&S.vu&&S.vsel===g.id&&S.vtab==='ach')vTab()}catch(e){}}
 function vScrub(o,id,d){if(!o||typeof o!=='object'||d>4)return;if(Array.isArray(o)){for(let i=o.length-1;i>=0;i--){if(o[i]===id)o.splice(i,1);else vScrub(o[i],id,d+1)}return}
   for(const k of Object.keys(o)){if(k==='vlt'||k==='sgdb')continue;if(k===id){delete o[k];continue}vScrub(o[k],id,d+1)}}

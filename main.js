@@ -867,24 +867,25 @@ function achQNext() {
   const o = achQ.shift();
   if (!o) { achQRun = false; return; }
   achQRun = true;
-  const dur = o.plat ? 8500 : 7000;
-  try { achShow(o, dur); } catch (e) {}
-  setTimeout(achQNext, dur + 250);
+  /* la siguiente sale recién cuando esta terminó de verdad (animación y sonido) */
+  let ok = false; const next = () => { if (ok) return; ok = true; setTimeout(achQNext, 250); };
+  try { achShow(o, next); } catch (e) { next(); }
 }
-function achShow(o, dur) {
+let achVol = 0.6; /* volumen de Ajustes (0 a 1); 0.6 es el valor de fábrica */
+const achSetVol = (v) => { if (typeof v === 'number' && v >= 0 && v <= 1) achVol = v; };
+function achShow(o, done) {
   const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const p = typeof o.p === 'number' && o.p > 0 ? o.p : 0;
   const pl = !!o.plat, c = pl ? '#9fd8ff' : '#ff4d6a';
   const PH = pl ? 84 : 68, D = pl ? 1.5 : 0, ICE = '#9fd8ff', ACC = pl ? ICE : '#e0687d', NF = pl ? 18.5 : 16.5;
   let img = String(o.img || '');
   if (img && !/^(https?:|data:image\/)/i.test(img)) {
-    try { const f = path.join(__dirname, img); if (f.startsWith(__dirname) && fs.existsSync(f)) img = 'data:image/png;base64,' + fs.readFileSync(f).toString('base64'); else img = ''; } catch (e) { img = ''; }
+    try { const f = path.join(__dirname, img); if (f.startsWith(__dirname) && fs.existsSync(f)) img = 'data:image/' + (/\.svg$/i.test(f) ? 'svg+xml' : 'png') + ';base64,' + fs.readFileSync(f).toString('base64'); else img = ''; } catch (e) { img = ''; }
   }
   if (achWin && !achWin.isDestroyed()) achWin.destroy();
   const d = screen.getPrimaryDisplay(), w = 680, h = pl ? 176 : 120, wa = d.workArea;
-  achWin = new BrowserWindow({ width: w, height: h, x: wa.x + Math.round((wa.width - w) / 2), y: wa.y + wa.height - h + 16, frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true, focusable: false, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { sandbox: true, autoplayPolicy: 'no-user-gesture-required' } });
+  achWin = new BrowserWindow({ width: w, height: h, x: wa.x + Math.round((wa.width - w) / 2), y: wa.y + wa.height - h + 16, frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true, focusable: false, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' } });
   achWin.setAlwaysOnTop(true, 'screen-saver'); try { achWin.setContentProtection(true); } catch (e) {} achWin.setIgnoreMouseEvents(true);
-  const snd = pl ? [523, 659, 784, 1047, 1319, 1568] : [660, 990];
   const foot = [o.game ? E(o.game) : '', +o.tot > 0 ? (+o.cur || 0) + ' de ' + (+o.tot) : '', p ? (p < 10 ? p.toFixed(1) : Math.round(p)) + ' % de jugadores' : ''].filter(Boolean).join(' · ');
   const pct = +o.tot > 0 ? Math.max(4, Math.min(100, Math.round(((+o.cur || 0) / (+o.tot)) * 100))) : 100;
   const arms = [0, 1, 2, 3, 4, 5].map((k) => `<g transform="rotate(${k * 60} 12 12)"><path pathLength="1" class="ar" style="animation:dr .5s ${(0.15 + k * 0.05).toFixed(2)}s ease-out forwards,ud .45s ${(5.85 + D + (5 - k) * 0.05).toFixed(2)}s ease-in forwards" d="M12 12V3.2M12 6.4 9.9 4.3M12 6.4l2.1-2.1M12 9.2 10.8 7.9M12 9.2l1.2-1.3"/></g>`).join('');
@@ -895,7 +896,7 @@ function achShow(o, dur) {
   const trophy = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" class="tz" style="animation-delay:1.45s" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path pathLength="1" class="tz" style="animation-delay:1.75s" d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path pathLength="1" class="tz" style="animation-delay:2s" d="M12 14v4M8 20h8"/><path class="tz2" d="M12 6.2l.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.8-1.4.8.3-1.5-1.1-1 1.5-.2z" fill="#cfeaff" stroke="none"/></svg>`;
   let sndSrc = ''; try { const sf = path.join(__dirname, 'audio', 'logros', pl ? 'platino.ogg' : 'logro.ogg'); if (fs.existsSync(sf)) sndSrc = 'data:audio/ogg;base64,' + fs.readFileSync(sf).toString('base64'); } catch (e) {}
   const SN = pl ? [[784, 0], [1047, .1], [1319, .2], [1568, .34], [2093, 1]] : [[880, 0], [1320, .1], [1760, .9]];
-  const html0 = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>:root{--W:420px}
+  const html0 = `<html><body style="margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;-webkit-user-select:none"><style>:root{--W:420px}body:not(.go) *{animation-play-state:paused!important}
 @keyframes bgx{from{opacity:1;left:340px;width:0}to{opacity:1;left:calc((680px - var(--W)) / 2);width:var(--W)}}
 @keyframes bgc{from{opacity:1;left:calc((680px - var(--W)) / 2);width:var(--W)}to{opacity:1;left:340px;width:0}}
 @keyframes ex{from{clip-path:inset(0 calc(var(--W) / 2) 0 calc(var(--W) / 2) round 14px)}to{clip-path:inset(0 0 0 0 round 14px)}}
@@ -916,17 +917,26 @@ function achShow(o, dur) {
 .n{font-size:${NF}px;font-weight:650;margin-top:2px;animation:up .6s 1.28s cubic-bezier(.22,1,.36,1) both,dn .45s ${4.48 + D}s cubic-bezier(.64,0,.78,0) forwards}
 .d{font-size:12.5px;color:#aaa6b8;margin-top:2px;animation:up .6s 1.36s cubic-bezier(.22,1,.36,1) both,dn .45s ${4.4 + D}s cubic-bezier(.64,0,.78,0) forwards}
 ${pl ? `.i{background:rgba(159,216,255,.08);box-shadow:0 0 0 1px rgba(159,216,255,.4);display:grid;place-items:center}.tz{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .55s ease-out forwards}.tz2{opacity:0;transform-box:fill-box;transform-origin:center;animation:tp .45s 2.45s cubic-bezier(.22,1.4,.36,1) forwards}@keyframes tp{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}@keyframes tpo{to{opacity:0}}.tp{transform-box:fill-box;transform-origin:center}.fl{position:absolute;bottom:34px;border-radius:50%;background:#e6f4ff;opacity:0}@keyframes fl{0%{opacity:0;transform:translate(0,0)}20%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}@keyframes rt{to{transform:rotate(60deg)}}.b svg.f{animation:rt 2.6s 2.3s cubic-bezier(.45,0,.2,1) both}.tr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tr rect{fill:none;stroke:#9fd8ff;stroke-width:1.2;stroke-dasharray:1;stroke-dashoffset:1;x:.6px;y:.6px;width:calc(100% - 1.2px);height:calc(100% - 1.2px);rx:14px;animation:dr 1.6s 1.7s cubic-bezier(.45,0,.2,1) forwards,fo .7s 3.5s ease forwards}@keyframes fo{to{opacity:0}}` : ''}</style><script>(function(){try{var T=${JSON.stringify([String(o.n == null ? '' : o.n), String(o.d == null ? '' : o.d), (img || pl) ? 1 : 0]).replace(/</g, '\\u003c')},c=document.createElement('canvas').getContext('2d'),F="'Segoe UI Variable','Segoe UI',system-ui,sans-serif";c.font='650 ${NF}px '+F;var a=c.measureText(T[0]).width;c.font='12.5px '+F;var d=c.measureText(T[1]).width;var k=18*8.2+2;var w=Math.max(a,d,k)+4;var W=Math.round(Math.max(340,Math.min(620,68+1+15+(T[2]?56:0)+w+22)));document.documentElement.style.setProperty('--W',W+'px')}catch(e){}})()</script><div class="bg"></div><div class="p">${pl ? '<svg class="tr"><rect pathLength="1"/></svg>' : ''}<div class="dv"></div>${pl ? `<div class="i">${trophy}</div>` : img ? `<div class="i"><img src="${E(img)}"></div>` : ''}<div class="x"><div class="k">${pl ? 'Platino conseguido' : 'Logro desbloqueado'}</div><div class="n">${E(o.n)}</div><div class="d">${E(o.d)}</div></div></div><div class="bw"><div class="b"><svg class="f" viewBox="0 0 24 24" width="64" height="64">${arms}${arms2}${tips}</svg>${FL}</div></div>
-${sndSrc ? `<audio autoplay src="${sndSrc}"></audio>` : ''}</body></html>`;
-  const html = html0;
-  achWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
-  achWin.once('ready-to-show', () => { try { achWin.showInactive(); } catch (e) {} });
-  setTimeout(() => { try { if (achWin && !achWin.isDestroyed()) achWin.destroy(); } catch (e) {} }, dur + 100);
+${sndSrc ? `<audio id="au" preload="auto" src="${sndSrc}"></audio>` : ''}<script>${ACHGO}</script></body></html>`;
+  /* La página espera quieta: arranca cuando la ventana ya está en pantalla y avisa (cambiando su título) cuando terminó.
+     Con un juego abierto la ventana puede tardar segundos en aparecer; contar desde la creación cortaba el final. */
+  const win = achWin; let end = false, started = false;
+  const fin = () => { if (end) return; end = true; clearTimeout(guard); try { if (!win.isDestroyed()) win.destroy(); } catch (e) {} if (achWin === win) achWin = null; done(); };
+  let guard = setTimeout(fin, 20000);
+  const vol = Math.round(Math.min(1, achVol * 0.5) * 1000) / 1000;
+  const go = () => { if (started || end) return; started = true; clearTimeout(guard); guard = setTimeout(fin, 20000); try { win.showInactive(); } catch (e) {} setTimeout(() => { if (!end && !win.isDestroyed()) win.webContents.executeJavaScript('achGo(' + vol + ')').catch(fin); }, 60); };
+  win.on('page-title-updated', (_e, t) => { if (t === 'fin') fin(); });
+  win.on('closed', fin); win.webContents.on('render-process-gone', fin);
+  win.once('ready-to-show', go); win.webContents.once('did-finish-load', () => setTimeout(go, 400));
+  win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html0)).catch(fin);
 }
+const ACHGO = `function achGo(v){var A=document.getAnimations(),au=document.getElementById('au'),W=[],mx=8000;document.body.classList.add('go');A.forEach(function(a){try{var t=a.effect.getComputedTiming().endTime;if(t<30000){if(t>mx)mx=t;W.push(a.finished.catch(function(){}))}}catch(e){}});if(au&&v>0){au.volume=v;W.push(new Promise(function(r){au.onended=au.onerror=r;au.play().catch(r)}))}Promise.race([Promise.all(W),new Promise(function(r){setTimeout(r,mx+4000)})]).then(function(){setTimeout(function(){document.title='fin'},120)})}`;
 
 /* Vigilante de logros: mientras se juega, detecta desbloqueos nuevos (Steam, Epic, Xbox, exes con logros) y avisa con el toast de WINTER */
 const achWB = {};
 async function achWatch(g) {
   if (!g || !g.id || !g.k) return { ok: false };
+  achSetVol(g.vol);
   const W = achWB[g.id] || (achWB[g.id] = { ids: null, t: 0 });
   const slow = g.k === 'xb' || g.k === 'ep' || g.k === 'gog' || g.k === 'ra';
   if (Date.now() - W.t < (g.k === 'ra' ? 45000 : slow ? 90000 : 4000)) return { ok: true, n: 0 };
@@ -4837,7 +4847,7 @@ app.whenReady().then(() => {
   ipcMain.handle('shotsMerge', (_e, o) => { try { return shotsMerge(o.from, o.to); } catch (e) { return { ok: false, err: String(e.message || e) }; } });
   ipcMain.handle('achWatch', async (_e, g) => { try { return await achWatch(g); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achWatchEnd', (_e, id) => { achWatchEnd(String(id)); return true; });
-  ipcMain.handle('achToast', (_e, o) => { achToast(o); return true; });
+  ipcMain.handle('achToast', (_e, o) => { if (o) achSetVol(o.v); achToast(o); return true; });
   ipcMain.handle('clipSrc', async () => { try { const srcs = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } }); const d = screen.getPrimaryDisplay(); const x = srcs.find((q) => String(q.display_id) === String(d.id)) || srcs[0]; return x ? x.id : ''; } catch (e) { return ''; } });
   ipcMain.handle('ovData', (_e, o) => { try { o = o || {}; ovOpen({ id: String(o.id || ''), name: String(o.name || ''), img: String(o.img || ''), items: Array.isArray(o.items) ? o.items : [], t: +o.t || 0, th: o.th || {} }); } catch (e) {} return true; });
   ipcMain.handle('ovState', (_e, o) => { try { if (ovWin && !ovWin.isDestroyed()) ovWin.webContents.send('ov', 'st', o); } catch (e) {} return true; });

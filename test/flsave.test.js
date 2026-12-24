@@ -46,7 +46,7 @@ test('Football Life: lo ganado se conserva al cambiar de temporada', () => {
   fs.writeFileSync(f, enc(data({ ...A, m: [{ c: 4, s: [1, 0, 5, 1, 0, 4] }] }), KEYS[0])); fs.utimesSync(f, 1900000000, 1900000000); r = go();
   assert.deepEqual([r.et.u, r.pen.u, r.pen.t], [1, 1, 1900000000]);
   fs.writeFileSync(f, 'a medio guardar'); r = go(); assert.equal(r.pen.u, 1);
-  assert.equal(new Set(F.LIST.map((x) => x[0])).size, F.LIST.length); F.LIST.forEach((x) => assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'fl', x[5] + '.png'))));
+  assert.equal(new Set(F.LIST.map((x) => x[0])).size, F.LIST.length); F.LIST.forEach((x) => assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', 'fl', require('../flsave.js').icon(x)))));
 });
 test('Football Life: busca en todas las ediciones, también futuras', () => {
   const doc = fs.mkdtempSync(path.join(os.tmpdir(), 'fld-')), fl = path.join(doc, 'SPGAME', 'Football Life'), kn = path.join(doc, 'KONAMI', 'eFootball PES 2021 SEASON UPDATE');
