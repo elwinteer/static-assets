@@ -42,6 +42,7 @@
       "rexach.js",
       "journeysave.js",
       "memlog.js",
+      "fusersave.js",
       "bt.js",
       "spotify.js",
       "overlay.tpl.html",
