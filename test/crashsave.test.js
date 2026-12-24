@@ -30,8 +30,8 @@ test('Crash of the Titans: junta las ranuras y conserva lo desbloqueado', () => 
   try {
     const st = path.join(d, 'st.json'), un = () => C.sync(fs, path, d, st).filter((a) => a.u);
     assert.equal(C.sync(fs, path, d, st), null);
-    w(1, { eps: [0] }, 1700000000); w(3, { rooms: [2] }, 1700000100); assert.deepEqual(un().map((a) => [a.id, a.t]), [['e1', 0], ['r1', 0]]);
-    w(1, { eps: [0], st: { 30: 1 } }, 1700000500); assert.deepEqual(un().map((a) => [a.id, a.t]), [['e1', 0], ['d1', 1700000500], ['r1', 0]]);
+    w(1, { mv: [2] }, 1700000000); w(3, { rooms: [2] }, 1700000100); assert.deepEqual(un().map((a) => [a.id, a.t]), [['r1', 0], ['patada', 0]]);
+    w(1, { mv: [2], st: { 42: 1 } }, 1700000500); assert.deepEqual(un().map((a) => [a.id, a.t]), [['yuk', 1700000500], ['r1', 0], ['patada', 0]]);
     w(1, {}, 1700000900); assert.equal(un().length, 3);
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
