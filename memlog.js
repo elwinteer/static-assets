@@ -1,7 +1,7 @@
 'use strict';
-/* Registro temporal de PES 6 y PES 2015: mira (solo lectura) la memoria del juego mientras se juega y anota qué números chicos suben de a poco
+/* Registro temporal de PES 6: mira (solo lectura) la memoria del juego mientras se juega y anota qué números chicos suben de a poco
    (marcador, minuto). Con eso se ubica el marcador para poder hacer los logros. Se saca cuando esté resuelto. */
-const GAMES = { 'pes6.exe': 'PES6', 'pes2015.exe': 'PES2015' };
+const GAMES = { 'pes6.exe': 'PES6' };
 const nameOf = (exe) => GAMES[String(exe || '').split(/[\\/]/).pop().toLowerCase()] || '';
 const PS = `param([string]$name, [string]$dir, [int]$test = 0, [int]$every = 4000)
 $cs = @'

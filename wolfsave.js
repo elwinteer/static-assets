@@ -1,0 +1,16 @@
+'use strict';
+/* The Wolf Among Us (versión de GOG sin Galaxy): los 35 logros oficiales. El juego los anota en Documentos\Telltale Games\…\achievement_status.prop,
+   escrito por sus guiones internos; hasta tener un archivo real para confirmar el formato solo se muestra la lista, sin dar ninguno por ganado. */
+const APP = 250320, EP = ['', 'Fe', 'Humo y espejos', 'Una milla torcida', 'Con piel de cordero', 'Que viene el lobo'];
+const cap = (e, c, n, o) => [`e${e}c${c}`, n, `Completa el capítulo ${c} del episodio ${e}.`, o], fin = (e, n, o) => [`e${e}`, n, `Completa el episodio ${e}: «${EP[e]}».`, o], lib = (e, n, o) => [`l${e}`, n, `Desbloquea todas las entradas del Libro de Fábulas del episodio ${e}.`, o];
+const LIST = [
+  cap(1, 1, 'Bienvenido a Villa Fábula', 'Welcome to Fabletown'), cap(1, 2, 'Lobo con piel de sheriff', "Wolf in Sheriff's Clothing"), cap(1, 3, 'El largo adiós', 'The Long Goodbye'), cap(1, 4, '¿La rana o el príncipe?', 'The Frog or the Prince?'), cap(1, 5, 'Pánico en los salones', 'Panic in the Parlours'), fin(1, 'Una leve nevada', 'A Light Snowfall'), lib(1, 'Bibliotecario novato', 'Novice Librarian'),
+  cap(2, 1, 'Derecho a un abogado', 'Right to an Attorney'), cap(2, 2, 'Punto de quiebre', 'Breaking Point'), cap(2, 3, 'Hermanas', 'Sisters'), cap(2, 4, 'Los hizo llorar', 'Made Them Cry'), cap(2, 5, '¿Me traen toallas limpias?', 'Can I Get a Fresh Set of Towels'), fin(2, 'Sin respeto por los muertos', 'No Respect for the Dead'), lib(2, 'Aprendiz de bibliotecario', 'Apprentice Librarian'),
+  cap(3, 1, 'Pistas prometedoras', 'Promising Leads'), cap(3, 2, 'La panza llena de piedras', 'Belly Full of Stones'), cap(3, 3, 'Qué ojos tan grandes tienes', 'What Big Eyes You Have'), cap(3, 4, 'Soplar y soplar', 'Huff and Puff'), cap(3, 5, 'Un caso grave de licantropía', 'Severe Case of Lycanthropy'), fin(3, 'La tierra encantada de Nueva York', 'The Enchanted Land of New York City'), lib(3, 'Oficial bibliotecario', 'Journeyman Librarian'),
+  cap(4, 1, 'Érase una vez', 'Once Upon a Time'), cap(4, 2, 'Había un lobo', 'There Was a Wolf'), cap(4, 3, 'Que gobernaba la tierra', 'Who Ruled The Land'), cap(4, 4, 'Era muy temido', 'He Was Much Feared'), cap(4, 5, 'Pero pronto enmendó su camino', 'But Soon He Mended His Evil Ways'), fin(4, 'Y todos fueron felices', 'And All Were Happy'), lib(4, 'Maestro bibliotecario', 'Master Librarian'),
+  cap(5, 1, 'El principio del fin', 'Beginning of the End'), cap(5, 2, 'Esta casa de paja', 'This House of Straw'), cap(5, 3, 'Una bala de plata', 'A Silver Bullet'), cap(5, 4, 'Mi último cigarrillo', 'My Last Cigarette'), cap(5, 5, 'Sopla el viento del norte', 'The North Wind Blows'), fin(5, 'Felices para siempre', 'Happily Ever After'), lib(5, 'Gran maestro bibliotecario', 'Grand Master Librarian')
+];
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const match = (nm) => /\bfables\.exe$/i.test(String(nm || '')) || (/wolf\s*among\s*us/i.test(nm) && /\.exe$/i.test(nm) && !/remaster|us\s*(2|ii)\b/i.test(nm));
+const list = (ico) => LIST.map(([id, n, d, o]) => { const u = ico && ico[norm(o)]; return { id, n, d, h: 0, ic: u || '@', icg: '', ...(u ? { fb: '@' } : {}), u: 0, t: 0, pr: 0 }; });
+module.exports = { APP, LIST, match, list };
