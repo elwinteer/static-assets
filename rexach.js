@@ -3,6 +3,8 @@
    con el número de logro y la fecha. Acá solo se lee ese archivo y se le pone nombre a cada número. */
 const GAMES = [{
   key: 'fifastreet', title: '4541097B', dirs: ['fifastreet'], re: /\bfifa\s*street\b|\bfifastreet(launcher)?\.exe\b/i, story: '13', img: 'street',
+  /* piden jugar en línea: solo se muestran si el juego llega a darlos */
+  online: [14, 27, 28, 29, 30, 31, 32, 33],
   /* número oficial, nombre, descripción, ícono */
   L: [
     [1, '¿Quieres un caño?', 'Hazle un caño a un rival por primera vez.', 'pase'],
@@ -57,6 +59,6 @@ function sync(fs, path, docs, g, stFile) {
   if (!U && !Object.keys(st).length) return null;
   let dirty = false; for (const k in U || {}) if (st[k] === undefined) { st[k] = U[k]; dirty = true; }
   if (dirty) { try { const t = stFile + '.tmp'; fs.writeFileSync(t, JSON.stringify(st)); fs.renameSync(t, stFile); } catch (e) {} }
-  return g.L.map(([id, n, d, ic]) => ({ id: String(id), n, d, h: 0, ic: 'img/' + g.img + '/' + ic + '.svg', icg: '', u: st[id] !== undefined ? 1 : 0, t: st[id] || 0 }));
+  return g.L.filter(([id]) => !(g.online || []).includes(id) || st[id] !== undefined).map(([id, n, d, ic]) => ({ id: String(id), n, d, h: 0, ic: 'img/' + g.img + '/' + ic + '.svg', icg: '', u: st[id] !== undefined ? 1 : 0, t: st[id] || 0 }));
 }
 module.exports = { GAMES, find, parse, sync };

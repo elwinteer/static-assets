@@ -7,6 +7,8 @@ test('ReXGlue: lee los logros oficiales con su fecha y no los pierde', () => {
     fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '# estado\r\n[unlocked.12]\r\nfiletime = 134408497610131623\r\n\r\n[unlocked.1]\r\nfiletime = 0\r\n');
     const u = () => R.sync(fs, path, d, g, st).filter((a) => a.u).map((a) => [a.id, a.t]);
     assert.deepEqual(u(), [['1', 0], ['12', 1796376161]]); fs.writeFileSync(f, ''); assert.equal(u().length, 2);
+    /* los de jugar en línea quedan ocultos salvo que el juego los dé */
+    assert.equal(R.sync(fs, path, d, g, st).length, 26); fs.writeFileSync(f, '[unlocked.29]\nfiletime = 0\n'); assert.equal(R.sync(fs, path, d, g, st).length, 27);
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 test('ReXGlue: tablas completas', () => {
