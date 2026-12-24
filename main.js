@@ -2698,6 +2698,7 @@ async function achOne(g, ctx) {
     if (fl) { e = { src: fl.src, list: fl.list, story: fl.story || [] }; }
     else if (mr) { e = { src: 'mer', list: mr.list, story: mr.story }; }
     else {
+    let stid = '';
     let r = ACH.emuLocal(fs, path, process.env, g.exe);
     if (r && r.app && (!r.list || r.partial) && await gseFix(g.exe)) r = ACH.emuLocal(fs, path, process.env, g.exe);
     if (r && r.app && (!r.list || r.partial)) {
@@ -2706,10 +2707,12 @@ async function achOne(g, ctx) {
         const C2 = achLoad(); C2.sch = C2.sch || {};
         let L = C2.sch[r.app] && Date.now() - C2.sch[r.app].ts < 7 * 864e5 ? C2.sch[r.app].l : null;
         if (!L) { const rr = await jreq('https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=' + r.app + '&language=latam', { timeout: 15000 }); const A = (rr.json && rr.json.response && rr.json.response.achievements) || []; if (A.length) { L = A.map((a) => ({ id: a.internal_name, n: a.localized_name || a.internal_name, d: a.localized_desc || '', h: a.hidden ? 1 : 0, ic: a.icon ? 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + r.app + '/' + a.icon : '', icg: a.icon_gray ? 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + r.app + '/' + a.icon_gray : '' })); C2.sch[r.app] = { l: L, ts: Date.now() }; } }
+        /* juegos donde el texto no dice que es el final: se busca la última misión en la lista en inglés */
+        if (L && ACH.STEND[r.app]) { const ch = C2.sch[r.app]; if (ch && ch.st === undefined) { const re = await jreq('https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=' + r.app + '&language=english', { timeout: 15000 }); const h = ((re.json && re.json.response && re.json.response.achievements) || []); if (h.length) { const x = h.find((q) => ACH.STEND[r.app].test(q.localized_desc || '')); ch.st = x ? x.internal_name : ''; } } if (ch && ch.st) stid = ch.st; }
         if (L && L.length) { const U = {}; (r.list || []).forEach((a) => { if (a.u) U[String(a.id).toLowerCase()] = a.t || 1; }); const gu = (id) => U[String(id).toLowerCase()] || 0; r = { app: r.app, list: L.map((a) => ({ ...a, u: gu(a.id) ? 1 : 0, t: gu(a.id) > 1 ? gu(a.id) : 0 })), partial: false }; }
       } catch (e) {}
     }
-    if (r && r.list && r.list.length) e = { src: 'cat', app: r.app, list: r.list, partial: r.partial };
+    if (r && r.list && r.list.length) e = { src: 'cat', app: r.app, list: r.list, partial: r.partial, story: stid ? [stid] : undefined };
     }
   } else if (g.k === 'ra') {
     if (old && !g.force && Date.now() - (old.ts || 0) < 6 * 36e5) return old;

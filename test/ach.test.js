@@ -110,6 +110,16 @@ test('Historia: más formas de detectarla', () => {
       fs.writeFileSync(path.join(d, 'pd/Steam/Tobi/287680/stats/achievements.ini'), '[Steam]\r\nACHCount=0\r\n'); assert.deepEqual(run(), { app: '287680', list: null });
     } finally { fs.rmSync(d, { recursive: true, force: true }); }
   });
+  test('Razor1911: Red Dead Redemption', () => {
+    const d = mk({ 'g/RDR.exe': '', 'g/1911.dll': '', 'h/RDR.exe': '', 'ap/x': '' }), run = (g) => A.emuLocal(fs, path, { APPDATA: path.join(d, 'ap') }, path.join(d, g, 'RDR.exe'));
+    try {
+      assert.deepEqual(run('g'), { app: '2668510', list: null }); assert.equal(run('h'), null);
+      for (const n of ['2668510', 'Red Dead Redemption']) {
+        const q = path.join(d, 'ap', '.1911', n); fs.mkdirSync(q, { recursive: true }); fs.writeFileSync(path.join(q, 'achievement'), 'ACH_1 1 1735395406\nACH_2 0 0\nlinea rara\n');
+        assert.deepEqual(run('g').list.map((x) => [x.id, x.u, x.t]), [['ACH_1', 1, 1735395406]]); fs.rmSync(q, { recursive: true });
+      }
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
   test('OnlineFix: lee los logros desbloqueados', () => {
     const d = mk({ 'g/OnlineFix.ini': 'RealAppId=2737070', 'pub/Documents/OnlineFix/2737070/Stats/Achievements.ini': '[DIE]\nachieved=true\ntimestamp=1794199134\n\n[X]\nachieved=false\n' });
     try { const r = A.emuLocal(fs, path, { PUBLIC: path.join(d, 'pub') }, path.join(d, 'g', 'L.exe')); assert.deepEqual([r.app, r.partial, r.list.map((x) => [x.id, x.u, x.t])], ['2737070', true, [['DIE', 1, 1794199134]]]); } finally { fs.rmSync(d, { recursive: true, force: true }); }

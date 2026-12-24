@@ -113,8 +113,12 @@ function findAppId(fs, path, exe) {
     for (const x of [d, ...sub]) { const v = txt(x); if (v) return { app: v, dir: x }; }
     const p = path.dirname(d); if (p === d) break; d = p;
   }
+  /* Razor1911 no deja el número de Steam en ningún archivo: se reconoce por el programa */
+  const rz = RZR[path.basename(exe).toLowerCase()];
+  if (rz) { d = path.dirname(exe); if (['1911.dll', 'steam_api64.dll.rzr', 'steam_api.dll.rzr'].some((f) => { try { return fs.statSync(path.join(d, f)).isFile(); } catch (e) { return false; } })) return { app: rz.app, dir: d }; }
   return null;
 }
+const RZR = { 'rdr.exe': { app: '2668510', dir: 'Red Dead Redemption' }, 'playrdr.exe': { app: '2668510', dir: 'Red Dead Redemption' } };
 function iniParse(t) { const o = {}; let cur = null; for (const l of String(t).split(/\r?\n/)) { const s = /^\s*\[([^\]]+)\]/.exec(l); if (s) { cur = o[s[1]] = {}; continue; } const kv = /^\s*([^=;#]+?)\s*=\s*(.*?)\s*$/.exec(l); if (kv && cur) cur[kv[1].toLowerCase()] = kv[2]; } return o; }
 /* emulador RLD!: cada valor es un número de 32 bits en hexadecimal, con los bytes al revés */
 const hex32 = (v) => /^[0-9a-f]{8}/i.test(v || '') ? Buffer.from(v.slice(0, 8), 'hex').readUInt32LE(0) : 0;
@@ -125,6 +129,9 @@ function emuUnlocks(fs, path, env, app, dir) {
   const PD = env.PROGRAMDATA || 'C:\\ProgramData', D = env.USERPROFILE ? path.join(env.USERPROFILE, 'Documents') : '';
   const jsons = [path.join(A, 'Goldberg SteamEmu Saves', app, 'achievements.json'), path.join(A, 'GSE Saves', app, 'achievements.json'), path.join(dir, 'steam_settings', 'saves', app, 'achievements.json'), path.join(dir, 'steam_saves', app, 'achievements.json'), path.join(A, 'EMPRESS', app, 'remote', app, 'achievements.json'), path.join(P, 'Documents', 'EMPRESS', app, 'remote', app, 'achievements.json'), path.join(dir, 'steam_settings', 'saves', 'achievements.json')];
   for (const f of jsons) { try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (Array.isArray(j)) j.forEach((x) => { if (x && (x.earned || x.achieved)) put(x.name || x.id, x.earned_time || x.time); }); else for (const k in j) { const x = j[k]; if (x && (x.earned || x.achieved || x.Achieved)) put(k, x.earned_time || x.time || x.UnlockTime); } } catch (e) {} }
+  /* Razor1911: "<id> <0|1> <fecha>" por línea */
+  const rzd = path.join(A, '.1911'), rzn = Object.values(RZR).filter((x) => x.app === app).map((x) => x.dir);
+  for (const f of [path.join(rzd, app, 'achievement'), ...rzn.slice(0, 1).flatMap((n) => [path.join(rzd, n, 'achievement'), path.join(rzd, n, app, 'achievement'), path.join(rzd, n, 'title', 'achievement')])]) { try { for (const l of fs.readFileSync(f, 'utf8').split(/\r?\n/)) { const m = /^(\S+)\s+1\s+(\d+)\s*$/.exec(l.trim()); if (m) put(m[1], +m[2] > 1e9 ? m[2] : 0); } } catch (e) {} }
   const inis = [path.join(P, 'Documents', 'Steam', 'CODEX', app, 'achievements.ini'), path.join(A, 'Steam', 'CODEX', app, 'achievements.ini'), path.join(P, 'Documents', 'Steam', 'RUNE', app, 'achievements.ini'), path.join(A, 'Steam', 'RUNE', app, 'achievements.ini'), path.join(P, 'Documents', 'OnlineFix', app, 'Stats', 'Achievements.ini'), path.join(L, 'SKIDROW', app, 'achievements.ini'), path.join(dir, 'achievements.ini'), path.join(PD, 'RLD!', app, 'achievements.ini'), path.join(PD, 'Steam', 'Player', app, 'stats', 'achievements.ini'), path.join(PD, 'Steam', 'dodi', app, 'stats', 'achievements.ini'), ...[...new Set(['RLD!', rldUser(fs, path, dir)])].map((u) => path.join(PD, 'Steam', u, app, 'stats', 'achievements.ini')), path.join(A, 'CreamAPI', app, 'stats', 'CreamAPI.Achievements.cfg'), path.join(D, 'SKIDROW', app, 'SteamEmu', 'UserStats', 'achiev.ini'), path.join(dir, 'SteamData', 'user_stats.ini'), path.join(dir, 'SteamEmu', 'UserStats', 'achiev.ini'), path.join(A, 'Steam', 'TENOKE', app, 'achievements.ini'), path.join(dir, 'Profile', 'achievements.ini')];
   for (const f of inis) { try { const o = iniParse(fs.readFileSync(f, 'utf8')); for (const k in o) { const x = o[k]; if (/^(achievements|achievement|steamachievements|unlocked)$/i.test(k)) { for (const n in x) { if (/^count$|^\d+$/.test(n)) continue; const v = String(x[n]); const tm = /time\s*=\s*(\d+)/i.exec(v); if (/^(1|true)\b/i.test(v) || /unlocked\s*=\s*true/i.test(v)) put(n, tm ? tm[1] : 0); } continue; } if (/^steam/i.test(k)) continue; if (x.state && hex32(x.state) === 1) { const t = hex32(x.time); put(k, t > 1e9 && t < 4e9 ? t : 0); continue; } if (/^(1|true)$/i.test(x.achieved || x.unlocked || '')) put(k, x.unlocktime || x.timestamp || x.time); } } catch (e) {} }
   return U;
@@ -244,4 +251,5 @@ function storyPick(list, pct) {
   return best ? [best.id] : null;
 }
 
-module.exports = { parseBinKV, steamSchema, steamUser, steamMerge, steamAccount, steamLocal, steamXml, findAppId, emuUnlocks, emuSchema, emuLocal, iniParse, xbList, epList, gogList, EPQ_SCHEMA, EPQ_USER, storyPick, fold };
+const STEND = { '2668510': /last enemy that shall be destroyed/i };
+module.exports = { STEND, parseBinKV, steamSchema, steamUser, steamMerge, steamAccount, steamLocal, steamXml, findAppId, emuUnlocks, emuSchema, emuLocal, iniParse, xbList, epList, gogList, EPQ_SCHEMA, EPQ_USER, storyPick, fold };
