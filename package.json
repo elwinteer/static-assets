@@ -43,6 +43,7 @@
       "journeysave.js",
       "memlog.js",
       "fusersave.js",
+      "fh2save.js",
       "bt.js",
       "spotify.js",
       "overlay.tpl.html",
