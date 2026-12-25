@@ -4344,7 +4344,7 @@ app.whenReady().then(() => {
   ipcMain.handle('progsSet', async (_e, o) => {
     try {
       prgSt = String((o && o.steamDir) || ''); const r = prg.set(o && o.list), ico = {};
-      for (const it of prg.items()) { if (prgIco[it.id] === undefined) { const f = prgExe(it); if (f) { try { const im = await app.getFileIcon(f, { size: 'large' }); prgIco[it.id] = im && !im.isEmpty() ? im.toDataURL() : ''; } catch (e) { prgIco[it.id] = ''; } } } if (prgIco[it.id]) ico[it.id] = prgIco[it.id]; }
+      for (const it of prg.items()) { if (prgIco[it.id] === undefined) { const f = prgExe(it); if (f) { try { prgIco[it.id] = await require('./exeico.js').read(fs, f); if (!prgIco[it.id]) { const im = await app.getFileIcon(f, { size: 'large' }); prgIco[it.id] = im && !im.isEmpty() ? im.toDataURL() : ''; } } catch (e) { prgIco[it.id] = ''; } } } if (prgIco[it.id]) ico[it.id] = prgIco[it.id]; }
       if (prg.items().length && !prgT && process.platform === 'win32') { prgT = setInterval(() => prg.scan().catch(() => {}), 60000); setTimeout(() => prg.scan().catch(() => {}), 1500); }
       if (!prg.items().length && prgT) { clearInterval(prgT); prgT = null; }
       return { ok: true, ico, ...r };
