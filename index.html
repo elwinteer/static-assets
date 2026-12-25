@@ -2888,12 +2888,11 @@ body.light .lhb:hover,body.light .lhb.open{background:rgba(0,0,0,.07)}body.light
 .lbin .lhx{animation:lbU .6s var(--ease) backwards;animation-delay:.08s}
 .libl>.list{flex:1;min-height:0}
 /* programas: sección propia de la Biblioteca, se elige desde el filtro */
-.pgl a{display:flex;align-items:center;gap:12px;height:54px;padding:0 9px;border-radius:15px;cursor:pointer;transition:background-color .2s}.pgl a:hover{background:rgba(255,255,255,.06)}
-.pgl a>img,.pgl .th,.pgl .th img,.pgn{flex:none;width:34px;height:34px;object-fit:contain;margin:0;border-radius:8px;box-shadow:none}.pgn{background:rgba(127,127,135,.18)}.pgl a>span{min-width:0;flex:1}.pgl b,.pgl small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgl b{font-size:13.5px;font-weight:600;color:var(--text)}.pgl small{margin-top:2px;font-size:11.5px;color:var(--muted)}.pgl a.on small{color:#5fd08a}
-.pgl a.bsy>:first-child{animation:swBsy .8s ease-in-out infinite alternate}@keyframes swBsy{to{opacity:.2}}
+.pgl h4{display:flex;align-items:center;gap:7px;margin:0;padding:16px 10px 7px;font-size:11.5px;font-weight:600;color:var(--muted)}.pgl h4:first-child{padding-top:4px}.pgl h4 i{font-style:normal;font-weight:500;opacity:.6}
+.pgl .it img:not(.tq){object-fit:contain}.pgn{display:block;flex:none;background:rgba(127,127,135,.18)}.pgl .it small{flex:none;margin-left:8px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}.pgl .it .sdt{margin-left:0}.pgl .it small:last-child{margin-right:20px}
+.pgl .bsy>:first-child{animation:swBsy .8s ease-in-out infinite alternate}@keyframes swBsy{to{opacity:.2}}
 .lhk{display:none;align-self:center;width:24px;height:28px;margin:0 -4px 0 -7px;border:0;padding:0;background:none;color:var(--muted);cursor:pointer;place-items:center;transition:color .2s}.lhk:hover{color:var(--text)}.lhk svg{width:16px;height:16px}.lhx.pgmo .lhk{display:grid}.lhx.pgmo [data-a=addexe]{display:none}
 .fpan .fseg.fsm{margin-bottom:8px}
-body.light .pgl a:hover{background:rgba(0,0,0,.05)}body.light .pgl a.on small{color:#1f8a4c}
 #dtt{white-space:pre-line!important}
 #petmini{padding:0 4px;margin:0}
 .pm{padding:8px 12px 8px 8px;background:linear-gradient(135deg,rgba(var(--argb),.16),var(--card))}
@@ -9111,13 +9110,13 @@ function fPanel(){const tot=new Set();GP().forEach(g=>tagsOf(g).forEach(t=>tot.a
   <div class="fh"><span>Categoría</span></div><div class="fsr">${ic('search')}<input id="fqs" placeholder="Buscar categoría…" value="${esc(S.fq||'')}" autocomplete="off" spellcheck="false"></div>
   <div class="fgs" id="fcats">${fCats()}</div>${!S.fq&&tot.size>10?`<button class="fmore" data-a="fmore">${S.fmore?'Ver menos':'Ver las '+tot.size+' categorías'}</button>`:''}`}
   <div class="ff"><button class="fok" data-a="fopen">Ver <b id="fn"></b> ${S.pm?'programas':'juegos'}</button></div>`}
-function fRef(){const l=$('#flab');if(l)l.textContent=fLabel();const b=$('#fbtn');if(b)b.classList.toggle('act',!!(S.fs||S.fc||(S.so&&S.so!=='az')));const p=$('#fpan');if(p&&!p.hidden){p.innerHTML=fPanel();renderList();const n=$('#fn');if(n)n.textContent=$('#list').querySelectorAll('.it,.pgl a').length}else renderList()}
+function fRef(){const l=$('#flab');if(l)l.textContent=fLabel();const b=$('#fbtn');if(b)b.classList.toggle('act',!!(S.fs||S.fc||(S.so&&S.so!=='az')));const p=$('#fpan');if(p&&!p.hidden){p.innerHTML=fPanel();renderList();const n=$('#fn');if(n)n.textContent=$('#list').querySelectorAll('.it').length}else renderList()}
 function listHTML(){THN=0;if(S.pm){if(swList().length)return pgHTML();S.pm=0}
   const qm=srMatcher(S.q),arr=G.filter(g=>qm(g.name)&&fsOk(g)&&(!S.fc||tagsOf(g).includes(S.fc))).sort((a,b)=>S.so==='hrs'?(b.hours||0)-(a.hours||0):S.so==='rec'?(lastTs(b)-lastTs(a))||NCOL.compare(a.name,b.name):NCOL.compare(a.name,b.name)).filter(g=>S.q||!swOf(g));
   if(!arr.length)return '<p style="color:var(--muted);padding:14px;font-size:13px">'+(G.length?'Sin resultados':'Tu biblioteca está vacía')+'</p>';
   return arr.map(g=>{const run=S.playing&&S.playing.id===g.id;
     return `<div class="it ${g.id===S.sel?'sel':''} ${stOf(g)==='Completado'?'done':''}" data-a="sel" data-id="${g.id}">${thumb(g)}<div style="min-width:0;flex:1"><b>${g.fav?'<em class="fv">★</em> ':''}${esc(g.name)}${g.isNew&&Date.now()-g.isNew<7*864e5?' <u class="nwl">Nuevo</u>':''}</b></div>${(()=>{const t=run?'Jugando':stOf(g);return t==='Jugando'?'<i class="sdt g" title="Jugando"></i>':t==='Pausado'?'<i class="sdt b" title="Pausado"></i>':''})()}</div>`}).join('')}
-function renderList(){const l=$('#list');if(l)l.innerHTML=listHTML();const c=$('#cnt');if(c){const n=l?l.querySelectorAll('.it,.pgl a').length:0;c.textContent=l?n:'';c.title=n+(S.pm?(n===1?' programa':' programas'):n===1?' juego':' juegos')}const h=$('#lhx');if(h){h.classList.toggle('pgmo',!!S.pm);$('#lht').textContent=S.pm?'Programas':'Biblioteca';$('#lq').placeholder=S.pm?'Buscar en programas':'Buscar en la biblioteca'}}
+function renderList(){const l=$('#list');if(l)l.innerHTML=listHTML();const c=$('#cnt');if(c){const n=l?l.querySelectorAll('.it').length:0;c.textContent=l?n:'';c.title=n+(S.pm?(n===1?' programa':' programas'):n===1?' juego':' juegos')}const h=$('#lhx');if(h){h.classList.toggle('pgmo',!!S.pm);$('#lht').textContent=S.pm?'Programas':'Biblioteca';$('#lq').placeholder=S.pm?'Buscar en programas':'Buscar en la biblioteca'}}
 /* Detalle de juego: no parpadea al re-armarse (reusa el banner si es el mismo) y al cambiar de juego hace un cruce suave con el anterior */
 function renderDetail(swap=true){
   const d=$('#detail');if(!d)return renderDetail0(swap);
@@ -10395,7 +10394,7 @@ const A={
   fclr:()=>{S.fs='';S.fc='';S.so='az';S.fq='';fRef()},
   fmore:()=>{S.fmore=!S.fmore;fRef()},
   lqs:()=>lqSet(!$('#lhx').classList.contains('sr')),
-  fopen:()=>{const p=$('#fpan'),b=$('#fbtn');if(!p)return;p.hidden=!p.hidden;b.classList.toggle('open',!p.hidden);if(!p.hidden){p.innerHTML=fPanel();const n=$('#fn');if(n)n.textContent=$('#list').querySelectorAll('.it,.pgl a').length}},
+  fopen:()=>{const p=$('#fpan'),b=$('#fbtn');if(!p)return;p.hidden=!p.hidden;b.classList.toggle('open',!p.hidden);if(!p.hidden){p.innerHTML=fPanel();const n=$('#fn');if(n)n.textContent=$('#list').querySelectorAll('.it').length}},
   lkst:a=>{const k=a.dataset.k,v=a.dataset.v;if(v)ST[k]=k==='asp'?parseFloat(v):v;else delete ST[k];$$('.seg[data-k="'+k+'"] button').forEach(b=>b.classList.toggle('on',b===a));applyPrefs();if(k==='fxk')initSnow();if(k==='snd'){uiSnd('ck')}if(k==='sbm')setTimeout(moveInd,120);if(k==='dsn'){$$('.dsx-c').forEach(b=>b.classList.toggle('on',b===a));setTimeout(moveInd,120);try{const v=S.view;go(v)}catch(e){}}save()},
   lkt:a=>{const k=a.dataset.k;ST[k]=!ST[k];a.classList.toggle('on',!!ST[k]);if(k==='autoth')autoTheme();if(k==='gth'&&!ST[k]){GTH='';applyLook()}save()},
   hhs:a=>{const k=a.dataset.k,h=ST.hh=ST.hh||{};h[k]=h[k]?0:1;a.classList.toggle('on',!h[k]);save()},
@@ -19606,7 +19605,7 @@ function pgCtx(e,el){const g=el&&/^pg_/.test(el.dataset.id)?swG(el.dataset.id):n
   const c=document.createElement('div');c.id='ctx';c.innerHTML=g?`<div class="t">${esc(g.name)}</div><button data-c="o">${ic('play')}Abrir</button><hr><button data-c="x" style="color:#ff8aa0">${ic('trash')}Quitar de Programas</button>`:`<div class="t">Programas</div><button data-c="r">${ic('plus')}Mostrar los quitados (${off.length})</button>`;
   document.body.appendChild(c);c.style.left=Math.max(8,Math.min(e.clientX,innerWidth-c.offsetWidth-8))+'px';c.style.top=Math.max(8,Math.min(e.clientY,innerHeight-c.offsetHeight-8))+'px';
   c.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ctxClose();if(b.dataset.c==='o')return swGo(g);if(g)pgS(g.pg).x=1;else for(const k of off)delete ST.pg[k].x;save();swSync()});return true}
-document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it[data-id],.game[data-id],.pgl a[data-id]');if(pgCtx(e,el))return;if(!el){ctxClose();return}
+document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it[data-id],.game[data-id]');if(pgCtx(e,el))return;if(!el){ctxClose();return}
   const id=el.dataset.id;if(S.view==='vault'&&S.vu&&vG(id)){e.preventDefault();ctxClose();return vCtx(e,id)}const g=gm(id);if(!g)return;e.preventDefault();ctxClose();
   const c=document.createElement('div');c.id='ctx';
   c.innerHTML=`<div class="t">${esc(g.name)}</div><button data-c="edit">${ic('edit')}Editar</button><button data-c="play">${ic('play')}${swOf(g)?'Abrir':'Jugar'}</button>${swOf(g)?'':`<button data-c="open">${ic('games')}Abrir en biblioteca</button>`}<hr><button data-c="del" style="color:#ff8aa0">${ic('trash')}Quitar de la biblioteca</button>`;
@@ -19619,10 +19618,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxClose()});
 window.addEventListener('blur',ctxClose);
 
 /* ---------- Programas: acceso directo y registro de horas propio ---------- */
-const SWP={on:{},ico:{},sig:'',bsy:{}};
+const SWP={on:{},ico:{},sig:'',bsy:{},cat:{},cats:[]};
 /* programas que se reconocen solos por estar instalados: no son entradas de la biblioteca; sus horas viven en ST.pg */
 const SWF=new Map(),pgS=k=>(ST.pg||(ST.pg={}))[k]||(ST.pg[k]={}),
-  pgMk=x=>({id:'pg_'+x.k,pg:x.k,name:x.name,app:x.app||0,get swh(){return +((ST.pg||{})[x.k]||{}).h||0},set swh(v){pgS(x.k).h=v},get swl(){return ((ST.pg||{})[x.k]||{}).l||''},set swl(v){pgS(x.k).l=v}}),
+  pgMk=x=>({id:'pg_'+x.k,pg:x.k,name:x.name,app:x.app||0,cat:x.cat||'',get swh(){return +((ST.pg||{})[x.k]||{}).h||0},set swh(v){pgS(x.k).h=v},get swl(){return ((ST.pg||{})[x.k]||{}).l||''},set swl(v){pgS(x.k).l=v}}),
   swG=id=>/^pg_/.test(id||'')?SWF.get(id.slice(3))||null:gm(id);
 function swList(){const nm=new Set(),ap=new Set(),a=[];for(const g of G){nm.add(String(g.name||'').trim().toLowerCase());if(g.app>0)ap.add(g.app);if(swOf(g)&&!g.hide&&instOf(g)&&!vIs(g))a.push(g)}
   for(const [k,g] of SWF)if(!((ST.pg||{})[k]||{}).x&&!nm.has(g.name.toLowerCase())&&!ap.has(g.app||-1))a.push(g);
@@ -19634,8 +19633,9 @@ function lqSet(on){const h=$('#lhx'),q=$('#lq');if(!h||!q)return;h.classList.tog
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.lhs'))e.preventDefault()});
 document.addEventListener('focusout',e=>{if(e.target.id==='lq'&&!e.target.value)lqSet(false)});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='lq'){e.preventDefault();e.stopImmediatePropagation();lqSet(false)}},true);
-function pgHTML(){const qm=srMatcher(S.q),I=g=>SWP.ico[g.id]?`<img src="${SWP.ico[g.id]}" alt="">`:g.pg?'<i class="pgn"></i>':thumb(g),ts=g=>lastTs({last:g.swl||''})||0;let l=swList().filter(g=>qm(g.name));if((S.so||'az')==='az')l.sort((a,b)=>NCOL.compare(a.name,b.name));else if(S.so==='rec')l.sort((a,b)=>ts(b)-ts(a)||NCOL.compare(a.name,b.name));
-  return l.length?`<div class="pgl">${l.map(g=>`<a data-a="swgo" data-id="${esc(g.id)}" class="${SWP.on[g.id]?'on':''}${SWP.bsy[g.id]?' bsy':''}">${I(g)}<span><b>${esc(g.name)}</b><small>${esc([SWP.on[g.id]?'Abierto':SWP.bsy[g.id]?'Abriendo…':'',g.swh>0?fh(+g.swh)+' de uso':''].filter(Boolean).join(' · ')||'Sin uso registrado')}</small></span></a>`).join('')}</div>`:'<p style="color:var(--muted);padding:14px;font-size:13px">Sin resultados</p>'}
+function pgHTML(){const qm=srMatcher(S.q),I=g=>SWP.ico[g.id]?`<div class="th"><img src="${SWP.ico[g.id]}" alt=""></div>`:g.pg?'<div class="th pgn"></div>':thumb(g),ts=g=>lastTs({last:g.swl||''})||0;let l=swList().filter(g=>qm(g.name));if((S.so||'az')==='az')l.sort((a,b)=>NCOL.compare(a.name,b.name));else if(S.so==='rec')l.sort((a,b)=>ts(b)-ts(a)||NCOL.compare(a.name,b.name));
+  if(!l.length)return '<p style="color:var(--muted);padding:14px;font-size:13px">Sin resultados</p>';const z=new Map(SWP.cats.map(c=>[c,[]]));for(const g of l){const c=g.cat||SWP.cat[g.id]||'Otros';z.has(c)||z.set(c,[]);z.get(c).push(g)}
+  return `<div class="pgl">${[...z].filter(x=>x[1].length).map(([c,a])=>`<h4>${esc(c)}${a.length>1?`<i>${a.length}</i>`:''}</h4>`+a.map(g=>`<div class="it${SWP.bsy[g.id]?' bsy':''}" data-a="swgo" data-id="${esc(g.id)}">${I(g)}<div style="min-width:0;flex:1"><b>${esc(g.name)}</b></div>${SWP.bsy[g.id]&&!SWP.on[g.id]?'<small>Abriendo…</small>':g.swh>0?`<small>${fh(+g.swh)}</small>`:''}${SWP.on[g.id]?'<i class="sdt g" title="Abierto"></i>':''}</div>`).join('')).join('')}</div>`}
 /* solo redibuja si la sección de programas está a la vista y algo cambió */
 function swDraw(){if(!S.pm||S.view!=='games'||!$('#list'))return;const h=swList().length?pgHTML():'';if(h!==SWP.h||!$('#list .pgl')){SWP.h=h;renderList()}}
 function swEv(ev){let ch=0;const t=new Date().toLocaleDateString('es-AR');SWP.on=ev.on||{};for(const id in SWP.on)delete SWP.bsy[id];
@@ -19643,7 +19643,7 @@ function swEv(ev){let ch=0;const t=new Date().toLocaleDateString('es-AR');SWP.on
   for(const id in SWP.on){const g=swG(id);if(g&&g.swl!==t){g.swl=t;ch=1}}
   if(ch)save();swDraw();const sg=gm(S.sel);if(ch&&S.view==='games'&&sg&&swOf(sg))renderDetail(false)}
 async function swSync(){if(swMig())save();const l=swList();swDraw();if(!(window.winteerNative&&winteerNative.progsSet))return;const sg=l.map(g=>g.id+'|'+(g.exe||'')).join();if(sg===SWP.sig)return;SWP.sig=sg;
-  try{const r=await winteerNative.progsSet({steamDir:ST.steamDir||'',list:l.map(g=>g.pg?{id:g.id,pg:g.pg}:{id:g.id,app:isSteamG(g)?g.app:0,exe:g.exe||'',name:g.name})});if(r&&r.ok){Object.assign(SWP.ico,r.ico||{});swEv(r)}}catch(e){}}
+  try{const r=await winteerNative.progsSet({steamDir:ST.steamDir||'',list:l.map(g=>g.pg?{id:g.id,pg:g.pg}:{id:g.id,app:isSteamG(g)?g.app:0,exe:g.exe||'',name:g.name})});if(r&&r.ok){Object.assign(SWP.ico,r.ico||{});Object.assign(SWP.cat,r.cat||{});if(r.cats)SWP.cats=r.cats;swEv(r)}}catch(e){}}
 async function swGo(g){if(!(window.winteerNative&&winteerNative.progsOpen)||!swList().includes(g)){if(g.pg)return;toast('Abriendo '+g.name+'…');launchGame(g,1);return}
   if(SWP.bsy[g.id])return;SWP.bsy[g.id]=1;swDraw();setTimeout(()=>{delete SWP.bsy[g.id];swDraw()},SWP.on[g.id]?1500:12000);await swSync();let r=null;try{r=await winteerNative.progsOpen(g.id)}catch(e){}
   if(!r||!r.ok){delete SWP.bsy[g.id];swDraw();toast('No se pudo abrir '+g.name)}else if(r.front){delete SWP.bsy[g.id];swDraw()}}
