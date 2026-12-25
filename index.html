@@ -9039,7 +9039,7 @@ const hide=()=>{cur=null;if(tt)tt.classList.remove('on')};
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest(sel);if(t===cur)return;if(!t)return hide();
   if(t.title){t.dataset.tt=t.title;t.removeAttribute('title')}const l=t.dataset.tt||t.textContent.trim();if(!l)return hide();
   if(!tt){tt=document.createElement('div');tt.id='dtt';document.body.appendChild(tt)}cur=t;tt.textContent=l;
-  const r=t.getBoundingClientRect();tt.style.left=Math.round(r.right+12)+'px';tt.style.top=Math.round(r.top+r.height/2)+'px';tt.classList.remove('on');void tt.offsetWidth;tt.classList.add('on')},true);
+  const r=t.getBoundingClientRect();const pl=t.closest('.libl');tt.style.left=Math.round((pl?pl.getBoundingClientRect().right:r.right)+12)+'px';tt.style.top=Math.round(r.top+r.height/2)+'px';tt.classList.remove('on');void tt.offsetWidth;tt.classList.add('on')},true);
 document.addEventListener('mousedown',hide,true);window.addEventListener('blur',hide);document.addEventListener('scroll',hide,true)})();
 const DSN=()=>document.body.classList.contains('dsn');
 const twP=u=>!WN?u:/^wimg:/.test(u)?u+'&w=170':/^file:/.test(u)?'wimg://get/?u='+encodeURIComponent(u)+'&w=170':u;
