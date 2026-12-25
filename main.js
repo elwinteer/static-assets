@@ -860,7 +860,7 @@ function ovHTML(o, shots, started, P, K) {
 }
 let achQ = [], achQRun = false;
 function achToast(o) {
-  achQ.push(o || {}); if (achQ.length > 8) achQ.shift();
+  achQ.push(o || {}); if (achQ.length > 40) achQ.shift(); /* antes el tope era 8 y se perdían avisos cuando caían muchos juntos */
   if (!achQRun) achQNext();
 }
 function achQNext() {
@@ -933,29 +933,29 @@ const ACHGO = `function achGo(v){var A=document.getAnimations(),au=document.getE
 
 /* Vigilante de logros: mientras se juega, detecta desbloqueos nuevos (Steam, Epic, Xbox, exes con logros) y avisa con el toast de WINTER */
 const achWB = {};
-async function achWatch(g) {
+const achSlow = (k) => k === 'xb' || k === 'ep' || k === 'gog' || k === 'ra';
+async function achWatch(g, last) {
   if (!g || !g.id || !g.k) return { ok: false };
   achSetVol(g.vol);
-  const W = achWB[g.id] || (achWB[g.id] = { ids: null, t: 0 });
-  const slow = g.k === 'xb' || g.k === 'ep' || g.k === 'gog' || g.k === 'ra';
-  if (Date.now() - W.t < (g.k === 'ra' ? 45000 : slow ? 90000 : 4000)) return { ok: true, n: 0 };
+  const W = achWB[g.id] || (achWB[g.id] = { ids: null, t: 0, t0: Date.now() }), slow = achSlow(g.k);
+  if (!last) { W.end = 0; W.g = g; if (Date.now() - W.t < (g.k === 'ra' ? 45000 : slow ? 90000 : 4000)) return { ok: true, n: 0 }; }
   W.t = Date.now();
+  const old = achLoad().g[g.id];
   await achSync([Object.assign({}, g, { force: slow ? 1 : 0 })]);
-  const e = achLoad().g[g.id];
-  if (!e || !Array.isArray(e.list)) return { ok: true, n: 0 };
-  const now = new Set(e.list.filter((a) => a.u).map((a) => a.id));
-  const first = W.ids === null, prev = W.ids || now;
-  W.ids = now;
-  if (first) return { ok: true, n: 0 };
-  const fresh = e.list.filter((a) => a.u && !prev.has(a.id));
-  fresh.forEach((a, i) => {
-    const cur = now.size - fresh.length + i + 1;
-    achToast({ n: a.n || 'Logro', d: a.d || '', img: a.ic === '@' ? g.ico || '' : a.ic || '', fb: a.fb === '@' ? g.ico || '' : a.fb || '', p: a.p, game: g.nm || '', cur, tot: e.list.length });
-    if (e.list.length > 1 && cur === e.list.length) achToast({ n: g.nm || 'Juego', d: 'Todos los logros desbloqueados', game: g.nm || '', cur, tot: e.list.length, plat: true });
-  });
-  return { ok: true, n: fresh.length, sum: fresh.length ? { [g.id]: achSum(e) } : null };
+  const e = achLoad().g[g.id], N = require('./achnew.js').fresh(W, e, old, Date.now());
+  for (const x of N) {
+    const a = x.a;
+    achToast({ n: a.n || 'Logro', d: a.d || '', img: a.ic === '@' ? g.ico || '' : a.ic || '', fb: a.fb === '@' ? g.ico || '' : a.fb || '', p: a.p, game: g.nm || '', cur: x.cur, tot: x.tot });
+    if (x.all) achToast({ n: g.nm || 'Juego', d: 'Todos los logros desbloqueados', game: g.nm || '', cur: x.cur, tot: x.tot, plat: true });
+  }
+  return { ok: true, n: N.length, sum: N.length ? { [g.id]: achSum(e) } : null };
 }
-function achWatchEnd(id) { delete achWB[id]; }
+/* al cerrar el juego se revisa dos veces más: muchos guardan recién al salir, y Xbox, Epic, GOG y RetroAchievements tardan en publicarlo */
+function achWatchEnd(id) {
+  const W = achWB[id]; if (!W) return; if (!W.g || !W.ids) { delete achWB[id]; return; }
+  const n = W.end = Date.now(), T = achSlow(W.g.k) ? [8000, 60000] : [3000, 11000];
+  T.forEach((ms, i) => setTimeout(async () => { if (achWB[id] !== W || W.end !== n) return; try { await achWatch(W.g, 1); } catch (e) {} if (i === T.length - 1 && achWB[id] === W && W.end === n) delete achWB[id]; }, ms));
+}
 
 let ftWin = null;
 function friendToast(o) {
