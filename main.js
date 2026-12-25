@@ -4352,7 +4352,7 @@ app.whenReady().then(() => {
         const l = await require('./progfind.js').find({ fs, path, dirs: [path.join(app.getPath('appData'), ...sm), path.join(pd, ...sm), app.getPath('desktop'), path.join(pub, 'Desktop')], link: (f) => shell.readShortcutLink(f), reg: prgReg, libs: [...steamLibs(prgSt)] });
         prgF = new Map(l.map((x) => [x.k, x])); prgFT = Date.now();
       })().finally(() => { prgFP = null; });
-      if (prgFP) await prgFP; return { ok: true, list: [...prgF.values()].map((x) => ({ k: x.k, name: x.name, app: x.app || 0, cat: (require('./proglist.js').byKey(x.k) || {}).cat })) };
+      if (prgFP) await prgFP; return { ok: true, list: [...prgF.values()].map((x) => ({ k: x.k, name: x.name, app: x.app || 0, cat: (require('./proglist.js').byKey(x.k) || {}).cat, desc: require('./progdesc.js').of(x.name) })) };
     } catch (e) { return { ok: false }; }
   });
   const prgFill = (it) => {
@@ -4362,11 +4362,11 @@ app.whenReady().then(() => {
   ipcMain.handle('progsSet', async (_e, o) => {
     try {
       prgSt = String((o && o.steamDir) || ''); const r = prg.set(((o && o.list) || []).map(prgFill).filter(Boolean)), ico = {};
-      for (const it of prg.items()) { if (prgIco[it.id] === undefined) { const f = prgExe(it); if (f) { try { prgIco[it.id] = await require('./exeico.js').read(fs, f); if (/^data:image\/png/.test(prgIco[it.id])) { try { const im = nativeImage.createFromDataURL(prgIco[it.id]); if (im.getSize().width > 96) prgIco[it.id] = im.resize({ width: 96, quality: 'best' }).toDataURL(); } catch (e) {} } if (!prgIco[it.id]) { const im = await app.getFileIcon(f, { size: 'large' }); prgIco[it.id] = im && !im.isEmpty() ? im.toDataURL() : ''; } } catch (e) { prgIco[it.id] = ''; } } } if (prgIco[it.id]) ico[it.id] = prgIco[it.id]; }
+      for (const it of prg.items()) { if (prgIco[it.id] === undefined) { const f = prgExe(it); if (f) { try { prgIco[it.id] = await require('./exeico.js').read(fs, f); if (/^data:image\/png/.test(prgIco[it.id])) { try { const im = nativeImage.createFromDataURL(prgIco[it.id]); if (im.getSize().width > 128) prgIco[it.id] = im.resize({ width: 128, quality: 'best' }).toDataURL(); } catch (e) {} } if (!prgIco[it.id]) { const im = await app.getFileIcon(f, { size: 'large' }); prgIco[it.id] = im && !im.isEmpty() ? im.toDataURL() : ''; } } catch (e) { prgIco[it.id] = ''; } } } if (prgIco[it.id]) ico[it.id] = prgIco[it.id]; }
       if (prg.items().length && !prgT && process.platform === 'win32') { prgT = setInterval(() => prg.scan().catch(() => {}), 60000); setTimeout(() => prg.scan().catch(() => {}), 1500); }
       if (!prg.items().length && prgT) { clearInterval(prgT); prgT = null; }
-      const cat = {}; for (const it of (o && o.list) || []) if (it && it.name) { const p = require('./proglist.js').byName(it.name); if (p) cat[it.id] = p.cat; }
-      return { ok: true, ico, cat, cats: require('./proglist.js').CATS, ...r };
+      const cat = {}, desc = {}; for (const it of (o && o.list) || []) if (it && it.name) { const p = require('./proglist.js').byName(it.name); if (p) { cat[it.id] = p.cat; desc[it.id] = require('./progdesc.js').of(p.name); } }
+      return { ok: true, ico, cat, desc, cats: require('./proglist.js').CATS, ...r };
     } catch (e) { return { ok: false }; }
   });
   ipcMain.handle('progsOpen', async (_e, id) => {

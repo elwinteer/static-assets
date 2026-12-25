@@ -55,6 +55,7 @@
       "exeico.js",
       "proglist.js",
       "progfind.js",
+      "progdesc.js",
       "spotify.js",
       "overlay.tpl.html",
       "webskin.js",
