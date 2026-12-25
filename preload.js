@@ -4,6 +4,7 @@ ipcRenderer.on('game', (_e, ev) => subs.forEach(f => { try { f(ev) } catch (e) {
 contextBridge.exposeInMainWorld('winteerNative', {
   isNative: true,
   launch: (o) => ipcRenderer.invoke('launch', o),
+  progsFind: () => ipcRenderer.invoke('progsFind'),
   progsSet: (o) => ipcRenderer.invoke('progsSet', o),
   progsOpen: (id) => ipcRenderer.invoke('progsOpen', id),
   onGame: (f) => { subs.add(f) },

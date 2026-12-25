@@ -4340,11 +4340,29 @@ app.whenReady().then(() => {
   /* programas de la biblioteca: estado, horas propias, ícono real y apertura en un clic */
   const PRG = require('./progs.js'), prg = PRG.make({ fs, file: path.join(app.getPath('userData'), 'programas.json'), names: listNamesN, emit: send });
   let prgT = null, prgSt = ''; const prgIco = {};
-  const prgExe = (it) => { try { if (it.app) { const k = PRG.info(it), d = k && installDir(it.app, prgSt); if (d) for (const n of k.exe) { const f = path.join(d, n); if (fs.existsSync(f)) return f; } return ''; } return it.exe && fs.existsSync(String(it.exe)) ? String(it.exe) : ''; } catch (e) { return ''; } };
+  const prgExe = (it) => { try { if (it.pg) return it.exe && fs.existsSync(it.exe) ? it.exe : ''; if (it.app) { const k = PRG.info(it), d = k && installDir(it.app, prgSt); if (d) for (const n of k.exe) { const f = path.join(d, n); if (fs.existsSync(f)) return f; } return ''; } return it.exe && fs.existsSync(String(it.exe)) ? String(it.exe) : ''; } catch (e) { return ''; } };
+  /* programas instalados que se reconocen solos; las rutas quedan acá y a la ventana van solo los nombres */
+  let prgF = new Map(), prgFT = 0, prgFP = null;
+  const prgReg = () => Promise.all(['HKLM\\SOFTWARE', 'HKLM\\SOFTWARE\\WOW6432Node', 'HKCU\\Software'].map((h) => new Promise((res) => execFile('reg', ['query', h + '\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s'], { windowsHide: true, timeout: 15000, maxBuffer: 3e7 }, (_x, so) => res(String(so || ''))))));
+  ipcMain.handle('progsFind', async () => {
+    if (process.platform !== 'win32') return { ok: false };
+    try {
+      if (!prgFP && (!prgFT || Date.now() - prgFT > 120000)) prgFP = (async () => {
+        const pub = process.env.PUBLIC || 'C:\\Users\\Public', pd = process.env.ProgramData || 'C:\\ProgramData', sm = ['Microsoft', 'Windows', 'Start Menu', 'Programs'];
+        const l = await require('./progfind.js').find({ fs, path, dirs: [path.join(app.getPath('appData'), ...sm), path.join(pd, ...sm), app.getPath('desktop'), path.join(pub, 'Desktop')], link: (f) => shell.readShortcutLink(f), reg: prgReg, libs: [...steamLibs(prgSt)] });
+        prgF = new Map(l.map((x) => [x.k, x])); prgFT = Date.now();
+      })().finally(() => { prgFP = null; });
+      if (prgFP) await prgFP; return { ok: true, list: [...prgF.values()].map((x) => ({ k: x.k, name: x.name, app: x.app || 0 })) };
+    } catch (e) { return { ok: false }; }
+  });
+  const prgFill = (it) => {
+    if (it && it.pg) { const f = prgF.get(it.pg); return f ? { id: it.id, pg: it.pg, exe: f.exe || '', lnk: f.lnk || '', stm: f.app || 0, run: f.run } : null; }
+    const p = it && it.name && require('./proglist.js').byName(it.name); return p && !it.exe ? { ...it, run: p.run } : it;
+  };
   ipcMain.handle('progsSet', async (_e, o) => {
     try {
-      prgSt = String((o && o.steamDir) || ''); const r = prg.set(o && o.list), ico = {};
-      for (const it of prg.items()) { if (prgIco[it.id] === undefined) { const f = prgExe(it); if (f) { try { prgIco[it.id] = await require('./exeico.js').read(fs, f); if (!prgIco[it.id]) { const im = await app.getFileIcon(f, { size: 'large' }); prgIco[it.id] = im && !im.isEmpty() ? im.toDataURL() : ''; } } catch (e) { prgIco[it.id] = ''; } } } if (prgIco[it.id]) ico[it.id] = prgIco[it.id]; }
+      prgSt = String((o && o.steamDir) || ''); const r = prg.set(((o && o.list) || []).map(prgFill).filter(Boolean)), ico = {};
+      for (const it of prg.items()) { if (prgIco[it.id] === undefined) { const f = prgExe(it); if (f) { try { prgIco[it.id] = await require('./exeico.js').read(fs, f); if (/^data:image\/png/.test(prgIco[it.id])) { try { const im = nativeImage.createFromDataURL(prgIco[it.id]); if (im.getSize().width > 96) prgIco[it.id] = im.resize({ width: 96, quality: 'best' }).toDataURL(); } catch (e) {} } if (!prgIco[it.id]) { const im = await app.getFileIcon(f, { size: 'large' }); prgIco[it.id] = im && !im.isEmpty() ? im.toDataURL() : ''; } } catch (e) { prgIco[it.id] = ''; } } } if (prgIco[it.id]) ico[it.id] = prgIco[it.id]; }
       if (prg.items().length && !prgT && process.platform === 'win32') { prgT = setInterval(() => prg.scan().catch(() => {}), 60000); setTimeout(() => prg.scan().catch(() => {}), 1500); }
       if (!prg.items().length && prgT) { clearInterval(prgT); prgT = null; }
       return { ok: true, ico, ...r };
@@ -4355,8 +4373,9 @@ app.whenReady().then(() => {
       const it = prg.items().find((x) => x.id === id); if (!it) return { ok: false }; const k = PRG.info(it), f = prgExe(it); await prg.scan().catch(() => {});
       const open = !!prg.state().on[id];
       if (open && k) { const r = await new Promise((res) => execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', PRG.front(k.win)], { windowsHide: true, timeout: 8000 }, (_x, out) => res(String(out || '').trim() === '1'))); if (r) return { ok: true, front: 1 }; }
+      if (it.pg) { if (it.stm && !it.lnk) await shell.openExternal('steam://rungameid/' + (+it.stm)); else if (await shell.openPath(it.lnk || it.exe)) return { ok: false }; }
       /* ya abierto pero sin ventana (en la bandeja): al ejecutarlo de nuevo, muestra la suya */
-      if ((open || !it.app) && f) { const c = spawn(f, [], { cwd: path.dirname(f), detached: true, stdio: 'ignore' }); c.on('error', () => {}); c.unref(); }
+      else if ((open || !it.app) && f) { const c = spawn(f, [], { cwd: path.dirname(f), detached: true, stdio: 'ignore' }); c.on('error', () => {}); c.unref(); }
       else if (it.app) await shell.openExternal('steam://rungameid/' + (+it.app)); else return { ok: false };
       for (const t of [2500, 7000, 15000, 30000]) setTimeout(() => prg.scan().catch(() => {}), t);
       return { ok: true };

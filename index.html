@@ -2892,10 +2892,10 @@ body.light .lhb:hover,body.light .lhb.open{background:rgba(0,0,0,.07)}body.light
 .libl .list{transition:opacity .3s}.libl:has(.pgtr.o) .list{opacity:.5}
 .pgtr.o{background:rgb(var(--pnrgb,22,22,24));background-image:linear-gradient(rgba(255,255,255,.055),rgba(255,255,255,.055));box-shadow:0 -10px 34px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08)}
 .pgtx{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),opacity .22s,visibility 0s .34s}.pgtr.o .pgtx{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),opacity .3s .05s,visibility 0s}
-#swb{min-height:0;overflow:hidden}.pgtr.o #swb{padding-top:5px}#swb a{display:flex;align-items:center;gap:12px;height:52px;padding:0 9px;border-radius:15px;cursor:pointer;transition:background-color .2s}#swb a:hover{background:rgba(255,255,255,.07)}
+#swb{min-height:0;overflow:hidden;max-height:min(50vh,291px)}.pgtr.o #swb{padding-top:5px;overflow-y:auto;overscroll-behavior:contain}#swc{font-style:normal;font-weight:500;margin-left:7px;opacity:.7;font-variant-numeric:tabular-nums}#swb a{display:flex;align-items:center;gap:12px;height:52px;padding:0 9px;border-radius:15px;cursor:pointer;transition:background-color .2s}#swb a:hover{background:rgba(255,255,255,.07)}
 #swb a>img,#swb .th,#swb .th img{flex:none;width:34px;height:34px;object-fit:contain;margin:0;border-radius:8px;box-shadow:none}#swb a>span{min-width:0;flex:1}#swb b,#swb small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#swb b{font-size:13.5px;font-weight:600;color:var(--text)}#swb small{margin-top:2px;font-size:11.5px;color:var(--muted)}#swb a.on small{color:#5fd08a}
 .pgth{display:flex;align-items:center;gap:4px;height:34px;padding:0 9px 0 10px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}.pgth>span{flex:1;opacity:.75;transition:opacity .2s,color .2s}.pgth:hover>span,.pgtr.o .pgth>span{opacity:1}.pgth>.i{width:13px;height:13px;margin-left:4px;opacity:.7;transition:transform .34s cubic-bezier(.2,.8,.2,1)}.pgtr.o .pgth>.i{transform:rotate(180deg)}
-#swm{display:flex;gap:2px;transition:opacity .2s}.pgtr.o #swm{opacity:0;pointer-events:none}#swm a{width:24px;height:26px;display:grid;place-items:center;cursor:pointer}#swm img,#swm .th{width:16px;height:16px;object-fit:contain;margin:0;border-radius:4px;box-shadow:none;opacity:.8;transition:opacity .2s}#swm a:hover img{opacity:1}
+.pgn{flex:none;width:34px;height:34px;border-radius:9px;background:rgba(127,127,135,.18)}#swm .pgn{width:16px;height:16px;border-radius:4px}#swm{display:flex;gap:2px;transition:opacity .2s}.pgtr.o #swm{opacity:0;pointer-events:none}#swm a{width:24px;height:26px;display:grid;place-items:center;cursor:pointer}#swm img,#swm .th{width:16px;height:16px;object-fit:contain;margin:0;border-radius:4px;box-shadow:none;opacity:.8;transition:opacity .2s}#swm a:hover img{opacity:1}
 #swb a.bsy>:first-child,#swm a.bsy>:first-child{animation:swBsy .8s ease-in-out infinite alternate}@keyframes swBsy{to{opacity:.2}}
 body.light #swb a:hover{background:rgba(0,0,0,.05)}body.light .pgtr.o{background:rgb(250,248,255);box-shadow:0 -10px 34px rgba(0,0,0,.14),inset 0 0 0 1px rgba(0,0,0,.08)}body.light #swb a.on small{color:#1f8a4c}
 #dtt{white-space:pre-line!important}
@@ -8892,7 +8892,7 @@ function saveRescue(js,err){for(const k of ['winteer_prelink','winteer_prerestor
   try{window.winteerNative&&winteerNative.uiErr&&winteerNative.uiErr('no se pudo guardar: '+((err&&err.name)||err))}catch(x){}
   if(!window.__svF){window.__svF=1;try{toast('No se pudieron guardar los cambios: el espacio de datos está lleno. Hacé una copia de seguridad desde Ajustes')}catch(x){}}return false}
 const gm=id=>G.find(g=>g.id===id);
-const SWRE=/^(lossless scaling|wallpaper engine)$/i,swOf=g=>!!g&&((g.tags||[]).includes('Software')||SWRE.test(String(g.name||'').trim())),GP=()=>G.filter(g=>!swOf(g));
+const SWNM=new Set(['lossless scaling', 'wallpaper engine', 'obs studio', 'soundpad', 'steamvr', 'retroarch', '3dmark', 'pcmark 10', 'borderless gaming', 'vtube studio', 'dsx', 'displayfusion', 'controller companion', 'animaze by facerig', 'voicemod', 'virtual desktop', 'virtual desktop streamer', 'xsoverlay', 'ovr toolkit', 'fpsvr', 'desktop+', 'fps monitor', 'cpucores :: maximize your fps', 'crosshair x', 'steam link']),swOf=g=>!!g&&((g.tags||[]).includes('Software')||SWNM.has(String(g.name||'').trim().toLowerCase())),GP=()=>G.filter(g=>!swOf(g));
 /* los programas llevan su propio registro (swh horas, swl última vez): con hours y last vacíos no entran en estadísticas, recientes ni recomendaciones */
 function swMig(){let ch=0;for(const g of G){if(!swOf(g)||!(g.hours>0||g.last))continue;g.swh=Math.max(+g.swh||0,+g.hours||0);if(g.last&&lastTs(g)>lastTs({last:g.swl||''}))g.swl=g.last;g.hours=0;g.last='';ch=1}return ch}
 const vL=()=>ST.vlt&&Array.isArray(ST.vlt.g)?ST.vlt:null;
@@ -9095,7 +9095,7 @@ V.games=()=>`<div class="lib lgm">
   <section class="libl"><div class="lhx ${S.q?'sr':''}" id="lhx"><div class="lht"><h2>Biblioteca<span id="cnt"></span></h2><input id="lq" placeholder="Buscar en la biblioteca" value="${esc(S.q)}" ${S.q?'':'tabindex="-1"'}></div><button class="lhb lhs" data-a="lqs" data-tt="Buscar">${ic('search')+ic('x')}</button><button class="lhb ${(S.fs||S.fc||(S.so&&S.so!=='az'))?'act':''}" id="fbtn" data-a="fopen" data-tt="Filtrar y ordenar">${ic('filter')}</button><button class="lhb" data-a="addexe" data-tt="Agregar un juego">${ic('plus')}</button></div>
     <div class="fpan" id="fpan" hidden></div>
     <div class="list" id="list">${listHTML()}</div>
-    <div class="pgtr" id="pgtr"><div class="pgtx"><div id="swb"></div></div><div class="pgth" data-a="pgtr"><span>Programas</span><div id="swm"></div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></div></div></section>
+    <div class="pgtr" id="pgtr"><div class="pgtx"><div id="swb"></div></div><div class="pgth" data-a="pgtr"><span>Programas<em id="swc"></em></span><div id="swm"></div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></div></div></section>
   <section class="detail" id="detail"></section></div>`;
 const isNewG=g=>!!(g.isNew&&Date.now()-g.isNew<7*864e5);
 const PS=['','Nuevos','Favoritos','Jugando','Pausado','Sin empezar','Completado','Instalados'];
@@ -19605,7 +19605,12 @@ function edit(id,v){EV=v?1:0;const g=EV?vG(id):gm(id);if(!g)return;EG=g;EP={};ET
     im.addEventListener('drop',e=>{e.preventDefault();im.classList.remove('drop');const fl=e.dataTransfer.files[0];if(fl&&/^image\//.test(fl.type))setEP(EDI.k,fl)})}}
 document.addEventListener('paste',e=>{if(!$('.mb.wide2'))return;const it=[...(e.clipboardData||{}).items||[]].find(i=>/^image\//.test(i.type));if(!it)return;e.preventDefault();setEP(EH,it.getAsFile());toast('Imagen pegada en: '+(EK.find(x=>x[0]===EH)||[])[1])});
 function ctxClose(){const c=$('#ctx');if(c)c.remove()}
-document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it[data-id],.game[data-id],#swb a[data-id],#swm a[data-id]');if(!el){ctxClose();return}
+/* clic derecho en los programas reconocidos solos: abrir o quitar; en el renglón, volver a mostrar los quitados */
+function pgCtx(e,el){const g=el&&/^pg_/.test(el.dataset.id)?swG(el.dataset.id):null,hd=!el&&e.target.closest('.pgth'),off=hd?[...SWF.keys()].filter(k=>((ST.pg||{})[k]||{}).x):[];if(!g&&!off.length)return false;e.preventDefault();ctxClose();
+  const c=document.createElement('div');c.id='ctx';c.innerHTML=g?`<div class="t">${esc(g.name)}</div><button data-c="o">${ic('play')}Abrir</button><hr><button data-c="x" style="color:#ff8aa0">${ic('trash')}Quitar de Programas</button>`:`<div class="t">Programas</div><button data-c="r">${ic('plus')}Mostrar los quitados (${off.length})</button>`;
+  document.body.appendChild(c);c.style.left=Math.max(8,Math.min(e.clientX,innerWidth-c.offsetWidth-8))+'px';c.style.top=Math.max(8,Math.min(e.clientY,innerHeight-c.offsetHeight-8))+'px';
+  c.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ctxClose();if(b.dataset.c==='o')return swGo(g);if(g)pgS(g.pg).x=1;else for(const k of off)delete ST.pg[k].x;save();swSync()});return true}
+document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it[data-id],.game[data-id],#swb a[data-id],#swm a[data-id]');if(pgCtx(e,el))return;if(!el){ctxClose();return}
   const id=el.dataset.id;if(S.view==='vault'&&S.vu&&vG(id)){e.preventDefault();ctxClose();return vCtx(e,id)}const g=gm(id);if(!g)return;e.preventDefault();ctxClose();
   const c=document.createElement('div');c.id='ctx';
   c.innerHTML=`<div class="t">${esc(g.name)}</div><button data-c="edit">${ic('edit')}Editar</button><button data-c="play">${ic('play')}${swOf(g)?'Abrir':'Jugar'}</button>${swOf(g)?'':`<button data-c="open">${ic('games')}Abrir en biblioteca</button>`}<hr><button data-c="del" style="color:#ff8aa0">${ic('trash')}Quitar de la biblioteca</button>`;
@@ -19619,16 +19624,24 @@ window.addEventListener('blur',ctxClose);
 
 /* ---------- Programas: acceso directo y registro de horas propio ---------- */
 const SWP={on:{},ico:{},sig:'',bsy:{}};
-const swList=()=>G.filter(g=>swOf(g)&&!g.hide&&instOf(g)&&!vIs(g)).sort((a,b)=>NCOL.compare(a.name,b.name)).slice(0,4);
+/* programas que se reconocen solos por estar instalados: no son entradas de la biblioteca; sus horas viven en ST.pg */
+const SWF=new Map(),pgS=k=>(ST.pg||(ST.pg={}))[k]||(ST.pg[k]={}),
+  pgMk=x=>({id:'pg_'+x.k,pg:x.k,name:x.name,app:x.app||0,get swh(){return +((ST.pg||{})[x.k]||{}).h||0},set swh(v){pgS(x.k).h=v},get swl(){return ((ST.pg||{})[x.k]||{}).l||''},set swl(v){pgS(x.k).l=v}}),
+  swG=id=>/^pg_/.test(id||'')?SWF.get(id.slice(3))||null:gm(id);
+function swList(){const nm=new Set(),ap=new Set(),a=[];for(const g of G){nm.add(String(g.name||'').trim().toLowerCase());if(g.app>0)ap.add(g.app);if(swOf(g)&&!g.hide&&instOf(g)&&!vIs(g))a.push(g)}
+  for(const [k,g] of SWF)if(!((ST.pg||{})[k]||{}).x&&!nm.has(g.name.toLowerCase())&&!ap.has(g.app||-1))a.push(g);
+  return a.sort((x,y)=>(x.pg?1:0)-(y.pg?1:0)||Math.round(y.swh||0)-Math.round(x.swh||0)||NCOL.compare(x.name,y.name))}
+let SWFT=0;async function swFind(){if(!(window.winteerNative&&winteerNative.progsFind)||Date.now()-SWFT<6e5)return;SWFT=Date.now();
+  try{const r=await winteerNative.progsFind();if(!r||!r.ok)return;const on=new Set(r.list.map(x=>x.k));for(const k of [...SWF.keys()])if(!on.has(k))SWF.delete(k);for(const x of r.list)if(!SWF.has(x.k))SWF.set(x.k,pgMk(x));swSync()}catch(e){}}
 /* buscador de la biblioteca: se abre en el lugar del título y se cierra solo si queda vacío */
 function lqSet(on){const h=$('#lhx'),q=$('#lq');if(!h||!q)return;h.classList.toggle('sr',on);q.tabIndex=on?0:-1;h.querySelector('.lhs').dataset.tt=on?'':'Buscar';{const t=$('#dtt');if(t)t.classList.remove('on')}if(on){q.focus();return}q.blur();if(S.q||q.value){S.q=q.value='';renderList()}}
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.lhs'))e.preventDefault()});
 document.addEventListener('focusout',e=>{if(e.target.id==='lq'&&!e.target.value)lqSet(false)});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='lq'){e.preventDefault();e.stopImmediatePropagation();lqSet(false)}},true);
-function swDraw(){const n=$('#swb'),m=$('#swm');if(!n||!m)return;const l=swList(),I=g=>SWP.ico[g.id]?`<img src="${SWP.ico[g.id]}" alt="">`:thumb(g),b=g=>SWP.bsy[g.id]?' bsy':'';
+function swDraw(){const n=$('#swb'),m=$('#swm');if(!n||!m)return;const l=swList(),I=g=>SWP.ico[g.id]?`<img src="${SWP.ico[g.id]}" alt="">`:g.pg?'<i class="pgn"></i>':thumb(g),b=g=>SWP.bsy[g.id]?' bsy':'';
   const h=l.map(g=>{const u=g.swh>0?fh(+g.swh)+' de uso':'';return `<a data-a="swgo" data-id="${esc(g.id)}" class="${SWP.on[g.id]?'on':''}${b(g)}">${I(g)}<span><b>${esc(g.name)}</b><small>${esc([SWP.on[g.id]?'Abierto':SWP.bsy[g.id]?'Abriendo…':'',u].filter(Boolean).join(' · ')||'Sin uso registrado')}</small></span></a>`}).join('');
-  const k=l.filter(g=>SWP.on[g.id]).map(g=>`<a data-a="swgo" data-id="${esc(g.id)}" class="${b(g).trim()}" data-tt="${esc('Mostrar '+g.name)}">${I(g)}</a>`).join('');
-  if(n._h!==h){n._h=h;n.innerHTML=h}if(m._h!==k){m._h=k;m.innerHTML=k}}
+  const k=l.filter(g=>SWP.on[g.id]).slice(0,3).map(g=>`<a data-a="swgo" data-id="${esc(g.id)}" class="${b(g).trim()}" data-tt="${esc('Mostrar '+g.name)}">${I(g)}</a>`).join('');
+  if(n._h!==h){n._h=h;n.innerHTML=h}if(m._h!==k){m._h=k;m.innerHTML=k}const c=$('#swc');if(c)c.textContent=l.length>1?l.length:''}
 /* la bandeja sube al detenerse sobre el renglón y baja al salir, al abrir un programa o con Escape */
 let SWT=0,SWA=0,SWN=0;function swTray(on){clearTimeout(SWT);SWT=0;const t=$('#pgtr');if(t){if(on)SWA=Date.now();t.classList.toggle('o',on)}}
 document.addEventListener('mouseover',e=>{const t=$('#pgtr');if(!t)return;const el=e.target.closest?e.target:null,on=t.classList.contains('o'),inn=!!(el&&t.contains(el));if(!inn)SWN=0;
@@ -19639,16 +19652,16 @@ document.addEventListener('mousedown',e=>{const t=$('#pgtr');if(t&&t.classList.c
 window.addEventListener('keydown',e=>{const t=$('#pgtr');if(e.key==='Escape'&&t&&t.classList.contains('o')){e.preventDefault();e.stopImmediatePropagation();SWN=1;swTray(false)}},true);
 A.pgtr=()=>{if(Date.now()-SWA>600){const o=$('#pgtr').classList.contains('o');SWN=o?1:0;swTray(!o)}};
 function swEv(ev){let ch=0;const t=new Date().toLocaleDateString('es-AR');SWP.on=ev.on||{};for(const id in SWP.on)delete SWP.bsy[id];
-  for(const id in ev.add||{}){const g=gm(id);if(g&&swOf(g)){g.swh=(+g.swh||0)+ev.add[id]/36e5;g.swl=t;ch=1}}
-  for(const id in SWP.on){const g=gm(id);if(g&&g.swl!==t){g.swl=t;ch=1}}
+  for(const id in ev.add||{}){const g=swG(id);if(g&&(g.pg||swOf(g))){g.swh=(+g.swh||0)+ev.add[id]/36e5;g.swl=t;ch=1}}
+  for(const id in SWP.on){const g=swG(id);if(g&&g.swl!==t){g.swl=t;ch=1}}
   if(ch)save();swDraw();const sg=gm(S.sel);if(ch&&S.view==='games'&&sg&&swOf(sg))renderDetail(false)}
 async function swSync(){if(swMig())save();const l=swList();swDraw();if(!(window.winteerNative&&winteerNative.progsSet))return;const sg=l.map(g=>g.id+'|'+(g.exe||'')).join();if(sg===SWP.sig)return;SWP.sig=sg;
-  try{const r=await winteerNative.progsSet({steamDir:ST.steamDir||'',list:l.map(g=>({id:g.id,app:isSteamG(g)?g.app:0,exe:g.exe||''}))});if(r&&r.ok){Object.assign(SWP.ico,r.ico||{});swEv(r)}}catch(e){}}
-async function swGo(g){if(!(window.winteerNative&&winteerNative.progsOpen)||!swList().includes(g)){toast('Abriendo '+g.name+'…');launchGame(g,1);return}
+  try{const r=await winteerNative.progsSet({steamDir:ST.steamDir||'',list:l.map(g=>g.pg?{id:g.id,pg:g.pg}:{id:g.id,app:isSteamG(g)?g.app:0,exe:g.exe||'',name:g.name})});if(r&&r.ok){Object.assign(SWP.ico,r.ico||{});swEv(r)}}catch(e){}}
+async function swGo(g){if(!(window.winteerNative&&winteerNative.progsOpen)||!swList().includes(g)){if(g.pg)return;toast('Abriendo '+g.name+'…');launchGame(g,1);return}
   if(SWP.bsy[g.id])return;SWP.bsy[g.id]=1;swDraw();setTimeout(()=>{delete SWP.bsy[g.id];swDraw()},SWP.on[g.id]?1500:12000);await swSync();let r=null;try{r=await winteerNative.progsOpen(g.id)}catch(e){}
   if(!r||!r.ok){delete SWP.bsy[g.id];swDraw();toast('No se pudo abrir '+g.name)}else if(r.front){delete SWP.bsy[g.id];swDraw()}}
-A.swgo=a=>{const g=gm(a.dataset.id);if(g){const b=a.closest('#swb');swGo(g);if(b)setTimeout(()=>{SWN=1;swTray(false)},450)}};
-setTimeout(swSync,600);setTimeout(swSync,4000);setInterval(swSync,30000);window.addEventListener('focus',()=>setTimeout(swSync,2500));
+A.swgo=a=>{const g=swG(a.dataset.id);if(g){const b=a.closest('#swb');swGo(g);if(b)setTimeout(()=>{SWN=1;swTray(false)},450)}};
+setTimeout(swSync,600);setTimeout(swSync,4000);setTimeout(swFind,5000);window.addEventListener('focus',()=>setTimeout(swFind,3000));setInterval(swSync,30000);window.addEventListener('focus',()=>setTimeout(swSync,2500));
 /* ---------- Electron: detección de juego abierto / cerrado ---------- */
 if(window.winteerNative&&winteerNative.cfgGet){winteerNative.cfgGet().then(c=>{BGC=c}).catch(()=>{});winteerNative.onBp(a=>{if(a==='open'){if(!BP)bpOpen()}else bpToggle()})}
 setTimeout(()=>{detInst(true);detEpic(true);detXbox(true)},1200);setTimeout(()=>detOwn(true),9000);window.addEventListener('focus',()=>{detInst();detEpic();detXbox();detOwn()});

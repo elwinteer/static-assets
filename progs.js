@@ -8,6 +8,7 @@ const KNOWN = {
 const base = (p) => String(p || '').split(/[\\/]/).pop();
 function info(it) {
   const k = KNOWN[it.app]; if (k) return k;
+  if (it.run && it.run.length) return { run: it.run, win: it.run.map((x) => x.slice(0, -4)), exe: it.run };
   const e = base(it.exe); return /\.exe$/i.test(e) ? { run: [e.toLowerCase()], win: [e.slice(0, -4)], exe: [e] } : null;
 }
 /* o: { fs, file, names(): Promise<Set|null>, emit(ev), now?, every? } */
@@ -29,7 +30,7 @@ function make(o) {
       } finally { busy = null; }
     })(); return busy;
   }
-  function set(l) { items = (Array.isArray(l) ? l : []).filter((x) => x && x.id).slice(0, 12); for (const k in on) if (!items.some((x) => x.id === k)) delete on[k]; return { on: { ...on }, add: flush(false) || {} }; }
+  function set(l) { items = (Array.isArray(l) ? l : []).filter((x) => x && x.id).slice(0, 120); for (const k in on) if (!items.some((x) => x.id === k)) delete on[k]; return { on: { ...on }, add: flush(false) || {} }; }
   return { set, scan, state: () => ({ on: { ...on }, acc: { ...acc } }), items: () => items };
 }
 /* busca una ventana del programa y la trae al frente; escribe 1 si la encontró */
