@@ -2875,16 +2875,22 @@ body.eg-twd .brand svg{filter:grayscale(1) contrast(1.4)}
 .pfm{width:min(660px,94vw)}.pfm .cols .col{width:30px;height:30px}
 /* mascotas v3 */
 .navbot{display:flex;flex-direction:column;gap:6px}
-/* cabecera de la biblioteca. Arriba: título, cantidad y programas. Abajo: una sola barra con todo lo de la lista (buscar, filtrar, agregar) */
-.libl .lhn{height:28px;margin:0 0 12px;padding:0 9px 0 10px;align-items:center}.libl .lhn h2{display:flex;align-items:baseline;gap:9px;line-height:28px}.lhn #cnt{font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted);opacity:.7;font-variant-numeric:tabular-nums}
-#swb{display:flex;align-items:center;gap:0}#swb[hidden]{display:none}
-#swb a{width:26px;height:28px;display:grid;place-items:center;cursor:pointer}#swb a:last-child{margin-right:-4px}
+/* cabecera de la biblioteca: una sola línea. El buscador ocupa el lugar del título al abrirse. Los programas van al pie del panel */
+.lhx{flex:none;display:flex;align-items:center;height:38px;margin:-3px 0 9px;padding:0 5px 0 10px;border-radius:14px;transition:background-color .3s,box-shadow .3s}.lhx.sr{background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.lht{position:relative;flex:1;min-width:0;height:38px;overflow:clip}.lht h2,.lht input{position:absolute;inset:0;margin:0;transition:opacity .22s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.lht h2{display:flex;align-items:baseline;gap:9px;font-size:21px;line-height:38px;letter-spacing:-.01em;white-space:nowrap}.lhx #cnt{font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted);opacity:.7;font-variant-numeric:tabular-nums}
+.lht input{width:100%;border:0;outline:0;padding:0;background:none;color:var(--text);font:500 14px/38px inherit;font-family:inherit;opacity:0;transform:translateX(14px);pointer-events:none}.lht input::placeholder{color:var(--muted);opacity:.8}
+.lhx.sr h2{opacity:0;transform:translateX(-14px);pointer-events:none}.lhx.sr input{opacity:1;transform:none;pointer-events:auto}
+.lhb{position:relative;flex:none;width:28px;height:28px;border:0;padding:0;border-radius:9px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background-color .2s,color .2s}.lhb .i{width:16px;height:16px;grid-area:1/1;transition:opacity .2s,transform .3s}
+.lhb:hover,.lhb.open{background:rgba(255,255,255,.09);color:var(--text)}.lhb.act{color:var(--text)}.lhb.act::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--a2)}
+.lhs .i:last-child,.lhx.sr .lhs .i:first-child{opacity:0;transform:scale(.6)}.lhx.sr .lhs .i:last-child{opacity:1;transform:none}
+body.light .lhb:hover,body.light .lhb.open{background:rgba(0,0,0,.07)}body.light .lhx.sr{background:rgba(0,0,0,.045);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.lbin .lhx{animation:lbU .6s var(--ease) backwards;animation-delay:.08s}
+.libl>.list{flex:1;min-height:0}.swf{flex:none;display:flex;align-items:center;height:30px;margin:6px 0 -6px;padding:0 9px 0 10px;font-size:12px;font-weight:500;color:var(--muted)}.swf:not(:has(#swb a)){display:none}.swf>span{flex:1;opacity:.7}
+#swb{display:flex;align-items:center}#swb[hidden]{display:none}#swb a{width:26px;height:28px;display:grid;place-items:center;cursor:pointer}#swb a:last-child{margin-right:-4px}
 #swb a>img,#swb .th,#swb .th img{width:17px;height:17px;object-fit:contain;margin:0;border-radius:4px;box-shadow:none}
 #swb a>:first-child{filter:grayscale(1);opacity:.42;transition:filter .3s,opacity .3s}#swb a.on>:first-child{filter:none;opacity:.9}#swb a:hover>:first-child{filter:none;opacity:1}
 #swb a.bsy>:first-child{animation:swBsy .8s ease-in-out infinite alternate}@keyframes swBsy{to{opacity:.12}}
-.libl .lsn{height:38px!important;padding:0 5px 0 12px;gap:0;border-radius:14px}.libl .lsn input{margin:0 6px 0 9px;min-width:0;text-overflow:ellipsis}
-.libl .lsn .fbtn,.lhb{flex:none;width:28px;height:28px;border:0;padding:0;border-radius:9px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background-color .2s,color .2s}.libl .lsn .fbtn .i,.lhb .i{width:15px;height:15px}
-body .libl .ls.lsn .fbtn:not(:hover):not(.open){background:none!important;box-shadow:none!important}body .libl .ls.lsn .fbtn.act{color:var(--text);box-shadow:none!important}body .libl .ls.lsn .fbtn.act::after{top:4px;right:4px;width:5px;height:5px;box-shadow:none}.libl .lsn .fbtn:hover,.libl .lsn .fbtn.open,.lhb:hover{background:rgba(255,255,255,.1);color:var(--text)}body.light .libl .lsn .fbtn:hover,body.light .libl .lsn .fbtn.open,body.light .lhb:hover{background:rgba(0,0,0,.07)}
 #dtt{white-space:pre-line!important}
 #petmini{padding:0 4px;margin:0}
 .pm{padding:8px 12px 8px 8px;background:linear-gradient(135deg,rgba(var(--argb),.16),var(--card))}
@@ -3649,7 +3655,7 @@ body.nomo #sgwin *,body.perf #sgwin *{animation-duration:.01s!important;animatio
 .libl .ls .fbtn{flex:none;width:28px;height:28px;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;position:relative;box-shadow:none;transition:.2s}
 .libl .ls .fbtn:hover,.libl .ls .fbtn.open{background:rgba(255,255,255,.14);color:var(--text)}.libl .ls .fbtn .i{width:15px;height:15px}
 .libl .ls .fbtn.act{background:rgba(var(--argb),.28);color:#fff;box-shadow:inset 0 0 0 1px rgba(var(--argb),.6)}.libl .ls .fbtn.act::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--a2);box-shadow:0 0 6px var(--a2)}
-.fpan{top:110px!important}
+.fpan{top:60px!important}
 #fpan.fpan{background:rgb(var(--pnrgb,22,22,24))!important;backdrop-filter:none!important;z-index:60}body.light #fpan.fpan{background:rgb(250,248,255)!important}
 .flt{margin-bottom:8px}.flt .fbtn{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;color:#fff;padding:0 12px;border-radius:14px;background:rgba(0,0,0,.3);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .fbtn .i{width:15px;height:15px;flex:none}.fbtn span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -9079,10 +9085,10 @@ function rp(){
   ${feat?`<hr><div class="lbl">${S.playing?'Jugando ahora':'Último en curso'}</div><div class="now" data-a="open" data-id="${feat.id}"><div class="th"><img src="${art.grid(feat)}" data-fb="${art.wide(feat)}" alt=""></div><div><b>${esc(feat.name)}</b><small>${fh(feat.hours)}</small></div></div>`:''}`}
 
 V.games=()=>`<div class="lib lgm">
-  <section class="libl"><div class="lh lhn"><h2>Biblioteca<span id="cnt"></span></h2><div id="swb" hidden></div></div>
-    <div class="ls lsn">${ic('search')}<input id="lq" placeholder="Buscar" value="${esc(S.q)}"><button class="fbtn ${(S.fs||S.fc||(S.so&&S.so!=='az'))?'act':''}" id="fbtn" data-a="fopen" data-tt="Filtrar y ordenar">${ic('filter')}</button><button class="lhb" data-a="addexe" data-tt="Agregar un juego">${ic('plus')}</button></div>
+  <section class="libl"><div class="lhx ${S.q?'sr':''}" id="lhx"><div class="lht"><h2>Biblioteca<span id="cnt"></span></h2><input id="lq" placeholder="Buscar en la biblioteca" value="${esc(S.q)}" ${S.q?'':'tabindex="-1"'}></div><button class="lhb lhs" data-a="lqs" data-tt="Buscar">${ic('search')+ic('x')}</button><button class="lhb ${(S.fs||S.fc||(S.so&&S.so!=='az'))?'act':''}" id="fbtn" data-a="fopen" data-tt="Filtrar y ordenar">${ic('filter')}</button><button class="lhb" data-a="addexe" data-tt="Agregar un juego">${ic('plus')}</button></div>
     <div class="fpan" id="fpan" hidden></div>
-    <div class="list" id="list">${listHTML()}</div></section>
+    <div class="list" id="list">${listHTML()}</div>
+    <div class="swf"><span>Programas</span><div id="swb" hidden></div></div></section>
   <section class="detail" id="detail"></section></div>`;
 const isNewG=g=>!!(g.isNew&&Date.now()-g.isNew<7*864e5);
 const PS=['','Nuevos','Favoritos','Jugando','Pausado','Sin empezar','Completado','Instalados'];
@@ -10385,6 +10391,7 @@ const A={
   lfc:a=>{S.fc=S.fc===a.dataset.v?'':a.dataset.v;fRef()},
   fclr:()=>{S.fs='';S.fc='';S.so='az';S.fq='';fRef()},
   fmore:()=>{S.fmore=!S.fmore;fRef()},
+  lqs:()=>lqSet(!$('#lhx').classList.contains('sr')),
   fopen:()=>{const p=$('#fpan'),b=$('#fbtn');if(!p)return;p.hidden=!p.hidden;b.classList.toggle('open',!p.hidden);if(!p.hidden){p.innerHTML=fPanel();const n=$('#fn');if(n)n.textContent=$('#list').querySelectorAll('.it').length}},
   lkst:a=>{const k=a.dataset.k,v=a.dataset.v;if(v)ST[k]=k==='asp'?parseFloat(v):v;else delete ST[k];$$('.seg[data-k="'+k+'"] button').forEach(b=>b.classList.toggle('on',b===a));applyPrefs();if(k==='fxk')initSnow();if(k==='snd'){uiSnd('ck')}if(k==='sbm')setTimeout(moveInd,120);if(k==='dsn'){$$('.dsx-c').forEach(b=>b.classList.toggle('on',b===a));setTimeout(moveInd,120);try{const v=S.view;go(v)}catch(e){}}save()},
   lkt:a=>{const k=a.dataset.k;ST[k]=!ST[k];a.classList.toggle('on',!!ST[k]);if(k==='autoth')autoTheme();if(k==='gth'&&!ST[k]){GTH='';applyLook()}save()},
@@ -19606,6 +19613,11 @@ window.addEventListener('blur',ctxClose);
 /* ---------- Programas: acceso directo y registro de horas propio ---------- */
 const SWP={on:{},ico:{},sig:'',bsy:{}};
 const swList=()=>G.filter(g=>swOf(g)&&!g.hide&&instOf(g)&&!vIs(g)).sort((a,b)=>NCOL.compare(a.name,b.name)).slice(0,4);
+/* buscador de la biblioteca: se abre en el lugar del título y se cierra solo si queda vacío */
+function lqSet(on){const h=$('#lhx'),q=$('#lq');if(!h||!q)return;h.classList.toggle('sr',on);q.tabIndex=on?0:-1;h.querySelector('.lhs').dataset.tt=on?'':'Buscar';{const t=$('#dtt');if(t)t.classList.remove('on')}if(on){q.focus();return}q.blur();if(S.q||q.value){S.q=q.value='';renderList()}}
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.lhs'))e.preventDefault()});
+document.addEventListener('focusout',e=>{if(e.target.id==='lq'&&!e.target.value)lqSet(false)});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='lq'){e.preventDefault();e.stopImmediatePropagation();lqSet(false)}},true);
 function swDraw(){const n=$('#swb');if(!n)return;const l=swList(),h=l.map(g=>`<a data-a="swgo" data-id="${esc(g.id)}" class="${SWP.on[g.id]?'on':''}${SWP.bsy[g.id]?' bsy':''}" data-tt="${esc(g.name+'\n'+(g.swh>0?fh(+g.swh)+' de uso':'Sin uso registrado')+(SWP.on[g.id]?' · Abierto':g.swl?' · Última vez: '+g.swl:''))}">${SWP.ico[g.id]?`<img src="${SWP.ico[g.id]}" alt="">`:thumb(g)}</a>`).join('');
   n.hidden=!l.length;if(n._h!==h){n._h=h;n.innerHTML=h}}
 function swEv(ev){let ch=0;const t=new Date().toLocaleDateString('es-AR');SWP.on=ev.on||{};for(const id in SWP.on)delete SWP.bsy[id];
