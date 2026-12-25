@@ -10284,7 +10284,7 @@ const A={
     toast(stop==='clave'?'La API key de SteamGridDB no es válida':stop==='red'?'El navegador bloqueó la conexión con SteamGridDB (o no hay internet)':`Listo: ${n} juegos con arte de SteamGridDB`)},
   sgdb:a=>{ST.useSgdb=!ST.useSgdb;a.classList.toggle('on');if(ST.useSgdb&&!ST.key)toast('Pegá primero tu API key de SteamGridDB');save()},
   play:()=>{
-    const g=gm(S.sel);if(PLH.id===S.sel&&Date.now()<PLH.t){if(PLH.c)return;PLH.c=1}
+    const g=gm(S.sel);if(PLH.id===S.sel&&Date.now()<PLH.t){if(PLH.c)return;PLH.c=1}if(S.playing&&g&&S.playing.id===g.id&&Date.now()-S.playing.t<1500)return;
     if(g&&dlOf(g)&&!(S.playing&&S.playing.id===g.id)){const d=dlOf(g);toast(plDl(d));if(isSteamG(g))location.href='steam://open/downloads';else if(isEpicG(g))location.href='com.epicgames.launcher://store/library';return}
     if(g&&!canPlay(g)&&(isSteamG(g)||isEpicG(g)))setTimeout(()=>{isSteamG(g)?detInst(true):detEpic(true)},6000);
     if(g&&lostG(g)&&!S.forceLost&&!(S.playing&&S.playing.id===g.id)){modal(`<div class="lmi">${ic('folder')}</div><h3>${esc(g.name)}</h3><p class="lms">No está instalado en tu PC</p><button class="lmo pri" data-a="lostcat" data-id="${g.id}"><i>${ic('search')}</i><span><b>Buscarlo en el Catálogo</b><small>Encontralo y descargalo desde el Catálogo</small></span><em>›</em></button><button class="lmo" data-a="lostexe" data-id="${g.id}"><i>${ic('folder')}</i><span><b>Ya lo tengo</b><small>Indicá dónde está el archivo para jugarlo</small></span><em>›</em></button><button class="lmo" data-a="lostgo" data-id="${g.id}"><i>${ic('play')}</i><span><b>Intentar abrirlo igual</b><small>Probar abrirlo con la ruta guardada</small></span><em>›</em></button><button class="lmc" data-a="mclose">Cancelar</button>`,'lm');return}
