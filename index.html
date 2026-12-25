@@ -6135,8 +6135,6 @@ body.dsn .detail.dsw:not(.cp77):not([class*="egg-"]) .play:not(.ud)>span{animati
 body.dsn .detail.dsw:not(.cp77):not([class*="egg-"]) .play:not(.ud)>.i{animation:plIcIn .95s .2s cubic-bezier(.3,1.4,.5,1) both}
 body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:not(.run):not(.inst):hover>.i{animation:plNudge 2s cubic-bezier(.3,.7,.3,1) infinite}
 body.dsn .detail:not(.cp77):not([class*="egg-"]) .play:not(.run):not(.inst):not(.off):hover{animation:plRing 2.8s cubic-bezier(.2,.8,.2,1) infinite}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.lau>.i{animation:plLaunch 1.5s cubic-bezier(.5,0,.2,1) both}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.lau>span{animation:plTxt 1.5s cubic-bezier(.2,.8,.2,1) both}
 body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.pop{animation:plPop 1s cubic-bezier(.3,1.5,.5,1) both}
 .play .plr{position:absolute;border-radius:50%;background:rgba(0,0,0,.14);transform:translate(-50%,-50%) scale(0);pointer-events:none;animation:plRip 1.1s cubic-bezier(.2,.8,.2,1) forwards}
 .play.run .plr,.play.inst .plr{background:rgba(255,255,255,.2)}
@@ -6154,10 +6152,7 @@ body.perf .play,body.perf .play *,body.nomo .play,body.nomo .play *,body.perf .p
 body.perf .play.start::before,body.nomo .play.start::before{display:none!important}
 @media (prefers-reduced-motion:reduce){.play.start::before{display:none!important}}
 @media (prefers-reduced-motion:reduce){.play,.play *,.play::before{animation:none!important}}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run.start{animation:plBurst 1.6s cubic-bezier(.2,.8,.2,1),plBreath 3.8s 1.6s ease-in-out infinite}
 body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run.start::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#f4f4f6;transform-origin:right center;animation:plWipe 1.2s .05s cubic-bezier(.7,0,.2,1) both;pointer-events:none;z-index:2}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run.start>.i{animation:plStopIn 1s .65s cubic-bezier(.3,1.5,.5,1) both}
-body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run.start>span{animation:plTxtIn .85s .75s cubic-bezier(.2,.8,.2,1) both}
 @keyframes plWipe{0%{transform:scaleX(1)}100%{transform:scaleX(0)}}
 @keyframes plBurst{0%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 0 rgba(255,255,255,.45)}100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 22px rgba(255,255,255,0)}}
 @keyframes plStopIn{0%{opacity:0;transform:scale(.2) rotate(-90deg)}100%{opacity:1;transform:none}}
@@ -7141,15 +7136,12 @@ body .detail::after{z-index:0}
 .detail.cp77 .play:hover>span{text-shadow:2px 0 #ff2a6d,-2px 0 #fff}
 .detail.cp77 .play:hover>.i{animation:tpGl 1.2s steps(2) infinite}
 .detail.cp77 .play::before{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;z-index:3;display:grid;place-items:center}
-.detail.cp77 .play.lau{animation:tpCpL 2.8s steps(1) both}
 .detail.cp77 .play.lau::before{content:"// CONECTANDO //";opacity:1;background:#05060a;color:#00f0ff;font-size:14px;font-weight:800;letter-spacing:.22em;text-shadow:2px 0 #ff2a6d,-2px 0 #fff;animation:tpCpC 2.8s steps(1) both}
 .detail.cp77 .play.lau::after{left:0;top:auto;bottom:0;width:100%;height:4px;transform:none;background:linear-gradient(90deg,#ff2a6d,#00f0ff);z-index:4;animation:tpCpB 2.8s linear both}
-.detail.cp77 .play.lau>span,.detail.cp77 .play.lau>.i{animation:tpCpH 2.8s steps(1) both}
 .detail.cp77 .play.run{outline:0;background:#05060a;color:var(--a);box-shadow:inset 0 0 0 2px var(--a);animation:tpCpR 3s steps(1) infinite}
 .detail.cp77 .play.run::after{left:-30%;top:0;bottom:0;width:30%;height:auto;transform:none;background:linear-gradient(90deg,transparent,rgba(0,240,255,.3),transparent);animation:tpCpS 4s linear infinite}
 .detail.cp77 .play.run>span{animation:tpCpF 8s steps(1) infinite}
 .detail.cp77 .play.run>.i{animation:plLive 2.2s steps(2) infinite}
-.detail.cp77 .play.run.start{animation:tpCpL 2.4s steps(1) both,tpCpR 3s 2.4s steps(1) infinite}
 .detail.cp77 .play.run.start::before{content:"// CONECTADO //";opacity:1;background:#05060a;color:#00f0ff;font-size:14px;font-weight:800;letter-spacing:.22em;text-shadow:2px 0 #ff2a6d;animation:tpCpC 2.4s steps(1) both}
 @keyframes tpGl{0%{transform:translate(0)}33%{transform:translate(-2px,1px)}66%{transform:translate(2px,-1px)}100%{transform:none}}
 @keyframes tpCpI{0%,91%,95%,100%{text-shadow:none;transform:none}92%{text-shadow:3px 0 #ff2a6d,-3px 0 #00f0ff;transform:translateX(2px)}93%{text-shadow:-3px 0 #ff2a6d,3px 0 #00f0ff;transform:translateX(-2px)}94%{text-shadow:none;transform:none;opacity:.6}}
@@ -7166,16 +7158,12 @@ body .detail::after{z-index:0}
 .detail.egg-gta .play:hover>.i{animation:plNudge 2s ease-in-out infinite}
 .detail.egg-gta .play:active{transform:scale(.97)}
 .detail.egg-gta .play::before{content:"";position:absolute;inset:0;left:0;width:auto;transform:none;opacity:0;pointer-events:none;z-index:3;background:none}
-.detail.egg-gta .play.lau{animation:tpGtaP 3.2s cubic-bezier(.3,1.4,.5,1) both}
 .detail.egg-gta .play.lau::before{content:"\2605 \2605 \2605 \2605 \2605 \2605";display:grid;place-items:center;font-size:19px;letter-spacing:.14em;color:#fff;text-shadow:0 0 10px #fff,0 0 22px #ff3d8f;opacity:1;animation:tpGtaSt 3.2s cubic-bezier(.2,.9,.3,1) both}
 .detail.egg-gta .play.lau::after{left:0;top:0;width:auto;height:auto;inset:0;transform:none;background:linear-gradient(90deg,rgba(255,30,70,.7) 50%,rgba(20,120,255,.7) 50%);mix-blend-mode:hard-light;z-index:2;animation:tpGtaSi 3.2s steps(1) both}
-.detail.egg-gta .play.lau>span{animation:tpGtaTx 3.2s ease both}
-.detail.egg-gta .play.lau>.i{animation:tpGtaCar 3.2s cubic-bezier(.5,0,.2,1) both}
 .detail.egg-gta .play.run{background:linear-gradient(120deg,#1a0612,#3a0b24);background-size:100% 100%;color:#ffb3d3;box-shadow:inset 0 0 0 1.5px #ff3d8f,0 0 26px rgba(255,61,143,.5),0 0 50px rgba(0,229,255,.15);animation:tpGtaR 4s ease-in-out infinite}
 .detail.egg-gta .play.run::after{left:0;top:auto;bottom:0;width:100%;height:3px;transform:none;background:linear-gradient(90deg,#ff3d8f,#ffb347,#00e5ff,#ff3d8f);background-size:300% 100%;animation:tpGtaD 5.5s linear infinite}
 .detail.egg-gta .play.run>span{animation:tpGtaNe 9s linear infinite;text-shadow:0 0 10px rgba(255,61,143,.9)}
 .detail.egg-gta .play.run>.i{animation:plLive 2.4s ease-in-out infinite}
-.detail.egg-gta .play.run.start{animation:tpGtaP 2.4s cubic-bezier(.3,1.4,.5,1) both,tpGtaR 4s 2.4s ease-in-out infinite}
 @keyframes tpGtaD{0%{background-position:0 0}100%{background-position:240% 0}}
 @keyframes tpGtaP{0%{transform:scale(1)}20%{transform:scale(.95)}55%{transform:scale(1.06);box-shadow:0 0 0 22px rgba(255,61,143,0)}100%{transform:scale(1)}}
 @keyframes tpGtaSt{0%{opacity:0;transform:scale(.3);letter-spacing:-.2em}25%{opacity:1;transform:scale(1.15);letter-spacing:.2em}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px) scale(1.05)}}
@@ -7191,15 +7179,12 @@ body .detail::after{z-index:0}
 .detail.egg-lis .play:active{transform:scale(.97)}
 .detail.egg-lis .play::before{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;z-index:3;background:none}
 .detail.egg-lis .play::after{content:"";display:block;position:absolute;inset:auto;left:auto;right:14px;top:7px;width:17px;height:13px;transform-origin:50% 60%;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 30%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%238be0ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%232a6fdb%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill=%22url%28%23g%29%22 stroke=%22%23e8f8ff%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 14C14 1 1 2 2.5 11 4 18 12 18 20 15Z%22/%3E%3Cpath d=%22M20 16C13 17 8 26 14 27.500 18 28 20 22 20 16Z%22/%3E%3Cpath d=%22M20 14C26 1 39 2 37.500 11 36 18 28 18 20 15Z%22/%3E%3Cpath d=%22M20 16C27 17 32 26 26 27.500 22 28 20 22 20 16Z%22/%3E%3C/g%3E%3Cpath d=%22M20 12v14%22 stroke=%22%2316324f%22 stroke-width=%221.600%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat;z-index:4;opacity:.95;animation:tpLisFl 4.5s ease-in-out infinite}
-.detail.egg-lis .play.lau{animation:tpLisP 3.2s cubic-bezier(.3,1.3,.5,1) both}
 .detail.egg-lis .play.lau::before{content:"";opacity:1;background:radial-gradient(circle at 30px 50%,rgba(255,255,255,.95) 0 6px,rgba(255,255,255,.4) 7px 9px,transparent 10px),repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 3px),linear-gradient(120deg,#0b5a52,#8a3f0f);animation:tpLisRw 3.2s ease-in-out both}
 .detail.egg-lis .play.lau::after{right:auto;left:-26px;top:50%;width:26px;height:20px;margin-top:-10px;animation:tpLisFly 3.2s ease-in-out both,tpLisW .36s ease-in-out infinite}
-.detail.egg-lis .play.lau>span,.detail.egg-lis .play.lau>.i{animation:tpLisH2 3.2s steps(1) both}
 .detail.egg-lis .play.run{background:linear-gradient(120deg,rgba(15,80,74,.9),rgba(110,55,18,.9));color:#e6fffb;box-shadow:inset 0 0 0 1.5px #2dd4bf,0 0 24px rgba(45,212,191,.35);animation:tpLisR 5.5s ease-in-out infinite}
 .detail.egg-lis .play.run::before{content:"";opacity:1;background:radial-gradient(circle at 28px 50%,transparent 0 10px,rgba(45,212,191,.35) 11px 12px,transparent 13px);background-repeat:no-repeat;transform-origin:28px 50%;animation:tpLisRing 4.6s ease-out infinite}
 .detail.egg-lis .play.run::after{animation:tpLisFl 4.6s ease-in-out infinite}
 .detail.egg-lis .play.run>.i{animation:none}
-.detail.egg-lis .play.run.start{animation:tpLisP 2.4s cubic-bezier(.3,1.3,.5,1) both,tpLisR 5.5s 2.4s ease-in-out infinite}
 @keyframes tpLisH{0%{transform:rotate(0)}70%,100%{transform:rotate(-360deg)}}
 @keyframes tpLisP{0%{transform:scale(1)}25%{transform:scale(.95)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
 @keyframes tpLisRw{0%{opacity:0;filter:none}10%{opacity:1}40%{background-position:0 0,0 0,0 0;filter:hue-rotate(-25deg) saturate(1.4)}70%{opacity:1;filter:hue-rotate(25deg)}100%{opacity:0;filter:none}}
@@ -7217,15 +7202,12 @@ body .detail::after{z-index:0}
 .detail.egg-twd .play:hover::after{opacity:.85;animation:tpTwdC 1s steps(5) both}
 .detail.egg-twd .play:hover>.i{animation:tpTwdJ .8s steps(2) infinite}
 .detail.egg-twd .play:active{transform:translate(4px,4px);box-shadow:0 0 0 #000}
-.detail.egg-twd .play.lau{animation:tpTwdP 3s cubic-bezier(.3,1.6,.5,1) both}
 .detail.egg-twd .play.lau::before{inset:auto;left:50%;top:50%;width:46px;height:54px;margin:-27px 0 0 -23px;opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 70%22%3E%3Cg fill=%22%23240404%22%3E%3Cellipse cx=%2230%22 cy=%2248%22 rx=%2217%22 ry=%2218%22/%3E%3Crect x=%229%22 y=%2219%22 width=%228%22 height=%2228%22 rx=%224%22 transform=%22rotate%28-18 13 33%29%22/%3E%3Crect x=%2219%22 y=%227%22 width=%228%22 height=%2238%22 rx=%224%22/%3E%3Crect x=%2230%22 y=%224%22 width=%228%22 height=%2240%22 rx=%224%22/%3E%3Crect x=%2241%22 y=%229%22 width=%228%22 height=%2236%22 rx=%224%22 transform=%22rotate%288 45 27%29%22/%3E%3Crect x=%2246%22 y=%2236%22 width=%228%22 height=%2224%22 rx=%224%22 transform=%22rotate%2852 50 48%29%22/%3E%3C/g%3E%3Cg fill=%22%23240404%22%3E%3Ccircle cx=%226%22 cy=%2210%22 r=%222.500%22/%3E%3Ccircle cx=%2254%22 cy=%2264%22 r=%223%22/%3E%3Ccircle cx=%2255%22 cy=%2214%22 r=%222%22/%3E%3Ccircle cx=%224%22 cy=%2260%22 r=%222%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;z-index:3;animation:tpTwdH1 3s cubic-bezier(.2,1.5,.4,1) both}
 .detail.egg-twd .play.lau::after{opacity:1;background:linear-gradient(105deg,transparent 22%,#150303 23% 27%,transparent 28%),linear-gradient(105deg,transparent 40%,#150303 41% 46%,transparent 47%),linear-gradient(105deg,transparent 58%,#150303 59% 63%,transparent 64%);animation:tpTwdC2 3s steps(6) both}
-.detail.egg-twd .play.lau>span,.detail.egg-twd .play.lau>.i{animation:tpTwdH 3s steps(1) both}
 .detail.egg-twd .play.run{background:linear-gradient(180deg,#1a0909,#0b0505);color:#ff4d4d;box-shadow:4px 4px 0 #b91c1c;animation:tpTwdR 2.8s steps(1) infinite}
 .detail.egg-twd .play.run::before{inset:auto;left:0;bottom:1px;width:22px;height:30px;opacity:.85;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 44 60%22%3E%3Cg fill=%22%238b1a1a%22%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%226.500%22/%3E%3Cpath d=%22M13 17h14l3 18h-5l-1 23h-5l-1-15-1 15h-5l-1-23h-5z%22 transform=%22translate%280 0%29%22/%3E%3Crect x=%2224%22 y=%2219%22 width=%2219%22 height=%224.500%22 rx=%222.200%22 transform=%22rotate%28-8 24 21%29%22/%3E%3Crect x=%2222%22 y=%2226%22 width=%2219%22 height=%224.500%22 rx=%222.200%22 transform=%22rotate%284 22 28%29%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;z-index:1;animation:tpTwdW 9s linear infinite}
 .detail.egg-twd .play.run::after{opacity:1;inset:auto;left:0;right:0;top:0;height:34px;background:radial-gradient(5px 12px at 10% 0,#b91c1c 0 99%,transparent),radial-gradient(4px 22px at 31% 0,#b91c1c 0 99%,transparent),radial-gradient(6px 14px at 52% 0,#d02020 0 99%,transparent),radial-gradient(4px 26px at 74% 0,#b91c1c 0 99%,transparent),radial-gradient(5px 10px at 92% 0,#b91c1c 0 99%,transparent);background-repeat:no-repeat;transform-origin:top;animation:tpTwdD 6s ease-in-out infinite}
 .detail.egg-twd .play.run>*{z-index:3}
-.detail.egg-twd .play.run.start{animation:tpTwdP 2.4s cubic-bezier(.3,1.6,.5,1) both,tpTwdR 2.8s 2.4s steps(1) infinite}
 @keyframes tpTwdJ{0%{transform:translate(0)}50%{transform:translate(1px,-1px) rotate(2deg)}100%{transform:translate(-1px)}}
 @keyframes tpTwdP{0%{transform:none;box-shadow:4px 4px 0 #000}20%{transform:translate(5px,5px);box-shadow:0 0 0 #000}45%{transform:translate(-4px,-3px) rotate(-2deg);box-shadow:9px 9px 0 #000}70%{transform:translate(3px,1px) rotate(1deg)}100%{transform:none;box-shadow:4px 4px 0 #000}}
 @keyframes tpTwdH1{0%{transform:scale(2.4) rotate(-12deg);opacity:0}30%{transform:scale(.9);opacity:1}45%{transform:scale(1.05)}75%{transform:scale(1);opacity:1}100%{transform:scale(1.05);opacity:0}}
@@ -7241,21 +7223,78 @@ body .detail::after{z-index:0}
 .detail.egg-rdr .play:hover>.i{animation:tpRdrH 2.2s ease-in-out infinite}
 .detail.egg-rdr .play:active{transform:translateY(1px) scale(.98)}
 .detail.egg-rdr .play::before{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;z-index:3;background:none}
-.detail.egg-rdr .play.lau{animation:tpRdrG 3.2s linear both}
-.detail.egg-rdr .play.lau::before{opacity:1;background:radial-gradient(circle at 20% 70%,rgba(214,176,120,.9) 0 14px,transparent 15px),radial-gradient(circle at 12% 40%,rgba(190,150,100,.8) 0 20px,transparent 21px),radial-gradient(circle at 8% 78%,rgba(214,176,120,.8) 0 24px,transparent 25px),radial-gradient(circle at 26% 30%,rgba(190,150,100,.7) 0 12px,transparent 13px);background-repeat:no-repeat;filter:blur(3px);animation:tpRdrD 3.2s ease-out both}
-.detail.egg-rdr .play.lau>span{animation:tpRdrT 3.2s ease-out both}
-.detail.egg-rdr .play.lau>.i{animation:plLaunch 3.2s cubic-bezier(.5,0,.2,1) both}
 .detail.egg-rdr .play.run{background:linear-gradient(180deg,#3a2410,#1c1007);color:#f5d089;box-shadow:inset 0 0 0 2px #d4a24c,0 0 26px rgba(212,162,76,.4);animation:tpRdrR 4.2s steps(1) infinite}
 .detail.egg-rdr .play.run::after{inset:4px;left:4px;top:4px;width:auto;height:auto;transform:none;background:none;border:1px dashed rgba(245,208,137,.55);border-radius:2px;animation:none}
 .detail.egg-rdr .play.run>.i{animation:plLive 2.8s ease-in-out infinite}
-.detail.egg-rdr .play.run.start{animation:tpRdrG 2.4s linear both,tpRdrR 4.2s 2.4s steps(1) infinite}
-.detail.egg-rdr .play.run.start::before{opacity:1;background:linear-gradient(100deg,transparent,rgba(255,236,190,.9),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:tpRdrW 2.4s ease-out both}
 @keyframes tpRdrH{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
 @keyframes tpRdrG{0%{transform:none}12%{transform:translateY(-3px)}24%{transform:translateY(1px)}36%{transform:translateY(-3px)}48%{transform:translateY(1px)}60%{transform:translateY(-2px)}72%{transform:translateY(1px)}100%{transform:none}}
 @keyframes tpRdrD{0%{opacity:0;background-position:-40px 0}25%{opacity:1}100%{opacity:0;background-position:280px -10px}}
 @keyframes tpRdrT{0%{opacity:1}30%{opacity:.4;letter-spacing:.34em}100%{opacity:1;letter-spacing:.2em}}
 @keyframes tpRdrW{0%{background-position:-60% 0}100%{background-position:160% 0}}
 @keyframes tpRdrR{0%{box-shadow:inset 0 0 0 2px #d4a24c,0 0 18px rgba(212,162,76,.3)}20%{box-shadow:inset 0 0 0 2px #e6b85f,0 0 34px rgba(230,184,95,.55)}35%{box-shadow:inset 0 0 0 2px #d4a24c,0 0 22px rgba(212,162,76,.35)}60%{box-shadow:inset 0 0 0 2px #f5d089,0 0 38px rgba(245,208,137,.6)}80%{box-shadow:inset 0 0 0 2px #d4a24c,0 0 20px rgba(212,162,76,.3)}}
+
+/* Botón Jugar: del clic a "Detener" sin cortes. Cada tema termina el clic ya vacío y con el fondo de "en juego"; ahí aparece el contador y el ancho se acomoda (plMorph) */
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.lau.lau.lau.lau>.i{animation:plGo 1.5s cubic-bezier(.45,0,.2,1) both}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.lau>span{animation:plOff 1.5s ease both}
+@keyframes plGo{0%{transform:none;opacity:1}22%{transform:translateX(-5px)}70%,100%{transform:translateX(70px);opacity:0}}
+@keyframes plOff{0%,18%{opacity:1;transform:none}62%,100%{opacity:0;transform:translateX(12px)}}
+body.dsn .detail:not(.cp77):not([class*="egg-"]) .play.run.start{animation:plBurst 1.6s cubic-bezier(.2,.8,.2,1),plBreath 3.8s 1.6s ease-in-out infinite}
+body.dsm .play.lau>.i{animation:plGo 1.4s cubic-bezier(.45,0,.2,1) both!important}
+body.dsm .play.lau>span{animation:plOff 1.4s ease both!important}
+/* cierre hacia el color de "en juego" */
+.detail.cp77 .play.lau{animation:tpCpL2 2.8s ease both}
+.detail.cp77 .play.lau>span,.detail.cp77 .play.lau>.i{animation:tpCut 2.8s steps(1) both}
+.detail.cp77 .play.lau::before{animation:tpCpC2 2.8s linear both}
+.detail.cp77 .play.lau::after{animation:tpCpB2 2.8s cubic-bezier(.5,0,.3,1) both}
+.detail.cp77 .play.run.start{animation:tpCpR 3s ease-in-out infinite}
+.detail.cp77 .play.run.start::before{animation:tpCpC3 2.4s ease both}
+@keyframes tpCut{0%{opacity:1}10%,100%{opacity:0}}
+@keyframes tpCpL2{0%{transform:none}5%{transform:translateX(-5px) skewX(-6deg)}10%{transform:translateX(5px) skewX(4deg)}16%,100%{transform:none}}
+@keyframes tpCpC2{0%,8%{opacity:0;transform:none}9%{opacity:1;transform:translateX(-4px)}13%{transform:translateX(4px)}17%{transform:none;opacity:.6}22%,100%{opacity:1;transform:none}}
+@keyframes tpCpB2{0%,9%{width:0;opacity:1}88%{width:100%;opacity:1}100%{width:100%;opacity:0}}
+@keyframes tpCpC3{0%{opacity:1;transform:translateX(4px)}4%{transform:translateX(-3px)}8%,42%{opacity:1;transform:none}58%,100%{opacity:0;transform:none}}
+.detail.egg-gta .play.lau{animation:tpGtaE 3.2s ease both}
+.detail.egg-gta .play.lau>span,.detail.egg-gta .play.lau>.i{animation:tpOut 3.2s ease both}
+.detail.egg-gta .play.lau::before{animation:tpGtaS2 3.2s ease both}
+.detail.egg-gta .play.lau::after{background:linear-gradient(90deg,rgba(255,30,70,.85),rgba(255,30,70,0) 48%,rgba(20,120,255,0) 52%,rgba(20,120,255,.85));mix-blend-mode:normal;animation:tpGtaS3 3.2s ease-in-out both}
+@keyframes tpOut{0%{opacity:1}14%,100%{opacity:0}}
+@keyframes tpGtaE{0%{transform:none;box-shadow:inset 0 0 0 0 #28081a,0 12px 34px rgba(255,61,143,.6)}10%{transform:scale(.97)}26%{transform:scale(1.03)}40%,66%{transform:none;box-shadow:inset 0 0 0 0 #28081a,0 12px 34px rgba(255,61,143,.6)}92%,100%{transform:none;box-shadow:inset 0 0 26px 44px #28081a,0 0 26px rgba(255,61,143,.35)}}
+@keyframes tpGtaS2{0%,10%{opacity:0;clip-path:inset(0 100% 0 0)}14%{opacity:1;clip-path:inset(0 78% 0 0)}44%{clip-path:inset(0 0 0 0)}48%{transform:scale(1.12)}56%,78%{transform:none;opacity:1}94%,100%{opacity:0;clip-path:inset(0);transform:none}}
+@keyframes tpGtaS3{0%,10%{opacity:0;transform:none}20%{opacity:1;transform:none}32%{opacity:.25;transform:none}32.1%{transform:scaleX(-1)}42%{opacity:1;transform:scaleX(-1)}54%{opacity:.25;transform:scaleX(-1)}54.1%{transform:none}64%{opacity:1;transform:none}84%,100%{opacity:0;transform:none}}
+.detail.egg-gta .play.run.start{animation:tpGtaI 1.2s ease both,tpGtaR 4s 1.2s ease-in-out infinite}
+@keyframes tpGtaI{from{box-shadow:inset 0 0 0 0 #ff3d8f,0 0 26px rgba(255,61,143,.35),0 0 40px rgba(0,229,255,0)}to{box-shadow:inset 0 0 0 1.5px #ff3d8f,0 0 18px rgba(255,61,143,.4),0 0 40px rgba(0,229,255,.1)}}
+.detail.egg-lis .play.lau{animation:tpLisE 3.2s ease both}
+.detail.egg-lis .play.lau>span,.detail.egg-lis .play.lau>.i{animation:tpOut 3.2s ease both}
+.detail.egg-lis .play.lau::before{animation:tpLisR2 3.2s ease-in-out both}
+@keyframes tpLisE{0%,74%{box-shadow:0 14px 34px -8px rgba(45,212,191,.7)}0%{transform:none}12%{transform:scale(.97)}32%{transform:scale(1.025)}50%,100%{transform:none}100%{box-shadow:0 0 14px 0 rgba(45,212,191,0)}}
+@keyframes tpLisR2{0%{opacity:0;filter:none}18%{opacity:1}42%{filter:hue-rotate(-22deg) saturate(1.3)}66%{filter:hue-rotate(18deg) saturate(1)}80%{filter:hue-rotate(0deg) saturate(1) brightness(1)}100%{opacity:1;filter:hue-rotate(0deg) saturate(.95) brightness(.66)}}
+.detail.egg-lis .play.run.start{animation:tpLisI 1.2s ease both,tpLisR 5.5s 1.2s ease-in-out infinite}
+@keyframes tpLisI{from{box-shadow:inset 0 0 0 0 #2dd4bf,0 0 14px rgba(45,212,191,0)}to{box-shadow:inset 0 0 0 1.5px #2dd4bf,0 0 14px rgba(45,212,191,.25)}}
+.detail.egg-twd .play.lau{animation:tpTwdE 3s ease both}
+.detail.egg-twd .play.lau>span,.detail.egg-twd .play.lau>.i{animation:tpOut 3s ease both}
+.detail.egg-twd .play.lau::before{animation:tpTwdM 3s ease both}
+.detail.egg-twd .play.lau::after{animation:tpTwdN 3s ease both}
+@keyframes tpTwdE{0%{transform:none;box-shadow:inset 0 0 0 0 #120707,4px 4px 0 #000}12%{transform:translate(4px,4px);box-shadow:inset 0 0 0 0 #120707,0 0 0 #000}24%{transform:translate(-2px,-1px) rotate(-.8deg);box-shadow:inset 0 0 0 0 #120707,6px 6px 0 #000}38%,62%{transform:none;box-shadow:inset 0 0 0 0 #120707,4px 4px 0 #000}92%,100%{transform:none;box-shadow:inset 0 0 26px 44px #120707,4px 4px 0 #b91c1c}}
+@keyframes tpTwdM{0%,8%{transform:scale(1.9) rotate(-10deg);opacity:0}16%{transform:scale(.94);opacity:1}24%,66%{transform:none;opacity:1}88%,100%{transform:translateY(5px);opacity:0}}
+@keyframes tpTwdN{0%,26%{clip-path:inset(0 0 100% 0);opacity:1}50%{clip-path:inset(0);opacity:1}68%{clip-path:inset(0);opacity:1}88%,100%{clip-path:inset(0);opacity:0}}
+.detail.egg-twd .play.run,.detail.egg-twd .play.run.start{animation-timing-function:ease-in-out}
+/* Red Dead Redemption 2: el hierro caliente marca el cuero; la quemadura avanza y lo deja oscuro, como queda en juego */
+.detail.egg-rdr .play:hover{letter-spacing:.2em}
+.detail.egg-rdr .play:hover>.i{animation:plNudge 2.4s ease-in-out infinite}
+.detail.egg-rdr .play.lau{animation:tpRdE 3.2s ease both}
+.detail.egg-rdr .play.lau>span{z-index:3;animation:tpRdT 3.2s ease both}
+.detail.egg-rdr .play.lau>.i{z-index:3;animation:tpRdT 3.2s ease both}
+.detail.egg-rdr .play.lau::before{opacity:1;z-index:0;filter:none;background:radial-gradient(60px 30px at 20% 10%,rgba(90,50,20,.35),transparent),radial-gradient(80px 34px at 75% 95%,rgba(0,0,0,.4),transparent),linear-gradient(180deg,#3a2410,#1c1007);-webkit-mask:linear-gradient(97deg,#000 46%,transparent 54%) no-repeat;mask:linear-gradient(97deg,#000 46%,transparent 54%) no-repeat;-webkit-mask-size:240% 100%;mask-size:240% 100%;animation:tpRdB 3.2s linear both}
+.detail.egg-rdr .play.lau::after{content:"";inset:0;left:0;top:0;width:auto;height:auto;transform:none;z-index:2;mix-blend-mode:screen;background:linear-gradient(97deg,transparent 45.5%,rgba(150,40,5,.75) 48%,#ff8a2a 49.6%,#ffe2a0 50.3%,rgba(255,120,30,.55) 51.4%,transparent 54%) no-repeat;background-size:240% 100%;animation:tpRdK 3.2s linear both}
+@keyframes tpRdE{0%{transform:none;box-shadow:inset 0 1px 0 rgba(255,244,207,.55),0 8px 20px rgba(0,0,0,.45)}8%{transform:translateY(2px)}18%,100%{transform:none}70%,100%{box-shadow:inset 0 1px 0 rgba(255,244,207,0),0 0 22px rgba(255,138,42,.28)}}
+@keyframes tpRdT{0%{color:#2a1505;text-shadow:none;opacity:1}16%{color:#ffe9b8;text-shadow:0 0 8px #ff8a2a,0 0 18px rgba(255,90,10,.8);opacity:1}58%{color:#ffc36b;text-shadow:0 0 6px rgba(255,120,30,.8),0 0 14px rgba(255,80,10,.4);opacity:1}84%,100%{color:#8a4a18;text-shadow:none;opacity:0}}
+@keyframes tpRdB{0%,14%{-webkit-mask-position:100% 0;mask-position:100% 0}76%,100%{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes tpRdK{0%,12%{background-position:100% 0;opacity:0}16%{opacity:1}72%{opacity:1}76%,100%{background-position:0 0;opacity:0}14%{background-position:100% 0}}
+.detail.egg-rdr .play.run{animation-timing-function:ease-in-out}
+.detail.egg-rdr .play.run.start{animation:tpRdI 1.3s ease both,tpRdrR 4.2s 1.3s ease-in-out infinite}
+.detail.egg-rdr .play.run.start::after{animation:tpRdD 1.4s .3s ease both}
+@keyframes tpRdI{from{box-shadow:inset 0 0 0 0 #d4a24c,0 0 22px rgba(255,138,42,.28)}to{box-shadow:inset 0 0 0 2px #d4a24c,0 0 18px rgba(212,162,76,.3)}}
+@keyframes tpRdD{from{opacity:0}to{opacity:1}}
 
 /* Minimalista: animaciones de entrada (sin brillos) */
 body.dsm .vpi{animation:vpp .7s var(--mout) backwards!important}
@@ -8540,10 +8579,7 @@ body.dsm .b2,body.dsm .hm-go,body.dsm .play,body.dsm .cp{transition:background-c
 body.dsm .b2:active,body.dsm .hm-go:active,body.dsm .play:active,body.dsm .cp:active{transform:scale(.97)!important;opacity:1!important}
 body.dsm .play .plr{animation:plRip 1s var(--mout) forwards!important}body.dsm:where(:not(.light)) .play .plr{background:rgba(255,255,255,.16)}
 body.dsm .play:not(.run):not(.inst):hover>.i{transform:translateX(2px)!important;transition:transform .25s var(--mout)!important}
-body.dsm .play.lau>.i{animation:dsmGo 1.1s var(--mout) both!important}
-body.dsm .play.lau>span{animation:dsmFade .9s var(--mease) both!important}
 body.dsm .play.run>.i{animation:dsmLive 3s ease-in-out infinite!important}
-body.dsm .play.run.start{animation:dsmFade .8s var(--mease) both!important}
 body.dsm .nav a.on .i,body.dsm .nav a.act .i{transition:opacity .25s var(--mease)!important}
 body.dsm #view,body.dsm .scroll,body.dsm #list{scroll-behavior:smooth}
 @keyframes dsmPop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
@@ -8822,12 +8858,16 @@ async function docRun(g,since){if(!(window.winteerNative&&winteerNative.docScan)
     const ago=t=>new Date(t).toLocaleString('es-AR',{hour:'2-digit',minute:'2-digit'}),seen=new Set();
     modal(`<h3>Por qué se cerró ${esc(g.name)}</h3><p class="hint2">Windows anotó estos errores justo cuando el juego se cerró.</p>${r.list.filter(it=>{const k=(it.mod||'')+it.code;if(seen.has(k))return false;seen.add(k);return true}).slice(0,2).map(it=>{const e=docExplain(g,it);return `<div class="inf-c" style="margin-top:12px;text-align:left"><small style="color:var(--muted)">${ago(it.t)} · ${esc(it.app)}${it.mod?' · '+esc(it.mod):''}${it.code?' · '+esc(it.code):''}</small><p style="margin:6px 0 10px">${esc(e.t)}</p><div class="chips">${e.fx.map(k=>`<button class="cp" data-a="docfix" data-k="${k}" data-id="${g.id}">${k==='validate'?'Verificar archivos en Steam':DOCF[k][0]}</button>`).join('')}</div></div>`}).join('')}<div class="bs"><button class="b2" data-a="close">Cerrar</button></div>`)}catch(e){}}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.detail .play');if(!b||document.body.classList.contains('nomo'))return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,o=document.createElement('i');o.className='plr';o.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left}px;top:${e.clientY-r.top}px`;b.appendChild(o);setTimeout(()=>o.remove(),1150);
-  if(b.classList.contains('run'))PLH.t=0;else if(!(PLH.id===S.sel&&Date.now()<PLH.t)&&!b.classList.contains('inst')&&!b.classList.contains('off')){b.classList.remove('lau');void b.offsetWidth;b.classList.add('lau');const T=b0()?PLT.e:PLT.u;PLH.id=S.sel;PLH.t=Date.now()+T;PLH.c=0;PLH.s=0;setTimeout(()=>b.classList.remove('lau'),T)}},true);
+  if(b.classList.contains('run'))PLH.t=0;else if(!document.body.classList.contains('perf')&&!(PLH.id===S.sel&&Date.now()<PLH.t)&&!b.classList.contains('inst')&&!b.classList.contains('off')){b.classList.remove('lau');void b.offsetWidth;b.classList.add('lau');const T=b0()?PLT.e:PLT.u;PLH.id=S.sel;PLH.t=Date.now()+T;PLH.c=0;PLH.s=0;setTimeout(()=>{b.classList.remove('lau');if(!PLH.w&&b.isConnected)plMorph(b.offsetWidth)},T)}},true);
 /* la animación de entrada del botón corre una sola vez: no se repite al sacar el mouse */
 document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('.detail .play');if(b&&!b.classList.contains('ud'))b.classList.add('ud')},{passive:true});
 /* mientras corre una animación del botón Jugar, la página del juego no se rearma: antes se cortaba al instante. u/e: clic normal y de los temas; su/se: paso a "en juego" */
 const PLT={u:1500,e:3200,su:1700,se:2400},PLH={id:'',t:0,c:0,s:0,w:0};
-function plHold(swap){const n=PLH.t-Date.now();if(swap||n<=0||PLH.id!==S.sel||!$('.detail .play')){if(swap)PLH.t=0;return false}if(!PLH.w)PLH.w=setTimeout(()=>{PLH.w=0;if(S.view!=='games'||PLH.id!==S.sel)return;PLH.t=0;const g=S.playing&&S.playing.id===S.sel;if(g&&!PLH.s){PLH.s=1;S.plStart=Date.now();const T=b0()?PLT.se:PLT.su;renderDetail(false);PLH.t=Date.now()+T;setTimeout(()=>{const b=$('.detail .play.start');if(b)b.classList.remove('start')},T)}else renderDetail(false)},n+20);return true}
+/* paso a "en juego": el ancho va del botón viejo al nuevo y el contenido aparece encima del fondo ya puesto */
+function plMorph(w0){const b=$('.detail .play');if(!b||!b.animate||!(w0>0)||document.body.classList.contains('nomo')||document.body.classList.contains('perf'))return;const w1=b.offsetWidth,cp=b.closest('.cp77')&&b.classList.contains('start'),d=cp?1150:320;
+  if(Math.abs(w1-w0)>1)b.animate([{width:w0+'px',minWidth:0},{width:w1+'px',minWidth:0}],{duration:750,easing:'cubic-bezier(.3,.7,.2,1)'});
+  b.querySelectorAll(':scope>.i,:scope>span').forEach(e=>e.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:700,delay:d,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}
+function plHold(swap){const n=PLH.t-Date.now();if(swap||n<=0||PLH.id!==S.sel||!$('.detail .play')){if(swap)PLH.t=0;return false}if(!PLH.w)PLH.w=setTimeout(()=>{PLH.w=0;if(S.view!=='games'||PLH.id!==S.sel)return;PLH.t=0;const g=S.playing&&S.playing.id===S.sel,ob=$('.detail .play'),w0=ob?ob.offsetWidth:0;if(!PLH.s)setTimeout(()=>plMorph(w0),0);if(g&&!PLH.s){PLH.s=1;S.plStart=Date.now();const T=b0()?PLT.se:PLT.su;renderDetail(false);PLH.t=Date.now()+T;setTimeout(()=>{const b=$('.detail .play.start');if(b)b.classList.remove('start')},T)}else renderDetail(false)},n+20);return true}
 let STDL={};
 function dlSet(d){const o={};for(const k in STDL)if(/^ep_/.test(k))o[k]=STDL[k];for(const a in (d||{}))o['g'+a]=d[a];const ch=JSON.stringify(o)!==JSON.stringify(STDL);STDL=o;if(ch)plRefresh()}
 const dlOf=g=>g?(STDL[g.id]||(isSteamG(g)?STDL['g'+g.app]:null)):null;
