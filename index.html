@@ -19637,13 +19637,20 @@ function pgHTML(){const qm=srMatcher(S.q),I=g=>SWP.ico[g.id]?`<div class="th"><i
   if(!l.length)return '<p style="color:var(--muted);padding:14px;font-size:13px">Sin resultados</p>';const z=new Map(SWP.cats.map(c=>[c,[]]));for(const g of l){const c=g.cat||SWP.cat[g.id]||'Otros';z.has(c)||z.set(c,[]);z.get(c).push(g)}
   return `<div class="pgl">${[...z].filter(x=>x[1].length).map(([c,a])=>`<h4>${esc(c)}${a.length>1?`<i>${a.length}</i>`:''}</h4>`+a.map(g=>`<div class="it${g.id===S.sel?' sel':''}${SWP.bsy[g.id]?' bsy':''}" data-a="sel" data-id="${esc(g.id)}">${I(g)}<div style="min-width:0;flex:1"><b>${esc(g.name)}</b></div>${SWP.on[g.id]?'<i class="sdt g" title="Abierto"></i>':''}</div>`).join('')).join('')}</div>`}
 /* solo redibuja si la sección de programas está a la vista y algo cambió */
+/* fondo y logo de los programas que no son de Steam: se piden una sola vez, al abrir su página, y solo si el nombre coincide exacto */
+let SWA={};try{SWA=JSON.parse(localStorage.getItem('wt_swa')||'{}')||{}}catch(e){}const SWAP=new Set(),swaK=g=>nrm(String(g.name||''));
+async function swArt(g){const k=swaK(g),o=SWA[k];if(!WN||!ST.key||!k||SWAP.has(k)||(o&&(o.h&&o.l||Date.now()-o.t<30*864e5)))return;SWAP.add(k);
+  const H={headers:{Authorization:'Bearer '+ST.key}},B='https://www.steamgriddb.com/api/v2/',q=async p=>{const r=await nf(B+p,H);if(r.status===404)return [];if(!r.ok)throw r.status;return ((await r.json())||{}).data||[]};
+  try{const m=(await q('search/autocomplete/'+encodeURIComponent(g.name))).find(x=>nrm(String(x.name||''))===k),f='?types=static&nsfw=false&humor=false&epilepsy=false',[h,l]=m?await Promise.all([q('heroes/game/'+m.id+f),q('logos/game/'+m.id+f)]):[[],[]],u=a=>(a.find(x=>x&&/^https:/.test(x.url||''))||{}).url||'';
+    SWA[k]={h:u(h),l:u(l),t:Date.now()};try{localStorage.setItem('wt_swa',JSON.stringify(SWA))}catch(e){}if(SWA[k].h||SWA[k].l)swDet()}catch(e){}finally{setTimeout(()=>SWAP.delete(k),120000)}}
+const swA=g=>{const o=!(!g.pg&&isSteamG(g))&&SWA[swaK(g)]||{};return {h:o.h?wi(o.h):'',l:o.l?wi(o.l):''}};
 /* página de un programa: mismo armado que la de un juego, con su ícono, su descripción y sus horas */
-const pgSig=g=>[g.id,SWP.on[g.id]?1:0,SWP.bsy[g.id]?1:0,Math.round((+g.swh||0)*10),g.swl||'',SWP.ico[g.id]?1:0,(g.desc||SWP.desc[g.id]||'').length].join('|');
-function pgDet(g,swap){const d=$('#detail'),st=!g.pg&&isSteamG(g),ic0=SWP.ico[g.id]||'',on=SWP.on[g.id],bs=SWP.bsy[g.id]&&!on,ds=g.mdesc||g.desc||SWP.desc[g.id]||'',ct=g.cat||SWP.cat[g.id]||'';d._pg=pgSig(g);document.body.classList.remove('cpg');egBody('');if(st){sgdb(g);setTimeout(amb,50)}
-  d.className='detail pgd'+(st?' pga':'')+(swap?' dsw':'');
-  d.innerHTML=`<div class="dbg">${st?`<img class="blur" src="${art.hero(g)}" data-fb="${art.wide(g)}" alt="">`:ic0?`<img class="blur" src="${ic0}" alt="">`:''}</div>${st?`<div class="media"><img style="${kbd()}" src="${art.hero(g)}" data-fb="${art.wide(g)}" alt=""></div>`:''}
+const pgSig=g=>[g.id,SWP.on[g.id]?1:0,SWP.bsy[g.id]?1:0,Math.round((+g.swh||0)*10),g.swl||'',SWP.ico[g.id]?1:0,(SWA[swaK(g)]||{}).t||0,(g.desc||SWP.desc[g.id]||'').length].join('|');
+function pgDet(g,swap){const d=$('#detail'),st=!g.pg&&isSteamG(g),ic0=SWP.ico[g.id]||'',ar=swA(g),on=SWP.on[g.id],bs=SWP.bsy[g.id]&&!on,ds=g.mdesc||g.desc||SWP.desc[g.id]||'',ct=g.cat||SWP.cat[g.id]||'';d._pg=pgSig(g);document.body.classList.remove('cpg');egBody('');if(st){sgdb(g);setTimeout(amb,50)}else swArt(g);
+  d.className='detail pgd'+(st||ar.h?' pga':'')+(swap?' dsw':'');
+  d.innerHTML=`<div class="dbg">${st?`<img class="blur" src="${art.hero(g)}" data-fb="${art.wide(g)}" alt="">`:ar.h?`<img class="blur" src="${esc(ar.h)}" alt="">`:ic0?`<img class="blur" src="${ic0}" alt="">`:''}</div>${ar.h?`<div class="media"><img style="${kbd()}" src="${esc(ar.h)}" alt=""></div>`:''}${st?`<div class="media"><img style="${kbd()}" src="${art.hero(g)}" data-fb="${art.wide(g)}" alt=""></div>`:''}
   <div class="dc ${swap?'swap':''}"><div class="dtop">${g.pg?'':`<button class="chip btn2" data-a="edit">${ic('edit')} Editar</button>`}</div>
-    <div class="logo">${st?`<img src="${art.logo(g)}" data-txt="${esc(g.name)}" alt="${esc(g.name)}">`:`<div class="pglo">${ic0?`<img src="${ic0}" alt="">`:'<div class="pgn"></div>'}<h1>${esc(g.name)}</h1></div>`}</div>
+    <div class="logo">${st?`<img src="${art.logo(g)}" data-txt="${esc(g.name)}" alt="${esc(g.name)}">`:ar.l?`<img src="${esc(ar.l)}" data-txt="${esc(g.name)}" alt="${esc(g.name)}">`:`<div class="pglo">${ic0?`<img src="${ic0}" alt="">`:'<div class="pgn"></div>'}<h1>${esc(g.name)}</h1></div>`}</div>
     <div class="tool"><button class="play${bs?' bsy':''}" data-a="swgo" data-id="${esc(g.id)}">${ic('play')}<span>${bs?'Abriendo…':on?'Mostrar':'Abrir'}</span></button>
       <div class="info">${ic('clock')}<div><small>Tiempo de uso</small><b>${fh(+g.swh||0)}</b></div></div>
       <div class="info">${ic('cal')}<div><small>Última vez</small><b>${g.swl||'—'}</b></div></div></div>
@@ -19841,7 +19848,7 @@ Object.assign(A,{
     const q=L.slice(),w=async()=>{while(q.length){const g=q.shift(),k=trk(g);try{await winteerNative.trlUnmark(k);const r=await winteerNative.trlGet({key:k,app:g.app||0,name:g.name});if(r&&r.url){TRX[k]=r.url;ok++;TRM.sel.delete(g.id)}else TRX[k]=r&&r.none?'':undefined}catch(e){}n++;if(bt)bt.innerHTML=`Instalando <b>${n}</b> de ${L.length}…`}};
     await Promise.all([w(),w()]);try{TRM.sizes=await winteerNative.trlSizes()||{}}catch(e){}await trlLoad();TRM.busy=0;tgRender();toast(ok?`Listo: instalé ${ok} ${ok===1?'trailer':'trailers'}`:'No se encontraron trailers para esos juegos')}
 });
-async function autoInfo(){if(!igOn()||AIN)return;AIN=1;const q=G.filter(g=>!okInfo(g)&&!IFAIL.has(g.id));let n=0;const P=()=>{const e=$('#ifp');if(e)e.textContent=`${n}/${q.length+n} juegos`};
+async function autoInfo(){if(!igOn()||AIN)return;AIN=1;const q=G.filter(g=>!swOf(g)&&!okInfo(g)&&!IFAIL.has(g.id));let n=0;const P=()=>{const e=$('#ifp');if(e)e.textContent=`${n}/${q.length+n} juegos`};
   const w=async()=>{while(q.length&&igOn()){await idleWait();const g=q.shift();if(!g)break;await loadInfo(g);n++;P()}};await Promise.all([w(),w()]);AIN=0;if(n&&S.view==='games'&&S.tab==='info'&&$('#tabc'))renderTab()}
 
 /* ---------- modo consola (pantalla completa, estilo consola) ---------- */
@@ -19851,7 +19858,7 @@ const BPNV=[['home','Inicio'],['games','Biblioteca'],['sagas','Sagas'],['friends
 const bpSg=g=>((typeof SGC!=='undefined'&&SGC&&SGC.m&&SGC.m[g.id])||{}).cn||'';
 const bpPnl=()=>!!BP&&(BP.sec==='sagas'||BP.sec==='friends'||BP.sec==='settings'||BP.sec==='stats');
 function bpCur(){return BP&&(BP.fg||(bpPnl()?null:bpList()[BP.i]))||null}
-function bpList(){let l=G.filter(g=>!g.hide&&(!BP.inst||instOf(g))&&(!visOn()||visOk(g))&&(!BP.q||srHas(g.name,BP.q)));
+function bpList(){let l=G.filter(g=>!g.hide&&!swOf(g)&&(!BP.inst||instOf(g))&&(!visOn()||visOk(g))&&(!BP.q||srHas(g.name,BP.q)));
   if(BP.tab==='fav')l=l.filter(g=>g.fav).sort((a,b)=>lastTs(b)-lastTs(a)||NCOL.compare(a.name,b.name));
   else if(BP.tab==='inst')l=l.filter(instOf).sort((a,b)=>lastTs(b)-lastTs(a)||NCOL.compare(a.name,b.name));
   else if(BP.tab==='rec')l=l.filter(g=>lastTs(g)>0).sort((a,b)=>lastTs(b)-lastTs(a)).slice(0,40);
