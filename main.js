@@ -871,6 +871,26 @@ function achQNext() {
   let ok = false; const next = () => { if (ok) return; ok = true; setTimeout(achQNext, 250); };
   try { achShow(o, next); } catch (e) { next(); }
 }
+/* Pantalla completa exclusiva: el sonido se oye pero Windows no dibuja la ventana. Se comprueba con una captura y, si no se vio, el aviso se repite al salir del juego o al volver a WINTER */
+let achMiss = [], achMissT = null, achOkId = '';
+async function achCheck(win, o, PH, h) {
+  const cur = curAny(); if (process.platform !== 'win32' || !cur || achOkId === cur.id) return;
+  try {
+    const W = parseFloat(await win.webContents.executeJavaScript("getComputedStyle(document.documentElement).getPropertyValue('--W')")) || 0; if (!W || win.isDestroyed()) return;
+    const d = screen.getPrimaryDisplay(), b = win.getBounds(), D = { x: b.x - d.bounds.x, y: b.y - d.bounds.y };
+    win.setContentProtection(false); await new Promise((r) => setTimeout(r, 220));
+    let im = null; try { const ss = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: d.bounds.width, height: d.bounds.height } }); const x = ss.find((q) => String(q.display_id) === String(d.id)) || (ss.length === 1 ? ss[0] : null); im = x && x.thumbnail; } finally { try { if (!win.isDestroyed()) win.setContentProtection(true); } catch (e) {} }
+    if (!im || im.isEmpty()) return;
+    const z = im.getSize(), S = require('./achseen.js');
+    if (S.seen(im.toBitmap(), z.width, z.height, S.points(D, W, PH, h, z.width / d.bounds.width))) { achOkId = cur.id; return; }
+    achMiss.push(Object.assign({}, o, { re: 1 })); if (achMiss.length > 20) achMiss.shift();
+    if (!achMissT) achMissT = setInterval(() => { if (!curAny()) achReplay(1500); }, 2000);
+  } catch (e) {}
+}
+function achReplay(ms) {
+  clearInterval(achMissT); achMissT = null; const l = achMiss; achMiss = []; if (l.length) setTimeout(() => l.forEach(achToast), ms || 0);
+}
+app.on('browser-window-focus', (_e, w) => { if (achMiss.length && w === win) achReplay(600); });
 let achVol = 0.6; /* volumen de Ajustes (0 a 1); 0.6 es el valor de fábrica */
 const achSetVol = (v) => { if (typeof v === 'number' && v >= 0 && v <= 1) achVol = v; };
 function achShow(o, done) {
@@ -923,7 +943,7 @@ ${sndSrc ? `<audio id="au" preload="auto" src="${sndSrc}"></audio>` : ''}<script
   const fin = () => { if (end) return; end = true; clearTimeout(guard); try { if (!win.isDestroyed()) win.destroy(); } catch (e) {} if (achWin === win) achWin = null; done(); };
   let guard = setTimeout(fin, 20000);
   const vol = Math.round(Math.min(1, achVol * 0.5) * 1000) / 1000;
-  const go = () => { if (started || end) return; started = true; clearTimeout(guard); guard = setTimeout(fin, 20000); try { win.showInactive(); } catch (e) {} setTimeout(() => { if (!end && !win.isDestroyed()) win.webContents.executeJavaScript('achGo(' + vol + ')').catch(fin); }, 60); };
+  const go = () => { if (started || end) return; started = true; clearTimeout(guard); guard = setTimeout(fin, 20000); try { win.showInactive(); } catch (e) {} setTimeout(() => { if (!end && !win.isDestroyed()) win.webContents.executeJavaScript('achGo(' + vol + ')').catch(fin); }, 60); [0, 500, 1500, 3000].forEach((ms) => setTimeout(() => { try { if (!end && !win.isDestroyed()) { win.setAlwaysOnTop(true, 'screen-saver', 1); win.moveTop(); } } catch (e) {} }, ms)); /* algunos juegos sin bordes se ponen adelante de todo */ if (!o.re) setTimeout(() => { if (!end) achCheck(win, o, PH, h); }, 2500); };
   win.on('page-title-updated', (_e, t) => { if (t === 'fin') fin(); });
   win.on('closed', fin); win.webContents.on('render-process-gone', fin);
   win.once('ready-to-show', go); win.webContents.once('did-finish-load', () => setTimeout(go, 400));
