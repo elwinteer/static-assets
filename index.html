@@ -8718,6 +8718,8 @@ body.light.dsm .st3 .s3sw button.on{background:#17171d!important;color:#fff!impo
 
 
 /* Ajustes */
+#bp .ajg{position:absolute;left:calc(5vw - 1vh);right:calc(5vw - 1vh);top:19.556vh;height:68.3vh;box-sizing:border-box;padding:1vh;overflow:auto;scrollbar-width:none;scroll-padding:1vh}#bp .ajg section{display:grid;grid-template-columns:24vw 1fr;margin-bottom:1.55vh}#bp .ajg section:last-child{margin-bottom:0}#bp .ajg h3{margin:0;padding-top:1.7vh;font-size:1.95vh;font-weight:600;color:rgba(255,255,255,.72)}#bp .ajg section>div{display:grid;gap:.6vh;min-width:0}
+#bp .ajg .sor{height:5.75vh;gap:2.4vh;padding:0 2.2vh}#bp .ajg .sor b{font-size:1.95vh;line-height:1.2}#bp .ajg .sor small{margin-top:.25vh;font-size:1.5vh;line-height:1.2}#bp .aj .ajg .sor em{font-size:1.85vh}#bp .ajg .sor u{flex:none;width:24vh;padding:1.4vh 0;text-decoration:none;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)) 50%/100% .6vh no-repeat}#bp .ajg .sor u i{display:block;height:.6vh;border-radius:1vh;background:#fff}#bp .ajg .aj-rg{min-width:9vh;text-align:right}
 .tgg .bpf{outline:3px solid #fff!important;outline-offset:3px;opacity:1!important}.tgg .tgc.bpf .im{outline:3px solid #fff;outline-offset:3px}.tgg .tgc.bpf{outline:0!important}
 
 
@@ -8835,7 +8837,7 @@ body.bpon #tbar{display:none}
 #bp .aj .sol h3{margin:2.2vh 0 .6vh}#bp .aj .sol>div{max-height:68.3vh;box-sizing:border-box}#bp .aj .sor em{font-size:1.95vh;font-weight:600;line-height:1.3;height:auto;color:rgba(255,255,255,.66);white-space:nowrap}#bp .aj .sor.s em{color:#fff}#bp .aj .sor.s .aj-ch::before,#bp .aj .sor.s .aj-rg::before{content:"‹";margin-right:1.1vh;color:rgba(255,255,255,.55)}#bp .aj .sor.s .aj-ch::after,#bp .aj .sor.s .aj-rg::after{content:"›";margin-left:1.1vh;color:rgba(255,255,255,.55)}
 #bp .ajv{flex:none;width:9vh;height:5.06vh;border-radius:.6vh;overflow:hidden;background:rgba(255,255,255,.08)}#bp .ajv>*{display:block;width:100%;height:100%;object-fit:cover}
 #bp .aj .szb>svg{position:absolute;left:4.07vh;top:4.07vh;width:15vh;height:15vh;margin-left:-1.6vh;color:rgba(255,255,255,.92)}#bp .aj .szb:has(>svg)::after{content:none}#bp .aj .szb>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}#bp .aj .szb>video.on{opacity:1}
-#bp .aj .szb .szl{max-width:100%;max-height:none;text-wrap:balance}#bp .aj .szb p{margin:1.6vh 0 0;max-width:62vh;font-size:1.95vh;line-height:1.5;color:rgba(255,255,255,.76);text-wrap:pretty}#bp .aj .szb u{height:.7vh;margin-top:3vh;max-width:none;text-decoration:none;cursor:pointer}
+#bp .aj .szb .szl{max-width:100%;max-height:none;text-wrap:balance}#bp .aj .szb p{margin:1.6vh 0 0;max-width:62vh;font-size:1.95vh;line-height:1.5;color:rgba(255,255,255,.76);text-wrap:pretty}
 #bp .ajo{display:flex;flex-wrap:wrap;gap:1vh 3vh;margin-top:3vh}#bp .ajo button{padding:0;border:0;background:none;font-family:inherit;font-size:2.1vh;font-weight:600;color:rgba(255,255,255,.5);cursor:pointer;transition:color .25s}#bp .ajo button.on{color:#fff}
 </style>
 </head>
@@ -20457,46 +20459,50 @@ function bpEsAct(){const z=bpEs(),C=bpEsC(),t=z.p?'jug':z.t;
   if(t==='hit'){z.hp=!z.hp;z.pg=0;z.an=z.hp?1:-1;bpSnd('ok');bpStPaint();return}const p=bpEsPer();if(p)bpEsOpen(p);else{bpRumble(.4,40);bpSnd('bk')}}
 function bpEsYear(){const z=bpEs(),Y=bpEsYs();if(Y.length<2)return;z.y=Y[(Y.indexOf(bpEsC().y)+1)%Y.length];z.p=null;z.j=z.g=0;z.an=2;bpEsC(1);bpSnd('tab');bpStPaint()}
 function bpStOpen(){BP.sgk='';if(BP.sec==='stats'){BP.es=null;bpEs().an=2;bpStPaint()}else{OSKB=0;BP.aj=null;bpAj().an=2;bpAjPaint()}}
-/* Ajustes: pestañas de texto, a la derecha las opciones con su valor y a la izquierda la explicación o la vista previa del video */
-const bpAj=()=>BP.aj||(BP.aj={t:'man',i:0,d:''});
-const BPAJ=[['man','Mando y teclado','pad'],['son','Sonidos y música','snd'],['pro','Protector de pantalla','moon'],['tra','Trailers y música','film'],['vid','Fondo de video','img']];
+/* Ajustes: General es una lista por grupos (opción, explicación y valor); Fondo de video suma la vista previa en grande */
+const bpAj=()=>BP.aj||(BP.aj={t:'gen',i:0,d:''});
+const BPAJ=[['gen','General'],['vid','Fondo de video']];
 const bpAjA=(a,v,p)=>{const d=document.createElement('div');d.innerHTML=`<button data-a="${a}"></button>`;if(v!=null)d.firstChild.dataset.v=v;const x=()=>A[a](d.firstChild);if(p){BP.mo=1;x();setTimeout(bpStFix,30);setTimeout(bpStFix,150);setTimeout(bpStFix,600)}else x()};
 function bpAjR(t){const sw=(n,d,on,a)=>({k:'sw',n,d,on,go:()=>bpAjA(a)}),ch=(n,d,o,c,a)=>({k:'ch',n,d,o,c,go:v=>bpAjA(a,v)}),ac=(n,d,l,go)=>({k:'ac',n,d,l,go});
-  if(t==='man')return[ac('Centro de mandos','Permite probar los botones y las palancas del control, medir la deriva, probar la vibración y ajustar la zona muerta.','Abrir',()=>bpAjA('ccopen',null,1)),
-    sw('Teclado en pantalla','Al seleccionar un campo de texto, el botón configurado abre un teclado en pantalla que se maneja con el control.',!!ST.oskOn,'oskon'),
-    Object.assign(ac('Botón del teclado','Define el botón del mando que abre el teclado en pantalla.','Elegir botón',()=>{OSKB=1}),{v:OSKB?'Esperando un botón':oskName()})];
-  if(t==='son')return[{k:'rg',n:'Volumen de la música',d:'Establece el volumen de la canción del juego seleccionado en el Modo consola.',x:+(ST.bpMusV||.35),go:x=>{ST.bpMusV=x;save();try{if(BP.ifr){const e=bpT(BP.ifr);clearInterval(e._fi);e.volume=x}}catch(e){}}},
-    ch('Estilo de sonido','Define el conjunto de sonidos que se reproducen al navegar, seleccionar, volver y abrir un juego en el Modo consola.',[['ps2','PlayStation 2'],['orig','Original']],ST.bpSndS==='orig'?'orig':'ps2','bpsndset')];
-  if(t==='pro')return[ch('Activar después de','Tras un período sin actividad en el Modo consola, muestra la imagen de Winter sobre el fondo, junto con la hora. Cualquier botón lo cierra.',[['0','Apagado'],['120','2 min'],['180','3 min'],['300','5 min'],['600','10 min']],String(ST.bpss==null?180:ST.bpss),'bpssset'),
-    ac('Vista previa','Muestra el protector de pantalla en este momento.','Probar',()=>bpAjA('bpsstest'))];
-  if(t==='tra')return[ac('Trailers y canciones descargados',`Permite revisar, buscar y quitar el trailer y la canción de cada juego. Después de marcar juegos, ${BP.padOn?padLbl('X'):'X'} lleva a las acciones disponibles.`,'Administrar',()=>bpAjA('tgopen',null,1)),
+  if(t==='gen'){const gr=(g,L)=>L.map(x=>Object.assign(x,{g}));return[...gr('Mando y teclado',[
+    ac('Centro de mandos','Prueba de botones, palancas y vibración, y ajuste de la zona muerta.','Abrir',()=>bpAjA('ccopen',null,1)),
+    sw('Teclado en pantalla','Permite escribir con el mando al seleccionar un campo de texto.',!!ST.oskOn,'oskon'),
+    Object.assign(ac('Botón del teclado','Botón del mando que abre el teclado en pantalla.','Elegir botón',()=>{OSKB=1}),{v:OSKB?'Esperando un botón':oskName()})]),
+   ...gr('Sonidos y música',[{k:'rg',n:'Volumen de la música',d:'Volumen de la canción del juego seleccionado.',x:+(ST.bpMusV||.35),go:x=>{ST.bpMusV=x;save();try{if(BP.ifr){const e=bpT(BP.ifr);clearInterval(e._fi);e.volume=x}}catch(e){}}},
+    Object.assign(ch('Estilo de sonido','Sonidos al navegar, seleccionar, volver y abrir un juego.',[['ps2','PlayStation 2'],['orig','Original']],ST.bpSndS==='orig'?'orig':'ps2','bpsndset'),{q:1})]),
+   ...gr('Protector de pantalla',[ch('Activar después de','Tiempo sin actividad hasta que aparece Winter con la hora.',[['0','Apagado'],['120','2 min'],['180','3 min'],['300','5 min'],['600','10 min']],String(ST.bpss==null?180:ST.bpss),'bpssset'),
+    ac('Vista previa','Muestra el protector de pantalla en este momento.','Probar',()=>bpAjA('bpsstest'))]),
+   ...gr('Trailers y música',[ac('Trailers y canciones descargados',`Permite revisarlos y quitarlos. Después de marcar juegos, ${BP.padOn?padLbl('X'):'X'} lleva a las acciones.`,'Administrar',()=>bpAjA('tgopen',null,1)),
     ac('Descargar los que faltan','Revisa toda la biblioteca y descarga los trailers y las canciones que falten.','Descargar todo',()=>bpAjA('trldl')),
-    sw('Trailer en el Inicio','Cuando el juego principal del Inicio tiene un trailer descargado, lo reproduce automáticamente y sin sonido en lugar de la imagen de fondo.',ST.hmTr!==false,'hmtr')];
+    sw('Trailer en el Inicio','Reproduce sin sonido el trailer del juego principal en el Inicio del launcher.',ST.hmTr!==false,'hmtr')])]}
   const L=BPVL||[],cur=bpvPick(),uno=(ST.bpvM||'uno')==='uno';return[sw('Fondo de video','Muestra un video de fondo en Inicio, Sagas, Social, Estadísticas y Ajustes. La Biblioteca conserva el arte de cada juego.',ST.bpvOn!==false,'bpvon'),
     ch('Brillo del video','Un brillo menor mejora la lectura de los elementos que se muestran sobre el video.',[['.45','Suave'],['.65','Normal'],['.9','Fuerte']],String(ST.bpvB||'.65'),'bpvd'),
     ...(L.length?[{k:'vi',n:'Todos al azar',d:'Se elige un video distinto cada vez que se abre el Modo consola.',on:!uno,go:()=>bpAjA('bpvm','rot')}]:[]),
     ...L.map(v=>({k:'vi',n:bpvName(v.n),d:v.o?'Video incluido en WINTER.':'Video propio.',on:uno&&cur&&cur.k===v.k,vd:v,own:!v.o,go:()=>bpAjA('bpvf',v.k)})),
-    ac('Agregar video propio','Admite archivos .mp4 y .webm guardados en la PC.','Elegir archivo',()=>bpAjA('bpvadd'))]}
+    ac('Agregar video propio','Admite archivos .mp4 y .webm guardados en la PC.','Elegir archivo',()=>bpAjA('bpvadd'))].map(x=>Object.assign(x,{pv:x.vd||cur}))}
 const bpAjV=r=>r.k==='sw'?(r.on?'Activado':'Desactivado'):r.k==='ch'?(r.o.find(x=>x[0]===r.c)||r.o[0])[1]:r.k==='rg'?Math.round(r.x*100)+'%':r.k==='vi'?(r.on?'En uso':''):r.v||'';
 function bpAjPaint(){const v=BP&&BP.el.querySelector('.bpsgv');if(!v||BP.sec!=='settings')return;const z=bpAj(),L=z.L=bpAjR(z.t);z.i=Math.max(0,Math.min(z.i,L.length-1));v.classList.remove('an','ar','al');if(z.an){void v.offsetWidth;v.classList.add(z.an===2?'an':z.an>0?'ar':'al');z.an=0}v.scrollTop=0;
-  const o=v.querySelector('.aj'),st=o&&o.dataset.t===z.t?o.querySelector('.sol>div').scrollTop:0;
-  v.innerHTML=`<div class="aj" data-t="${z.t}"><div class="szt">${BPAJ.map(([k,l])=>`<button data-t="${k}" class="${z.t===k?'on':''}">${l}</button>`).join('')}</div><div class="szb"></div><div class="sol ese"><div>${L.map((r,i)=>(r.k==='vi'&&(L[i-1]||{}).k!=='vi'?'<h3>Videos</h3>':'')+`<div class="sor" data-i="${i}" style="--k:${Math.min(i,8)}">${r.vd?`<span class="ajv">${r.vd.p?`<img src="${esc(r.vd.p)}" alt="">`:`<video muted playsinline preload="metadata" src="${esc(r.vd.u)}#t=1"></video>`}</span>`:''}<div><b>${esc(r.n)}</b></div><em class="aj-${r.k}">${esc(bpAjV(r))}</em></div>`).join('')}</div></div></div>`;
-  v.querySelector('.sol>div').scrollTop=st;
+  const o=v.querySelector('.aj'),st=o&&o.dataset.t===z.t?o.querySelector('.ajs').scrollTop:0,gen=z.t==='gen';
+  const row=(r,i)=>`<div class="sor" data-i="${i}" style="--k:${Math.min(i,8)}">${r.vd?`<span class="ajv">${r.vd.p?`<img src="${esc(r.vd.p)}" alt="">`:`<video muted playsinline preload="metadata" src="${esc(r.vd.u)}#t=1"></video>`}</span>`:''}<div><b>${esc(r.n)}</b>${gen?`<small>${esc(r.d)}</small>`:''}</div>${gen&&r.k==='rg'?`<u><i style="width:${r.x*100}%"></i></u>`:''}<em class="aj-${r.k}">${esc(gen&&r.k==='ac'&&!r.v?r.l:bpAjV(r))}</em></div>`;
+  v.innerHTML=`<div class="aj" data-t="${z.t}"><div class="szt">${BPAJ.map(([k,l])=>`<button data-t="${k}" class="${z.t===k?'on':''}">${l}</button>`).join('')}</div>${gen?`<div class="ajs ajg ese">${[...new Set(L.map(r=>r.g))].map(g=>`<section><h3>${g}</h3><div>${L.map((r,i)=>r.g===g?row(r,i):'').join('')}</div></section>`).join('')}</div>`:`<div class="szb"></div><div class="sol ese"><div class="ajs">${L.map((r,i)=>(r.k==='vi'&&(L[i-1]||{}).k!=='vi'?'<h3>Videos</h3>':'')+row(r,i)).join('')}</div></div>`}</div>`;
+  v.querySelector('.ajs').scrollTop=st;
   v.querySelector('.szt').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==z.t)bpAjSub(b.dataset.t)};
-  v.querySelector('.sol').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(i===z.i)bpAjAct();else{z.i=i;z.d='';bpSnd('nav');bpAjSel()}};
-  v.querySelector('.szb').onclick=e=>{const r=z.L[z.i],b=e.target.closest('[data-o]');if(b&&r.k==='ch'){r.go(b.dataset.o);bpSnd('ok');bpAjPaint()}else if(r.k==='rg'&&e.target.closest('u')){const q=e.currentTarget.querySelector('u').getBoundingClientRect();r.go(Math.max(.05,Math.min(1,Math.round((e.clientX-q.left)/q.width*20)/20)));bpAjPaint()}};
+  const vol=(e,u)=>{const q=u.getBoundingClientRect();z.L[z.i].go(Math.max(.05,Math.min(1,Math.round((e.clientX-q.left)/q.width*20)/20)));bpAjPaint()};
+  v.querySelector('.ajs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,u=e.target.closest('u');if(u){z.i=i;vol(e,u);return}if(i===z.i)bpAjAct();else{z.i=i;z.d='';bpSnd('nav');bpAjSel()}};
+  if(!gen)v.querySelector('.szb').onclick=e=>{const r=z.L[z.i],b=e.target.closest('[data-o]');if(b&&r.k==='ch'){r.go(b.dataset.o);bpSnd('ok');bpAjPaint()}};
   bpAjSel(1)}
-function bpAjSel(){const z=bpAj(),v=BP.el.querySelector('.bpsgv'),r=z.L[z.i],b=v.querySelector('.szb');if(!r||!b)return;clearTimeout(z.pt);
-  v.querySelectorAll('.sor').forEach((e,i)=>{e.classList.toggle('s',i===z.i);if(i===z.i)try{i?e.scrollIntoView({block:'nearest'}):e.parentNode.scrollTop=0}catch(x){}});
-  const q=r.vd,H=`${q?(q.p?`<img src="${esc(q.p)}" alt="">`:''):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${BPSI[BPAJ.find(x=>x[0]===z.t)[2]]}</svg>`}<section><strong class="szl">${esc(r.n)}</strong><p>${esc(z.d&&r.own?'Se quitará la copia guardada en WINTER. El archivo original se conserva.':r.d)}</p>${r.k==='ch'?`<div class="ajo">${r.o.map(([k,l])=>`<button data-o="${k}" class="${k===r.c?'on':''}">${l}</button>`).join('')}</div>`:r.k==='rg'?`<u><i style="width:${r.x*100}%"></i></u>`:''}</section>`;
-  if(b._h!==H){b._h=H;b.innerHTML=H}
-  if(q)z.pt=setTimeout(()=>{if(!BP||!b.isConnected||b.querySelector('video'))return;const e=document.createElement('video');e.muted=true;e.loop=true;e.playsInline=true;e.onplaying=()=>e.classList.add('on');e.src=q.u;b.prepend(e);const i=b.querySelector('img');if(i)b.prepend(i);e.play().catch(()=>{})},260);
+function bpAjSel(){const z=bpAj(),v=BP.el.querySelector('.bpsgv'),r=z.L[z.i],b=v.querySelector('.szb');if(!r)return;clearTimeout(z.pt);
+  v.querySelectorAll('.sor').forEach((e,i)=>{e.classList.toggle('s',i===z.i);if(i===z.i)try{i?e.scrollIntoView({block:'nearest'}):v.querySelector('.ajs').scrollTop=0}catch(x){}});
+  if(!b){bpHints();return}
+  const q=r.pv,br='brightness('+(r.vd?1:+(ST.bpvB||.65)/.9)+')',H=`${q?(q.p?`<img src="${esc(q.p)}" alt="">`:''):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${BPSI.img}</svg>`}<section><strong class="szl">${esc(r.n)}</strong><p>${esc(z.d&&r.own?'Se quitará la copia guardada en WINTER. El archivo original se conserva.':r.d)}</p>${r.k==='ch'?`<div class="ajo">${r.o.map(([k,l])=>`<button data-o="${k}" class="${k===r.c?'on':''}">${l}</button>`).join('')}</div>`:''}</section>`;
+  if(b._h!==H){const old=b.querySelector('video');if(old&&q&&old._k===q.k){b.querySelector('section').outerHTML=H.slice(H.indexOf('<section>'))}else b.innerHTML=H;b._h=H}
+  b.querySelectorAll('img,video').forEach(e=>e.style.filter=br);if(q)z.pt=setTimeout(()=>{if(!BP||!b.isConnected||b.querySelector('video'))return;const e=document.createElement('video');e.muted=true;e.loop=true;e.playsInline=true;e._k=q.k;e.style.filter=br;e.onplaying=()=>e.classList.add('on');e.src=q.u;b.prepend(e);const i=b.querySelector('img');if(i)b.prepend(i);e.play().catch(()=>{})},260);
   bpHints()}
 function bpAjSub(t){const z=bpAj(),T=BPAJ.map(x=>x[0]);OSKB=0;z.an=T.indexOf(t)>=T.indexOf(z.t)?1:-1;z.t=t;z.i=0;z.d='';bpSnd('tab');bpRumble(.25,30);bpAjPaint()}
 function bpAjTab(d){const T=BPAJ.map(x=>x[0]);if(BP.z!=='row')bpZone('row');bpAjSub(T[(T.indexOf(bpAj().t)+d+T.length)%T.length])}
 function bpAjNav(k){const z=bpAj(),r=z.L[z.i],d=k==='left'||k==='up'?-1:1,ok=()=>{bpRumble(.15,18);return true};
   if(k==='up'||k==='down'){const n=z.i+d;if(n<0||n>=z.L.length)return false;z.i=n;z.d='';OSKB=0;bpSnd('nav');bpAjSel();return ok()}
-  if(r.k==='ch'){const i=r.o.findIndex(x=>x[0]===r.c)+d;if(i<0||i>=r.o.length)return false;r.go(r.o[i][0]);if(z.t!=='son')bpSnd('nav');bpAjPaint();return ok()}
+  if(r.k==='ch'){const i=r.o.findIndex(x=>x[0]===r.c)+d;if(i<0||i>=r.o.length)return false;r.go(r.o[i][0]);if(!r.q)bpSnd('nav');bpAjPaint();return ok()}
   if(r.k==='rg'){const x=Math.round((r.x+d*.05)*20)/20;if(x<.05||x>1)return false;r.go(x);bpSnd('nav');bpAjPaint();return ok()}
   return false}
 function bpAjAct(){const z=bpAj(),r=z.L[z.i];if(!r)return;if(r.k==='rg'){bpRumble(.4,40);bpSnd('bk');return}bpSnd('ok');bpRumble(.25,30);if(r.k==='ch'){const i=r.o.findIndex(x=>x[0]===r.c);r.go(r.o[(i+1)%r.o.length][0])}else r.go();if(BP&&BP.sec==='settings')bpAjPaint()}
