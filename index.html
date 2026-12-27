@@ -20072,14 +20072,16 @@ async function autoSg(manual){if(!WN||!ST.useSgdb||!ST.key||ASG){if(manual&&ASG)
   else if(manual)toast('No había iconos pendientes')}
 let ATR=0;
 async function autoTrl(manual){if(!WN||!winteerNative.trlGet||ATR)return;if(!manual&&ST.trlAuto===false)return;await trlLoad();
-  ST.trlF=ST.trlF||{};const nowT=Date.now(),waitF=k=>{const f=ST.trlF[k];return !manual&&f&&nowT-f.t<Math.min(14,2*(f.n||1))*864e5};
+  if(!ST.trlF||!ST.trlFx){ST.trlF={};ST.trlFx=1}const nowT=Date.now(),waitF=k=>{const f=ST.trlF[k];return !manual&&f&&nowT-f.t<Math.min(14,2*(f.n||1))*864e5};
   const q=G.filter(g=>!g.hide&&(TRX[trk(g)]===undefined||(TRX['a:'+trk(g)]===undefined&&TRX['s:'+trk(g)]===undefined))&&!waitF(trk(g)));const tot=q.length;let n=0,ok=0,bad=0,lerr='';
   if(!tot){if(manual)toast('Todos los trailers y las canciones están descargados');return}ATR=1;
   const P=()=>{if(!manual)return;const pc=tot?Math.round(n/tot*100):100;sgStat(`<b>Trailers y música del Modo consola</b><div style="margin:6px 0 8px;opacity:.8">${n} de ${tot} juegos · ${ok} descargados</div><div style="height:5px;border-radius:5px;background:rgba(255,255,255,.15)"><i style="display:block;height:100%;width:${pc}%;border-radius:5px;background:var(--a,#8b5cf6)"></i></div>`)};P();
-  const w=async()=>{while(q.length&&bad<8){await idleWait();const g=q.shift();if(!g)break;const ap=trk(g);let r;const au=TRX[ap]!==undefined;try{r=await winteerNative.trlGet({key:ap,app:g.app||0,name:g.name,aud:au?1:0})}catch(e){r={err:1}}
-    const fl=()=>{const o=ST.trlF[ap]||{};ST.trlF[ap]={t:Date.now(),n:Math.min(7,(o.n||0)+1)}};
-    if(au){if(r&&r.aurl){TRX['a:'+ap]=r.aurl;delete ST.trlF[ap]}else if(r&&(r.steam||r.noaud)){TRX['s:'+ap]='';delete ST.trlF[ap]}else{bad++;lerr=(r&&r.err)||'';fl()}n++;P();continue}
-    if(r&&r.url){TRX[ap]=r.url;ok++;delete ST.trlF[ap]}else if(r&&r.none){TRX[ap]='';delete ST.trlF[ap]}else{bad++;lerr=(r&&r.err)||'';fl()}n++;P()}};
+  /* por juego baja primero el tráiler y después la canción; un fallo suelto no frena la cola, solo ocho seguidos */
+  const w=async()=>{while(q.length&&bad<8){await idleWait();const g=q.shift();if(!g)break;const ap=trk(g);let fail=0;
+    for(const au of [0,1]){if(bad>=8)break;if(au?(TRX['a:'+ap]!==undefined||TRX['s:'+ap]!==undefined):TRX[ap]!==undefined)continue;let r;try{r=await winteerNative.trlGet({key:ap,app:g.app||0,name:g.name,aud:au})}catch(e){r={err:1}}
+      if(r&&r.full){bad=8;lerr=r.err;break}
+      if(au&&r&&r.aurl)TRX['a:'+ap]=r.aurl;else if(au&&r&&(r.steam||r.noaud))TRX['s:'+ap]='';else if(!au&&r&&r.url){TRX[ap]=r.url;ok++}else if(!au&&r&&r.none)TRX[ap]='';else{bad++;fail=1;lerr=(r&&r.err)||'';continue}bad=0}
+    if(fail){const o=ST.trlF[ap]||{};ST.trlF[ap]={t:Date.now(),n:Math.min(7,(o.n||0)+1)}}else if(bad<8)delete ST.trlF[ap];n++;P()}};
   await Promise.all([w(),w()]);ATR=0;await trlLoad();save();if(!manual)return;
   sgStat(bad>=8?`<b>Trailers y música del Modo consola</b><div style="margin-top:6px;color:#ff9aa8">Se cortó la descarga. Se reintenta en el próximo arranque.${lerr?'<div style="opacity:.7;margin-top:4px;font-size:11px">'+esc(String(lerr).slice(0,90))+'</div>':''}</div>`:ok<=0?'':`<b>Listo</b><div style="margin-top:6px;opacity:.85">${ok} trailers nuevos. Las canciones se bajaron en segundo plano; ya suenan en el Modo consola.</div>`);if(bad<8&&ok<=0){sgStat('');if(manual)toast('No había trailers nuevos para bajar')}else setTimeout(()=>sgStat(''),8000)}
 /* ---------- notas en segundo plano (no se muestran: solo mejoran las recomendaciones) ---------- */

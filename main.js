@@ -4540,7 +4540,7 @@ app.whenReady().then(() => {
   const TRL = path.join(app.getPath('userData'), 'trailers'), YTX = path.join(TRL, 'yt-dlp.exe'), YLOG = path.join(TRL, '_log.txt');
   const tlog = (m) => { try { logAppend(YLOG, new Date().toISOString() + ' ' + m + '\n'); } catch (e) {} };
   /* lista de trailers sin trabar la ventana al abrir */
-  ipcMain.handle('trlList', async () => { const FP = fs.promises, ex = (f) => FP.access(f).then(() => true, () => false); try { await FP.mkdir(TRL, { recursive: true }); const o = {}; const QF = path.join(TRL, '_q1080'); if (!(await ex(QF))) { for (const f of (await FP.readdir(TRL))) { const mm = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (mm && !(await ex(path.join(TRL, mm[1] + '.cu')))) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} } } await FP.writeFile(QF, '1'); } for (const f of (await FP.readdir(TRL))) { if (/\.none$/.test(f)) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} continue; } const m = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (m) o[m[1]] = m[2] === 'nx' ? '' : pathToFileURL(path.join(TRL, f)).href; if (/^\w+\.(m4a|na)$/.test(f)) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} continue; } const ma = f.match(/^(\w+)\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/); if (ma) o['a:' + ma[1]] = pathToFileURL(path.join(TRL, f)).href; const mk = f.match(/^(\w+)\.nm$/); if (mk) o['s:' + mk[1]] = ''; } return o; } catch (e) { return {}; } });
+  ipcMain.handle('trlList', async () => { const FP = fs.promises, ex = (f) => FP.access(f).then(() => true, () => false); try { await FP.mkdir(TRL, { recursive: true }); await nmFix(); const o = {}; const QF = path.join(TRL, '_q1080'); if (!(await ex(QF))) { for (const f of (await FP.readdir(TRL))) { const mm = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (mm && !(await ex(path.join(TRL, mm[1] + '.cu')))) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} } } await FP.writeFile(QF, '1'); } for (const f of (await FP.readdir(TRL))) { if (/\.none$/.test(f)) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} continue; } const m = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (m) o[m[1]] = m[2] === 'nx' ? '' : pathToFileURL(path.join(TRL, f)).href; if (/^\w+\.(m4a|na)$/.test(f)) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} continue; } const ma = f.match(/^(\w+)\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/); if (ma) o['a:' + ma[1]] = pathToFileURL(path.join(TRL, f)).href; const mk = f.match(/^(\w+)\.nm$/); if (mk) o['s:' + mk[1]] = ''; } return o; } catch (e) { return {}; } });
   let ytReady = null;
   const ytEnsure = () => ytReady || (ytReady = (async () => {
     if (process.platform !== 'win32') throw new Error('solo Windows');
@@ -4552,26 +4552,37 @@ app.whenReady().then(() => {
     const buf = Buffer.from(await r.arrayBuffer()); if (buf.length < 5e6) throw new Error('yt-dlp incompleto');
     fs.writeFileSync(YTX + '.part', buf); fs.renameSync(YTX + '.part', YTX);
   })().catch((e) => { ytReady = null; throw e; }));
-  /* tope de 3 GB para tráileres y música guardados: si se pasa, se borran los que hace más tiempo no se usan (se vuelven a bajar si hacen falta) */
-  let trlPruneT = 0;
-  const trlPrune = (max) => { try { const now = Date.now(); if (now - trlPruneT < 10 * 60e3) return; trlPruneT = now; const L = [];
-    for (const f of fs.readdirSync(TRL)) { if (!/\.(mp4|webm|m4a|mkv)$/i.test(f) || /\.dl\./i.test(f)) continue; const p = path.join(TRL, f); try { const s = fs.statSync(p); if (now - s.mtimeMs < 10 * 60e3) continue; L.push({ p, z: s.size, t: Math.max(s.atimeMs, s.mtimeMs) }); } catch (e) {} }
-    let tot = L.reduce((a, x) => a + x.z, 0); if (tot <= (max || 3e9)) return; L.sort((a, b) => a.t - b.t); let n = 0;
-    for (const x of L) { if (tot <= (max || 3e9) * 0.85) break; try { fs.unlinkSync(x.p); tot -= x.z; n++; } catch (e) {} } trkLog('tráileres: se liberaron ' + n + ' archivos'); } catch (e) {} };
+  /* los tráileres y las canciones nunca se borran solos. Lo único automático es no bajar más si al disco le quedan menos de 5 GB */
+  const trlRoom = () => { try { const f = fs.statfsSync(TRL); return Number(f.bavail) * Number(f.bsize) > 5e9; } catch (e) { return true; } };
+  /* un rechazo de YouTube es pasajero: no quiere decir que el juego no tenga música o tráiler */
+  const ytFail = (t) => /HTTP Error|ERROR:|timed out|Sign in/i.test(String(t || ''));
+  const ytRun = async (args, tmp) => {
+    const go = (a) => new Promise((resolve) => require('child_process').execFile(YTX, a, { timeout: 120000, windowsHide: true, maxBuffer: 4e6 }, (err, so, se) => resolve({ err, so: String(so || ''), se: String(se || '') })));
+    let r = await go(args);
+    if (!fs.existsSync(tmp) && /HTTP Error (403|416)/.test(r.se)) {
+      for (const f of fs.readdirSync(TRL)) if (f.startsWith(path.basename(tmp))) { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} }
+      const r2 = await go(args.concat(['--extractor-args', 'youtube:player_client=android_vr,web_safari'])); if (fs.existsSync(tmp) || r2.se) r = r2;
+    }
+    return r;
+  };
+  /* una sola vez: saca la marca "sin música" que quedó puesta por error cuando YouTube rechazó la descarga (desde el 25/12/2026) */
+  const nmFix = async () => { const M = path.join(TRL, '_nmfix'); try { if (fs.existsSync(M)) return; const t0 = Date.UTC(2026, 11, 25, 3); for (const f of await fs.promises.readdir(TRL)) if (/^\w+\.nm$/.test(f)) { const q = path.join(TRL, f), st = await fs.promises.stat(q); if (st.mtimeMs >= t0 && st.size === 0) await fs.promises.unlink(q).catch(() => {}); } fs.writeFileSync(M, '1'); } catch (e) {} };
   ipcMain.handle('trlGet', async (_e, o) => {
-    try { trlPrune();
+    try {
       const key = String((o && o.key) || '').replace(/\W/g, ''), name = String((o && o.name) || '').replace(/[™®©"]/g, '').trim(), appid = String((o && o.app) || '').replace(/\D/g, '');
       if (!key || !name) return { none: true };
       fs.mkdirSync(TRL, { recursive: true });
+      if (!trlRoom()) return { err: 'Poco espacio en el disco', full: 1 };
       if (o && o.aud) {
         /* música del Modo consola: la canción más conocida del juego (tema principal), se guarda aparte de los trailers */
         await ytEnsure();
         const tmpA = path.join(TRL, key + '.dl.m4a'), finA = path.join(TRL, key + '.mu.m4a');
         try { fs.unlinkSync(tmpA); } catch (e) {}
         const argsA = ['ytsearch5:' + name + ' main theme soundtrack', '--max-downloads', '1', '--no-playlist', '--no-warnings', '--match-filter', 'duration>60 & duration<480', '-f', 'ba[ext=m4a]/ba[acodec^=mp4a]', '--max-filesize', '25M', '--socket-timeout', '20', '-o', tmpA];
-        const resA = await new Promise((resolve) => require('child_process').execFile(YTX, argsA, { timeout: 120000, windowsHide: true, maxBuffer: 4e6 }, (err, so, se) => resolve({ err, so: String(so || ''), se: String(se || '') })));
+        const resA = await ytRun(argsA, tmpA);
         if (fs.existsSync(tmpA)) { fs.renameSync(tmpA, finA); return { aurl: pathToFileURL(finA).href }; }
         tlog('sin musica ' + name + ' :: ' + resA.se.slice(-200).replace(/\s+/g, ' '));
+        if (ytFail(resA.se) || (resA.err && resA.err.killed)) return { err: resA.se.slice(-120) || 'sin respuesta' };
         try { fs.writeFileSync(path.join(TRL, key + '.nm'), ''); } catch (e) {}
         return { noaud: true };
       }
@@ -4597,7 +4608,7 @@ app.whenReady().then(() => {
       const fin = path.join(TRL, key + '.mp4'), tmp = path.join(TRL, key + '.dl.mp4');
       try { fs.unlinkSync(tmp); } catch (e) {}
       const args = ['ytsearch3:' + name + ' official game trailer', '--max-downloads', '1', '--no-playlist', '--no-warnings', '--match-filter', 'duration<420', '-f', 'bv[height<=1080][vcodec^=avc1][filesize<160M]/bv[height<=1080][vcodec^=avc1][filesize_approx<160M]/bv[height<=720][vcodec^=avc1]/bv[height<=720][ext=mp4]', '--max-filesize', '200M', '--socket-timeout', '20', '-o', tmp];
-      const res = await new Promise((resolve) => require('child_process').execFile(YTX, args, { timeout: 120000, windowsHide: true, maxBuffer: 4e6 }, (err, so, se) => resolve({ err, so: String(so || ''), se: String(se || '') })));
+      const res = await ytRun(args, tmp);
       if (fs.existsSync(tmp)) { fs.renameSync(tmp, fin); return { url: pathToFileURL(fin).href }; }
       for (const f of fs.readdirSync(TRL)) if (f.startsWith(key + '.dl.')) { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} }
       tlog('sin archivo ' + name + ' :: ' + (res.err ? String(res.err.message).slice(0, 160) : 'ok') + ' :: ' + res.se.slice(-300).replace(/\s+/g, ' '));
@@ -4677,7 +4688,7 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('fondosDel', (_e, k) => { try { k = String(k || ''); if (k.startsWith('u:')) { const f = path.basename(k.slice(2)); fs.unlinkSync(path.join(FONDOS(), f)); } } catch (e) {} return fondosAll(); });
   ipcMain.handle('trlDiscard', (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); fs.unlinkSync(path.join(TRL, key + '.pv.mp4')); } catch (e) {} return true; });
-  ipcMain.handle('musDel', (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); musClean(key); fs.writeFileSync(path.join(TRL, key + '.nm'), ''); return true; } catch (e) { return false; } });
+  ipcMain.handle('musDel', (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); musClean(key); fs.writeFileSync(path.join(TRL, key + '.nm'), 'u'); return true; } catch (e) { return false; } });
   /* mantenimiento: mover un juego a otro disco (copia, verifica y recién después ofrece borrar el original) */
   const dirBytes = (d, lim) => { let n = 0, t = Date.now(); const st = [d]; while (st.length) { const x = st.pop(); let es; try { es = fs.readdirSync(x, { withFileTypes: true }); } catch (e) { continue; } for (const e of es) { const p = path.join(x, e.name); if (e.isDirectory()) st.push(p); else { try { n += fs.statSync(p).size; } catch (e2) {} } } if (Date.now() - t > (lim || 20000)) return -1; } return n; };
   ipcMain.handle('gmInfo', (_e, exe) => { try { const dir = path.dirname(String(exe || '')); if (!exe || !fs.existsSync(dir) || dir.length < 6 || /^[a-z]:\\?$/i.test(dir) || /windowsapps/i.test(dir)) return { none: true }; return { dir, bytes: dirBytes(dir, 25000) }; } catch (e) { return { none: true }; } });
