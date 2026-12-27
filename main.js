@@ -443,7 +443,7 @@ async function obsAim(cur, pre, fgP) {
   } catch (e) {}
   obsLog('aim candidatos: ' + cands.join(','));
   if (!cands.length) return false;
-  const inp = [['WINTEER video', 'game_capture', { capture_mode: 'window', capture_cursor: true, allow_transparency: false }], ['WINTEER audio', 'wasapi_process_output_capture', {}]];
+  const inp = [['WINTEER video', 'game_capture', { capture_mode: 'window', capture_cursor: false, allow_transparency: false }], ['WINTEER audio', 'wasapi_process_output_capture', {}]];
   for (const [name, kind, st] of inp) {
     const r = await obsCall('CreateInput', { sceneName: OBS_SC, inputName: name, inputKind: kind, inputSettings: st, sceneItemEnabled: true });
     if (!obsOk(r) && !(r && r.requestStatus && r.requestStatus.code === 601)) { /* ya existe: sigue */ }
@@ -457,7 +457,7 @@ async function obsAim(cur, pre, fgP) {
   }
   obsLog('aim ventana: ' + (val || 'NO ENCONTRADA'));
   if (!val) return false;
-  await obsCall('SetInputSettings', { inputName: 'WINTEER video', inputSettings: { window: val, capture_mode: 'window' }, overlay: true });
+  await obsCall('SetInputSettings', { inputName: 'WINTEER video', inputSettings: { window: val, capture_mode: 'window', capture_cursor: false }, overlay: true });
   await obsCall('SetInputSettings', { inputName: 'WINTEER audio', inputSettings: { window: val }, overlay: true });
   await obsFit();
   return true;
