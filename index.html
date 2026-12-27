@@ -18430,6 +18430,7 @@ function wmSlides(y,q){const d=wrapData(y,q),p=wrapPers(d),fb=d.fb,per=q?QN[q]+'
       if(/^WINTER ·/.test((x.h.match(/class="wm-k">([^<]*)</)||[])[1]||'')){x.pos={x:0,y:0,f:0};x.t=11400+1950*(q?2:String(y).length);x.sd=x.t-1000;x.rx=()=>wmIntro()}
       if(/TERMINASTE/.test((x.h.match(/class="wm-k">([^<]*)</)||[])[1]||'')){x.pos={x:0,y:0,f:0};x.t=9200+3300*Math.max(1,Math.min(3,d.done.length));x.sd=x.t-1000;x.rx=()=>wmTerminaste()}
       if(/MES FUERTE/.test((x.h.match(/class="wm-k">([^<]*)</)||[])[1]||'')){x.pos={x:0,y:0,f:0};x.t=10500;for(let k=0;k<d.bm;k++)x.t+=Math.max(230,560-k*55);x.sd=x.t-1000;x.rx=()=>wmMes()}
+      if(/LLAMADAS/.test((x.h.match(/class="wm-k">([^<]*)</)||[])[1]||'')){x.n2=x.n;x.n='';x.pos={x:0,y:0,f:0};x.t=15000;x.sd=14000;x.rx=()=>wmCall()}
       if(/TU DIARIO/.test((x.h.match(/class="wm-k">([^<]*)</)||[])[1]||'')){x.pos={x:0,y:0,f:0};x.t=18500;x.sd=17500;x.rx=()=>wmDiario()}
       if(/TU WINTER/.test((x.h.match(/class="wm-k">([^<]*)</)||[])[1]||'')){x.h=x.h.replace('class="wm-n" data-cu=','class="wm-n" data-lv=');x.pos={x:0,y:0,f:0};{const lv=+((x.h.match(/data-lv="(\d+)/)||[])[1])||1,N=Math.max(10,Math.min(26,lv+6));x.t=11600;for(let k=0;k<N-1;k++)x.t+=Math.round(85+430*Math.pow(k/(N-1),2.3));x.sd=x.t-1000}x.rx=()=>wmEvo()}
       if(/ASÍ FUE/.test((x.h.match(/class="wm-k">([^<]*)</)||[])[1]||'')){x.n2=x.n;x.n='';x.pos={x:60,y:0,f:0};x.t=20000;x.sd=19000;x.rx=()=>wmFin()}
@@ -19124,6 +19125,31 @@ function wmPodio(){const B=wmGenBase();if(!B){wmReveal();return}const {r,nr,sv,o
     [2300,4700,7100,9500].forEach((ms,k)=>setTimeout(()=>{if(!ok())return;sfx(k%2?'clink':'fanfare');burst(tx,ty);if(k%2===0)wmSay(FR,0)},ms));
     let k=0;const iv=setInterval(()=>{if(!ok()||J.stop){clearInterval(iv);return}k++;const s=k%2?1:-1;wrPose(r,{lean:s*3.5,hd:-4+s*4,by:-3,la:158+s*12,ra:-158-s*12,ll:s*5,rl:s*5,sy:1+s*.015,sx:1-s*.015},{w:10,z:.6})},480);J.cl.push(()=>clearInterval(iv))};
   return 13500}
+/* Llamadas: se pone los auriculares y nadie lo escucha; prueba, golpea el auricular, grita, y tenía el micrófono apagado */
+function wmCall(){const B=wmGenBase();if(!B)return;const {r,root,sv,ok,T,Q,el,J,H}=B,sfx=k=>{try{wmSfx(k)}catch(e){}},K='#14110f';
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('data-prop','1');g.style.cssText='opacity:0;transform-box:view-box;transform-origin:100px 100px;transform:translateY(-54px);transition:opacity .15s,transform .4s cubic-bezier(.4,0,.5,1.35)';
+  g.innerHTML=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M45 104C38 42 70 25 100 25C130 25 162 42 155 104" stroke="${K}" stroke-width="13"/><path d="M45 104C38 42 70 25 100 25C130 25 162 42 155 104" stroke="#374151" stroke-width="6.4"/><path d="M66 38C78 31 90 29 104 29" stroke="#9ca3af" stroke-width="2.4"/><path d="M42 126Q46 148 74 145" stroke="${K}" stroke-width="6.6"/><path d="M42 126Q46 148 74 145" stroke="#4b5563" stroke-width="2.4"/>${[36,164].map(x=>`<rect x="${x-10}" y="92" width="20" height="39" rx="9" fill="#374151" stroke="${K}" stroke-width="3.6"/><rect x="${x-4.500}" y="99" width="9" height="25" rx="4.5" fill="#e11d48" stroke="${K}" stroke-width="2"/>`).join('')}<ellipse cx="78" cy="144.500" rx="8.500" ry="6" fill="#374151" stroke="${K}" stroke-width="3.2"/><circle class="led" cx="78" cy="144.500" r="2.800" fill="#ef4444"/></g>`;
+  if(r.g.hd)r.g.hd.appendChild(g);const led=g.querySelector('.led');led.animate([{opacity:1},{opacity:.25}],{duration:520,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+  const at=(x,y)=>{const m=r.g.hd.getScreenCTM();return [m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]};
+  const ring=(p,z,col,dl,w)=>{const d=wmPropEl(el,`left:${p[0]-z/2}px;top:${p[1]-z/2}px;width:${z}px;height:${z}px;border-radius:50%;border:${w||3}px solid ${col}`,'');d.animate([{transform:'scale(.12)',opacity:.95},{transform:'scale(1)',opacity:0}],{duration:620,delay:dl||0,easing:'ease-out',fill:'both'});setTimeout(()=>d.remove(),700+(dl||0))};
+  /* 1) se pone los auriculares */
+  Q(60,()=>{wrPose(r,{la:158,ra:-158,sy:1.02,hd:-2},{w:15,z:.7})});Q(330,()=>{g.style.opacity=1;g.style.transform='none'});Q(640,()=>{sfx('clink');wrPose(r,{sy:.96,by:3,hd:2},{w:28,z:.5})});T(820,{la:10,ra:-10,sy:1,by:0,hd:0},{w:12,z:.8});
+  /* 2) saluda contento y se queda esperando */
+  Q(1150,()=>{wmSay('hola?',0);wrPose(r,{ra:-128,lean:2,hd:3,joy:1},{w:13,z:.6})});T(1450,{ra:-150},{w:18,z:.6});T(1700,{ra:-126},{w:18,z:.6});T(1950,{ra:-148},{w:18,z:.6});
+  T(2300,{ra:-12,joy:0,hd:8,lean:3},{w:10,z:.85});T(2750,{hd:-7,lean:-2,meh:1},{w:9,z:.85});
+  /* 3) golpecitos al auricular */
+  T(3150,{ra:-150,hd:-4,lean:0},{w:14,z:.8});[3450,3750,4050].forEach(t=>{Q(t,()=>{wrPose(r,{ra:-174,hd:-8},{w:40,z:.5});sfx('chunk');ring(at(164,111),H*.09,'rgba(255,255,255,.85)')});T(t+140,{ra:-152,hd:-3},{w:26,z:.7})});
+  Q(4300,()=>{wmSay('me escuchás?',0);wrPose(r,{ra:-14,la:14,meh:0,hd:0,lean:3},{w:12,z:.8})});T(5300,{hd:6,lean:-1,meh:1},{w:9,z:.85});
+  /* 4) toma aire, se acerca y grita */
+  T(5850,{meh:0,sq:1,sy:.92,sx:1.03,by:4,la:-26,ra:26,lean:-4,hd:-6},{w:12,z:.85});
+  Q(6400,()=>{wmSay('ME ESCUCHÁS????',0);wrPose(r,{sq:0,wide:1,sy:1.24,sx:1.24,by:0,la:38,ra:-38,lean:0,hd:-3},{w:24,z:.45});sfx('boom');setTimeout(()=>{if(!ok())return;const p=at(100,134);[0,130,260].forEach((d,i)=>ring(p,H*(.5+i*.22),['#fff','#7dd3fc','rgba(255,255,255,.7)'][i],d,4))},130);g.style.transition='transform .18s';g.style.transform='rotate(-7deg)';
+    try{root.querySelector('.wm-s').animate([0,-9,8,-6,5,-3,0].map((x,i)=>({transform:`translate(${x}px,${i%2?4:-3}px)`})),{duration:560,easing:'ease-out'});const n=root.querySelector('.wm-bn');n&&n.animate([{scale:'1',rotate:'0deg'},{scale:'1.12',rotate:'-2.5deg',offset:.25},{scale:'.97',rotate:'1.5deg',offset:.55},{scale:'1',rotate:'0deg'}],{duration:700,easing:'ease-out'})}catch(e){}});
+  for(let i=0;i<5;i++)T(6620+i*110,{hd:i%2?-5:2,by:i%2?-2:1},{w:40,z:.5});
+  /* 5) se da cuenta: el micrófono estaba apagado */
+  Q(7700,()=>{g.style.transform='none';wrPose(r,{wide:0,sy:1,sx:1,by:0,la:10,ra:-10,hd:0,lean:0},{w:12,z:.75});wmSay('',0)});
+  T(8150,{hd:11,lean:3,wide:.55},{w:10,z:.85});
+  Q(8700,()=>{sfx('clink');led.getAnimations().forEach(a=>a.cancel());led.setAttribute('fill','#4ade80');ring(at(78,144),H*.11,'rgba(74,222,128,.95)',0,4);wrPose(r,{wide:0,hd:-2,lean:0,sy:1.03},{w:20,z:.5})});
+  T(9150,{la:-20,ra:-150,hd:7,lean:-3,joy:1,sy:.98},{w:11,z:.75});Q(9500,()=>wmSayBy(sv));T(10300,{ra:-140},{w:12,z:.7});T(11300,{la:8,ra:-8,joy:0,hd:0,lean:0,sy:1},{w:9,z:.9})}
 /* Lo mejor calificado: crítico de cine. Se pone los anteojos, mira la carátula y anota, y levanta el cartel sumando una estrella por vez hasta el puntaje */
 function wmCritic(){const B=wmGenBase();if(!B)return;const {r,nr,root,sv,ok,T,Q,el,J,H}=B,sp=[...root.querySelectorAll('.wm-st.srs span')],n=Math.max(1,sp.filter(e=>e.classList.contains('on')).length),K='#2a1a14',F='font-family="Inter,Arial Black,sans-serif" font-weight="900" text-anchor="middle"';
   const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('data-prop','1');g.style.cssText='opacity:0;transform:translateY(-46px);transition:opacity .16s,transform .42s cubic-bezier(.4,0,.5,1.35)';
