@@ -20432,8 +20432,37 @@ function bpTxGrow(s,back,sh0){const W=innerWidth,H=innerHeight,r=s.r,k=Math.max(
   if(hero)bpTxA(T,[{opacity:back?0:1},{opacity:back?1:0}],{duration:ms*(s.ta?.32:.6),delay:back?ms*.4:ms*(s.ta?.06:.2),fill:'both',easing:'ease-in-out'});
   const tk=BP.txn,fin=()=>{if(!BP||BP.txn!==tk||!g.isConnected)return;const x=bpTxA(g,[{opacity:1},{opacity:0}],{duration:back?200:420,fill:'both'});x.onfinish=()=>g.remove()};
   if(back)setTimeout(fin,ms-60);else{let n=0;const w8=()=>{if(!BP||BP.txn!==tk)return;const on=BP.el.querySelector('.bpbg>img.on');if(n++<14&&!BP.el.classList.contains('vbg')&&(!on||+getComputedStyle(on).opacity<.97))setTimeout(w8,90);else fin()};setTimeout(w8,ms)}}
+/* Subpestañas que muestran lo mismo de otra forma (filtros, orden, gráficos): no cambia la página, se reacomoda.
+   Lo que está en las dos viaja a su lugar nuevo; lo que sobra se desvanece y lo que falta aparece. */
+const BPTXI='.bpc,.szg>div>div,.szr>div,.ezt>div',BPTXF='.szb,.bphero';
+const bpTxK=e=>{const i=e.querySelector('img');return e.dataset.id||i&&(i.getAttribute('data-fb')||i.getAttribute('src'))||e.textContent.trim()};
+function bpTxItems(C){const o=[],n={};for(const c of C)for(const e of c.querySelectorAll(BPTXI)){const k=bpTxK(e);n[k]=(n[k]||0)+1;o.push({e,k:k+'|'+n[k],r:e.getBoundingClientRect(),v:getComputedStyle(e).opacity>.05})}return o}
+const bpTxFi=C=>C.flatMap(c=>[...(c.matches(BPTXF)?[c]:[]),...c.querySelectorAll(BPTXF)]);
+function bpTxMix(d,I0,G0,C){const W=innerWidth,H=innerHeight,vis=r=>r.width&&r.right>0&&r.left<W&&r.bottom>0&&r.top<H,gc=[...G0.children],GI=gc.flatMap(c=>[...c.querySelectorAll(BPTXI)]),I1=bpTxItems(C),M=new Map(I0.map((x,i)=>[x.k,{...x,g:GI[i]}])),sh=[],nw=[],used=new Set();
+  const px=r=>Math.max(0,Math.min(1,(r.left+r.width/2)/W)),pr=r=>d>0?px(r):1-px(r);
+  for(const x of I1){const o=M.get(x.k);if(o&&o.v&&x.v&&(vis(o.r)||vis(x.r))){used.add(x.k);sh.push([x,o])}else if(vis(x.r)&&x.v)nw.push(x)}
+  /* centro de escala real de cada pieza, con su transform incluido */
+  sh.forEach(([x])=>x.e.style.scale='2');const R2=sh.map(([x])=>x.e.getBoundingClientRect());sh.forEach(([x])=>x.e.style.scale='');
+  sh.forEach(([x,o],i)=>{const a=o.r,b=x.r,c=R2[i],k=a.width/b.width,ox=2*b.left-c.left,oy=2*b.top-c.top,tx=a.left-(ox+k*(b.left-ox)),ty=a.top-(oy+k*(b.top-oy));if(o.g)o.g.style.visibility='hidden';x.e.querySelectorAll('img').forEach(q=>q.style.animation='none');
+    if(Math.abs(tx)+Math.abs(ty)>.5||Math.abs(k-1)>.002)bpTxA(x.e,[{translate:`${tx.toFixed(2)}px ${ty.toFixed(2)}px`,scale:k.toFixed(4)},{translate:'0px 0px',scale:'1'}],{duration:620,easing:BPTXM,fill:'backwards'})});
+  for(const x of M.values())if(!used.has(x.k)&&x.g&&x.v&&vis(x.r))bpTxA(x.g,[{opacity:1,scale:'1'},{opacity:0,scale:'.94'}],{duration:190,delay:pr(x.r)*50,easing:'ease-out',fill:'both'});
+  for(const x of nw)bpTxA(x.e,[{opacity:0,scale:'.92',translate:d*1.6+'vw 0'},{opacity:1,scale:'1',translate:'0 0'}],{duration:480,delay:120+pr(x.r)*130,easing:BPTXE,fill:'backwards'});
+  /* imagen o logo principal: si es el mismo queda quieto, si no se funde */
+  const F0=bpTxFi(gc),F1=bpTxFi(C),fk=e=>e?bpTxK(e):'';F1.forEach((e,i)=>{const g=F0[i],eq=g&&fk(g)===fk(e);if(eq){g.style.visibility='hidden';e.querySelectorAll('img').forEach(q=>q.style.animation='none')}else if(e.matches('.szb')&&g){e.querySelectorAll('img').forEach(q=>q.style.animation='none');bpTxA(g,[{opacity:1},{opacity:0}],{duration:300,easing:'ease-in-out',fill:'both'})}else{if(g)bpTxA(g,[{opacity:1},{opacity:0}],{duration:160,fill:'both'});bpTxA(e,[{opacity:0},{offset:1,opacity:getComputedStyle(e).opacity}],{duration:360,delay:130,easing:'ease-out',fill:'backwards'})}});
+  F0.slice(F1.length).forEach(g=>bpTxA(g,[{opacity:1},{opacity:0}],{duration:190,fill:'both'}));
+  /* columnas de los gráficos: bajan unas y suben otras sobre la misma base */
+  const bars=(L,f)=>L.forEach(c=>c.querySelectorAll('.esb i').forEach((e,i,A)=>{const q=A.length>1?i/(A.length-1):0;e.style.transformOrigin='50% 100%';f(e,d>0?q:1-q)}));
+  bars(gc,(e,q)=>bpTxA(e,[{scale:'1 1'},{scale:'1 0'}],{duration:170,delay:q*30,easing:'cubic-bezier(.4,0,.7,.6)',fill:'both'}));bars(C,(e,q)=>bpTxA(e,[{scale:'1 0'},{scale:'1 1'}],{duration:620,delay:185+q*140,easing:BPTXE,fill:'backwards'}));
+  /* textos: salen y entran en el lugar */
+  const T='.szs,.szp,.szn,.sze,.soe,.esh .szh,.esb span,.bpst';gc.forEach(c=>[...(c.matches(T)?[c]:[]),...c.querySelectorAll(T)].forEach(e=>bpTxA(e,[{opacity:1},{opacity:0}],{duration:130,fill:'both'})));
+  gc.forEach(c=>c.querySelectorAll('.esb p').forEach(e=>e.style.borderColor='transparent'));
+  C.forEach(c=>c.querySelectorAll(T).forEach(e=>bpTxA(e,[{offset:0,opacity:0,translate:e.matches('.esb span')?'0 0':d*1.4+'vw 0'}],{duration:440,delay:120,easing:BPTXE,fill:'backwards'})));
+  setTimeout(()=>G0.remove(),330)}
+/* el nombre de la pestaña elegida se enciende mientras el anterior se apaga */
+const bpTxB=()=>[...BP.el.querySelectorAll(BP.sec==='home'?'.hzt button':BP.sec==='lib'?'.bpcats button':BP.sec==='friends'?'.bpfrv .szt button':'.bpsgv .szt button')];
+function bpTxLit(o){bpTxB().forEach((b,i)=>{const on=b.classList.contains('on'),was=i===o;if(on!==was)bpTxA(b,[{color:was?'#fff':'rgba(255,255,255,.55)'},{color:on?'#fff':'rgba(255,255,255,.55)'}],{duration:360,easing:'ease-out'})})}
 function bpTx(kind,d,fn){if(BP&&BP.txb||!bpTxOn())return fn();
-  BP.txb=1;BP.txn=(BP.txn||0)+1;let out,er;try{const mv=kind==='sec'||kind==='tab',x0=mv?bpTxAt():0;bpTxEnd(mv?d:0);BP.txm=null;
+  BP.txb=1;BP.txn=(BP.txn||0)+1;let out,er;try{const mv=kind==='sec'||kind==='tab',x0=mv?bpTxAt():0,I0=kind==='tab'&&/^(lib|sagas|stats)$/.test(BP.sec)?bpTxItems(bpTxC()):null,lit=kind==='tab'?bpTxB().findIndex(b=>b.classList.contains('on')):-1,sg0=S.sgo;bpTxEnd(mv?d:0);BP.txm=null;
     const tab=kind==='tab',open=kind==='open',back=kind==='back',same=tab&&BP.sec==='sagas'&&!!S.sgo||tab&&BP.sec==='friends';
     const skip=tab?(same?'.szt,.szh,.esy':'.szt,.hzt,.esy'):'',src=open?bpTxSrc():null,sh0=back?getComputedStyle(BP.el.querySelector('.bpsh')).backgroundImage:'',bg0=BP.bgu,G0=bpTxGhost(skip);if(kind==='sec')try{var B0=bpTxBack()}catch(e){}G0._d=mv?d:0;
     if(tab&&BP.sec==='lib')G0.querySelectorAll('.bpcats').forEach(e=>e.remove());
@@ -20442,11 +20471,13 @@ function bpTx(kind,d,fn){if(BP&&BP.txb||!bpTxOn())return fn();
     try{out=fn()}catch(e){er=e;throw e}finally{BP&&(BP.txb=0)}
     if(!BP)return out;if(out===false){bpTxEnd();BP.el.classList.remove('txn');return out}
     const C=bpTxC(),W=innerWidth,H=innerHeight;C.forEach(c=>{c.classList.remove('an','ar','al','bpcsw');c.querySelectorAll('.hzg').forEach(e=>{e.classList.remove('ir','il');e.classList.add('tx')})});
-    const t0=back?bpTxSrc(1):null;
+    const t0=back?bpTxSrc(1):null,has=q=>!!G0.querySelector(q)&&C.some(c=>c.querySelector(q)),mix=tab&&(BP.sec==='lib'||BP.sec==='sagas'&&(!sg0&&!S.sgo||has('.szr'))||BP.sec==='stats'&&has('.esb'));
+    if(tab)bpTxLit(lit);
     const show=c=>[...(c.matches(BPTXP)?[c]:[]),...c.querySelectorAll(BPTXP)],L=[];
     if(!BP.fic||mv)for(const c of C){const q=[...new Set(show(c).map(e=>mv&&e.closest('.sol')||e))];L.push(...q.filter(e=>!q.some(o=>o!==e&&o.contains(e))))}
     const N=L.map(e=>[e,e.getBoundingClientRect()]).filter(([e,r])=>r.width&&r.right>-W*.05&&r.left<W*1.05&&r.bottom>0&&r.top<H&&!(skip&&e.matches(skip+(BP.sec==='lib'?',.bpcats':'')))),px=v=>v.toFixed(1)+'px 0';
-    if(mv){BP.el.classList.add('txo');
+    if(mix){BP.el.classList.add('txo');const tk=BP.txn;setTimeout(()=>{if(BP&&BP.txn===tk)BP.el.classList.remove('txo')},900);bpTxMix(d,I0,G0,C)}
+    else if(mv){BP.el.classList.add('txo');
       /* las dos páginas recorren lo mismo a la vez: la que se va queda siempre por delante de la que llega */
       const D=W*1.05,ms=tab?620:780,tk=BP.txn,o={duration:ms,easing:BPTXM,fill:'both'},z=tab?'1':'.9',or=`${W/2}px ${H/2}px`;
       const q=bpTxA(G0,[{translate:px(x0),scale:'1',opacity:1},{translate:px(-d*D),scale:z,opacity:.3}],o);q.onfinish=()=>G0.remove();
