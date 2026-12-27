@@ -20409,6 +20409,7 @@ function bpTx(kind,d,fn){if(BP&&BP.txb||!bpTxOn())return fn();
     try{out=fn()}catch(e){er=e;throw e}finally{BP&&(BP.txb=0)}
     if(!BP)return out;if(out===false){bpTxEnd();BP.el.classList.remove('txn');return out}
     const C=bpTxC(),W=innerWidth,H=innerHeight;C.forEach(c=>{c.classList.remove('an','ar','al','bpcsw');c.querySelectorAll('.hzg').forEach(e=>{e.classList.remove('ir','il');e.classList.add('tx')})});
+    const t0=back?bpTxSrc(1):null;
     /* salida */
     const go=tab?-d*4:-d*7,gp=[...G0.children];
     gp.forEach(e=>bpTxA(e,[{offset:0,opacity:1,translate:'0 0',scale:'1'},{offset:.72,opacity:0},{opacity:0,translate:open||back?'0 0':go+'vw 0',scale:open?'1.05':back?'.985':tab?'1':'.97'}],{duration:open?230:tab?190:250,easing:'cubic-bezier(.45,0,.75,.6)',fill:'forwards'}));
@@ -20421,7 +20422,7 @@ function bpTx(kind,d,fn){if(BP&&BP.txb||!bpTxOn())return fn();
     /* fondo: acompaña el sentido del cambio */
     if(kind==='sec')BP.el.querySelectorAll('.bpbg,.bpvv').forEach(e=>bpTxA(e,[{offset:0,translate:d*2.4+'vw 0',scale:'1.06'}],{duration:1100,easing:BPTXE}));
     if(src)bpTxGrow(src,0);
-    if(back){const t=bpTxSrc(1);if(t&&bg0){t.bg=bg0;bpTxGrow(t,1,sh0)}}
+    if(back){const t=t0;if(t&&bg0){t.bg=bg0;bpTxGrow(t,1,sh0)}}
     void BP.el.offsetWidth;requestAnimationFrame(()=>{if(BP)BP.el.classList.remove('txn')});
   }catch(e){try{BP&&(BP.txb=0,bpTxEnd(),BP.el.classList.remove('txn'))}catch(x){}if(er)throw er}
   return out}
@@ -20530,7 +20531,7 @@ function bpEsAct(){const z=bpEs(),C=bpEsC(),t=z.p?'jug':z.t;
   if(t==='gen'){const x=C.G[z.g];if(x)bpEsOpen({n:x.t,g:1,L:x.L,h:x.h,S:[['Horas jugadas',bpEsF(x.h)],['Juegos',x.L.length],['Parte del año',bpEsP(x.h,C.gt)]]});return}
   if(t==='hit'){z.hp=!z.hp;z.pg=0;z.an=z.hp?1:-1;bpSnd('ok');bpStPaint();return}const p=bpEsPer();if(p)bpEsOpen(p);else{bpRumble(.4,40);bpSnd('bk')}}
 function bpEsYear(){const z=bpEs(),Y=bpEsYs();if(Y.length<2)return;z.y=Y[(Y.indexOf(bpEsC().y)+1)%Y.length];z.p=null;z.j=z.g=0;z.an=2;bpEsC(1);bpSnd('tab');bpStPaint()}
-function bpStOpen(){BP.sgk='';if(BP.sec==='stats'){BP.es=null;bpEs().an=2;bpStPaint()}else{OSKB=0;BP.aj=null;bpAj().an=2;bpAjPaint();try{const q=trlLoad();if(q)q.then(()=>setTimeout(()=>{if(BP&&BP.sec==='settings'&&!bpMo()&&!OSKB)bpAjPaint()},1000))}catch(e){}}}
+function bpStOpen(){BP.sgk='';if(BP.sec==='stats'){BP.es=null;bpEs().an=2;bpStPaint()}else{OSKB=0;BP.aj=null;bpAj().an=2;bpAjPaint();try{const t0=JSON.stringify(bpAjTr()),q=trlLoad();if(q)q.then(()=>setTimeout(()=>{if(BP&&BP.sec==='settings'&&!bpMo()&&!OSKB&&JSON.stringify(bpAjTr())!==t0)bpAjPaint()},1000))}catch(e){}}}
 /* Ajustes: General es una lista por grupos (opción, explicación y valor); Fondo de video suma la vista previa en grande */
 const bpAj=()=>BP.aj||(BP.aj={t:'gen',i:0,d:''});
 const BPAJ=[['gen','General'],['vid','Fondo de video']];
