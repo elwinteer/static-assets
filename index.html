@@ -8992,6 +8992,8 @@ function rankNext(g){const r=rankOf(g),h=g.hours||0,m=parseFloat((g.hl||{}).m)||
   return {t:`Te faltan ${Math.max(0.1,tg-h).toFixed(1)} h para ${RK[r+1][0]}${m?'':'. Cargá la duración de HowLongToBeat para afinarlo'}.`,p:Math.min(95,Math.max(4,(h-(r===0?0:base))/(tg-(r===0?0:base))*85))}}
 const runs=ks=>{const d=[...new Set(ks)].sort((a,b)=>a-b);let best=0,c=0;d.forEach((x,i)=>{c=i&&x===d[i-1]+1?c+1:1;if(c>best)best=c});return best};
 const dayN=k=>{const [Y,M,D]=k.split('-').map(Number);return Date.UTC(Y,M-1,D)/864e5};
+/* días seguidos hasta hoy; sigue viva si ayer se jugó y hoy todavía no */
+const streakNow=()=>{const D=new Set(Object.keys(ST.log||{}).filter(k=>ST.log[k]>0).map(dayN)),T=dayN(vDK(Date.now()));let n=0;for(let d=D.has(T)?T:T-1;D.has(d);d--)n++;return n};
 const streakAll=()=>runs(Object.keys(ST.log||{}).filter(k=>ST.log[k]>0).map(dayN));
 const GA=[
  ['first','Primer copo','Completá tu primer juego','flake','c',()=>doneN()>=1],
@@ -9561,7 +9563,7 @@ V.stats=()=>{
     <div class="kpi rise" style="--i:1"><span class="kpi-i">${ic('clock')}</span><small>Horas registradas</small><b data-count="${totalH().toFixed(1)}" data-dec="1" data-suf=" h">0</b><em>${played.length} juegos jugados</em></div>
     <div class="kpi rise" style="--i:2"><span class="kpi-i">${ic('check')}</span><small>Completados</small><b data-count="${doneN()}">0</b><em>${rate}% de lo que jugaste</em></div>
     <div class="kpi rise" style="--i:3"><span class="kpi-i">${ic('cal')}</span><small>Horas en ${y}</small><b data-count="${d.tot.toFixed(1)}" data-dec="1" data-suf=" h">0</b><em>${d.n} días con juego</em></div>
-    <div class="kpi rise" style="--i:4"><span class="kpi-i">${ic('trophy')}</span><small>Logros WINTER</small><b data-count="${gaN()}" data-suf=" / ${GA.length}">0</b><em>racha actual ${streakAll()} d</em></div></div>
+    <div class="kpi rise" style="--i:4"><span class="kpi-i">${ic('trophy')}</span><small>Logros WINTER</small><b data-count="${gaN()}" data-suf=" / ${GA.length}">0</b><em>racha actual ${streakNow()} d</em></div></div>
   <div class="stx-body">
     <section class="card rise stx-main" style="--i:5"><div class="stx-tabs">${Object.entries(PN).map(([k,[l]])=>`<button class="cp ${S.sttb===k?'on':''}" data-a="sttab" data-v="${k}">${l}</button>`).join('')}<span class="stx-sub">${y}</span></div><div id="stp" class="stx-pan">${panel(S.sttb)}</div></section>
     <div class="stx-side">
@@ -9621,7 +9623,7 @@ V.stats=()=>{
   return `<div class="st3">
    <section class="s3c s3a rise" style="--i:0"><div class="s3h"><div><h3>Tu tiempo de juego</h3><div class="s3big" data-count="${Math.round(th)}" data-loc="1" data-suf=" h">0 h</div><p>${dias>=1?`Equivale a <b>${dias} ${dias===1?'día':'días'}</b> seguidos jugando`:'Recién empezás, ¡a jugar!'}</p></div>${pill}</div>
      ${d.tot>0?`<div class="s3bh"><span>Horas por mes · ${y}</span><span class="s3pk">Mejor mes <b>${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][bm]}</b> · ${mm.toFixed(1).replace('.',',')} h</span></div>`:''}${d.tot>0?bars(d.month,['E','F','M','A','M','J','J','A','S','O','N','D'],mm,bm,y===cy?new Date().getMonth():-1):`<div class="s3e">Las barras por mes se llenan con las partidas que jugás desde WINTER.</div>`}
-     <div class="s3ks">${chip(doneN(),'terminados','check')}${chip(streakAll(),'racha actual','cal',' d')}${chip(played.length,'juegos jugados','clock')}${chip(gaN(),'hitos','trophy')}</div></section>
+     <div class="s3ks">${chip(doneN(),'terminados','check')}${chip(streakNow(),'racha actual','cal',' d')}${chip(played.length,'juegos jugados','clock')}${chip(gaN(),'hitos','trophy')}</div></section>
    ${s3RecHtml()}
    <section class="s3c s3tc rise" style="--i:2">${s3TopHtml(S.s3tm||'m')}</section>
    <div class="s3s">${tg?`<section class="s3t rise" style="--i:1" data-a="open" data-id="${tg.id}"><img class="bg" src="${art.hero(tg)}" data-fb="${art.wide(tg)}" alt=""><i class="sh"></i><span class="s3no">N.º 1</span><div class="in"><small>TU JUEGO MÁS JUGADO</small><b>${esc(tg.name)}</b><p>${fh(tg.hours)} en total · <span class="s3sh">${Math.round(tg.hours/(th||1)*100)}% de tu tiempo</span></p></div></section>`:`<section class="s3c rise" style="--i:1"><h3>Tu juego más jugado</h3><div class="s3e">Todavía no jugaste nada. Cuando juegues, aparece acá.</div></section>`}
@@ -10956,7 +10958,7 @@ function vtabs(v){if(v==='stats')setTimeout(st3Fx,30);if(v==='home')setTimeout(h
 
 const h2ago=ts=>{const n=Math.floor((Date.now()-ts)/864e5);return n<=0?'hoy':n===1?'ayer':'hace '+n+' días'};
 const h2nago=s=>{const m=Math.max(1,Math.round((Date.now()/1000-s)/60));return m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' d'};
-function h2streak(){let n=0;const d=new Date();for(let i=0;i<400;i++){const k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if((ST.log||{})[k]>0)n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
+function h2streak(){return streakNow()}
 function h2Pick(adv){const pl=S.playing&&gm(S.playing.id);if(pl)return pl;const P=mqList();if(!P.length)return G[0];
   if(adv||S.h2i==null)S.h2i=(S.h2i==null?0:S.h2i+1)%P.length;return P[S.h2i%P.length]}
 function h2Hero(g){if(!g)return `<section class="h2-hero rise" style="--i:1"><div class="in"><p>Agregá juegos a tu biblioteca para empezar.</p></div></section>`;
@@ -20578,7 +20580,7 @@ function bpEsC(f){const z=bpEs();if(!f&&z.C&&z.C.y===z.y)return z.C;const Y=bpEs
   C.dn=GP().filter(g=>g.status==='Terminado'&&!g.hide&&yOf(doneDate(g))===y).sort((a,b)=>doneDate(b)-doneDate(a));
   const gn={};C.L.forEach(([g,h])=>{const l=genresOf(g);[...new Set(l.length?l:((INFO[g.id]||{}).gen||[]).map(x=>IGM[String(x).toLowerCase()]||x))].forEach(t=>{const q=gn[t]=gn[t]||{t,h:0,L:[]};q.h+=h;q.L.push([g,h])})});
   C.G=Object.values(gn).sort((a,b)=>b.h-a.h).slice(0,7);C.gt=Object.values(gn).reduce((a,x)=>a+x.h,0);
-  const D=[...new Set(Object.keys(ST.log||{}).filter(k=>ST.log[k]>0).map(dayN))].sort((a,b)=>a-b),T=dayN(vDK(Date.now()));let c=0;if(D.length&&T-D[D.length-1]<=1){c=1;for(let i=D.length-1;i>0&&D[i-1]===D[i]-1;i--)c++}C.sk=c;C.sb=streakAll();
+  C.sk=streakNow();C.sb=streakAll();
   return z.C=C}
 const bpEsNm=(l,i)=>l==='mes'?BPMN[i]:l==='dia'?BPDW[i]:i+':00 a '+((i+1)%24)+':00';
 function bpEsHit(){const G0=ST.gach||{},rk={m:0,l:1,e:2,r:3,c:4};return[...GA.filter(a=>G0[a[0]]).sort((a,b)=>G0[b[0]]-G0[a[0]]).map(a=>({b:a[1],s:a[2],e:new Date(G0[a[0]]).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'}).replace(/\.| de/g,''),o:a[4]==='l'||a[4]==='m'})),
