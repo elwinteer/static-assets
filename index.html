@@ -18463,7 +18463,7 @@ function wmLine(h,d,c){const t=(h.match(/class="wm-k">([^<]*)</)||[])[1]||'';try
   if(/SESIÓN/.test(t))return `a la hora ${Math.max(1,Math.floor(X.long.h*.7))} parpadeaste, lo tengo anotado`;
   if(/LOGROS/.test(t))return 'mirá ma, me dieron un dibujito';
   if(/TERMINASTE/.test(t))return `pará, terminaste ${d.done.length===1?'uno':d.done.length}? llamo a la prensa`;
-  if(/MES FUERTE/.test(t))return `en ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.bm]} tu familia pegó carteles`;
+  if(/MES FUERTE/.test(t))return `en ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.bm]} tu familia pegó carteles de búsqueda`;
   if(/DIARIO/.test(t))return 'te pedí una reseña, no una carta de amor';
   if(/TU WINTER/.test(t))return 'mirá lo q soy. vos seguís en jogging'}catch(e){}
   return ''}
