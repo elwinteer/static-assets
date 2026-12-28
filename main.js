@@ -41,12 +41,13 @@ function mkShortcut() {
   if (process.platform !== 'win32') return;
   try {
     const sm = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'WINTEER.lnk');
-    shell.writeShortcutLink(sm, 'replace', { target: process.execPath, cwd: path.dirname(process.execPath), description: 'WINTER', icon: path.join(__dirname, 'icon.ico'), iconIndex: 0, appUserModelId: 'com.winteer.launcher' });
+    shell.writeShortcutLink(sm, 'replace', { target: process.execPath, cwd: path.dirname(process.execPath), description: 'WINTER', icon: path.join(__dirname, 'winter.ico'), iconIndex: 0, appUserModelId: 'com.winteer.launcher' });
   } catch (e) {}
 }
 function fixShortcuts() {
   if (process.platform !== 'win32') return;
-  const ico = path.join(__dirname, 'icon.ico'), me = String(process.execPath).toLowerCase();
+  /* nombre propio: Windows guarda el dibujo por nombre de archivo y seguía mostrando el ícono viejo */
+  const ico = path.join(__dirname, 'winter.ico'), me = String(process.execPath).toLowerCase();
   const dirs = [app.getPath('desktop'), path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop'), path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'), path.join(app.getPath('appData'), 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar')];
   for (const d of dirs) {
     let list = []; try { list = fs.readdirSync(d); } catch (e) { continue; }
@@ -59,6 +60,11 @@ function fixShortcuts() {
       } catch (e) {}
     }
   }
+}
+/* al cambiar el ícono, una sola vez: le avisa a Windows que vuelva a leer los dibujos de los accesos */
+function icoRefresh() {
+  if (process.platform !== 'win32') return;
+  try { const M = path.join(app.getPath('userData'), 'icono.txt'); let v = ''; try { v = fs.readFileSync(M, 'utf8'); } catch (e) {} if (v === '2') return; require('child_process').execFile('ie4uinit.exe', ['-show'], { windowsHide: true, timeout: 15000 }, () => {}); fs.writeFileSync(M, '2'); } catch (e) {}
 }
 function mkTray() {
   if (tray) return;
@@ -111,7 +117,7 @@ function startPad(force) {
   } catch (e) { padProc = null; }
 }
 function stopPad() { if (padProc) { try { padProc.kill(); } catch (e) {} padProc = null; } }
-function applyBg() { mkShortcut(); fixShortcuts(); applyLogin(); if (cfg.bg) { mkTray(); startPad(); } else { rmTray(); stopPad(); } if (!cfg.bg) stopPad(); }
+function applyBg() { mkShortcut(); fixShortcuts(); icoRefresh(); applyLogin(); if (cfg.bg) { mkTray(); startPad(); } else { rmTray(); stopPad(); } if (!cfg.bg) stopPad(); }
 /* registro de seguimiento de juegos (para ver por qué una hora no se contó): userData/seguimiento.log */
 /* registros con tope: al llenarse, el actual pasa a ser "<nombre>.1" (se conserva el historial reciente) en vez de borrarse entero */
 function logAppend(f, line, max) { try { try { if (fs.statSync(f).size > (max || 200000)) { try { fs.rmSync(f + '.1', { force: true }); } catch (e) {} fs.renameSync(f, f + '.1'); } } catch (e) {} fs.appendFileSync(f, line); } catch (e) {} }
