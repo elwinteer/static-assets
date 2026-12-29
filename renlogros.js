@@ -97,11 +97,13 @@ function ev(r, C) {
   if (t === 'i') { if (!C.img) { C.img = new Set(); const m = C.p.get('_seen_images'); if (m instanceof Map) for (const k of m.keys()) C.img.add(Array.isArray(k) ? k.join(' ') : String(k)); } return ok(C.img.has(a)); }
   if (t === 'c') { if (!C.ch) { C.ch = []; const m = C.p.get('_chosen'); if (m instanceof Map) for (const k of m.keys()) if (Array.isArray(k)) C.ch.push(String(Array.isArray(k[0]) ? k[0][0] : k[0]) + '|' + k[1]); } return ok(C.ch.some((x) => x.includes(a) && x.includes(b || ''))); }
   if (t === 'v') { if (!C.s || !C.s.has('store.' + a)) return [0, b === '>' && c > 1 ? c : 1]; const v = C.s.get('store.' + a); if (b === '>' && c > 1) return [Math.max(0, Math.min(num(v), c)), c]; return ok(b ? cmp(v, b, c) : v === true); }
+  /* número (o cantidad de cosas) guardado adentro de un objeto de la partida: 'game.timer.gameday' */
+  if (t === 'o') { let o = C.s && C.s.get('store.' + a.split('.')[0]); for (const k of a.split('.').slice(1)) { let s = o && o.st; if (Array.isArray(s)) s = s.find((x) => x instanceof Map); o = o instanceof Map ? o.get(k) : s instanceof Map ? s.get(k) : null; } const n = Array.isArray(o) ? o.length : o && Array.isArray(o.l) ? o.l.length : o instanceof Set ? o.size : num(o); return [Math.max(0, Math.min(n, b)), b]; }
   return [0, 1];
 }
 
 const pack = (o) => zlib.deflateSync(Buffer.from(JSON.stringify(o))), unpack = (b) => JSON.parse(zlib.inflateSync(b).toString('utf8'));
-/* fichas de la PC: { exe:[nombres], sav:'carpeta en AppData\\Roaming\\RenPy', steam:app, rpa:'archivo', l:[[clave,nombre,descripción,imagen,regla,oculto]] } */
+/* fichas de la PC: { exe:[nombres], sav:'carpeta en AppData\\Roaming\\RenPy', steam:app, rpa:'archivo', l:[[clave,nombre,descripción,imagen,regla,oculto,propio]] } */
 function cards(fs, path, dir) { const o = []; let L = []; try { L = fs.readdirSync(dir); } catch (e) {} for (const f of L) if (/^f\d+\.dat$/.test(f)) try { o.push(Object.assign(unpack(fs.readFileSync(path.join(dir, f))), { f })); } catch (e) {} return o; }
 function find(fs, path, dir, exe) { const n = String(exe || '').split(/[\\/]/).pop().toLowerCase(); return n ? cards(fs, path, dir).find((c) => (c.exe || []).includes(n)) || null : null; }
 /* lee lo que cambió desde la última vez. Un logro ganado queda ganado aunque después se cargue una partida vieja */
@@ -117,6 +119,6 @@ async function sync(fs, path, dir, exe, base) {
     for (const q of L.reverse()) { try { C.s = save(fs.readFileSync(path.join(sd, q.x))); st.m[q.x] = q.m; look(q.m); } catch (e) { C.s = null; look(pm); } await new Promise((r) => setImmediate(r)); }
     if (first || L.length || pm !== st.pm) { st.pm = pm; try { fs.writeFileSync(sf, pack(st)); } catch (e) {} }
   }
-  return { F, played: !!P, list: F.l.map((d) => ({ id: d[0], n: d[1], d: d[2], im: d[3] || '', u: !!st.u[d[0]], t: st.u[d[0]] > 1 ? st.u[d[0]] : 0, pr: st.u[d[0]] ? 0 : st.g[d[0]] || 0, h: !!d[5] })) };
+  return { F, played: !!P, list: F.l.map((d) => ({ id: d[0], n: d[1], d: d[2], im: d[3] || '', u: !!st.u[d[0]], t: st.u[d[0]] > 1 ? st.u[d[0]] : 0, pr: st.u[d[0]] ? 0 : st.g[d[0]] || 0, h: !!d[5], x: d[6] ? 1 : 0 })) };
 }
 module.exports = { unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };

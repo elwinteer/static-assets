@@ -17266,10 +17266,12 @@ async function vrlLoad(g){if(!g||!g.exe||!WN||!winteerNative.rlog)return 0;const
   return JSON.stringify(o&&o.l||null)!==JSON.stringify(l)?1:0}
 setInterval(()=>{try{if(S.vplay){const g=vG(S.vplay.id);if(g&&g.exe&&!(VRL[g.id]&&!VRL[g.id].l&&Date.now()-VRL[g.id].ts<6e5))vrlLoad(g)}}catch(e){}},20000);
 function vrlChip(g){const l=(VRL[g.id]||{}).l;return l?`<button class="info infb vrc" data-a="vtab" data-id="ach" title="Ver logros">${ic('trophy')}<div><small>Logros</small><b>${l.filter(a=>a.u).length} / ${l.length}</b></div></button>`:''}
-function vrlHTML(g){const e=VRL[g.id];if(!e||!e.l)return '';const L=e.l,u=L.filter(a=>a.u).length,pc=Math.round(u/L.length*100),
+function vrlHTML(g){const e=VRL[g.id];if(!e||!e.l)return '';
+  const sec=(L,t)=>{if(!L.length)return '';const u=L.filter(a=>a.u).length,pc=Math.round(u/L.length*100),
   ord=[...L.filter(a=>a.u).sort((a,b)=>(b.t||0)-(a.t||0)),...L.filter(a=>!a.u).sort((a,b)=>(b.pr||0)-(a.pr||0))];
-  return `<div class="vrl ach3 solo"><div class="inf-c lg"><div class="lg-h"><div class="lg-rg" style="--p:${pc}"><b>${pc}<small>%</small></b></div><div class="lg-ht"><b>${u} de ${L.length} logros</b><small>Logros del juego</small></div></div><div class="lg-pb"><i style="width:${pc}%"></i></div>
-  <div class="lg-l">${ord.map(a=>{const hid=a.h&&!a.u,im=a.ic==='@'?gIco(g):a.ic;return `<div class="lg-i ${a.u?'u':''}"><div class="lg-im">${im?`<img src="${esc(im)}" loading="lazy" alt="" data-fg="${esc(gIco(g,a.ic==='@'?1:0))}">`:ic(a.u?'trophy':'lock')}</div><div class="lg-tx"><b>${hid?'Logro oculto':esc(a.n)}</b><small>${hid?'Se revela al desbloquearlo.':esc(a.d||'')}</small></div><em>${a.u?(a.t>0?lgDate(a.t):'Desbloqueado'):(a.pr>0?a.pr+' %':'')}</em></div>`}).join('')}</div></div></div>`}
+  return `<div class="vrl ach3 solo"><div class="inf-c lg"><div class="lg-h"><div class="lg-rg" style="--p:${pc}"><b>${pc}<small>%</small></b></div><div class="lg-ht"><b>${u} de ${L.length} logros</b><small>${t}</small></div></div><div class="lg-pb"><i style="width:${pc}%"></i></div>
+  <div class="lg-l">${ord.map(a=>{const hid=a.h&&!a.u,im=a.ic==='@'?gIco(g):a.ic;return `<div class="lg-i ${a.u?'u':''}"><div class="lg-im">${im?`<img src="${esc(im)}" loading="lazy" alt="" data-fg="${esc(gIco(g,a.ic==='@'?1:0))}">`:ic(a.u?'trophy':'lock')}</div><div class="lg-tx"><b>${hid?'Logro oculto':esc(a.n)}</b><small>${hid?'Se revela al desbloquearlo.':esc(a.d||'')}</small></div><em>${a.u?(a.t>0?lgDate(a.t):'Desbloqueado'):(a.pr>0?a.pr+' %':'')}</em></div>`}).join('')}</div></div></div>`};
+  return sec(e.l.filter(a=>!a.x),'Logros del juego')+sec(e.l.filter(a=>a.x),'Logros propios')}
 function vggHTML(g){let h=ggHTML(g);h=h.replace(/<small>[^<]*XP[^<]*<\/small>/g,'').replace(/<small>ya lo tenías<\/small>/g,'').replace(/<div class="gg-t">[^<]*<\/div>/,'').replace('Suman un poco de XP.','No suman XP ni hitos.');if(VRL[g.id]&&VRL[g.id].l)h=h.replace('Logros de este juego','Logros de WINTER');return h}
 /* logros propios de la Bóveda: se guardan adentro y no pasan por hitos, XP ni nada del resto */
 function vGgU(g,d){const x=vX(g.id);x.gg=x.gg||{};if(x.gg[d[0]])return;x.gg[d[0]]=Date.now();save();
