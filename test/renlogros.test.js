@@ -28,3 +28,18 @@ test('saca imágenes de un paquete .rpa', () => {
   Buffer.from('RPA-3.0 ' + (46).toString(16).padStart(16, '0') + ' 42424242\n').copy(head); const f = path.join(os.tmpdir(), 'x' + process.pid + '.rpa'); fs.writeFileSync(f, Buffer.concat([head, img, ix(40, 6)]));
   assert.strictEqual(String(R.rpaRead(fs, f, ['a/b.png', 'no.png'])['a/b.png']), 'IMAGEN'); fs.unlinkSync(f);
 });
+
+test('personajes: solo imágenes ya vistas y solo juegos con ficha', async () => {
+  const fs = require('fs'), path = require('path'), os = require('os'), R = require('../renlogros.js');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-')), gm = path.join(d, 'juego', 'game'), im = path.join(gm, 'images', 'a');
+  fs.mkdirSync(im, { recursive: true }); fs.mkdirSync(path.join(gm, 'saves'), { recursive: true });
+  for (const f of ['ana1.jpg', 'ana2_blink0.jpg', 'ana3.jpg', 'banana1.jpg', 'ana_bg.jpg']) fs.writeFileSync(path.join(im, f), '');
+  // pickle protocolo 2: objeto con _seen_images = {('ana1',):True, ...}
+  const u = (s) => Buffer.concat([Buffer.from([0x58, Buffer.byteLength(s), 0, 0, 0]), Buffer.from(s)]), B = (s) => Buffer.from(s, 'latin1');
+  const seen = Buffer.concat([B('}('), ...['ana1', 'ana2', 'banana1', 'ana_bg'].map((n) => Buffer.concat([u(n), B('\x85\x88')])), B('u')]);
+  fs.writeFileSync(path.join(gm, 'saves', 'persistent'), require('zlib').deflateSync(Buffer.concat([B('\x80\x02crenpy.persistent\nPersistent\n)\x81}'), u('_seen_images'), seen, B('sb.')])));
+  fs.writeFileSync(path.join(d, 'c.dat'), R.pack({ g: [{ t: ['mi juego'], c: [{ n: 'Ana', d: 'x' }, { n: 'Eva', d: 'y' }] }] }));
+  const exe = path.join(d, 'juego', 'MiJuego.exe'), r = await R.girls(fs, path, d, exe, 'Mi Juego [v0.2]', d);
+  assert.deepStrictEqual(r.list.map((c) => [c.n, c.all.map((f) => path.basename(f)).sort()]), [['Ana', ['ana1.jpg', 'ana2_blink0.jpg']]]);
+  assert.strictEqual(await R.girls(fs, path, d, path.join(d, 'otro', 'otro.exe'), 'Otro', d), null);
+});

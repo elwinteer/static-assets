@@ -70,6 +70,8 @@ contextBridge.exposeInMainWorld('winteerNative', {
   achSync: (l) => ipcRenderer.invoke('achSync', l),
   achCached: () => ipcRenderer.invoke('achCached'),
   achGet: (id) => ipcRenderer.invoke('achGet', id),
+  rgirls: (o) => ipcRenderer.invoke('rgirls', o || {}),
+  rgimg: (o) => ipcRenderer.invoke('rgimg', o || {}),
   rlog: (exe) => ipcRenderer.invoke('rlog', exe),
   achConnect: (k) => ipcRenderer.invoke('achConnect', k),
   steamImport: (o) => ipcRenderer.invoke('steamImport', o || {}),

@@ -67,7 +67,6 @@
       "winter.ico",
       "icon.png",
       "sagas/**/*",
-      "boveda/**/*",
       "audio/**/*",
       "img/**/*",
       "package.json"

@@ -70,12 +70,12 @@ function unzip(buf, name) {
 function save(buf) { const r = unpickle(unzip(buf, 'log')); return r && r[0] instanceof Map ? r[0] : new Map(); }
 
 /* ---- imágenes dentro de los paquetes .rpa del juego ---- */
+function rpaIx(fs, fd) { const h = Buffer.alloc(80); fs.readSync(fd, h, 0, 80, 0); const m = /^RPA-3\.[0-9] ([0-9a-f]+) ([0-9a-f]+)/.exec(h.toString('latin1')); if (!m) return null; const off = parseInt(m[1], 16), sz = fs.fstatSync(fd).size - off; if (sz <= 0 || sz > 64e6) return null; const ib = Buffer.alloc(sz); fs.readSync(fd, ib, 0, sz, off); return { ix: unpickle(zlib.inflateSync(ib)), key: parseInt(m[2], 16) }; }
+const rpaNames = (fs, file) => { const fd = fs.openSync(file, 'r'); try { const r = rpaIx(fs, fd); return r ? [...r.ix.keys()].map(String) : []; } finally { fs.closeSync(fd); } };
 function rpaRead(fs, file, names) {
   const fd = fs.openSync(file, 'r'), out = {};
   try {
-    const h = Buffer.alloc(80); fs.readSync(fd, h, 0, 80, 0); const m = /^RPA-3\.[0-9] ([0-9a-f]+) ([0-9a-f]+)/.exec(h.toString('latin1')); if (!m) return out;
-    const off = parseInt(m[1], 16), key = parseInt(m[2], 16), sz = fs.fstatSync(fd).size - off; if (sz <= 0 || sz > 64e6) return out;
-    const ib = Buffer.alloc(sz); fs.readSync(fd, ib, 0, sz, off); const ix = unpickle(zlib.inflateSync(ib)), X = (a) => Number(BigInt(a) ^ BigInt(key));
+    const r = rpaIx(fs, fd); if (!r) return out; const ix = r.ix, key = r.key, X = (a) => Number(BigInt(a) ^ BigInt(key));
     for (const n of names) { let v = ix.get(n) || ix.get('images/' + n); if (!v) for (const [k, x] of ix) if (typeof k === 'string' && k.endsWith('/' + n)) { v = x; break; } if (!v || !v[0]) continue; const o = X(v[0][0]), l = X(v[0][1]), pre = Buffer.from(String(v[0][2] || ''), 'latin1'); if (l <= 0 || l > 4e6) continue; const b = Buffer.alloc(l); fs.readSync(fd, b, 0, l, o); out[n] = Buffer.concat([pre, b]); }
   } finally { fs.closeSync(fd); }
   return out;
@@ -130,4 +130,34 @@ async function sync(fs, path, dir, exe, base) {
   }
   return { F, w: st.w || (F.w && F.w.s ? { s: 1 } : null), played: !!P, list: F.l.map((d) => ({ id: d[0], n: d[1], d: d[2], im: d[3] || '', u: !!st.u[d[0]], t: st.u[d[0]] > 1 ? st.u[d[0]] : 0, pr: st.u[d[0]] ? 0 : st.g[d[0]] || 0, h: !!d[5], x: d[6] ? 1 : 0 })) };
 }
-module.exports = { unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
+/* ---- personajes: fichas de la PC (logros-r/c.dat) + imágenes que el juego ya mostró, sin adelantar nada que no se haya visto ---- */
+const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+const IDX = {}, NOI = /(^|_)(bg|report|freeroam|hover|idle|card|money|blink[12]|mask)(\d|_|$)/;
+async function index(fs, path, root) {
+  if (IDX[root]) return IDX[root]; const m = new Map(), P = fs.promises;
+  const walk = async (d, k) => { let L = []; try { L = await P.readdir(d, { withFileTypes: true }); } catch (e) { return; } for (const x of L) { if (x.isDirectory()) { if (k < 8) await walk(path.join(d, x.name), k + 1); } else if (/\.(jpe?g|png|webp)$/i.test(x.name)) { const n = x.name.replace(/\.\w+$/, '').toLowerCase(); if (!m.has(n)) m.set(n, path.join(d, x.name)); } } };
+  await walk(path.join(root, 'images'), 0);
+  let R = []; try { R = (await P.readdir(root)).filter((x) => /\.rpa$/i.test(x)); } catch (e) {}
+  for (const f of R) { try { for (const n of rpaNames(fs, path.join(root, f))) { if (!/\.(jpe?g|png|webp)$/i.test(n)) continue; const b = n.split('/').pop().replace(/\.\w+$/, '').toLowerCase(); if (!m.has(b)) m.set(b, 'rpa:' + f + '|' + n); } } catch (e) {} }
+  return m.size ? (IDX[root] = m) : m;
+}
+function girlGame(fs, path, dir, exe, nm) {
+  let D; try { D = unpack(fs.readFileSync(path.join(dir, 'c.dat'))); } catch (e) { return null; }
+  const e = String(exe || '').split(/[\\/]/).pop().toLowerCase().replace(/(-32)?\.exe$/, ''), n = norm(nm), en = e.replace(/[^a-z0-9]/g, '');
+  return D.g.find((g) => g.t.some((t) => n === t || n.startsWith(t + ' ') || en === t.replace(/ /g, ''))) || null;
+}
+async function girls(fs, path, dir, exe, nm, base) {
+  const G = girlGame(fs, path, dir, exe, nm); if (!G || !exe) return null;
+  const root = path.join(path.dirname(exe), 'game'); let P = null; for (const f of [G.sav && path.join(base, G.sav, 'persistent'), path.join(root, 'saves', 'persistent')]) if (f && !P) try { P = persistent(fs.readFileSync(f)); } catch (e) {}
+  const S = P && P.get('_seen_images'); if (!(S instanceof Map)) return { list: [] };
+  const M = await index(fs, path, root), seen = new Set(); for (const k of S.keys()) if (Array.isArray(k) && k.every((x) => typeof x === 'string')) seen.add(k.join(' ').toLowerCase());
+  const at = (n) => M.get(n) || M.get(n + '_blink0') || '', list = [];
+  for (const c of G.c) {
+    const key = new RegExp('(^|[^a-z])' + (c.k || c.n.toLowerCase()) + '([^a-z]|$)'), by = new Set(c.by || []), all = [], h = [];
+    for (const n of seen) { const own = key.test(n), said = by.has(n); if ((!own && !said) || NOI.test(n)) continue; const f = at(n); if (!f) continue; all.push(f); if (own && said) h.push(f); }
+    const best = (c.best || []).filter((n) => seen.has(n)).map(at).filter(Boolean); const hero = best.length ? best.concat(h.filter((f) => !best.includes(f) && !/[\\/]ep1[\\/]/.test(f))) : h.length ? h : by.size ? [] : all;
+    if (hero.length) list.push({ n: c.n, d: c.d, hero, all: hero.concat(all.filter((f) => !hero.includes(f))) });
+  }
+  return { list };
+}
+module.exports = { girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
