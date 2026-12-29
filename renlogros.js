@@ -102,6 +102,14 @@ function ev(r, C) {
   return [0, 1];
 }
 
+/* registro para el resumen anual: qué se vio y cuándo (el juego guarda la fecha de cada cosa), puntos y contadores */
+function reg(W, C, old) {
+  const o = Object.assign({}, old), ch = C.p.get('_changed'), t = (k) => (ch instanceof Map && +ch.get(k)) || 0;
+  if (W.who) { o.ev = []; o.who = W.who.map(([n, re]) => { const r = new RegExp(re); let c = 0, all = 0; for (const [k, v] of C.p) if (typeof k === 'string' && r.test(k)) { all++; if (v === true) { c++; o.ev.push([Math.round(t(k)), n, k]); } } return [n, c, all]; }); o.ev.sort((a, b) => a[0] - b[0]); }
+  if (C.s) { if (W.rel) o.rel = W.rel.map(([n, k]) => [n, num(C.s.get('store.' + k))]); if (W.v) { o.v = {}; for (const k in W.v) { const x = C.s.get('store.' + W.v[k]); if (typeof x === 'number' || typeof x === 'string') o.v[k] = x; } } if (W.o) { o.o = {}; for (const k in W.o) o.o[k] = ev(['o', W.o[k], 1e9], C)[0]; } }
+  if (W.s) o.s = 1; return o;
+}
+
 const pack = (o) => zlib.deflateSync(Buffer.from(JSON.stringify(o))), unpack = (b) => JSON.parse(zlib.inflateSync(b).toString('utf8'));
 /* fichas de la PC: { exe:[nombres], sav:'carpeta en AppData\\Roaming\\RenPy', steam:app, rpa:'archivo', l:[[clave,nombre,descripción,imagen,regla,oculto,propio]] } */
 function cards(fs, path, dir) { const o = []; let L = []; try { L = fs.readdirSync(dir); } catch (e) {} for (const f of L) if (/^f\d+\.dat$/.test(f)) try { o.push(Object.assign(unpack(fs.readFileSync(path.join(dir, f))), { f })); } catch (e) {} return o; }
@@ -115,10 +123,11 @@ async function sync(fs, path, dir, exe, base) {
   if (P) {
     let L = []; try { L = fs.readdirSync(sd).filter((x) => /\.save$/i.test(x)).map((x) => ({ x, m: fs.statSync(path.join(sd, x)).mtimeMs })).filter((q) => st.m[q.x] !== q.m).sort((a, b) => b.m - a.m).slice(0, 40); } catch (e) {}
     const C = { p: P, s: null }, look = (t) => { for (const d of F.l) { if (st.u[d[0]]) continue; let q; try { q = ev(d[4], C); } catch (e) { continue; } if (q[0] >= q[1]) st.u[d[0]] = first ? 1 : Math.round((t || Date.now()) / 1000); else if (q[1] > 1) st.g[d[0]] = Math.floor(q[0] / q[1] * 100); } };
-    if (!L.length) look(pm);
-    for (const q of L.reverse()) { try { C.s = save(fs.readFileSync(path.join(sd, q.x))); st.m[q.x] = q.m; look(q.m); } catch (e) { C.s = null; look(pm); } await new Promise((r) => setImmediate(r)); }
+    const rg = () => { if (F.w) try { st.w = reg(F.w, C, st.w); } catch (e) {} };
+    if (!L.length) { look(pm); rg(); }
+    for (const q of L.reverse()) { try { C.s = save(fs.readFileSync(path.join(sd, q.x))); st.m[q.x] = q.m; look(q.m); rg(); } catch (e) { C.s = null; look(pm); } await new Promise((r) => setImmediate(r)); }
     if (first || L.length || pm !== st.pm) { st.pm = pm; try { fs.writeFileSync(sf, pack(st)); } catch (e) {} }
   }
-  return { F, played: !!P, list: F.l.map((d) => ({ id: d[0], n: d[1], d: d[2], im: d[3] || '', u: !!st.u[d[0]], t: st.u[d[0]] > 1 ? st.u[d[0]] : 0, pr: st.u[d[0]] ? 0 : st.g[d[0]] || 0, h: !!d[5], x: d[6] ? 1 : 0 })) };
+  return { F, w: st.w || (F.w && F.w.s ? { s: 1 } : null), played: !!P, list: F.l.map((d) => ({ id: d[0], n: d[1], d: d[2], im: d[3] || '', u: !!st.u[d[0]], t: st.u[d[0]] > 1 ? st.u[d[0]] : 0, pr: st.u[d[0]] ? 0 : st.g[d[0]] || 0, h: !!d[5], x: d[6] ? 1 : 0 })) };
 }
 module.exports = { unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };

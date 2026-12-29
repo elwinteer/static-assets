@@ -973,7 +973,7 @@ let rlQ = Promise.resolve();
 function rlog(exe) {
   const run = async () => {
     const R = require('./renlogros.js'), dir = path.join(app.getPath('userData'), 'logros-r'), r = await R.sync(fs, path, dir, exe, path.join(app.getPath('appData'), 'RenPy')); if (!r) return { ok: false };
-    const I = await rlogImgs(r.F, dir, exe); return { ok: true, list: r.list.map((a) => ({ id: a.id, n: a.n, d: a.d, u: a.u, t: a.t, pr: a.pr, h: a.h, x: a.x, ic: I[a.im] || I['#' + a.id] || '@' })) };
+    const I = await rlogImgs(r.F, dir, exe); return { ok: true, w: r.w, list: r.list.map((a) => ({ id: a.id, n: a.n, d: a.d, u: a.u, t: a.t, pr: a.pr, h: a.h, x: a.x, ic: I[a.im] || I['#' + a.id] || '@' })) };
   };
   return (rlQ = rlQ.then(run, run));
 }
