@@ -135,10 +135,10 @@ const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0
 const IDX = {}, NOI = /(^|_)(bg|report|freeroam|hover|idle|card|money|blink[12]|mask)(\d|_|$)/;
 async function index(fs, path, root) {
   if (IDX[root]) return IDX[root]; const m = new Map(), P = fs.promises;
-  const walk = async (d, k) => { let L = []; try { L = await P.readdir(d, { withFileTypes: true }); } catch (e) { return; } for (const x of L) { if (x.isDirectory()) { if (k < 8) await walk(path.join(d, x.name), k + 1); } else if (/\.(jpe?g|png|webp)$/i.test(x.name)) { const n = x.name.replace(/\.\w+$/, '').toLowerCase(); if (!m.has(n)) m.set(n, path.join(d, x.name)); } } };
+  const walk = async (d, k) => { let L = []; try { L = await P.readdir(d, { withFileTypes: true }); } catch (e) { return; } for (const x of L) { if (x.isDirectory()) { if (k < 8) await walk(path.join(d, x.name), k + 1); } else if (/\.(jpe?g|png|webp|webm|mp4|ogv)$/i.test(x.name)) { const n = x.name.replace(/\.\w+$/, '').toLowerCase(); if (!m.has(n)) m.set(n, path.join(d, x.name)); } } };
   await walk(path.join(root, 'images'), 0);
   let R = []; try { R = (await P.readdir(root)).filter((x) => /\.rpa$/i.test(x)); } catch (e) {}
-  for (const f of R) { try { for (const n of rpaNames(fs, path.join(root, f))) { if (!/\.(jpe?g|png|webp)$/i.test(n)) continue; const b = n.split('/').pop().replace(/\.\w+$/, '').toLowerCase(); if (!m.has(b)) m.set(b, 'rpa:' + f + '|' + n); } } catch (e) {} }
+  for (const f of R) { try { for (const n of rpaNames(fs, path.join(root, f))) { if (!/\.(jpe?g|png|webp|webm|mp4|ogv)$/i.test(n)) continue; const b = n.split('/').pop().replace(/\.\w+$/, '').toLowerCase(); if (!m.has(b)) m.set(b, 'rpa:' + f + '|' + n); } } catch (e) {} }
   return m.size ? (IDX[root] = m) : m;
 }
 function girlGame(fs, path, dir, exe, nm) {
@@ -153,10 +153,10 @@ async function girls(fs, path, dir, exe, nm, base) {
   const M = await index(fs, path, root), seen = new Set(); for (const k of S.keys()) if (Array.isArray(k) && k.every((x) => typeof x === 'string')) seen.add(k.join(' ').toLowerCase());
   const at = (n) => M.get(n) || M.get(n + '_blink0') || '', list = [];
   for (const c of G.c) {
-    const key = new RegExp('(^|[^a-z])' + (c.k || c.n.toLowerCase()) + '([^a-z]|$)'), by = new Set(c.by || []), all = [], h = [];
-    for (const n of seen) { const own = key.test(n), said = by.has(n); if ((!own && !said) || NOI.test(n)) continue; const f = at(n); if (!f) continue; all.push(f); if (own && said) h.push(f); }
+    const key = new RegExp('(^|[^a-z])' + (c.k || c.n.toLowerCase()) + '([^a-z]|$)'), by = new Set(c.by || []), all = [], h = [], vid = [];
+    for (const n of seen) { const own = key.test(n), said = by.has(n); if ((!own && !said) || NOI.test(n)) continue; const f = at(n); if (!f) continue; if (/\.(webm|mp4|ogv)$/i.test(f)) { if (own && !/[\\/]report[\\/]/i.test(f)) vid.push(f); continue; } all.push(f); if (own && said) h.push(f); }
     const best = (c.best || []).filter((n) => seen.has(n)).map(at).filter(Boolean); const hero = best.length ? best.concat(h.filter((f) => !best.includes(f) && !/[\\/]ep1[\\/]/.test(f))) : h.length ? h : by.size ? [] : all;
-    if (hero.length) list.push({ n: c.n, d: c.d, hero, all: hero.concat(all.filter((f) => !hero.includes(f))) });
+    if (hero.length) list.push({ n: c.n, d: c.d, hero, all: hero.concat(all.filter((f) => !hero.includes(f))), vid: [...new Set(vid)] });
   }
   return { list };
 }
