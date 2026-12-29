@@ -1,0 +1,122 @@
+'use strict';
+/* Logros leídos de las partidas de juegos hechos con Ren'Py. Solo lee: nunca escribe en la carpeta del juego ni en sus partidas.
+   Qué logros tiene cada juego y cómo se reconocen sale de fichas guardadas en la PC (userData/logros-r/*.dat), no de acá. */
+const zlib = require('zlib');
+
+/* ---- lector de pickle sin ejecutar nada: las clases quedan como objetos simples { k, a, st, l, m } ---- */
+const LST = /(?:^|\.)(RevertableList|list)$/, DIC = /(?:^|\.)(RevertableDict|dict|OrderedDict|defaultdict)$/, SET = /(?:^|\.)(RevertableSet|set|frozenset)$/;
+function mk(c, a) {
+  const k = (c && c.g) || '';
+  if (/_reconstructor$/.test(k)) { const o = mk(a[0], []); const b = a[2]; if (Array.isArray(o) && Array.isArray(b)) o.push(...b); else if (o instanceof Map && b instanceof Map) for (const [x, y] of b) o.set(x, y); return o; }
+  if (LST.test(k)) return Array.isArray(a[0]) ? a[0].slice() : [];
+  if (DIC.test(k)) return a[0] instanceof Map ? new Map(a[0]) : new Map();
+  if (SET.test(k)) return new Set(Array.isArray(a[0]) || a[0] instanceof Set ? a[0] : []);
+  return { k, a };
+}
+function unpickle(b) {
+  let i = 0; const S = [], M = [], memo = new Map(), top = () => S[S.length - 1];
+  const u4 = () => { const n = b.readUInt32LE(i); i += 4; return n; }, str = (n, e) => { const s = b.toString(e, i, i + n); i += n; return s; };
+  const line = () => { const j = b.indexOf(10, i), s = b.toString('utf8', i, j); i = j + 1; return s; };
+  const long = (n) => { if (!n) return 0; if (n <= 6) { const v = b.readIntLE(i, n); i += n; return v; } let v = 0n; for (let q = n - 1; q >= 0; q--) v = (v << 8n) | BigInt(b[i + q]); if (b[i + n - 1] & 128) v -= 1n << BigInt(8 * n); i += n; return Number(v); };
+  const mark = () => S.splice(M.pop());
+  const put = (n) => memo.set(n, top());
+  const seti = (o, l) => { const m = o instanceof Map ? o : (o && typeof o === 'object' ? (o.m = o.m || new Map()) : null); if (m) for (let q = 0; q + 1 < l.length; q += 2) m.set(l[q], l[q + 1]); };
+  const app = (o, l) => { const a = Array.isArray(o) ? o : (o && typeof o === 'object' ? (o.l = o.l || []) : []); for (const x of l) a.push(x); };
+  while (i < b.length) {
+    const c = b[i++];
+    switch (c) {
+      case 0x80: i++; break; case 0x95: i += 8; break; case 0x2e: return S.pop();
+      case 0x28: M.push(S.length); break; case 0x30: S.pop(); break; case 0x31: mark(); break; case 0x32: S.push(top()); break;
+      case 0x4e: S.push(null); break; case 0x88: S.push(true); break; case 0x89: S.push(false); break;
+      case 0x4b: S.push(b[i++]); break; case 0x4d: S.push(b.readUInt16LE(i)); i += 2; break; case 0x4a: S.push(b.readInt32LE(i)); i += 4; break;
+      case 0x8a: S.push(long(b[i++])); break; case 0x8b: S.push(long(u4())); break;
+      case 0x49: { const s = line(); S.push(s === '01' ? true : s === '00' ? false : +s); break; } case 0x4c: S.push(+line().replace(/L$/, '')); break; case 0x46: S.push(+line()); break;
+      case 0x47: S.push(b.readDoubleBE(i)); i += 8; break;
+      case 0x55: S.push(str(b[i++], 'latin1')); break; case 0x54: S.push(str(u4(), 'latin1')); break;
+      case 0x58: S.push(str(u4(), 'utf8')); break; case 0x8c: S.push(str(b[i++], 'utf8')); break; case 0x8d: { const n = Number(b.readBigUInt64LE(i)); i += 8; S.push(str(n, 'utf8')); break; }
+      case 0x53: case 0x56: S.push(line().replace(/^['"]|['"]$/g, '')); break;
+      case 0x42: S.push(str(u4(), 'latin1')); break; case 0x43: S.push(str(b[i++], 'latin1')); break; case 0x8e: { const n = Number(b.readBigUInt64LE(i)); i += 8; S.push(str(n, 'latin1')); break; }
+      case 0x5d: S.push([]); break; case 0x29: S.push([]); break; case 0x7d: S.push(new Map()); break; case 0x8f: S.push(new Set()); break;
+      case 0x6c: case 0x74: S.push(mark()); break; case 0x91: S.push(new Set(mark())); break; case 0x64: { const l = mark(), m = new Map(); seti(m, l); S.push(m); break; }
+      case 0x85: S.push([S.pop()]); break; case 0x86: S.push(S.splice(-2)); break; case 0x87: S.push(S.splice(-3)); break;
+      case 0x61: { const v = S.pop(); app(top(), [v]); break; } case 0x65: { const l = mark(); app(top(), l); break; }
+      case 0x73: { const l = S.splice(-2); seti(top(), l); break; } case 0x75: { const l = mark(); seti(top(), l); break; }
+      case 0x90: { const l = mark(), o = top(); if (o instanceof Set) l.forEach((x) => o.add(x)); break; }
+      case 0x63: { const m = line(), n = line(); S.push({ g: m + '.' + n }); break; } case 0x93: { const [m, n] = S.splice(-2); S.push({ g: m + '.' + n }); break; }
+      case 0x52: case 0x81: { const a = S.pop(), f = S.pop(); S.push(mk(f, a || [])); break; } case 0x92: { S.pop(); const a = S.pop(), f = S.pop(); S.push(mk(f, a || [])); break; }
+      case 0x69: { const m = line(), n = line(); S.push(mk({ g: m + '.' + n }, mark())); break; } case 0x6f: { const l = mark(); S.push(mk(l[0], l.slice(1))); break; }
+      case 0x62: { const st = S.pop(), o = top(); if (o && typeof o === 'object') o.st = st; break; }
+      case 0x71: put(b[i++]); break; case 0x72: put(u4()); break; case 0x70: put(+line()); break; case 0x94: put(memo.size); break;
+      case 0x68: S.push(memo.get(b[i++])); break; case 0x6a: S.push(memo.get(u4())); break; case 0x67: S.push(memo.get(+line())); break;
+      case 0x50: line(); S.push(null); break; case 0x51: S.pop(); S.push(null); break;
+      default: throw new Error('pickle ' + c.toString(16) + ' @' + i);
+    }
+  }
+  throw new Error('pickle incompleto');
+}
+/* datos que el juego comparte entre todas las partidas */
+function persistent(buf) { const o = unpickle(zlib.inflateSync(buf)); let s = o && o.st; if (Array.isArray(s)) s = s[0]; return s instanceof Map ? s : new Map(); }
+/* un archivo dentro de una partida (es un zip) */
+function unzip(buf, name) {
+  let e = buf.length - 22; while (e >= 0 && buf.readUInt32LE(e) !== 0x06054b50) e--; if (e < 0) throw new Error('zip');
+  let p = buf.readUInt32LE(e + 16);
+  for (let n = buf.readUInt16LE(e + 10); n > 0; n--) {
+    const nl = buf.readUInt16LE(p + 28), nm = buf.toString('utf8', p + 46, p + 46 + nl);
+    if (nm === name) { const m = buf.readUInt16LE(p + 10), z = buf.readUInt32LE(p + 20), h = buf.readUInt32LE(p + 42), d = h + 30 + buf.readUInt16LE(h + 26) + buf.readUInt16LE(h + 28), x = buf.subarray(d, d + z); return m === 8 ? zlib.inflateRawSync(x) : x; }
+    p += 46 + nl + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32);
+  }
+  throw new Error('sin ' + name);
+}
+function save(buf) { const r = unpickle(unzip(buf, 'log')); return r && r[0] instanceof Map ? r[0] : new Map(); }
+
+/* ---- imágenes dentro de los paquetes .rpa del juego ---- */
+function rpaRead(fs, file, names) {
+  const fd = fs.openSync(file, 'r'), out = {};
+  try {
+    const h = Buffer.alloc(80); fs.readSync(fd, h, 0, 80, 0); const m = /^RPA-3\.[0-9] ([0-9a-f]+) ([0-9a-f]+)/.exec(h.toString('latin1')); if (!m) return out;
+    const off = parseInt(m[1], 16), key = parseInt(m[2], 16), sz = fs.fstatSync(fd).size - off; if (sz <= 0 || sz > 64e6) return out;
+    const ib = Buffer.alloc(sz); fs.readSync(fd, ib, 0, sz, off); const ix = unpickle(zlib.inflateSync(ib)), X = (a) => Number(BigInt(a) ^ BigInt(key));
+    for (const n of names) { let v = ix.get(n) || ix.get('images/' + n); if (!v) for (const [k, x] of ix) if (typeof k === 'string' && k.endsWith('/' + n)) { v = x; break; } if (!v || !v[0]) continue; const o = X(v[0][0]), l = X(v[0][1]), pre = Buffer.from(String(v[0][2] || ''), 'latin1'); if (l <= 0 || l > 4e6) continue; const b = Buffer.alloc(l); fs.readSync(fd, b, 0, l, o); out[n] = Buffer.concat([pre, b]); }
+  } finally { fs.closeSync(fd); }
+  return out;
+}
+
+/* ---- reglas: cada una devuelve cuánto lleva y cuánto hace falta ---- */
+const num = (v) => (v === true ? 1 : typeof v === 'number' ? v : 0);
+const cmp = (a, op, b) => (op === 's' ? String(a) === b : op === '=' ? num(a) === b : op === '<' ? num(a) < b : num(a) >= b);
+/* C: { p: Map compartido, s: Map de la partida o null, img:Set } */
+function ev(r, C) {
+  const [t, a, b, c] = r, ok = (x) => [x ? 1 : 0, 1];
+  if (t === 'all') { let n = 0; for (const x of a) { const q = ev(x, C); if (q[0] >= q[1]) n++; } return a.length === 1 ? ev(a[0], C) : [n === a.length ? 1 : 0, 1]; }
+  if (t === 'any') { let m = [0, 1]; for (const x of a) { const q = ev(x, C); if (q[0] >= q[1]) return [1, 1]; if (q[0] / q[1] > m[0] / m[1]) m = q; } return m; }
+  if (t === 'no') { const q = ev(a, C); return ok(q[0] < q[1]); }
+  if (t === 'p') return ok(b ? cmp(C.p.get(a), b, c) : C.p.get(a) === true);
+  if (t === 'pl') { const m = C.p.get(a); return ok(m instanceof Map && m.get(b) === false); } /* el juego anota false cuando ya no está bloqueado */
+  if (t === 'pc') { const re = new RegExp(a); let n = 0; for (const [k, v] of C.p) if (typeof k === 'string' && re.test(k)) n += Array.isArray(v) ? v.filter((x) => x === true).length : v === true ? 1 : 0; return [Math.min(n, b), b]; }
+  if (t === 'l') { const m = C.p.get('_seen_ever'); return ok(m instanceof Map && m.get(a) === true); }
+  if (t === 'i') { if (!C.img) { C.img = new Set(); const m = C.p.get('_seen_images'); if (m instanceof Map) for (const k of m.keys()) C.img.add(Array.isArray(k) ? k.join(' ') : String(k)); } return ok(C.img.has(a)); }
+  if (t === 'c') { if (!C.ch) { C.ch = []; const m = C.p.get('_chosen'); if (m instanceof Map) for (const k of m.keys()) if (Array.isArray(k)) C.ch.push(String(Array.isArray(k[0]) ? k[0][0] : k[0]) + '|' + k[1]); } return ok(C.ch.some((x) => x.includes(a) && x.includes(b || ''))); }
+  if (t === 'v') { if (!C.s || !C.s.has('store.' + a)) return [0, b === '>' && c > 1 ? c : 1]; const v = C.s.get('store.' + a); if (b === '>' && c > 1) return [Math.max(0, Math.min(num(v), c)), c]; return ok(b ? cmp(v, b, c) : v === true); }
+  return [0, 1];
+}
+
+const pack = (o) => zlib.deflateSync(Buffer.from(JSON.stringify(o))), unpack = (b) => JSON.parse(zlib.inflateSync(b).toString('utf8'));
+/* fichas de la PC: { exe:[nombres], sav:'carpeta en AppData\\Roaming\\RenPy', steam:app, rpa:'archivo', l:[[clave,nombre,descripción,imagen,regla,oculto]] } */
+function cards(fs, path, dir) { const o = []; let L = []; try { L = fs.readdirSync(dir); } catch (e) {} for (const f of L) if (/^f\d+\.dat$/.test(f)) try { o.push(Object.assign(unpack(fs.readFileSync(path.join(dir, f))), { f })); } catch (e) {} return o; }
+function find(fs, path, dir, exe) { const n = String(exe || '').split(/[\\/]/).pop().toLowerCase(); return n ? cards(fs, path, dir).find((c) => (c.exe || []).includes(n)) || null : null; }
+/* lee lo que cambió desde la última vez. Un logro ganado queda ganado aunque después se cargue una partida vieja */
+async function sync(fs, path, dir, exe, base) {
+  const F = find(fs, path, dir, exe); if (!F) return null;
+  const sf = path.join(dir, F.f.replace(/^f/, 'e')), sd = path.join(base, F.sav); let st = { u: {}, m: {}, g: {} }; let first = true;
+  try { st = Object.assign(st, unpack(fs.readFileSync(sf))); first = false; } catch (e) {}
+  let P = null, pm = 0; try { const f = path.join(sd, 'persistent'); pm = fs.statSync(f).mtimeMs; P = persistent(fs.readFileSync(f)); } catch (e) {}
+  if (P) {
+    let L = []; try { L = fs.readdirSync(sd).filter((x) => /\.save$/i.test(x)).map((x) => ({ x, m: fs.statSync(path.join(sd, x)).mtimeMs })).filter((q) => st.m[q.x] !== q.m).sort((a, b) => b.m - a.m).slice(0, 40); } catch (e) {}
+    const C = { p: P, s: null }, look = (t) => { for (const d of F.l) { if (st.u[d[0]]) continue; let q; try { q = ev(d[4], C); } catch (e) { continue; } if (q[0] >= q[1]) st.u[d[0]] = first ? 1 : Math.round((t || Date.now()) / 1000); else if (q[1] > 1) st.g[d[0]] = Math.floor(q[0] / q[1] * 100); } };
+    if (!L.length) look(pm);
+    for (const q of L.reverse()) { try { C.s = save(fs.readFileSync(path.join(sd, q.x))); st.m[q.x] = q.m; look(q.m); } catch (e) { C.s = null; look(pm); } await new Promise((r) => setImmediate(r)); }
+    if (first || L.length || pm !== st.pm) { st.pm = pm; try { fs.writeFileSync(sf, pack(st)); } catch (e) {} }
+  }
+  return { F, played: !!P, list: F.l.map((d) => ({ id: d[0], n: d[1], d: d[2], im: d[3] || '', u: !!st.u[d[0]], t: st.u[d[0]] > 1 ? st.u[d[0]] : 0, pr: st.u[d[0]] ? 0 : st.g[d[0]] || 0, h: !!d[5] })) };
+}
+module.exports = { unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };

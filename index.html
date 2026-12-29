@@ -6701,6 +6701,7 @@ body.dsm:where(:not(.light)) .pfh{background:var(--mpanel)!important}body.dsm .p
 .ach3 .rk-t b{font-size:18px!important;white-space:nowrap}.ach3 .rk-t small{white-space:nowrap}.ach3 .rk-t span{font-size:12.5px}.ach3 .rk-ic{width:44px!important;height:44px!important;border-radius:14px!important}.ach3 .rk-h{gap:12px!important}.ach3 .rk-nt{display:none}.ach3 .rk-ft{margin-top:12px!important}.ach3 .ach2v>.inf-c{padding:14px 16px!important}.ach3 .ach2v .cg-l{min-height:40px}
 .ach3>.inf-c.lg{display:flex;flex-direction:column;min-height:0;padding:18px 20px!important;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);overflow:hidden}
 .ach3 .ach2v{overflow-y:auto;scrollbar-width:none;grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr);height:100%!important;margin:0!important;min-height:0}
+.vrl{margin-bottom:26px}
 .lg-h{display:flex;align-items:center;gap:14px}
 .lg-rg{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative}
 .lg-rg::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a2,#fff) calc(var(--p)*1%),rgba(255,255,255,.09) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
@@ -17229,7 +17230,7 @@ function vTab(){const g=vG(S.vsel),el=$('#vtabc');if(!g||!el)return;
   if(S.vtab==='inf'){h=vInfoHTML(g);const id=g.id;if(vNeedInfo(g)&&!VPEND[id]&&!VFAIL.has(id))vLoadInfo(g).then(()=>{if(S.vtab==='inf'&&S.vsel===id&&$('#vtabc'))vTab()});
     if(WN&&!g.hlt&&!(g.hl&&parseFloat(g.hl.m)>0)&&!VHP[id])vHltb(g).then(()=>{if(S.vtab==='inf'&&S.vsel===id&&$('#vtabc'))vTab()})}
   else if(S.vtab==='rv'){h=rvTabHTML(g)}
-  else if(S.vtab==='ach'){h=vggHTML(g)}
+  else if(S.vtab==='ach'){h=vrlHTML(g)+vggHTML(g);const id=g.id;if(!VRL[id]||Date.now()-VRL[id].ts>15e3)vrlLoad(g).then(ch=>{if(ch&&S.view==='vault'&&S.vtab==='ach'&&S.vsel===id&&$('#vtabc'))vTab()})}
   else if(S.vtab==='shots'){h=`<div class="shh"><div><b id="shn">Capturas</b><small>Con mando: <kbd>Atrás + clic stick der.</kbd> captura, <kbd>Atrás + clic stick izq.</kbd> clip. Apretá <kbd>${esc((BGC&&BGC.shotKey)||'F12')}</kbd> para una captura o <kbd>${esc((BGC&&BGC.clipKey)||'F9')}</kbd> ${XO&&XO.st&&XO.st.inst&&XO.st.on?'para empezar y cortar un clip (dura lo que quieras)':'para un clip de 10 segundos'}, mientras jugás desde acá.</small></div><button class="b2 g sm" data-a="shfolder" data-id="${g.id}">Abrir carpeta</button></div><div class="shg" id="vshg"><div class="hint2">Cargando…</div></div>`;shFill(g.id)}
   else{const L=vL(),ss=L.ses.filter(s=>s.g===g.id).slice(-8).reverse();
     h=`<div class="two"><div><div class="lbl">Mi nota</div><div class="vsc">${[1,2,3,4,5].map(n=>`<button class="${g.vp>=n?'on':''}" data-a="vsc" data-id="${g.id}" data-v="${n}">♥</button>`).join('')}</div>
@@ -17238,10 +17239,21 @@ function vTab(){const g=vG(S.vsel),el=$('#vtabc');if(!g||!el)return;
     <div><div class="lbl">Últimas sesiones</div>${ss.length?ss.map(s=>`<div class="info" style="margin-bottom:8px"><div><small>${new Date(s.s).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small><b>${fh(s.h)}</b></div></div>`).join(''):'<p class="hint2">Todavía no hay sesiones.</p>'}</div></div>`}
   el.innerHTML=`<div class="tin">${h}</div>`;
   const vv=$('#vver');if(vv)vv.addEventListener('input',e=>{g.ver=e.target.value.trim();clearTimeout(vTab.t2);vTab.t2=setTimeout(()=>{save();const m=$('#vdetail .vmeta');if(m&&S.vsel===g.id){vList()}},400)});const n=$('#vnotes');if(n)n.addEventListener('input',e=>{g.notes=e.target.value;clearTimeout(vTab.t);vTab.t=setTimeout(save,400)})}
-function vggHTML(g){let h=ggHTML(g);h=h.replace(/<small>[^<]*XP[^<]*<\/small>/g,'').replace(/<small>ya lo tenías<\/small>/g,'').replace(/<div class="gg-t">[^<]*<\/div>/,'').replace('Suman un poco de XP.','No suman XP ni hitos.');return h}
+/* logros propios de cada juego privado, leídos de su partida: no se guardan en el resto de WINTER ni suman a nada */
+const VRL={};
+async function vrlLoad(g){if(!g||!g.exe||!WN||!winteerNative.rlog)return 0;const o=VRL[g.id];let r=null;try{r=await winteerNative.rlog(g.exe)}catch(e){}
+  const l=r&&r.ok&&Array.isArray(r.list)&&r.list.length?r.list:null;VRL[g.id]={ts:Date.now(),l};
+  if(l&&o&&o.l&&S.vplay&&S.vplay.id===g.id){const b=new Set(o.l.filter(a=>a.u).map(a=>a.id)),cur=l.filter(a=>a.u).length;l.filter(a=>a.u&&!b.has(a.id)).forEach(a=>{try{winteerNative.achToast({n:a.n,d:a.d,img:a.ic==='@'?'':a.ic,cur,tot:l.length,nr:1,v:ST.hvol==null?.6:+ST.hvol})}catch(e){}})}
+  return JSON.stringify(o&&o.l||null)!==JSON.stringify(l)?1:0}
+setInterval(()=>{try{if(S.vplay){const g=vG(S.vplay.id);if(g&&g.exe&&!(VRL[g.id]&&!VRL[g.id].l&&Date.now()-VRL[g.id].ts<6e5))vrlLoad(g)}}catch(e){}},20000);
+function vrlHTML(g){const e=VRL[g.id];if(!e||!e.l)return '';const L=e.l,u=L.filter(a=>a.u).length,pc=Math.round(u/L.length*100),
+  ord=[...L.filter(a=>a.u).sort((a,b)=>(b.t||0)-(a.t||0)),...L.filter(a=>!a.u).sort((a,b)=>(b.pr||0)-(a.pr||0))];
+  return `<div class="vrl"><div class="lg-h"><div class="lg-rg" style="--p:${pc}"><b>${pc}<small>%</small></b></div><div class="lg-ht"><b>${u} de ${L.length} logros</b><small>Logros del juego</small></div></div><div class="lg-pb"><i style="width:${pc}%"></i></div>
+  <div class="lg-l">${ord.map(a=>{const hid=a.h&&!a.u,im=a.ic==='@'?gIco(g):a.ic;return `<div class="lg-i ${a.u?'u':''}"><div class="lg-im">${im?`<img src="${esc(im)}" loading="lazy" alt="" data-fg="${esc(gIco(g,a.ic==='@'?1:0))}">`:ic(a.u?'trophy':'lock')}</div><div class="lg-tx"><b>${hid?'Logro oculto':esc(a.n)}</b><small>${hid?'Se revela al desbloquearlo.':esc(a.d||'')}</small></div><em>${a.u?(a.t>0?lgDate(a.t):'Desbloqueado'):(a.pr>0?a.pr+' %':'')}</em></div>`}).join('')}</div></div>`}
+function vggHTML(g){let h=ggHTML(g);h=h.replace(/<small>[^<]*XP[^<]*<\/small>/g,'').replace(/<small>ya lo tenías<\/small>/g,'').replace(/<div class="gg-t">[^<]*<\/div>/,'').replace('Suman un poco de XP.','No suman XP ni hitos.');if(VRL[g.id]&&VRL[g.id].l)h=h.replace('Logros de este juego','Logros de WINTER');return h}
 /* logros propios de la Bóveda: se guardan adentro y no pasan por hitos, XP ni nada del resto */
 function vGgU(g,d){const x=vX(g.id);x.gg=x.gg||{};if(x.gg[d[0]])return;x.gg[d[0]]=Date.now();save();
-  if(S.vplay&&S.vplay.id===g.id&&WN)try{winteerNative.achToast({n:d[1],d:d[2]+' · '+g.name,r:d[4],x:0,v:ST.hvol==null?.6:+ST.hvol})}catch(e){}
+  if(S.vplay&&S.vplay.id===g.id&&WN)try{winteerNative.achToast({n:d[1],d:d[2]+' · '+g.name,r:d[4],x:0,nr:1,v:ST.hvol==null?.6:+ST.hvol})}catch(e){}
   try{if(S.view==='vault'&&S.vu&&S.vsel===g.id&&S.vtab==='ach')vTab()}catch(e){}}
 function vScrub(o,id,d){if(!o||typeof o!=='object'||d>4)return;if(Array.isArray(o)){for(let i=o.length-1;i>=0;i--){if(o[i]===id)o.splice(i,1);else vScrub(o[i],id,d+1)}return}
   for(const k of Object.keys(o)){if(k==='vlt'||k==='sgdb')continue;if(k===id){delete o[k];continue}vScrub(o[k],id,d+1)}}
@@ -17283,7 +17295,7 @@ function vEv(ev){const g=vG(ev.id);if(!g)return;
 function vStop(end){const L=vL(),p=S.vplay;if(!L||!p)return;try{winteerNative.vpanicArm(false)}catch(e){}const g=vG(p.id);S.vplay=null;ggClear();if(!g)return;const h=Math.max(0,((end||Date.now())-p.t)/3600000);
   g.hours=(g.hours||0)+h;g.last=new Date().toLocaleDateString('es-AR');L.ses.push({g:g.id,s:p.t,h:+h.toFixed(3)});if(L.ses.length>3000)L.ses=L.ses.slice(-3000);
   if(g.hl&&g.hl.m&&g.status!=='Terminado'&&g.hours>=parseFloat(g.hl.m)){g.status='Terminado'}
-  try{const s=ggS(g);if(h>s.max)s.max=+h.toFixed(3)}catch(e){}save();try{ggCheck(g)}catch(e){}if(S.view==='vault'&&S.vu)vRender()}
+  try{const s=ggS(g);if(h>s.max)s.max=+h.toFixed(3)}catch(e){}save();try{ggCheck(g)}catch(e){}setTimeout(()=>vrlLoad(g),3000);if(S.view==='vault'&&S.vu)vRender()}
 Object.assign(A,{
  vclose:()=>$$('.modal.vm').forEach(m=>m.remove()),vin:()=>{vIn()},vlock:()=>vLock(),vweb:()=>{S.vweb=1;go('vault')},vwx:()=>{S.vweb=0;go('vault')},vwb:()=>{try{$('#vwv').goBack()}catch(e){}},vwf:()=>{try{$('#vwv').goForward()}catch(e){}},vwr:()=>{try{$('#vwv').reload()}catch(e){}},
  vsel:a=>{S.vsel=a.dataset.id;S.vst=0;S.vtab='inf';vList();vDetail(false)},
@@ -17299,7 +17311,7 @@ Object.assign(A,{
   if(S.vplay&&S.vplay.id===g.id){vStop();vRender();return}
   if(S.vplay){toast('Ya hay un juego en curso: detenelo primero');return}
   if(!canPlay(g)){toast('No está instalado');if(g.app)location.href='steam://install/'+g.app;return}
-  S.vplay={id:g.id,t:Date.now()};try{ggStart(g.id)}catch(e){}try{winteerNative.vpanicArm(true)}catch(e){}
+  S.vplay={id:g.id,t:Date.now()};try{ggStart(g.id)}catch(e){}vrlLoad(g);try{winteerNative.vpanicArm(true)}catch(e){}
   if(window.winteerNative&&winteerNative.launch){winteerNative.launch({id:g.id,name:'',exe:g.exe||'',app:g.app||0,steamDir:ST.steamDir||'',uri:g.uri||'',shellApp:g.shellApp||'',borderless:!!g.bl,vault:true}).then(r=>{const tk=!!(r&&r.tracking);try{vRender()}catch(e){}if(tk&&winteerNative.toBg)setTimeout(()=>winteerNative.toBg(),1200)}).catch(()=>{})}
   else{if(g.exe)toast('Solo funciona en la app de escritorio');else location.href=g.launch||('steam://rungameid/'+g.app)}},
  vst:a=>{const g=vG(a.dataset.id);if(!g)return;const k=a.dataset.v,cur=vsOf(g);if(cur===k){g.vs='';if(g.status==='Terminado')g.status=''}else{g.vs=k;g.status=k==='t'?'Terminado':(g.status==='Terminado'?'':g.status)}save();try{ggCheck(g)}catch(e){}vList();vDetail(false)},

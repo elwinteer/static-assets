@@ -880,6 +880,7 @@ function achQNext() {
 /* Pantalla completa exclusiva: el sonido se oye pero Windows no dibuja la ventana. Se comprueba con una captura y, si no se vio, el aviso se repite al salir del juego o al volver a WINTER */
 let achMiss = [], achMissT = null, achOkId = '';
 async function achCheck(win, o, PH, h) {
+  if (o && o.nr) return; /* estos avisos no se repiten después de cerrar el juego */
   const cur = curAny(); if (process.platform !== 'win32' || !cur || achOkId === cur.id) return;
   try {
     const W = parseFloat(await win.webContents.executeJavaScript("getComputedStyle(document.documentElement).getPropertyValue('--W')")) || 0; if (!W || win.isDestroyed()) return;
@@ -957,6 +958,25 @@ ${sndSrc ? `<audio id="au" preload="auto" src="${sndSrc}"></audio>` : ''}<script
 }
 const ACHGO = `function achGo(v){var A=document.getAnimations(),au=document.getElementById('au'),W=[],mx=8000;document.body.classList.add('go');A.forEach(function(a){try{var t=a.effect.getComputedTiming().endTime;if(t<30000){if(t>mx)mx=t;W.push(a.finished.catch(function(){}))}}catch(e){}});if(au&&v>0){au.volume=v;W.push(new Promise(function(r){au.onended=au.onerror=r;au.play().catch(r)}))}Promise.race([Promise.all(W),new Promise(function(r){setTimeout(r,mx+4000)})]).then(function(){setTimeout(function(){document.title='fin'},120)})}`;
 
+/* Logros leídos de partidas de Ren'Py (ver renlogros.js): las imágenes salen de los archivos del propio juego o de Steam y quedan guardadas */
+const RLI = {}, RLB = {};
+async function rlogImgs(F, dir, exe) {
+  if (RLI[F.f]) return RLI[F.f];
+  const R = require('./renlogros.js'), f = path.join(dir, F.f.replace(/^f/, 'i')); try { return (RLI[F.f] = R.unpack(fs.readFileSync(f))); } catch (e) {}
+  if (Date.now() - (RLB[F.f] || 0) < 6e5) return {}; RLB[F.f] = Date.now(); const o = {};
+  if (F.rpa) { try { const r = R.rpaRead(fs, path.join(path.dirname(exe), 'game', path.basename(F.rpa)), [...new Set(F.l.map((d) => d[3]).filter(Boolean))]); for (const k in r) o[k] = 'data:image/' + (/\.webp$/i.test(k) ? 'webp' : /\.jpe?g$/i.test(k) ? 'jpeg' : 'png') + ';base64,' + r[k].toString('base64'); } catch (e) {} }
+  if (F.steam) { try { const r = await jreq('https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=' + (+F.steam) + '&language=english', { timeout: 12000 }); for (const a of (r.json && r.json.response && r.json.response.achievements) || []) if (a && a.internal_name && /^[\w.-]+$/.test(a.icon || '')) o['#' + a.internal_name] = 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + (+F.steam) + '/' + a.icon; } catch (e) {} }
+  if (Object.keys(o).length) { RLI[F.f] = o; try { fs.writeFileSync(f, R.pack(o)); } catch (e) {} }
+  return o;
+}
+let rlQ = Promise.resolve();
+function rlog(exe) {
+  const run = async () => {
+    const R = require('./renlogros.js'), dir = path.join(app.getPath('userData'), 'logros-r'), r = await R.sync(fs, path, dir, exe, path.join(app.getPath('appData'), 'RenPy')); if (!r) return { ok: false };
+    const I = await rlogImgs(r.F, dir, exe); return { ok: true, list: r.list.map((a) => ({ id: a.id, n: a.n, d: a.d, u: a.u, t: a.t, pr: a.pr, h: a.h, ic: I[a.im] || I['#' + a.id] || '@' })) };
+  };
+  return (rlQ = rlQ.then(run, run));
+}
 /* Vigilante de logros: mientras se juega, detecta desbloqueos nuevos (Steam, Epic, Xbox, exes con logros) y avisa con el toast de WINTER */
 const achWB = {};
 const achSlow = (k) => k === 'xb' || k === 'ep' || k === 'gog' || k === 'ra';
@@ -4984,6 +5004,7 @@ app.whenReady().then(() => {
   ipcMain.handle('shotsMerge', (_e, o) => { try { return shotsMerge(o.from, o.to); } catch (e) { return { ok: false, err: String(e.message || e) }; } });
   ipcMain.handle('achWatch', async (_e, g) => { try { return await achWatch(g); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achWatchEnd', (_e, id) => { achWatchEnd(String(id)); return true; });
+  ipcMain.handle('rlog', async (_e, exe) => { try { return await rlog(String(exe || '')); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achToast', (_e, o) => { if (o) achSetVol(o.v); achToast(o); return true; });
   ipcMain.handle('clipSrc', async () => { try { const srcs = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } }); const d = screen.getPrimaryDisplay(); const x = srcs.find((q) => String(q.display_id) === String(d.id)) || srcs[0]; return x ? x.id : ''; } catch (e) { return ''; } });
   ipcMain.handle('ovData', (_e, o) => { try { o = o || {}; ovOpen({ id: String(o.id || ''), name: String(o.name || ''), img: String(o.img || ''), items: Array.isArray(o.items) ? o.items : [], t: +o.t || 0, th: o.th || {} }); } catch (e) {} return true; });
