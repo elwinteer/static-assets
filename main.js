@@ -2850,6 +2850,27 @@ async function achSync(list) {
   })();
   achBusy = run; try { return await run; } finally { if (achBusy === run) achBusy = null; }
 }
+/* un logro puntual por su nombre en inglés: el texto y el ícono salen de la lista oficial de Steam (se pide una sola vez y se guarda);
+   el estado, de los logros ya leídos del juego id. Sin coincidencia exacta devuelve a:null, nunca un logro parecido */
+const ACHAPI = new Map();
+function achOfi(app, lang) {
+  const k = app + '|' + lang; if (!ACHAPI.has(k)) { ACHAPI.set(k, (async () => { const r = await jreq('https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=' + app + '&language=' + lang, { timeout: 15000 }); if (!r.json || !r.json.response) throw 0; return r.json.response.achievements || []; })()); setTimeout(() => ACHAPI.delete(k), 120000); }
+  return ACHAPI.get(k);
+}
+async function achFind(id, app, name) {
+  const C = achLoad(), e = id ? C.g[id] : null, list = (e && e.list) || []; C.ofi = C.ofi || {}; const k = app + '|' + name; let o = C.ofi[k];
+  if (app && (!o || (o.no && Date.now() - o.ts > 30 * 864e5))) {
+    try {
+      const en = await achOfi(app, 'english'), x = ACH.findAch(en.map((a) => ({ id: a.internal_name, n: a.localized_name })), name);
+      if (!x) o = { no: 1, ts: Date.now() };
+      else { const a = (await achOfi(app, 'latam')).find((q) => q.internal_name === x.id) || en.find((q) => q.internal_name === x.id); o = { id: x.id, n: a.localized_name || x.n, d: a.localized_desc || '', ic: a.icon ? 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + app + '/' + a.icon : '', ts: Date.now() }; }
+      C.ofi[k] = o; achSave();
+    } catch (err) {}
+  }
+  const m = (o && o.id && list.find((a) => String(a.id).toLowerCase() === o.id.toLowerCase())) || ACH.findAch(list, name) || (o && o.id && ACH.findAch(list, o.n));
+  if (!m && !(o && o.id)) return { ok: !!o || !!list.length, a: null };
+  return { ok: true, a: { n: (o && o.n) || m.n, d: (o && o.d) || (m && m.d) || '', ic: (o && o.ic) || (m && m.ic) || '', u: m && m.u ? 1 : 0, t: (m && m.t) || 0 } };
+}
 function achCached() { const C = achLoad(), out = {}; for (const id in C.g) { const s = achSum(C.g[id]); if (s) out[id] = s; } return { ok: true, sum: out, xb: !!acctGet('xb'), ep: !!acctGet('ep'), gog: !!acctGet('gog') }; }
 /* GOG: juegos instalados (los registra el instalador de GOG en el registro de Windows) */
 function parseGogReg(t) {
@@ -4810,6 +4831,7 @@ app.whenReady().then(() => {
   ipcMain.handle('steamImport', async (_e, o) => { try { return await steamImport(o || {}); } catch (e) { return { ok: false, err: 'Error inesperado con Steam', diag: String(e && e.message || e) }; } });
   ipcMain.handle('achSync', async (_e, l) => { try { return await achSync(Array.isArray(l) ? l.slice(0, 3000) : []); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achCached', async () => { try { return achCached(); } catch (e) { return { ok: false }; } });
+  ipcMain.handle('achFind', async (_e, id, app, name) => { try { return await achFind(id == null ? '' : String(id), String(+app || ''), String(name || '')); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achGet', async (_e, id) => { try { const e = achLoad().g[String(id)]; if (e && e.src === 'ra' && await raEs(e, 6000)) achSave(); return e ? { ok: true, e } : { ok: false }; } catch (e) { return { ok: false }; } });
   ipcMain.handle('achConnect', async (_e, k) => { try { const r = k === 'xb' ? await xbAuth(true) : k === 'ep' ? await epAuth(true) : k === 'gog' ? await gogAuth(true) : null; return { ok: !!r }; } catch (e) { return { ok: false }; } });
   ipcMain.handle('xboxImport', async (_e, o) => { try { return await xboxImport(o || {}); } catch (e) { return { ok: false, err: 'Error inesperado con Xbox', diag: String(e && e.message || e) }; } });

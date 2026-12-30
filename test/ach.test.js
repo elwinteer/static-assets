@@ -136,3 +136,11 @@ test('Historia: más formas de detectarla', () => {
     try { const r = A.emuLocal(fs, path, { PUBLIC: path.join(d, 'pub') }, path.join(d, 'g', 'L.exe')); assert.deepEqual([r.app, r.partial, r.list.map((x) => [x.id, x.u, x.t])], ['2737070', true, [['DIE', 1, 1794199134]]]); } finally { fs.rmSync(d, { recursive: true, force: true }); }
   });
 }
+
+test('findAch: por nombre en inglés, sin parecidos', () => {
+  const A = require('../ach.js'), l = [{ id: 'A1', n: '¡Fuera el sombrero!', en: 'Hats Off!' }, { id: 'A2', n: 'Ghost' }];
+  assert.equal(A.findAch(l, 'hats off').id, 'A1');
+  assert.equal(A.findAch(l, 'Ghost').id, 'A2');
+  assert.equal(A.findAch(l, 'Ghosts'), null);
+  assert.equal(A.findAch([{ id: 'Ab', n: 'Una sola arma' }], 'One Gun', { ab: 'One Gun' }).id, 'Ab');
+});

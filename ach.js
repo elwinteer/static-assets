@@ -29,6 +29,8 @@ function parseBinKV(buf) {
 const isObj = (x) => x && typeof x === 'object';
 /* busca en todo el árbol los nodos que cumplen f */
 function walk(o, f, out = [], k = '') { if (!isObj(o)) return out; if (f(o, k)) out.push([k, o]); for (const c in o) if (isObj(o[c])) walk(o[c], f, out, c); return out; }
+/* nombre en inglés, solo si es distinto del que se muestra: sirve para reconocer logros puntuales en cualquier idioma */
+const enOf = (v, n) => { const e = v && typeof v === 'object' && v.english ? String(v.english) : ''; return e && e !== n ? { en: e } : {}; };
 const LANGS = ['latam', 'spanish', 'english'];
 function loc(v) {
   if (v == null) return '';
@@ -48,7 +50,7 @@ function steamSchema(buf, app) {
       for (const b in st.bits) {
         const x = st.bits[b]; if (!isObj(x) || !x.name) continue;
         const dp = x.display || {};
-        out.push({ id: String(x.name), n: loc(dp.name) || String(x.name), d: loc(dp.desc), h: +(dp.hidden || 0) ? 1 : 0, ic: CDN(app, dp.icon), icg: CDN(app, dp.icon_gray), stat: String(sid), bit: +(x.bit != null ? x.bit : b) });
+        out.push({ id: String(x.name), n: loc(dp.name) || String(x.name), d: loc(dp.desc), h: +(dp.hidden || 0) ? 1 : 0, ic: CDN(app, dp.icon), icg: CDN(app, dp.icon_gray), stat: String(sid), bit: +(x.bit != null ? x.bit : b), ...enOf(dp.name, loc(dp.name)) });
       }
     }
   }
@@ -64,7 +66,7 @@ function steamMerge(schema, user) {
   return schema.map((a) => {
     const s = user[a.stat], u = !!(s && (s.data >>> (a.bit % 32)) & 1);
     const t = u && s.times ? +(s.times[a.bit] || s.times[String(a.bit)] || 0) : 0;
-    return { id: a.id, n: a.n, d: a.d, h: a.h, ic: a.ic, icg: a.icg, u: u ? 1 : 0, t };
+    return { id: a.id, n: a.n, d: a.d, h: a.h, ic: a.ic, icg: a.icg, u: u ? 1 : 0, t, ...(a.en ? { en: a.en } : {}) };
   });
 }
 /* cuenta de Steam más reciente de loginusers.vdf -> {id64, acc} */
@@ -96,6 +98,12 @@ function steamXml(t) {
   return out;
 }
 
+/* busca un logro por su nombre en inglés (en: {idEnMinúsculas: nombre} para listas que no lo traen) */
+const nmKey = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+function findAch(list, name, en) {
+  const k = nmKey(name); if (!k) return null;
+  return (list || []).find((a) => nmKey(a.en || (en && en[String(a.id).toLowerCase()]) || a.n) === k) || (list || []).find((a) => nmKey(a.n) === k) || null;
+}
 /* ---------- juegos del Catálogo: emulador de Steam en la carpeta del juego ---------- */
 function findAppId(fs, path, exe) {
   const ls = (d) => { try { return fs.readdirSync(d); } catch (e) { return []; } };
@@ -145,7 +153,7 @@ function emuSchema(fs, path, dir, app) {
     try {
       const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (!Array.isArray(j)) continue;
       const ic = (v) => { v = String(v || '').replace(/^achievement_images[\\/]/, ''); return v ? (/^https?:/.test(v) ? v : /[\\/]/.test(v) ? '' : 'https://shared.fastly.steamstatic.com/community_assets/images/apps/' + app + '/' + v) : ''; };
-      return j.filter((x) => x && x.name).map((x) => ({ id: String(x.name), n: loc(x.displayName) || String(x.name), d: loc(x.description), h: +(x.hidden || 0) ? 1 : 0, ic: ic(x.icon), icg: ic(x.icongray || x.icon_gray) }));
+      return j.filter((x) => x && x.name).map((x) => ({ id: String(x.name), n: loc(x.displayName) || String(x.name), d: loc(x.description), h: +(x.hidden || 0) ? 1 : 0, ic: ic(x.icon), icg: ic(x.icongray || x.icon_gray), ...enOf(x.displayName, loc(x.displayName)) }));
     } catch (e) {}
   }
   return null;
@@ -256,4 +264,4 @@ function storyPick(list, pct) {
 }
 
 const STEND = { '2668510': /last enemy that shall be destroyed/i };
-module.exports = { STEND, parseBinKV, steamSchema, steamUser, steamMerge, steamAccount, steamLocal, steamXml, findAppId, emuUnlocks, emuSchema, emuLocal, iniParse, xbList, epList, gogList, EPQ_SCHEMA, EPQ_USER, storyPick, fold };
+module.exports = { STEND, parseBinKV, steamSchema, steamUser, steamMerge, steamAccount, steamLocal, steamXml, findAppId, emuUnlocks, emuSchema, emuLocal, iniParse, xbList, epList, gogList, EPQ_SCHEMA, EPQ_USER, storyPick, fold, findAch };
