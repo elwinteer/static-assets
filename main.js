@@ -2704,11 +2704,11 @@ async function achPct(app) {
 }
 function achSum(e) {
   if (!e || !Array.isArray(e.list)) return null;
-  const d = {}; let u = 0, st = 0;
-  for (const a of e.list) if (a.u) { u++; if (a.t > 0) { const k = new Date(a.t * 1000); const ds = k.getFullYear() + '-' + String(k.getMonth() + 1).padStart(2, '0') + '-' + String(k.getDate()).padStart(2, '0'); d[ds] = (d[ds] || 0) + 1; } }
+  const d = {}; let u = 0, st = 0, r5 = 0, r1 = 0;
+  for (const a of e.list) if (a.u) { u++; if (typeof a.p === 'number' && (a.p > 0 || e.src === 'steam')) { if (a.p < 5) r5++; if (a.p < 1) r1++; } if (a.t > 0) { const k = new Date(a.t * 1000); const ds = k.getFullYear() + '-' + String(k.getMonth() + 1).padStart(2, '0') + '-' + String(k.getDate()).padStart(2, '0'); d[ds] = (d[ds] || 0) + 1; } }
   const S = new Set(e.story || []);
   for (const a of e.list) if (S.has(a.id) && a.u) { st = a.t > 0 ? a.t : (st || 1); break; }
-  return { src: e.src, u, t: e.list.length, s: (e.story || [])[0] || '', st, d, ts: e.ts };
+  return { src: e.src, u, t: e.list.length, s: (e.story || [])[0] || '', st, d, ts: e.ts, r5, r1, pt: e.partial ? 1 : 0 };
 }
 /* GTA VI: logros locales del mod Meritline (se leen del archivo de progreso que deja el mod; el catálogo y los íconos vienen incluidos en img/meritline) */
 function merLocal(exe, nm) {
