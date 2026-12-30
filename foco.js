@@ -1,6 +1,6 @@
 'use strict';
 /* dónde está lo importante de una imagen ancha (el personaje o el logo de la escena), para centrar un recorte angosto ahí.
-   Se mira por columnas: detalle, contraste con el fondo y tono de piel. Entra un mapa BGRA chico; sale el centro en 0..1 */
+   Se mira por columnas: detalle, contraste con el fondo y tono de piel. Entra un mapa BGRA chico; sale el centro en 0..1 y cuánta luz hay ahí */
 function foco(b, w, h, fr) {
   const L = new Float32Array(w * h), N = w * h; let mr = 0, mg = 0, mb = 0;
   for (let i = 0; i < N; i++) { const B = b[i * 4], G = b[i * 4 + 1], R = b[i * 4 + 2]; L[i] = (R * 0.299 + G * 0.587 + B * 0.114) / 255; mr += R; mg += G; mb += B; }
@@ -20,6 +20,7 @@ function foco(b, w, h, fr) {
   const r = Math.max(2, Math.round(w * (fr || 0.25) / 2)); let bx = w / 2, bs = -1;
   for (let c = r; c < w - r; c++) { let s = 0, t = 0; for (let k = -r; k <= r; k++) { const q = Math.pow(Math.cos((k / r) * Math.PI / 2), 1.2) + 0.12; s += C[c + k] * q; t += q; } s = (s / t) * (1 - 0.22 * Math.abs(c / w - 0.5) * 2); if (s > bs) { bs = s; bx = c; } }
   let sy = 0, st = 0; for (let y = 0; y < h; y++) for (let x = Math.max(0, bx - r); x < Math.min(w, bx + r); x++) { const v = S[y * w + x]; sy += v * y; st += v; }
-  return { x: Math.round((bx / w) * 1000) / 1000, y: st ? Math.round((sy / st / h) * 1000) / 1000 : 0.4 };
+  let lu = 0, ln = 0; for (let y = 0; y < h; y++) for (let x = Math.max(0, bx - r); x < Math.min(w, bx + r); x++) { lu += L[y * w + x]; ln++; }
+  return { l: ln ? Math.round((lu / ln) * 1000) / 1000 : 0.3, x: Math.round((bx / w) * 1000) / 1000, y: st ? Math.round((sy / st / h) * 1000) / 1000 : 0.4 };
 }
 module.exports = { foco };

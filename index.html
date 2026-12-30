@@ -9671,7 +9671,7 @@ const WG5=[['Acción',/acci|action|shooter|fighting|hack|arcade|platform/i],['Av
 function wGen5(g){const l=genresOf(g),raw=l.length?l:((INFO[g.id]||{}).gen||[]),o=new Set();raw.forEach(n=>{n=String(n||'');for(const [k,re] of WG5){if(re.test(n)){o.add(k);break}}});return[...o]}
 function wrapData(y,q){q=q||0;const inQ=m=>!q||(m>=(q-1)*3+1&&m<=q*3),inP=t=>t&&yOf(t)===y&&inQ(new Date(t).getMonth()+1);const L=ST.log||{},GL=ST.gl||{},month=Array(12).fill(0),per={},days=[];let tot=0;
   for(const k in L){const [Y,M]=k.split('-').map(Number);if(Y!==y||!inQ(M)||!(L[k]>0))continue;tot+=L[k];month[M-1]+=L[k];days.push(dayN(k))}
-  for(const k in GL){const kk=k.split('-');if(+kk[0]!==y||!inQ(+kk[1]))continue;for(const id in GL[k])per[id]=(per[id]||0)+GL[k][id]}
+  for(const k in GL){const kk=k.split('-');if(+kk[0]!==y||!inQ(+kk[1]))continue;for(const id in GL[k]){if(vIsId(id)||(gm(id)&&vIs(gm(id))))continue;per[id]=(per[id]||0)+GL[k][id]}}
   let pool=Object.entries(per).filter(e=>gm(e[0])).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>[gm(e[0]),e[1]]),fb=false;
   const aDays=new Set(),aG={};let ach=0;G.forEach(g=>{const o=ACHT[achK(g)];if(!o)return;for(const k in o)if(+k.slice(0,4)===y&&inQ(+k.slice(5,7))){aDays.add(k);aG[g.id]=(aG[g.id]||0)+o[k];ach+=o[k]}});
   const inY=GP().filter(g=>inP(lastTs(g))||aG[g.id]);
@@ -9687,9 +9687,9 @@ function wrapData(y,q){q=q||0;const inQ=m=>!q||(m>=(q-1)*3+1&&m<=q*3),inP=t=>t&&
   const played=Object.keys(per).length||inY.length;
   const done=GP().filter(g=>g.status==='Terminado'&&inP(doneDate(g))).sort((a,b)=>doneDate(a)-doneDate(b));
   const gen={};(fixed?pool.map(p=>p[0]):fb?inY:Object.keys(per).map(gm).filter(Boolean)).forEach(g=>{const w=fb?1:per[g.id];wGen5(g).forEach(t=>gen[t]=(gen[t]||0)+w)});
-  const mx=Math.max(...month);
+  const mx=Math.max(...month),ngl=new Set();(Object.keys(per).length?Object.keys(per).map(gm).filter(Boolean):inY).forEach(g=>genresOf(g).forEach(t=>ngl.add(t)));
   const ad=[...aDays].map(k=>dayN(k)).sort((a,b)=>a-b);
-  return {per,q,fixed,y,tot,month,bm:tot>0?month.indexOf(mx):-1,pool,fb,played,done,ach,ad:aDays.size,astreak:runs(ad),gen:Object.entries(gen).sort((a,b)=>b[1]-a[1]).slice(0,5),streak:runs(days),dn:days.length}}
+  return {per,q,fixed,y,tot,month,bm:tot>0?month.indexOf(mx):-1,pool,fb,played,done,ach,ag:Object.keys(aG).length,ng:ngl.size,inY,ad:aDays.size,astreak:runs(ad),gen:Object.entries(gen).sort((a,b)=>b[1]-a[1]).slice(0,5),streak:runs(days),dn:days.length}}
 const QN=['','1.er trimestre','2.º trimestre','3.er trimestre'];
 function wrapPeriods(){const now=new Date(),cy=now.getFullYear(),m=now.getMonth()+1,out=[];
   for(const y of wrapYears()){
@@ -9697,58 +9697,63 @@ function wrapPeriods(){const now=new Date(),cy=now.getFullYear(),m=now.getMonth(
   return out}
 function wrapNew(){const seen=ST.wseen||{},now=Date.now();return wrapPeriods().filter(p=>!seen[p.key]&&now-p.un<60*864e5&&p.y===new Date().getFullYear()&&hasPlay(p.y)).sort((a,b)=>b.un-a.un)}
 function wrapPers(d){const t=d.pool[0],pe=d.q?'este trimestre':'este año';
-  if(d.done.length>=3)return ['El Terminador',`Cerraste ${d.done.length} juegos ${pe}`];
+  if(d.done.length>=3)return ['El Terminador',`Terminaste ${d.done.length} juegos ${pe}`];
   if(d.streak>=7)return ['Constante como la nieve',`Racha de ${d.streak} días seguidos`];
   if(!d.fb&&t&&d.tot>0&&t[1]/d.tot>.5)return ['Fiel a un solo juego',`${esc(t[0].name)} se llevó más de la mitad de tu ${d.q?'trimestre':'año'}`];
   if(d.played>=10)return ['Explorador del hielo',`Probaste ${d.played} juegos distintos`];
   if(d.played>0)return ['Jugador de invierno','Cada partida suma a tu historia'];
   return ['Año en blanco','Todavía no hay partidas registradas']}
-const wrapDetail=()=>{const ps=wrapPeriods();if(!ps.length)return `<div class="stack"><section class="card rise"><div class="empty">Todavía no hay ningún Wrapped listo. Aparece solo al terminar el año.</div></section></div>`;
-  let cur0=ps.find(p=>p.y===S.wy&&p.q===(S.wq||0));if(!cur0){cur0=ps[ps.length-1];S.wy=cur0.y;S.wq=cur0.q}
-  const q=S.wq||0;ST.wseen=ST.wseen||{};if(!ST.wseen[cur0.key]){ST.wseen[cur0.key]=1;save()}
-  const d=wrapData(S.wy,q),p=wrapPers(d),cur=S.wy===new Date().getFullYear()&&!q;
-  const tabs=`<div class="wtabs"><button class="wt wback" data-a="wback">← Todos</button>${ps.map(x=>`<button class="wt ${x.key===cur0.key?'on':''}" data-a="wyear" data-id="${x.key}">${x.label}</button>`).join('')}</div>`;
-  if(!d.played&&!d.done.length&&!d.tot)return `<div class="stack">${tabs}<section class="card rise"><div class="empty">Todavía no hay datos de este período.</div></section></div>`
-  const dash='<b>—</b>',k=(l,v,suf='',dec=0)=>`<div class="wk"><small>${l}</small>${v===null?dash:`<b data-count="${dec?v.toFixed(dec):v}" data-dec="${dec}" data-suf="${suf}">0</b>`}</div>`;
-  const mx=Math.max(1,...d.month),mxg=d.gen.length?d.gen[0][1]:1;
-  const hg=d.pool[0]&&d.pool[0][0],WC=['var(--a)','#a78bfa','#60a5fa','#34d399','#f472b6'],gtot=d.gen.reduce((s,x)=>s+x[1],0)||1;
-  let acc=0;const cone=d.gen.map(([n,v],i)=>{const s=acc/gtot*100;acc+=v;return `${WC[i%5]} ${s.toFixed(2)}% ${(acc/gtot*100).toFixed(2)}%`}).join(',');
-  const mxp=Math.max(...d.pool.map(x=>x[1]),1),top1=d.pool[0],rest=d.pool.slice(1);
-  const kk=(ico,l,v,suf='',dec=0)=>`<div class="wx-k"><i>${ic(ico)}</i><div><small>${l}</small>${v===null?'<b>—</b>':`<b data-count="${dec?v.toFixed(dec):v}" data-dec="${dec}" data-suf="${suf}">0</b>`}</div></div>`;
-  return `<div class="stack wr wx">
-  <div class="wx-top">${tabs}</div>
-  <section class="wx-hero">${hg?`<img class="wx-bg" src="${art.hero(hg)}" data-fb="${art.wide(hg)}" alt="">`:''}<i class="wx-sh"></i><i class="wx-gl"></i><i class="wx-gl2"></i>${Array.from({length:16},(_,i)=>`<b class="wx-pt" style="left:${(i*37+9)%97}%;--s:${3+(i%4)*2}px;--t:${9+(i%5)*2.4}s;--dl:${-(i*1.7)}s"></b>`).join('')}
-    <div class="wx-hl"><span class="wx-eye">${q?'TU '+QN[q].toUpperCase():cur?'TU AÑO HASTA AHORA':'TU AÑO EN WINTER'}</span><h1 class="wx-year">${q?'Q'+q+' · '+S.wy:S.wy}</h1><div class="wx-badge">${p[0]}</div><p>${p[1]}</p></div>
-    <div class="wx-hr"><button class="wx-mv ${hg?'has':''}" data-a="wmovie">${hg?`<img class="wx-mvb" src="${art.grid(hg)}" data-fb="${art.wide(hg)}" alt="">`:''}<i class="wx-mvo"></i><span class="wx-fl l"><i></i></span><span class="wx-fl r"><i></i></span><span class="wx-mvt"><u></u>ESTRENO</span>
-    <span class="wx-pw"><s class="wx-pr"></s><s class="wx-pr r2"></s><s class="wx-pc"></s><em>${ic('play')}</em></span>
-    <b class="wx-mvh">Tu ${q?'trimestre':'año'} en película</b><small class="wx-mvs">Presentación animada con música</small>
-    <span class="wx-eq"><i></i><i></i><i></i><i></i><i></i><i></i></span></button></div>
-    <div class="wx-ks">${kk('clock','Horas',d.fb?null:d.tot,' h',1)}${kk('cal','Días jugados',d.fb?(d.ad||null):d.dn)}${kk('games','Juegos',d.played)}${kk('bolt','Mejor racha',d.fb?(d.ad?d.astreak:null):d.streak,' d')}${kk('trophy','Completados',d.done.length)}</div>
-  </section>
-  <div class="wx-trio">${(()=>{const sh=top1?Math.round(top1[1]/Math.max(1,d.pool.reduce((s,x)=>s+x[1],0))*100):0,
-      c=(ico,l,v,s)=>`<div class="wx-t"><i>${ic(ico)}</i><div><small>${l}</small><b>${v}</b><span>${s}</span></div></div>`,
-      a=top1?c('star','Tu juego estrella',esc(top1[0].name),fh(top1[1])+' · '+sh+'% de tu top'):c('star','Tu juego estrella','—','Sin datos'),
-      b=!d.fb&&d.dn?c('clock','Por día jugado',(d.tot/d.dn).toFixed(1)+' h','en '+d.dn+' días con juego'):c('games','Género líder',d.gen[0]?esc(d.gen[0][0]):'—',d.gen[0]?(d.fb?d.gen[0][1]+' juego'+(d.gen[0][1]>1?'s':''):fh(d.gen[0][1])):'Sin datos'),
-      e=!d.fb&&d.bm>=0?c('cal','Tu mes fuerte',MN[d.bm],fh(d.month[d.bm])+' ese mes'):c('trophy','Completados',d.done.length,'juegos terminados');return a+b+e})()}</div>
-  ${gyWrap(S.wy,q)}
-  <div class="wx-grid">
-    <section class="wx-card wx-games"><header><h3>Tus juegos ${q?'del trimestre':'del año'}</h3>${d.fixed?`<p>Tu selección de ${S.wy} · horas totales${S.wy<new Date().getFullYear()?' (congeladas)':''}.</p>`:d.fb?`<p>Datos de Steam: juegos con partidas o logros en ${S.wy} (horas totales)${d.ach?` · ${d.ach} logros desbloqueados`:''}. El detalle día a día existe desde que usás WINTER.</p>`:''}</header>
-      ${top1?`<div class="wx-f" data-a="open" data-id="${top1[0].id}"><img src="${art.hero(top1[0])}" data-fb="${art.wide(top1[0])}" alt=""><i></i><em>#1</em><div><b>${esc(top1[0].name)}</b><span>${fh(top1[1])}</span></div></div>`:'<div class="empty">Sin juegos todavía.</div>'}
-      <div class="wx-rows">${rest.map(([g,h],i)=>`<div class="wx-r" data-a="open" data-id="${g.id}" style="--d:${i}"><span class="wx-n">${i+2}</span><div class="th"><img src="${art.grid(g)}" data-fb="${art.wide(g)}" alt=""></div><div class="wx-ri"><b>${esc(g.name)}</b><div class="wx-bar"><i style="width:${h/mxp*100}%"></i></div></div><span class="wx-h">${fh(h)}</span></div>`).join('')}</div></section>
-    <section class="wx-card wx-gen"><header><h3>Géneros favoritos</h3></header>${d.gen.length?`<div class="wx-donut"><div class="wx-do" style="background:conic-gradient(${cone})"></div><div class="wx-dc"><b>${esc(d.gen[0][0])}</b><small>${Math.round(d.gen[0][1]/gtot*100)}% del total</small></div></div>
-      <ul class="wx-lg">${d.gen.map(([n,v],i)=>`<li><i style="background:${WC[i%5]}"></i><span>${esc(n)}</span><em>${d.fb?v+' juego'+(v>1?'s':''):fh(v)}</em></li>`).join('')}</ul>`:'<div class="empty">Sin datos de género.</div>'}</section>
-  </div>
-  ${d.fb?'':`<section class="wx-card wx-mes"><header><h3>Mes a mes</h3>${d.bm>=0?`<p>Tu mes fuerte fue <b>${MN[d.bm]}</b></p>`:''}</header><div class="wx-ms">${d.month.map((h,i)=>q&&(i<(q-1)*3||i>=q*3)?'':`<div class="wx-m ${i===d.bm?'best':''}" style="--d:${i}"><em>${h>0?Math.round(h)+' h':''}</em><div class="wx-mc"><i style="--h:${h/mx*100}%" title="${h.toFixed(1)} h"></i></div><span>${MN[i]}</span></div>`).join('')}</div></section>`}
-  <section class="wx-card wx-dn"><header><h3>Completados ${q?'en el '+QN[q]:'en '+S.wy}</h3><p>${d.done.length} juego${d.done.length===1?'':'s'}</p></header>${d.done.length?`<div class="wdone">${d.done.map(g=>`<div class="wdc" data-a="open" data-id="${g.id}"><div class="cover"><img src="${art.wide(g)}" alt=""><u>${ic('check')}</u></div><b>${esc(g.name)}</b><small>${doneDate(g)?new Date(doneDate(g)).toLocaleDateString('es-AR'):'Sin fecha'}</small></div>`).join('')}</div>`:'<div class="empty">Ningún juego completado en este período… todavía.</div>'}</section></div>`};
+/* Wrapped: el año en cifras gigantes rellenas con tus juegos y, al abrirlo, tus números del año con la misma idea */
+const WYC={};
+function wyData(y){const k=y+':'+G.length+':'+Object.keys(ST.gach||{}).length;if(WYC.k===k)return WYC.v;const d=wrapData(y,0),pv=wrapData(y-1,0).played,p=wrapPers(d),us=new Set(),A_=[],id=g=>stK(svNm(g.name)),gy=GY()[y],gg=gy&&gm(gy.id);
+  const add=g=>{if(!g||vIs(g)||us.has(id(g))||A_.length>=6)return;us.add(id(g));A_.push({n:svNm(g.name),u:art.hero(g),fb:art.wide(g)})};
+  const ld=d.done[d.done.length-1];add(gg||(d.pool[0]&&d.pool[0][0]));if(ld)add(ld);d.pool.forEach(x=>add(x[0]));[...d.done].reverse().forEach(add);[...d.inY].sort((a,b)=>b.hours-a.hours).forEach(add);[...stGP()].sort((a,b)=>b.hours-a.hours).forEach(g=>g.hours>0&&add(g));
+  for(let i=0;i<5&&A_.length<6;i++)for(const q of Object.values(window.GENDB||{})){const x=q.l.filter(z=>z[1])[i];if(x&&!us.has(stK(x[0]))&&A_.length<6){us.add(stK(x[0]));A_.push({n:x[0],u:wi('https://cdn.cloudflare.steamstatic.com/steam/apps/'+x[1]+'/library_hero.jpg')})}}
+  const H_=GA.filter(a=>{const t=(ST.gach||{})[a[0]];return t&&yOf(t)===y}),lg=H_.filter(a=>a[4]==='l'||a[4]==='m').length,st=Math.max(d.streak,d.astreak),dn=Math.max(d.dn,d.ad),df=d.played-pv,gn=d.gen[0]&&(d.gen[0][0]==='RPG'?'Rol':d.gen[0][0]);
+  const C=[[d.played,d.played===1?'Juego':'Juegos',pv>0?(df>0?df+' más que en '+(y-1):df<0?-df+' menos que en '+(y-1):'Igual que en '+(y-1)):y===new Date().getFullYear()?'De '+stGP().length+' en la biblioteca':''],[d.done.length,d.done.length===1?'Terminado':'Terminados',ld?'El último, '+svNm(ld.name):''],[st>1?st:0,'Días seguidos',dn>0?dn+(dn===1?' día jugado':' días jugados'):''],[H_.length,H_.length===1?'Hito':'Hitos',lg?lg+(lg===1?' legendario':' legendarios'):''],[d.ach,d.ach===1?'Logro':'Logros',d.ag?'En '+d.ag+(d.ag===1?' juego':' juegos'):''],[d.ng,d.ng===1?'Género':'Géneros',gn?'El principal, '+gn:'']].filter(c=>c[0]>0);
+  WYC.k=k;return WYC.v={y,p,C,A:A_,gy:gy?(gg?svNm(gg.name):gy.name):''}}
+const wyT=(t,i)=>`<span class="wry-w"><span class="wry-t" data-i="${i}">${t}</span></span>`;
+const wyHome=D=>`<div class="wry-h">${String(D.y).split('').map((c,i)=>wyT(c,i)).join('')}</div>`;
+const wyStats=D=>`<div class="wry-s n${D.C.length}">${D.C.map((c,i)=>`<div class="wry-c" style="--k:${i}">${wyT(c[0].toLocaleString('es-AR'),i)}<div class="lb"><b>${c[1]}</b><span>${esc(c[2])}</span></div></div>`).join('')||'<p class="wry-e">Las cifras aparecen con las primeras partidas del año.</p>'}</div>`;
+const wyText=D=>`<div class="wry-l"><h2>${D.p[0]}</h2><p>${D.gy?'Juego del año: '+esc(D.gy):D.p[1]}</p></div>`;
+const WYI={};
+/* carga la imagen una sola vez y guarda dónde está el personaje y cuánta luz tiene */
+function wyImg(a){return WYI[a.u]=WYI[a.u]||new Promise(res=>{const go_=(u,nx)=>{const im=new Image();im.onload=async()=>{const f=await hdFoco(im);res({u,ar:im.naturalWidth/im.naturalHeight||3.1,f:f||[.5,.4,.3]})};im.onerror=()=>nx?go_(nx):res(null);im.src=u};go_(a.u,a.fb)})}
+function wyPaint(root,D){root.querySelectorAll('.wry-t').forEach(e=>{const a=D.A[+e.dataset.i];if(!a)return;e.title=a.n;wyImg(a).then(o=>{if(!o||!e.isConnected)return;const w=e.offsetWidth,h=e.offsetHeight,bh=Math.max(h*1.22,w*1.04/o.ar),bw=bh*o.ar,x=Math.min(0,Math.max(w-bw,w/2-o.f[0]*bw)),y=Math.min(0,Math.max(h-bh,h*.42-o.f[1]*bh));
+  e.style.backgroundImage=`url("${o.u}")`;e.style.backgroundSize=`${bw.toFixed(1)}px ${bh.toFixed(1)}px`;e.style.backgroundPosition=`${x.toFixed(1)}px ${y.toFixed(1)}px`;const l=o.f[2]==null?.3:o.f[2];e.style.filter=l<.24?`brightness(${Math.min(2.1,.24/Math.max(.08,l)+.12).toFixed(2)})`:'';e.classList.add('ok')})})}
+/* tamaño de letra justo para el espacio que hay */
+function wyFit(root){const el=$('#wry');if(!el||!root)return;const W=el.clientWidth,H=el.clientHeight,pd=W>1240?46:32;if(root.classList.contains('wry-h')){root.style.fontSize='200px';const w=root.scrollWidth||[...root.children].reduce((t,c)=>t+c.offsetWidth,0);root.style.fontSize=Math.min(200*(W-pd*2)/w,H*.66).toFixed(1)+'px';return}
+  const C=[...root.querySelectorAll('.wry-c')],nc=C.length===4?2:3,rows=C.length>3?2:1,av=H-(W>1240?88:70)-(W>1240?112:88),r1=rows===1?Math.min(av,H*.6):av*.56,cw=(W-pd*2)/nc-22;C.forEach((c,i)=>{const h=(i<nc?r1:av-r1)-70,t=c.querySelector('.wry-t');t.style.fontSize='100px';const w=t.offsetWidth;t.style.fontSize=Math.max(40,Math.min(h/.9,100*cw/w)).toFixed(1)+'px'})}
+const wyE='cubic-bezier(.62,.02,.12,1)',wyO='cubic-bezier(.16,.84,.24,1)';
+const wyAn=(e,k,o)=>e&&e.animate(k,Object.assign({duration:800,easing:wyO,fill:'both'},o));
+const wyStop=()=>{const el=$('#wry');clearTimeout(S.wyt);if(el)el.getAnimations({subtree:true}).forEach(a=>{try{a.cancel()}catch(e){}})};
+/* entrada y cambio de año: cada cifra gira como en un contador */
+function wyRoll(o,n,dir){const T=r=>r?[...r.querySelectorAll('.wry-w')]:[];[o,n].forEach(r=>r&&r.classList.add('rl'));T(o).forEach((w,i)=>wyAn(w.firstElementChild,[{transform:'none'},{transform:`translate3d(0,${-104*dir}%,0)`}],{duration:620,delay:i*55,easing:'cubic-bezier(.6,0,.2,1)'}));T(n).forEach((w,i)=>wyAn(w.firstElementChild,[{transform:`translate3d(0,${104*dir}%,0)`},{transform:'none'}],{duration:o?760:950,delay:(o?90:120)+i*(o?55:85),easing:o?'cubic-bezier(.3,.1,.12,1)':wyO}));
+  if(n)n.querySelectorAll('.lb').forEach((l,i)=>wyAn(l,[{opacity:0,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:520,delay:320+i*50}));if(o)o.querySelectorAll('.lb').forEach(l=>wyAn(l,[{opacity:1},{opacity:0}],{duration:180}))}
+/* de una pantalla a la otra: cada cifra del año viaja y se convierte en uno de tus números, con el mismo juego adentro */
+function wyMorph(a,b){const A_=[...a.querySelectorAll('.wry-t')],B=[...b.querySelectorAll('.wry-t')],R=e=>{const q=e.getBoundingClientRect();return[q.left+q.width/2,q.top+q.height/2,q.height]},ra=A_.map(R),rb=B.map(R),n=Math.min(A_.length,B.length);
+  for(let i=0;i<n;i++){const [ax,ay,ah]=ra[i],[bx,by,bh]=rb[i],o={duration:880,delay:i*50,easing:wyE};wyAn(A_[i],[{transform:'none',opacity:1},{opacity:1,offset:.42},{opacity:0,offset:.62},{transform:`translate3d(${bx-ax}px,${by-ay}px,0) scale(${bh/ah})`,opacity:0}],o);wyAn(B[i],[{transform:`translate3d(${ax-bx}px,${ay-by}px,0) scale(${ah/bh})`,opacity:0},{opacity:0,offset:.36},{opacity:1,offset:.56},{transform:'none',opacity:1}],o)}
+  for(let i=n;i<A_.length;i++)wyAn(A_[i],[{transform:'none',opacity:1},{transform:'translate3d(0,46%,0) scale(.9)',opacity:0}],{duration:420,easing:'cubic-bezier(.6,0,.9,.5)'});
+  for(let i=n;i<B.length;i++)wyAn(B[i],[{transform:'translate3d(0,60%,0) scale(.86)',opacity:0},{transform:'none',opacity:1}],{duration:820,delay:300+(i-n)*80});
+  a.querySelectorAll('.lb').forEach(l=>wyAn(l,[{opacity:1},{opacity:0}],{duration:200}));b.querySelectorAll('.lb').forEach((l,i)=>wyAn(l,[{opacity:0,transform:'translate3d(0,16px,0)'},{opacity:1,transform:'none'}],{duration:560,delay:520+i*55}))}
+function wyView(y,det,dir){const el=$('#wry');if(!el)return;wyStop();const bd=$('#wryb'),olds=[...bd.children];olds.slice(0,-1).forEach(x=>x.remove());const old=olds[olds.length-1],D=wyData(y),t=document.createElement('div');t.innerHTML=det?wyStats(D):wyHome(D);const n=t.firstElementChild;bd.appendChild(n);wyFit(n);wyPaint(n,D);
+  const same=y===S.wy&&old;S.wy=y;S.wq=0;S.wdet=det?1:0;el.classList.toggle('st',!!det);$('#wry2').textContent=det?'VOLVER':'VER ESTADÍSTICAS';el.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',+b.dataset.y===y));
+  const L=$('#wryl');if(!same||!L.firstChild)L.innerHTML=wyText(D);if(det)wySeen(y);
+  if(svLt()||!old){if(old)old.remove();return}
+  old.inert=true;if(same)wyMorph(old,n);else{wyRoll(old,n,dir||1);if(!det)wyAn(L.firstElementChild,[{opacity:0,transform:'translate3d(0,18px,0)'},{opacity:1,transform:'none'}],{duration:600,delay:260})}
+  S.wyt=setTimeout(()=>{old.remove();n.classList.remove('rl')},1250)}
+function wySeen(y){ST.wseen=ST.wseen||{};if(!ST.wseen[y+':0']){ST.wseen[y+':0']=1;save()}if(!wrapNew().length){const i=document.querySelector('.vtabs.txt button[data-v="wrapped"] i');if(i)i.remove()}}
+/* la película empieza entrando por el hueco del cero */
+function wyMovie(){const el=$('#wry');if(!el||S.wym)return;const y=S.wy,play=()=>{wySeen(y);wmOpen(y,0)};if(svLt()){play();return}S.wym=1;wyStop();const bd=$('#wryb'),v=bd.lastElementChild,h=v.classList.contains('wry-h'),t=h?v.children[1].firstElementChild:v.querySelector('.wry-t');[...bd.children].forEach(x=>x!==v&&x.remove());v.classList.remove('rl');
+  if(t){const q=t.getBoundingClientRect(),z=v.getBoundingClientRect(),fs=parseFloat(getComputedStyle(t).fontSize);v.style.transformOrigin=`${q.left-z.left+q.width*.47}px ${q.top-z.top+(h?fs*.43:q.height/2)}px`;wyAn(v,h?[{transform:'none'},{transform:'scale(30)'}]:[{transform:'none',opacity:1},{transform:'scale(4)',opacity:0}],{duration:h?900:620,easing:'cubic-bezier(.7,0,.75,.35)'})}
+  [$('#wryl'),el.querySelector('.wry-b'),el.querySelector('nav')].forEach(x=>wyAn(x,[{opacity:1},{opacity:0}],{duration:260}));setTimeout(play,t?(h?840:560):200);setTimeout(()=>{S.wym=0;if(!el.isConnected)return;wyStop();v.style.transformOrigin=''},1700)}
+V.wrapped=()=>{const ps=wrapPeriods().sort((a,b)=>b.y-a.y),cy=new Date().getFullYear();S.wym=0;if(!ps.length){const n=Math.max(1,Math.ceil((new Date(cy,11,1)-Date.now())/864e5));setTimeout(()=>{wyFit($('#wryb .wry-h'))},0);return `<div class="stn wry lk" id="wry"><div id="wryb"><div class="wry-h">${String(cy).split('').map(c=>`<span class="wry-w"><span class="wry-t">${c}</span></span>`).join('')}</div></div><div id="wryl"><div class="wry-l"><h2>Disponible el 1 de diciembre</h2><p>${n===1?'Falta 1 día':'Faltan '+n+' días'}</p></div></div></div>`}
+  const y=(ps.find(p=>p.y===S.wy)||ps[0]).y,det=!!S.wdet;S.wy=y;S.wq=0;
+  setTimeout(()=>{const el=$('#wry');if(!el)return;const v=$('#wryb').lastElementChild,D=wyData(y);wyFit(v);wyPaint(v,D);if(det)wySeen(y);if(!svLt()){wyRoll(null,v,1);wyAn($('#wryl'),[{opacity:0,transform:'translate3d(0,26px,0)'},{opacity:1,transform:'none'}],{duration:800,delay:520});wyAn(el.querySelector('.wry-b'),[{opacity:0,transform:'translate3d(0,26px,0)'},{opacity:1,transform:'none'}],{duration:800,delay:640});S.wyt=setTimeout(()=>v.classList.remove('rl'),1600)}
+    try{let f=1;new ResizeObserver(()=>{if(f){f=0;return}const v=$('#wryb')&&$('#wryb').lastElementChild;if(v&&!S.wym){wyFit(v);wyPaint(v,wyData(S.wy))}}).observe(el)}catch(e){}},0);
+  const D=wyData(y);return `<div class="stn wry ${det?'st':''}" id="wry"><nav>${ps.length>1?ps.slice(0,6).map(p=>`<button data-a="wyy" data-y="${p.y}" class="${p.y===y?'on':''}">${p.y}</button>`).join(''):''}</nav><div id="wryb">${det?wyStats(D):wyHome(D)}</div><div id="wryl">${wyText(D)}</div><div class="wry-b"><button class="pl" data-a="wym"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg>PELÍCULA</button><button id="wry2" data-a="wys">${det?'VOLVER':'VER ESTADÍSTICAS'}</button></div></div>`};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.view==='wrapped'&&S.wdet&&!WM&&!$('.modal')&&$('#wry')){e.preventDefault();e.stopPropagation();wyView(S.wy,0)}},true);
 
-
-function wrapGallery(){const now=Date.now(),cy=new Date().getFullYear(),ps=wrapPeriods().sort((a,b)=>b.y-a.y);
-  const cards=ps.map((x,i)=>{const d=wrapData(x.y,0),g=d.pool[0]&&d.pool[0][0],pe=wrapPers(d),big=i===0;
-    const sub=(d.fb?(d.played?d.played+' juegos':''):(d.tot?fh(d.tot):''))+(pe&&pe[0]?(d.fb&&!d.played?'':' · ')+'“'+esc(pe[0])+'”':'');
-    return `<div class="wp2 ${big?'big':''}" data-a="wropen" data-id="${x.key}">${g?`<img class="bg" src="${art.grid(g)}" data-fb="${art.wide(g)}" alt="">`:''}<i class="sh"></i><div class="in"><b>${x.y}</b><small>${sub}</small>${big?`<button class="hm-go" data-a="wplay" data-id="${x.key}">${ic('play')} Ver como película</button>`:''}</div></div>`}).join('');
-  const un=new Date(cy,11,1).getTime(),lock=ps.some(x=>x.y===cy)?'':`<div class="wp2 lk${ps.length?'':' big'}"><div class="in"><span class="lc">${ic('lock')}</span><b>${cy}</b><small>Se abre el 1 de diciembre · en ${Math.max(1,Math.ceil((un-now)/864e5))} días</small></div></div>`;
-  return `<div class="wg2-w"><header class="st-h rise"><div><small>Tu año de un vistazo</small><h1>Wrapped</h1></div></header><div class="wg2">${cards}${lock}</div></div>`}
-V.wrapped=()=>S.wdet?wrapDetail():wrapGallery();
 
 async function bkApplyJSON(j,dir){
   if(!j||!j.winteer2)throw 0;
@@ -10450,6 +10455,7 @@ const A={
   snow:a=>{ST.snow=!ST.snow;a.classList.toggle('on');initSnow();save()},
   wyear:a=>{const [y,qq]=a.dataset.id.split(':');S.wy=+y;S.wq=0;S.wdet=1;go('wrapped')},
   wback:()=>{S.wdet=0;go('wrapped')},
+  wys:()=>{if(!S.wym)wyView(S.wy,S.wdet?0:1)},wym:()=>wyMovie(),wyy:a=>{const y=+a.dataset.y;if(!S.wym&&y!==S.wy)wyView(y,S.wdet,y<S.wy?-1:1)},
   wropen:a=>{const [y,qq]=a.dataset.id.split(':');S.wy=+y;S.wq=0;S.wdet=1;go('wrapped')},
   dark:a=>{ST.dark=ST.dark===false;a.classList.toggle('on',ST.dark);document.body.classList.toggle('dark',ST.dark);save()},
   inforetry:a=>{IFAIL.clear();renderTab()},
@@ -10975,7 +10981,7 @@ function vtabs(v){if(v==='stats')stnEnter();if(v==='home')setTimeout(h2Fx,30);if
   if(v==='friends'||v==='profile'||v==='diary'||v==='profiles'){if(v==='profile'||v==='friends'||v==='profiles')return;const cur=v==='friends'?'friends':v==='profiles'?'':'home',d=document.createElement('div');d.className='h2-tabs vtabs';d.innerHTML=[['friends','Amigos'],['home','Mi perfil']].map(([k,l])=>`<button class="${k===cur?'on':''}" data-a="soctab" data-k="${k}">${l}</button>`).join('');el.classList.add('vtp');vtPut(ce,d,el,_vo);return}
   const g=VGROUPS.find(x=>x.includes(v));if(!g)return;
   const d=document.createElement('div');d.className='h2-tabs vtabs txt';d.innerHTML=g.map(k=>`<button class="${k===v?'on':''}" data-a="gtab" data-v="${k}">${VTL[k]}${k==='wrapped'&&typeof wrapNew==='function'&&wrapNew().length?'<i></i>':''}</button>`).join('');
-  if(v!=='stats'&&v!=='hitos')el.classList.add('vtp');vtPut(ce,d,el,_vo)}
+  if(!g.includes(v))el.classList.add('vtp');vtPut(ce,d,el,_vo)}
 /* ---------- INICIO v2 (ventana fija) ---------- */
 
 const h2ago=ts=>{const n=Math.floor((Date.now()-ts)/864e5);return n<=0?'hoy':n===1?'ayer':'hace '+n+' días'};
@@ -13601,7 +13607,7 @@ function hdArt(){if(S.hda&&S.hda.n===stGP().length)return S.hda;const o={n:stGP(
   ord.forEach(([c,l])=>{const g=take(l)||take(C);if(g){put(c,g);return}const x=B.find(y=>!us.has(stK(y[0])));if(x){us.add(stK(x[0]));o[c]={u:[wi('https://cdn.cloudflare.steamstatic.com/steam/apps/'+x[1]+'/library_hero.jpg')]}}else o[c]={u:['']}});return S.hda=o}
 /* centro de interés de cada imagen, para que el recorte angosto no corte al personaje */
 const HDF={};try{Object.assign(HDF,JSON.parse(localStorage.getItem('hd_fo')||'{}'))}catch(e){}
-async function hdFoco(im){const u=im.currentSrc||im.src;if(HDF[u])return HDF[u];if(!WN||!winteerNative.artFocus)return null;try{const f=await winteerNative.artFocus(u);if(f&&f.x>=0){HDF[u]=[f.x,f.y];try{const K=Object.keys(HDF);if(K.length>400)delete HDF[K[0]];localStorage.setItem('hd_fo',JSON.stringify(HDF))}catch(e){}return HDF[u]}}catch(e){}return null}
+async function hdFoco(im){const u=im.currentSrc||im.src;if(HDF[u])return HDF[u];if(!WN||!winteerNative.artFocus)return null;try{const f=await winteerNative.artFocus(u);if(f&&f.x>=0){HDF[u]=[f.x,f.y,f.l];try{const K=Object.keys(HDF);if(K.length>400)delete HDF[K[0]];localStorage.setItem('hd_fo',JSON.stringify(HDF))}catch(e){}return HDF[u]}}catch(e){}return null}
 window.hdLd=im=>{const s=im.closest('.hdg-s');if(!s)return;im._ar=im.naturalWidth/im.naturalHeight||3.1;im._f=HDF[im.currentSrc||im.src]||null;hdLay(1);im.classList.add('ok');if(!im._f)hdFoco(im).then(f=>{if(f&&im.isConnected){im._f=f;hdLay()}})};
 const HDO=['Finales','Horas','Constancia','Exploración','Logros','Biblioteca','Perfil','Diario','Secretos','Maestría','Míticos'],hdRows=()=>{const l=[...HDO.filter(c=>HCATS.includes(c)),...HCATS.filter(c=>!HDO.includes(c))],n=Math.floor(l.length/2);return[l.slice(0,n),l.slice(n)]};
 /* ubica los cortes: cada uno es un polígono sobre el panel completo, así el mismo corte puede estirarse hasta ser el costado */
@@ -16379,9 +16385,6 @@ let RAC;function rwBeep(e){const k=rwK('clk');if(k==='c0'||ST.hsnd===false||!(e.
 const gyYear=()=>{const d=new Date(),y=d.getFullYear();if(d>=new Date(y,10,24))return y;if(d<new Date(y,1,1))return y-1;return 0},gyWin=gyYear;
 const GY=()=>ST.goty||{};
 function gyChips(){const y=Object.keys(GY()).sort().pop();if(!y)return'';const c=GY()[y],g=gm(c.id);return `<span class="pf-ch gy" data-a="gyopen" title="Cambiar mi juego del año" style="cursor:pointer">${ic('trophy')} Juego del año ${y} · ${esc(g?g.name:c.name)}</span>`}
-
-function gyWrap(y,q){const c=!q&&GY()[y];if(!c)return'';const g=gm(c.id);
-  return `<section class="pf-gy wgy rise" style="--i:1"><div class="gy-t"><small>${ic('trophy')} Tu juego del año ${y}</small><b>${esc(g?g.name:c.name)}</b>${c.note?`<span>“${esc(c.note)}”</span>`:''}</div>${g?`<img class="gy-i" src="${art.wide(g)}" alt="">`:''}</section>`}
 
 function gyNom(y){const hy={};for(const k in (ST.gl||{})){if(!k.startsWith(y+'-'))continue;for(const id in ST.gl[k])hy[id]=(hy[id]||0)+ST.gl[k][id]}
   let L=Object.entries(hy).map(([id,h])=>[gm(id),h]).filter(x=>x[0]&&x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -23958,6 +23961,11 @@ body.nomo .szin *,body.ultra .szin *,.szin.sge *{animation:none!important}@media
 .hdg.en .hdg-s:not(.b){animation:hdT 1s cubic-bezier(.2,.8,.12,1) calc(var(--k)*75ms) both!important}.hdg.en .hdg-s.b{animation:hdB 1s cubic-bezier(.2,.8,.12,1) calc(var(--k)*75ms) both!important}@keyframes hdT{from{transform:translate3d(calc(var(--hh)*.2236),calc(var(--hh)*-1.05),0)}}@keyframes hdB{from{transform:translate3d(calc(var(--hh)*-.2236),calc(var(--hh)*1.05),0)}}.hdg.en .hdg-n{animation:stT .7s .6s both}
 .hdg.op .hdg-l h2{animation:hdH .85s cubic-bezier(.16,.84,.24,1) .3s both}.hdg.op .hdg-l p{animation:stT .7s cubic-bezier(.16,.84,.24,1) .42s both}.hdg.op .hdg-d:not(.hsw){animation:stT .7s cubic-bezier(.16,.84,.24,1) .52s both}@keyframes hdH{from{opacity:0;transform:translate3d(-40px,24px,0)}}.hdg.op .hdg-n button{animation:stT .5s .5s both}.hdg-d.hsw>*{animation:hdS .32s cubic-bezier(.16,.84,.24,1) both}@keyframes hdS{from{opacity:0;transform:translate3d(12px,0,0)}}
 .hdg-r.in .hdg-i{animation:hdI .85s cubic-bezier(.16,.84,.24,1) calc(.34s + min(var(--k),7)*70ms) both}@keyframes hdI{from{opacity:0;transform:translate3d(170px,0,0)}}.hdg-w.xp .hdg-c{animation:hdS .5s cubic-bezier(.16,.84,.24,1) both}.hdg.cl .hdg-l{opacity:0;transform:translate3d(-24px,0,0);transition:opacity .25s,transform .35s}.hdg.cl .hdg-r{opacity:0;transform:translate3d(120px,0,0);transition:opacity .28s,transform .5s cubic-bezier(.6,0,.9,.4)}
+.stn.wry{display:block;padding:0}.wry>nav{position:absolute;right:46px;top:26px;z-index:5;padding:0!important}#wryb{position:absolute;inset:0}.wry-h{position:absolute;left:46px;right:46px;top:88px;display:flex;justify-content:space-between;width:max-content}.wry-w{display:block;flex:none}.wry-t{display:block;width:max-content;font-weight:900;letter-spacing:-.045em;line-height:.86;padding:.012em .06em .05em .02em;white-space:nowrap;color:transparent;background:#262629 no-repeat;-webkit-background-clip:text;background-clip:text;transition:filter .3s}.wry-h .wry-w+.wry-w{margin-left:-.035em}.rl .wry-w{overflow:hidden}.wry.lk .wry-t{background:#1d1d20;-webkit-background-clip:text;background-clip:text}
+.wry-s{position:absolute;left:46px;right:46px;top:88px;bottom:112px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:56% 44%;column-gap:22px}.wry-s.n1,.wry-s.n2,.wry-s.n3{grid-template-rows:1fr}.wry-s.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.wry-c{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;min-width:0}.wry-c .wry-w{align-self:flex-start}.wry-c .lb{margin-top:-4px}.wry-c b{display:block;font-size:19px;font-weight:750;letter-spacing:-.01em;color:#fff}.wry-c .lb span{display:block;margin-top:2px;font-size:14.5px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.25em}.wry-e{align-self:center;grid-column:1/-1;font-size:17px;color:rgba(255,255,255,.7)}
+#wryl{position:absolute;left:46px;bottom:44px;max-width:58%;transition:opacity .3s,transform .45s cubic-bezier(.16,.84,.24,1)}.wry-l h2{margin:0;font-size:clamp(34px,4vw,72px);font-weight:800;letter-spacing:-.045em;line-height:1.04;color:#fff}.wry-l p{margin:12px 0 0;font-size:18px;color:rgba(255,255,255,.86)}.wry.st #wryl{opacity:0;transform:translate3d(0,20px,0);pointer-events:none}
+.wry-b{position:absolute;right:46px;bottom:44px;z-index:5;display:flex;gap:12px}.wry-b button{height:52px;padding:0 27px!important;border-radius:99px!important;display:flex;align-items:center;gap:11px;font-size:14.5px!important;font-weight:750;letter-spacing:.015em;color:#fff;background:rgba(255,255,255,.1)!important;transition:background .25s,transform .25s cubic-bezier(.2,.8,.2,1)}.wry-b button:hover{background:rgba(255,255,255,.18)!important}.wry-b button:active{transform:scale(.97)}.wry-b .pl{background:#fff!important;color:#0c0c0d}.wry-b .pl:hover{background:#e4e4e7!important}.wry-b svg{width:15px;height:15px;fill:currentColor}
+@media(max-width:1350px),(max-height:780px){.wry>nav{right:32px;top:18px}.wry-h{left:32px;right:32px;top:70px}.wry-s{left:32px;right:32px;top:70px;bottom:88px}.wry-c b{font-size:16px}.wry-c .lb span{font-size:13px}#wryl{left:32px;bottom:32px}.wry-l p{font-size:15.5px;margin-top:8px}.wry-b{right:32px;bottom:32px}.wry-b button{height:46px;padding:0 22px!important;font-size:13.5px!important}}
 body.nomo .hdg *,body.ultra .hdg *{transition:none!important;animation-timeline:auto!important}@media(max-width:1350px),(max-height:780px){.hdg-c{--z:70px}.hdg-c+.hdg-c{margin-top:10px}.hdg-w{padding-bottom:20px;margin-left:34px}.hdg-i h4{font-size:15.5px;margin-bottom:9px}.hdg-i h4 span{font-size:13.5px}.hdg-r{padding-top:72px;-webkit-mask-image:linear-gradient(180deg,transparent 50px,#000 78px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(180deg,transparent 50px,#000 78px,#000 calc(100% - 36px),transparent)}.hdg-l{left:32px;bottom:30px;width:calc(var(--L) - var(--H)*.213 - 40px)}.hdg-l p{margin:8px 0 16px;font-size:15px}.hdg-d{gap:13px;min-height:74px}.hdg-d .hdg-md{width:70px;height:70px}.hdg-d b{font-size:15.5px}.hdg-d span:not(.hdg-md){font-size:13px}.hdg-d em{font-size:12.5px}.hdg-n{right:32px;top:18px}.hdg-s .tx b{font-size:22px}.hdg-s.b .tx b{font-size:19px}.hdg-s .tx em{font-size:13.5px;margin:3px 0 9px}.hdg-s .tx{top:-90px}.hdg-w.nm .hdg-c b{font-size:12.5px}}
 body.nomo .stn *,body.ultra .stn *{animation:none!important}@media(max-width:1350px),(max-height:780px){.stn{padding:0 32px 28px}.vtabs.txt{left:33px!important;top:18px!important}.stn>nav{padding:18px 0 12px}.stn-p{gap:13px}.stn-p.ex{left:32px;right:32px}.stn-h p{font-size:14.5px;margin-top:9px}.stn-n{margin-top:15px}.stn-n b{font-size:19px}.stn-n span{font-size:12.5px}.stn-b{padding:14px 18px}.stn-t{font-size:18.5px}.stn-w{margin-top:8px;gap:28px}.stn-g b{font-size:23px}.stn-r b{font-size:27px;margin:1px 0 3px}.stn-r small,.stn-r span{font-size:13.5px}.stn-ax,.stn-wd span{margin-top:5px;font-size:11.5px}}
 body #app .modal.szf-m.szf-m{background:none!important;backdrop-filter:none!important;display:block;animation:none!important}
