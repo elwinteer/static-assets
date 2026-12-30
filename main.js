@@ -148,6 +148,16 @@ let imgAct = 0; const imgQ = [];
 const imgSlot = () => new Promise((r) => { const go = () => { imgAct++; r(); }; imgAct < 3 ? go() : imgQ.push(go); });
 const imgFree = () => { imgAct--; const n = imgQ.shift(); if (n) n(); };
 const tick = () => new Promise((r) => setImmediate(r));
+/* ancho y alto de un video leyendo solo su encabezado (mp4 o webm) */
+function vidSize(file) {
+  let fd; try { fd = fs.openSync(file, 'r'); const size = fs.fstatSync(fd).size, rd = (p, n) => { const b = Buffer.alloc(Math.max(0, Math.min(n, size - p))); fs.readSync(fd, b, 0, b.length, p); return b; }, h = rd(0, 12);
+    if (h.length > 4 && h.readUInt32BE(0) === 0x1a45dfa3) { const b = rd(0, 65536); let W = 0, H = 0; for (let i = 0; i < b.length - 4; i++) { if (b[i] === 0xb0 && b[i + 1] === 0x82 && !W) W = b.readUInt16BE(i + 2); if (b[i] === 0xba && b[i + 1] === 0x82 && W && !H) H = b.readUInt16BE(i + 2); } return W && H ? { w: W, h: H } : null; }
+    let p = 0; while (p + 8 <= size) { const q = rd(p, 16); let n = q.readUInt32BE(0); const t = q.toString('latin1', 4, 8); if (n === 1) n = Number(q.readBigUInt64BE(8)); if (n === 0) n = size - p; if (n < 8) return null;
+      if (t === 'moov') { const b = rd(p, Math.min(n, 16e6)); if (b.length < Math.min(n, 16e6)) return null; let best = null, i = 0; while ((i = b.indexOf('tkhd', i, 'latin1')) > 0) { const len = b.readUInt32BE(i - 4), e = i - 4 + len; if (len >= 84 && len < 200 && e <= b.length) { const w = b.readUInt32BE(e - 8) / 65536, hh = b.readUInt32BE(e - 4) / 65536; if (w > 0 && hh > 0 && (!best || w > best.w)) best = { w: Math.round(w), h: Math.round(hh) }; } i += 4; } return best; }
+      p += n; } return null;
+  } catch (e) { return null; } finally { try { if (fd !== undefined) fs.closeSync(fd); } catch (e) {} }
+}
+const vidHd = (s) => s.w >= 1900 || s.h >= 1070;
 async function imgHandler(req) {
   await IDXR;
   const sp = new URL(req.url).searchParams, u = sp.get('u') || '', w = parseInt(sp.get('w') || '0', 10) || 0;
@@ -4588,7 +4598,45 @@ app.whenReady().then(() => {
   const TRL = path.join(app.getPath('userData'), 'trailers'), YTX = path.join(TRL, 'yt-dlp.exe'), YLOG = path.join(TRL, '_log.txt');
   const tlog = (m) => { try { logAppend(YLOG, new Date().toISOString() + ' ' + m + '\n'); } catch (e) {} };
   /* lista de trailers sin trabar la ventana al abrir */
-  ipcMain.handle('trlList', async () => { const FP = fs.promises, ex = (f) => FP.access(f).then(() => true, () => false); try { await FP.mkdir(TRL, { recursive: true }); await nmFix(); const o = {}; const QF = path.join(TRL, '_q1080'); if (!(await ex(QF))) { for (const f of (await FP.readdir(TRL))) { const mm = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (mm && !(await ex(path.join(TRL, mm[1] + '.cu')))) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} } } await FP.writeFile(QF, '1'); } for (const f of (await FP.readdir(TRL))) { if (/\.none$/.test(f)) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} continue; } const m = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (m) o[m[1]] = m[2] === 'nx' ? '' : pathToFileURL(path.join(TRL, f)).href; if (/^\w+\.(m4a|na)$/.test(f)) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} continue; } const ma = f.match(/^(\w+)\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/); if (ma) o['a:' + ma[1]] = pathToFileURL(path.join(TRL, f)).href; const mk = f.match(/^(\w+)\.nm$/); if (mk) o['s:' + mk[1]] = ''; } return o; } catch (e) { return {}; } });
+  ipcMain.handle('trlList', async () => { const FP = fs.promises, ex = (f) => FP.access(f).then(() => true, () => false); try { await FP.mkdir(TRL, { recursive: true }); await nmFix(); const HDK = hdDone(); const o = {}; const QF = path.join(TRL, '_q1080'); if (!(await ex(QF))) { for (const f of (await FP.readdir(TRL))) { const mm = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (mm && !(await ex(path.join(TRL, mm[1] + '.cu')))) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} } } await FP.writeFile(QF, '1'); } for (const f of (await FP.readdir(TRL))) { if (/\.none$/.test(f)) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} continue; } const m = f.match(/^(\w+)\.(mp4|webm|nx)$/); if (m) o[m[1]] = m[2] === 'nx' ? '' : pathToFileURL(path.join(TRL, f)).href + (HDK[m[1]] ? '?hd' + HDK[m[1]] : ''); if (/^\w+\.(m4a|na)$/.test(f)) { try { await FP.unlink(path.join(TRL, f)); } catch (e) {} continue; } const ma = f.match(/^(\w+)\.mu\.(m4a|mp3|ogg|wav|opus|aac)$/); if (ma) o['a:' + ma[1]] = pathToFileURL(path.join(TRL, f)).href; const mk = f.match(/^(\w+)\.nm$/); if (mk) o['s:' + mk[1]] = ''; } return o; } catch (e) { return {}; } });
+  /* tráilers en 1080p: se mira el tamaño real de cada archivo y los que están por debajo se vuelven a bajar.
+     El viejo se borra recién cuando el nuevo ya está completo y comprobado */
+  const HDF = path.join(TRL, '_hd.json'); let HDJ = null;
+  const hdJ = () => { if (!HDJ) { try { HDJ = JSON.parse(fs.readFileSync(HDF, 'utf8')) || {}; } catch (e) { HDJ = {}; } } return HDJ; };
+  const hdSave = () => { try { fs.writeFileSync(HDF + '.t', JSON.stringify(hdJ())); fs.renameSync(HDF + '.t', HDF); } catch (e) {} };
+  const hdDone = () => { const o = {}, j = hdJ(); for (const k in j) if (j[k].n) o[k] = j[k].n; return o; };
+  /* dirección del archivo con una marca que cambia cada vez que se reemplaza */
+  const hdUrl = (key, fin) => { const n = Date.now().toString(36); hdJ()[key] = { n }; hdSave(); return pathToFileURL(fin).href + '?hd' + n; };
+  const hdFile = (key) => { for (const x of ['mp4', 'webm']) { const f = path.join(TRL, key + '.' + x); if (fs.existsSync(f)) return f; } return ''; };
+  const hdSwap = (key) => {
+    const nw = path.join(TRL, key + '.hd.mp4'), fin = path.join(TRL, key + '.mp4'), bak = path.join(TRL, key + '.old.mp4'); if (!fs.existsSync(nw)) return '';
+    const old = hdFile(key);
+    try { if (old) fs.renameSync(old, bak); } catch (e) { return ''; }
+    try { fs.renameSync(nw, fin); } catch (e) { try { if (old) fs.renameSync(bak, old); } catch (e2) {} return ''; }
+    try { fs.unlinkSync(bak); } catch (e) {}
+    const n = Date.now().toString(36); hdJ()[key] = { t: Date.now(), hd: 1, n }; hdSave(); return pathToFileURL(fin).href + '?hd' + n;
+  };
+  /* al abrir: si un cambio quedó por la mitad, se termina o se deshace */
+  try { for (const f of fs.existsSync(TRL) ? fs.readdirSync(TRL) : []) { const q = f.match(/^(\w+)\.old\.mp4$/); if (q) { try { if (hdFile(q[1])) fs.unlinkSync(path.join(TRL, f)); else fs.renameSync(path.join(TRL, f), path.join(TRL, q[1] + '.mp4')); } catch (e) {} } } for (const f of fs.existsSync(TRL) ? fs.readdirSync(TRL) : []) { const q = f.match(/^(\w+)\.hd\.mp4$/); if (q) { const s = vidSize(path.join(TRL, f)); if (s && vidHd(s)) hdSwap(q[1]); else try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} } } } catch (e) {}
+  /* cuáles están ya en 1080p; { clave: 1 } listo, { clave: 0 } para mejorar, { clave: 2 } no hay versión en 1080p */
+  ipcMain.handle('trlHdList', async () => { const o = {}, j = hdJ(); let ch = 0; try { const ls = await fs.promises.readdir(TRL), set = new Set(ls); let i = 0; for (const f of ls) { const q = f.match(/^(\w+)\.(mp4|webm)$/); if (!q) continue; const k = q[1]; if (set.has(k + '.cu')) continue; const e = j[k] || {}; if (e.hd) { o[k] = 1; continue; } if (e.no && Date.now() - e.no < 30 * 864e5) { o[k] = 2; continue; } const s = vidSize(path.join(TRL, f)); if (s && vidHd(s)) { j[k] = Object.assign(e, { hd: 1 }); ch = 1; o[k] = 1; } else o[k] = 0; if (++i % 12 === 0) await new Promise((r) => setTimeout(r, 8)); } } catch (e) {} if (ch) hdSave(); return o; });
+  ipcMain.handle('trlHd', async (_e, o) => {
+    try {
+      const key = String((o && o.key) || '').replace(/\W/g, ''), name = String((o && o.name) || '').replace(/[™®©"]/g, '').trim(); if (!key || !name || !hdFile(key) || fs.existsSync(path.join(TRL, key + '.cu'))) return { skip: 1 };
+      if (!trlRoom()) return { err: 'Poco espacio en el disco', full: 1 };
+      await ytEnsure(); const tmp = path.join(TRL, key + '.dl.mp4'), nw = path.join(TRL, key + '.hd.mp4'); try { fs.unlinkSync(tmp); } catch (e) {}
+      const w = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^A-Za-z0-9]+/).filter((x) => x.length > 2 && !/^(the|and|edition|deluxe|remastered|game|year|goty|definitive|complete|enhanced|standard|edicion|juego|ano|del)$/i.test(x)).sort((a, b) => b.length - a.length)[0];
+      const flt = 'duration>20 & duration<420' + (w ? " & title~='(?i)" + w + "'" : '') + " & title!~='(?i)reaction|review|walkthrough|fan.?made|analysis|breakdown'";
+      const args = ['ytsearch6:' + name + ' official trailer 1080p', '--max-downloads', '1', '--no-playlist', '--no-warnings', '--match-filter', flt, '-f', 'bv[height=1080][vcodec^=avc1]/bv[width=1920][height<1080][vcodec^=avc1]', '--max-filesize', '260M', '--socket-timeout', '20', '-o', tmp];
+      const res = await ytRun(args, tmp);
+      if (fs.existsSync(tmp)) { const s = vidSize(tmp); if (!s || !vidHd(s)) { try { fs.unlinkSync(tmp); } catch (e) {} return { err: 'archivo incompleto' }; } try { fs.unlinkSync(nw); } catch (e) {} fs.renameSync(tmp, nw); return { ready: 1 }; }
+      for (const f of fs.readdirSync(TRL)) if (f.startsWith(key + '.dl.')) { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} }
+      const all = res.so + res.se;
+      if (/not a bot|Sign in|HTTP Error (403|429)|timed out|getaddrinfo|resolve host/i.test(all) || (res.err && res.err.killed)) return { err: res.se.slice(-120) || 'sin respuesta' };
+      const e = hdJ()[key] = hdJ()[key] || {}; e.no = Date.now(); hdSave(); tlog('sin 1080p ' + name + ' :: ' + res.se.slice(-160).replace(/\s+/g, ' ')); return { none: 1 };
+    } catch (e) { tlog('error 1080p ' + String(e.message || e)); return { err: String(e.message || e) }; }
+  });
+  ipcMain.handle('trlHdUse', (_e, key) => { try { return hdSwap(String(key || '').replace(/\W/g, '')); } catch (e) { return ''; } });
   let ytReady = null;
   const ytEnsure = () => ytReady || (ytReady = (async () => {
     if (process.platform !== 'win32') throw new Error('solo Windows');
@@ -4646,7 +4694,7 @@ app.whenReady().then(() => {
             if (/(^|\.)steamstatic\.com$|(^|\.)akamaihd\.net$|(^|\.)steamcontent\.com$/.test(u.hostname)) {
               const ext = /\.webm/i.test(u.pathname) ? 'webm' : 'mp4', fin = path.join(TRL, key + '.' + ext), tmp = fin + '.part';
               const rr = await nfetch(pick.u);
-              if (rr.ok) { fs.writeFileSync(tmp, Buffer.from(await rr.arrayBuffer())); fs.renameSync(tmp, fin); return { url: pathToFileURL(fin).href }; }
+              if (rr.ok) { fs.writeFileSync(tmp, Buffer.from(await rr.arrayBuffer())); fs.renameSync(tmp, fin); return { url: hdUrl(key, fin) }; }
             }
           }
         } catch (e) {}
@@ -4657,7 +4705,7 @@ app.whenReady().then(() => {
       try { fs.unlinkSync(tmp); } catch (e) {}
       const args = ['ytsearch3:' + name + ' official game trailer', '--max-downloads', '1', '--no-playlist', '--no-warnings', '--match-filter', 'duration<420', '-f', 'bv[height<=1080][vcodec^=avc1][filesize<160M]/bv[height<=1080][vcodec^=avc1][filesize_approx<160M]/bv[height<=720][vcodec^=avc1]/bv[height<=720][ext=mp4]', '--max-filesize', '200M', '--socket-timeout', '20', '-o', tmp];
       const res = await ytRun(args, tmp);
-      if (fs.existsSync(tmp)) { fs.renameSync(tmp, fin); return { url: pathToFileURL(fin).href }; }
+      if (fs.existsSync(tmp)) { fs.renameSync(tmp, fin); return { url: hdUrl(key, fin) }; }
       for (const f of fs.readdirSync(TRL)) if (f.startsWith(key + '.dl.')) { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} }
       tlog('sin archivo ' + name + ' :: ' + (res.err ? String(res.err.message).slice(0, 160) : 'ok') + ' :: ' + res.se.slice(-300).replace(/\s+/g, ' '));
       if (!res.err && /does not pass filter|no video/i.test(res.so + res.se)) { fs.writeFileSync(path.join(TRL, key + '.nx'), ''); return { none: true }; }
@@ -4708,7 +4756,7 @@ app.whenReady().then(() => {
       key = String(key || '').replace(/\W/g, ''); const pv = path.join(TRL, key + '.pv.mp4'); if (!key || !fs.existsSync(pv)) return { err: 'sin vista previa' };
       for (const f of fs.readdirSync(TRL)) if (f.startsWith(key + '.') && f !== key + '.pv.mp4' && !/\.(mu\.\w+|nm)$/.test(f)) { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} }
       const fin = path.join(TRL, key + '.mp4'); try { fs.renameSync(pv, fin); } catch (e) { fs.copyFileSync(pv, fin); try { fs.unlinkSync(pv); } catch (e2) {} } fs.writeFileSync(path.join(TRL, key + '.cu'), '');
-      return { url: pathToFileURL(fin).href };
+      return { url: hdUrl(key, fin) };
     } catch (e) { return { err: String(e.message || e) }; }
   });
   /* fondos de video del Modo consola: carpeta "fondos" dentro de la carpeta de datos */
@@ -4766,7 +4814,7 @@ app.whenReady().then(() => {
       for (const f of fs.readdirSync(TRL)) if (f.startsWith(key + '.') && !/\.(mu\.\w+|nm)$/.test(f)) { try { fs.unlinkSync(path.join(TRL, f)); } catch (e) {} }
       const ext = (path.extname(r.filePaths[0]).slice(1).toLowerCase() === 'webm') ? 'webm' : 'mp4', fin = path.join(TRL, key + '.' + ext);
       fs.copyFileSync(r.filePaths[0], fin); fs.writeFileSync(path.join(TRL, key + '.cu'), '');
-      return { url: pathToFileURL(fin).href };
+      return { url: hdUrl(key, fin) };
     } catch (e) { return { err: String(e.message || e) }; }
   });
   ipcMain.handle('flInfo', () => { const f = flFiles(); return { found: f.length > 0, good: f.some((x) => fs.existsSync(path.join(app.getPath('userData'), x.g))) }; });
@@ -4792,7 +4840,7 @@ app.whenReady().then(() => {
   });
   /* el Inicio revisa cada trailer una vez (barras negras, logos y avisos): se lo pasa entero en memoria */
   ipcMain.handle('trlRead', async (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); for (const x of ['mp4', 'webm']) { const f = path.join(TRL, key + '.' + x); const st = await fs.promises.stat(f).catch(() => null); if (st && st.size && st.size < 260e6) return await fs.promises.readFile(f); } } catch (e) {} return null; });
-  ipcMain.handle('trlDel', (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); for (const f of fs.readdirSync(TRL)) if (f.startsWith(key + '.') && !/\.(mu\.\w+|nm)$/.test(f)) fs.unlinkSync(path.join(TRL, f)); fs.writeFileSync(path.join(TRL, key + '.nx'), ''); return true; } catch (e) { return false; } });
+  ipcMain.handle('trlDel', (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); for (const f of fs.readdirSync(TRL)) if (f.startsWith(key + '.') && !/\.(mu\.\w+|nm)$/.test(f)) fs.unlinkSync(path.join(TRL, f)); fs.writeFileSync(path.join(TRL, key + '.nx'), ''); delete hdJ()[key]; hdSave(); return true; } catch (e) { return false; } });
   ipcMain.handle('trlClear', () => { try { for (const f of fs.readdirSync(TRL)) if (f !== 'yt-dlp.exe') fs.unlinkSync(path.join(TRL, f)); } catch (e) {} return true; });
   ipcMain.handle('pickVideo', async () => {
     const r = await dialog.showOpenDialog(win, { title: 'Elegí el tráiler', properties: ['openFile'], filters: [{ name: 'Video', extensions: ['mp4', 'webm', 'mkv', 'mov'] }] });

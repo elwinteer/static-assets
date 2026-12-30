@@ -20560,6 +20560,16 @@ async function autoTrl(manual){if(!WN||!winteerNative.trlGet||ATR)return;if(!man
     if(fail){const o=ST.trlF[ap]||{};ST.trlF[ap]={t:Date.now(),n:Math.min(7,(o.n||0)+1)}}else if(bad<8)delete ST.trlF[ap];n++;P()}};
   await Promise.all([w(),w()]);ATR=0;await trlLoad();save();if(!manual)return;
   sgStat(bad>=8?`<b>Trailers y música del Modo consola</b><div style="margin-top:6px;color:#ff9aa8">Se cortó la descarga. Se reintenta en el próximo arranque.${lerr?'<div style="opacity:.7;margin-top:4px;font-size:11px">'+esc(String(lerr).slice(0,90))+'</div>':''}</div>`:ok<=0?'':`<b>Listo</b><div style="margin-top:6px;opacity:.85">${ok} trailers nuevos. Las canciones se bajaron en segundo plano; ya suenan en el Modo consola.</div>`);if(bad<8&&ok<=0){sgStat('');if(manual)toast('No había trailers nuevos para bajar')}else setTimeout(()=>sgStat(''),8000)}
+/* tráilers por debajo de 1080p: se cambian solos en segundo plano, de a uno y empezando por los del Inicio */
+let HDR=0,HDL=null;const hdCount=()=>{if(!HDL)return null;const v=Object.values(HDL);return {hd:v.filter(x=>x===1).length,left:v.filter(x=>x===0).length}};
+async function autoHd(){if(!WN||!winteerNative.trlHdList||HDR||ST.trlAuto===false)return;HDR=1;const sl=ms=>new Promise(z=>setTimeout(z,ms));let bad=0;try{while(ATR)await sl(20000);HDL=await winteerNative.trlHdList()||{};
+  const by=new Map();[...mqList(),...G].forEach(g=>{const k=trk(g);if(!g.hide&&HDL[k]===0&&!by.has(k))by.set(k,g)});
+  for(const [k,g] of by){await idleWait();let r;try{r=await winteerNative.trlHd({key:k,name:g.name})}catch(e){r={err:1}}if(r&&r.full)break;
+    if(r&&r.ready){await hdPut(k);bad=0}else if(r&&r.none){HDL[k]=2;bad=0}else if(r&&r.err){if(++bad>=6)break;await sl(30000*bad)}await sl(5000)}}catch(e){}finally{HDR=0}}
+/* si ese tráiler se está viendo, primero se suelta y vuelve ya en 1080p */
+async function hdPut(k){let g=null;const v=document.querySelector('#h2r.hqz video');if(v&&HQ.g){const x=gm(HQ.g);if(x&&trk(x)===k){g=x;const l=v.closest('.hqz-l');clearTimeout(v._v);v._w=1;l.classList.remove('vd');requestAnimationFrame(()=>v.classList.remove('on'));await new Promise(z=>setTimeout(z,1500));v.pause();v.removeAttribute('src');v.load();v.remove()}}
+  let u='';for(let i=0;i<4&&!u;i++){try{u=await winteerNative.trlHdUse(k)}catch(e){}if(!u)await new Promise(z=>setTimeout(z,1500))}if(u){TRX[k]=u;if(HDL)HDL[k]=1}if(g&&HQ.g===g.id&&$('#h2r.hqz'))hqLive();return u}
+if(WN){setTimeout(autoHd,150000);setInterval(autoHd,3*36e5)}
 /* ---------- notas en segundo plano (no se muestran: solo mejoran las recomendaciones) ---------- */
 const scOf=g=>{const e=(ST.sc||{})[g.id];return e&&e.s!=null?e.s:null};
 /* mientras se juega, las descargas en segundo plano esperan para no gastar recursos */
@@ -20585,7 +20595,7 @@ function tgCard(g,i){const on=tgHas(g),sz=TRM.sizes[trk(g)]||0;return `<div clas
 function tgRender(){const el=$('#tgg');if(!el)return;const L=tgList();el.innerHTML=L.length?L.map(tgCard).join(''):'<p class="tgem">No hay juegos para mostrar con este filtro.</p>';tgBar();
   tgInfo();
   $$('.tgf button').forEach(b=>b.classList.toggle('on',b.dataset.v===TRM.f))}
-function tgInfo(){const inst=G.filter(tgHas),tot=inst.reduce((a,g)=>a+(TRM.sizes[trk(g)]||0),0),h=$('#tgsub'),cv=scCov();if(h)h.textContent=inst.length+' de '+G.length+' juegos con trailer'+(tot?' · ocupan '+tgB(tot):'')+(cv.tot&&cv.have<cv.tot?' · buscando notas: '+cv.have+' de '+cv.tot:'');
+function tgInfo(){const inst=G.filter(tgHas),tot=inst.reduce((a,g)=>a+(TRM.sizes[trk(g)]||0),0),h=$('#tgsub'),cv=scCov();if(h)h.textContent=inst.length+' de '+G.length+' juegos con trailer'+(tot?' · ocupan '+tgB(tot):'')+(hdCount()?' · '+hdCount().hd+' en 1080p'+(HDR&&hdCount().left?', '+hdCount().left+' por mejorar':''):'')+(cv.tot&&cv.have<cv.tot?' · buscando notas: '+cv.have+' de '+cv.tot:'');
   const lw=tgLow(),c=$('#tglow');if(c){c.querySelector('em').textContent=lw.length;c.classList.toggle('on',lw.length>0&&lw.every(g=>TRM.sel.has(g.id)))}}
 function tgBar(){const b=$('#tgbar');if(!b)return;const S2=[...TRM.sel].map(gm).filter(Boolean),has=S2.filter(tgHas),no=S2.length-has.length,fr=has.reduce((a,g)=>a+(TRM.sizes[trk(g)]||0),0);
   b.classList.toggle('show',S2.length>0||TRM.busy);if(TRM.busy)return;
@@ -22236,7 +22246,7 @@ function sduFig(b){const el=$('#sdu'),c=b.dataset.c,H=el&&el.clientHeight,W=el&&
 /* deja lista la próxima visita cuando el launcher está libre */
 function sduPrep(){const f=FR(),H=(($('#view')||{}).clientHeight||0);if(!f.list.length||svLt()||document.hidden)return;const el=$('#sdu'),h=el?el.clientHeight:S.sduH;if(!h)return;S.sduH=h;const P=S.sduP&&S.sduP.length?S.sduP:sduPair();S.sduNx=sduNew(P,S.sduPo);let q=Promise.resolve();P.forEach(c=>{q=q.then(()=>new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:4000}))).then(()=>SDP.fig(sduAv(c),S.sduNx[c],sduPx(h))).catch(()=>{})})}
 /* las dos tiras son cajas inclinadas que solo se desplazan; adentro, la foto deshace la inclinación y el corrimiento */
-function sduLay(now){const el=$('#sdu');if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;S.sduH=H;if(now)el.classList.add('nt0');const B=[...el.querySelectorAll('.sdu-s')],n=B.length,px=v=>v.toFixed(1)+'px',K=1/7,gp=8,a=W*.64,na=Math.min(W*.122,H*.215),nb=W*.0815,s1=n<2||(B[0].dataset.c===S.frSel),cut=n<2?W:s1?W-nb:a+na,w=Math.min(H*.735,W*.42);
+function sduLay(now){const el=$('#sdu');if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;S.sduH=H;if(now)el.classList.add('nt0');const B=[...el.querySelectorAll('.sdu-s')],n=B.length,px=v=>v.toFixed(1)+'px',K=1/7,gp=8,a=W*.722,na=Math.min(W*.088,H*.16),nb=W*.07,s1=n<2||(B[0].dataset.c===S.frSel),cut=n<2?W:s1?W-nb:a+na,w=Math.min(H*.735,W*.42);
   el.style.setProperty('--cr',px(n?W-(a-K*H-W*.024):46));el.style.setProperty('--tr',px(n?W-a+K*70+W*.012:38));
   B.forEach((b,i)=>{const on=n<2||b.dataset.c===S.frSel,L=i?cut:a,R=i||n<2?W+K*H*.5:cut,cx=(L+(i?gp:0)+R)/2-K*H/2,z=on?1:.743,cy=on?H*.71:H*.742,bw=W*.47,sk=b.firstElementChild,bg=sk.children[0],wt=sk.children[1],hh=w*SDP.VB[3]/248,ww=w*SDP.VB[2]/248;b.classList.toggle('on',on);b.style.transform=`translate3d(${px(L)},0,0) skewX(-8.1301deg)`;sk.style.transform=`skewX(8.1301deg) translate3d(${px(-L)},0,0)`;
     bg.style.width=px(bw);bg.style.transform=`translate3d(${px(cx-bw/2)},0,0)`;wt.style.width=px(ww);wt.style.height=px(hh);const ax=(100-SDP.VB[0])/SDP.VB[2]*ww,ay=(170-SDP.VB[1])/SDP.VB[3]*hh;wt.style.transform=`translate3d(${px(cx-ax*z)},${px(cy-ay*z)},0) scale(${z})`});
