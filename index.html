@@ -20154,7 +20154,7 @@ window.addEventListener('resize',()=>{moveInd();initSnow()});
 const cv=$('#snow'),cx=cv.getContext('2d');let fl=[],raf=0;
 let SNX=null,SNY=null;
 /* la nieve queda de fondo: no se dibuja sobre las ventanas (tarjetas, paneles, barras) */
-let SNR=[],SNT=0;const SNSEL='.gl,.h2-hero,[class*="hero"],.h2-lib,.h2-c,.h2-c,.s3c,.s3t,.sv-ch,.sv-side,.sv-chat,.sv-fc,.sv-g>*,.libl,.detail,.nav,.wbv,.wbx>*,.panel,.card,.stack>*,.mq-c,.fr-bw,.tool,main>section,#fpan';
+let SNR=[],SNT=0;const SNSEL='.gl,.stn,.h2-hero,[class*="hero"],.h2-lib,.h2-c,.h2-c,.s3c,.s3t,.sv-ch,.sv-side,.sv-chat,.sv-fc,.sv-g>*,.libl,.detail,.nav,.wbv,.wbx>*,.panel,.card,.stack>*,.mq-c,.fr-bw,.tool,main>section,#fpan';
 function snErase(){const t=performance.now();if(t-SNT>350){SNT=t;SNR=[];try{const cr=cv.getBoundingClientRect();document.querySelectorAll(SNSEL).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<40||r.height<24||r.width>cr.width*.995&&r.height>cr.height*.995)return;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.2)return;SNR.push([r.left-cr.left,r.top-cr.top,r.width,r.height,parseFloat(cs.borderTopLeftRadius)||0])})}catch(e){}}
   cx.save();cx.globalCompositeOperation='destination-out';cx.shadowBlur=0;cx.fillStyle='#000';for(const q of SNR){cx.beginPath();if(cx.roundRect)cx.roundRect(q[0],q[1],q[2],q[3],q[4]);else cx.rect(q[0],q[1],q[2],q[3]);cx.fill()}cx.restore()}
 function initSnow(){cancelAnimationFrame(raf);clearTimeout(initSnow.t);cx.__f='';SNX=null;const r=$('#app').getBoundingClientRect();cv.width=r.width;cv.height=r.height;cx.clearRect(0,0,cv.width,cv.height);
