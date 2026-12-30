@@ -4453,6 +4453,7 @@ app.whenReady().then(() => {
     try { const f = path.join(app.getPath('desktop'), String(o.name).replace(/[^\w.-]/g, '_')); fs.writeFileSync(f, o.json, 'utf8'); return { ok: true, file: f }; }
     catch (e) { return { ok: false, err: String(e) }; }
   });
+  ipcMain.handle('artFocus', async (_e, u0) => { try { let u = String(u0 || ''); if (/^wimg:/i.test(u)) u = new URL(u).searchParams.get('u') || ''; if (!/^https?:/i.test(u)) return null; const im = nativeImage.createFromBuffer(await srcBuffer(u)); if (im.isEmpty()) return null; const q = im.resize({ width: 160, quality: 'good' }), z = q.getSize(); return require('./foco').foco(q.toBitmap(), z.width, z.height); } catch (e) { return null; } });
   ipcMain.handle('httpImg', async (_e, u0) => {
     try {
       const u = new URL(u0);
