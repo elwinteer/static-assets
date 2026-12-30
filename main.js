@@ -3048,7 +3048,7 @@ async function igdbVid({ id, secret, name, app }) {
   return { v: pick ? pick.video_id : '' };
 }
 async function igdb({ id, secret, name, app }) {
-  const F = 'platforms,category,parent_game,version_parent,name,slug,summary,storyline,first_release_date,total_rating,url,genres.name,themes.name,cover.image_id,artworks.image_id,screenshots.image_id,websites.url,involved_companies.developer,involved_companies.publisher,involved_companies.company.name,involved_companies.company.websites.url';
+  const F = 'game_modes.slug,platforms,category,parent_game,version_parent,name,slug,summary,storyline,first_release_date,total_rating,url,genres.name,themes.name,cover.image_id,artworks.image_id,screenshots.image_id,websites.url,involved_companies.developer,involved_companies.publisher,involved_companies.company.name,involved_companies.company.websites.url';
   let g = null;
   const nrm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (app) {
@@ -3085,7 +3085,7 @@ async function igdb({ id, secret, name, app }) {
   const co = (flag) => comps.filter(c => c[flag] && c.company).slice(0, 3).map(c => ({ n: c.company.name, s: links(c.company.websites) }));
   const txt = [g.summary, g.storyline].filter(Boolean).map(t => t.trim()).join('\n\n');
   const im = (x) => x && x[0] ? x[0].image_id : '';
-  return { d: txt, u: g.url || '', dev: co('developer'), pub: co('publisher'), gl: links(g.websites), gen: [...(g.genres || []), ...(g.themes || [])].map(x => x.name).slice(0, 5), pcv: 1, rt: g.total_rating || 0, rel: g.first_release_date || 0, ig: { cover: g.cover ? g.cover.image_id : '', art: im(g.artworks), shot: im(g.screenshots) }, igs: [...(g.screenshots || []), ...(g.artworks || [])].map((x) => x && x.image_id).filter(Boolean).slice(0, 14) };
+  return { d: txt, u: g.url || '', dev: co('developer'), pub: co('publisher'), gl: links(g.websites), gen: [...(g.genres || []), ...(g.themes || [])].map(x => x.name).slice(0, 5), pcv: 1, gm: (g.game_modes || []).map(x => ({ 'single-player': 'un jugador', 'co-operative': 'cooperativo', multiplayer: 'multijugador' })[x.slug]).filter(Boolean), rt: g.total_rating || 0, rel: g.first_release_date || 0, ig: { cover: g.cover ? g.cover.image_id : '', art: im(g.artworks), shot: im(g.screenshots) }, igs: [...(g.screenshots || []), ...(g.artworks || [])].map((x) => x && x.image_id).filter(Boolean).slice(0, 14) };
 }
 
 
@@ -4463,6 +4463,7 @@ app.whenReady().then(() => {
     try { const f = path.join(app.getPath('desktop'), String(o.name).replace(/[^\w.-]/g, '_')); fs.writeFileSync(f, o.json, 'utf8'); return { ok: true, file: f }; }
     catch (e) { return { ok: false, err: String(e) }; }
   });
+  ipcMain.handle('artTint', async (_e, u0) => { try { let u = String(u0 || ''); if (/^wimg:/i.test(u)) u = new URL(u).searchParams.get('u') || ''; if (!/^(https?|file):/i.test(u)) return null; const im = nativeImage.createFromBuffer(await srcBuffer(u)); if (im.isEmpty()) return null; return im.resize({ width: 96, height: 54, quality: 'good' }).toBitmap(); } catch (e) { return null; } });
   ipcMain.handle('artFocus', async (_e, u0) => { try { let u = String(u0 || ''); if (/^wimg:/i.test(u)) u = new URL(u).searchParams.get('u') || ''; if (!/^https?:/i.test(u)) return null; const im = nativeImage.createFromBuffer(await srcBuffer(u)); if (im.isEmpty()) return null; const q = im.resize({ width: 160, quality: 'good' }), z = q.getSize(); return require('./foco').foco(q.toBitmap(), z.width, z.height); } catch (e) { return null; } });
   ipcMain.handle('httpImg', async (_e, u0) => {
     try {

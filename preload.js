@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   http: (o) => ipcRenderer.invoke('http', o),
   fbsdk: () => ipcRenderer.invoke('fbsdk'),
   exportFile: (o) => ipcRenderer.invoke('exportFile', o),
+  artTint: (u) => ipcRenderer.invoke('artTint', u),
   artFocus: (u) => ipcRenderer.invoke('artFocus', u),
   httpImg: (u) => ipcRenderer.invoke('httpImg', u),
   playniteHltb: () => ipcRenderer.invoke('playniteHltb'),
