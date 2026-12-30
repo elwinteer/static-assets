@@ -4790,6 +4790,8 @@ app.whenReady().then(() => {
       return { none: 1 };
     } catch (e) { scLog('-', String(e.message || e)); return { err: String(e.message || e) }; }
   });
+  /* el Inicio revisa cada trailer una vez (barras negras, logos y avisos): se lo pasa entero en memoria */
+  ipcMain.handle('trlRead', async (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); for (const x of ['mp4', 'webm']) { const f = path.join(TRL, key + '.' + x); const st = await fs.promises.stat(f).catch(() => null); if (st && st.size && st.size < 260e6) return await fs.promises.readFile(f); } } catch (e) {} return null; });
   ipcMain.handle('trlDel', (_e, key) => { try { key = String(key || '').replace(/\W/g, ''); for (const f of fs.readdirSync(TRL)) if (f.startsWith(key + '.') && !/\.(mu\.\w+|nm)$/.test(f)) fs.unlinkSync(path.join(TRL, f)); fs.writeFileSync(path.join(TRL, key + '.nx'), ''); return true; } catch (e) { return false; } });
   ipcMain.handle('trlClear', () => { try { for (const f of fs.readdirSync(TRL)) if (f !== 'yt-dlp.exe') fs.unlinkSync(path.join(TRL, f)); } catch (e) {} return true; });
   ipcMain.handle('pickVideo', async () => {

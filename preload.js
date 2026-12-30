@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('winteerNative', {
   trlList: () => ipcRenderer.invoke('trlList'),
   trlGet: (a) => ipcRenderer.invoke('trlGet', a),
   trlPick: (k) => ipcRenderer.invoke('trlPick', k),
+  trlRead: (k) => ipcRenderer.invoke('trlRead', k),
   trlDel: (k) => ipcRenderer.invoke('trlDel', k),
   flInfo: () => ipcRenderer.invoke('flInfo'),
   flSave: () => ipcRenderer.invoke('flSave'),
