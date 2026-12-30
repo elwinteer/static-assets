@@ -236,6 +236,8 @@ contextBridge.exposeInMainWorld('winteerNative', {
   flash: (on) => ipcRenderer.invoke('flash', !!on),
   scrSources: () => ipcRenderer.invoke('scrSources'),
   cft: () => ipcRenderer.invoke('cft'),
+  scrAu: (on) => ipcRenderer.invoke('scrAu', on),
+  onScrAu: (f) => { ipcRenderer.on('scrau', (_e, b) => { try { f(b) } catch (e) {} }) },
   scrPick: (id, audio) => ipcRenderer.invoke('scrPick', id, audio),
   updInfo: () => ipcRenderer.invoke('updInfo'),
   updCheck: () => ipcRenderer.invoke('updCheck'),

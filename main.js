@@ -5284,6 +5284,10 @@ app.whenReady().then(() => {
     return srcs.filter(s => !s.thumbnail.isEmpty() && s.name !== 'WINTER').map(s => ({ id: s.id, name: s.name, th: s.thumbnail.toDataURL() }));
   });
   ipcMain.handle('cft', () => { try { const j = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'cloudflare-turn.json'), 'utf8')); return { acct: String(j.acct || ''), keyId: String(j.keyId || ''), turnToken: String(j.turnToken || ''), analyticsToken: String(j.analyticsToken || '') }; } catch (e) { return null; } });
+  /* audio del sistema para compartir pantalla, sin la voz de la llamada (ver sysaud.js) */
+  const sysAu = require('./sysaud.js').make({ spawn, metrics: () => app.getAppMetrics(), rel: require('os').release(), plat: process.platform, pid: process.pid, log: (t) => trkLog('audio compartido: ' + t), onPcm: (b) => { try { if (win && !win.isDestroyed()) win.webContents.send('scrau', b); } catch (e) {} } });
+  ipcMain.handle('scrAu', (_e, on) => { if (on) return sysAu.start(); sysAu.stop(); return true; });
+  app.on('before-quit', () => { try { sysAu.stop(); } catch (e) {} });
   ipcMain.handle('scrPick', (_e, id, audio) => { scrPickId = String(id || ''); scrPickAudio = !!audio; return true; });
   ipcMain.handle('clKeys', (_e, o) => clkSet(o));
   /* durante una llamada la PC no se suspende (la pantalla sí puede apagarse) */
@@ -5301,7 +5305,7 @@ app.whenReady().then(() => {
   ipcMain.handle('rcBegin', () => { if (process.platform !== 'win32' || !scrShare) return false; rcOn = true; whSend('x'); return true; });
   ipcMain.handle('rcEnd', () => { rcOn = false; whSend('x'); return true; });
   ipcMain.on('rcIn', (_e, m) => { try { rcIn(m); } catch (e) {} });
-  ipcMain.handle('scrShareEnd', () => { scrShare = null; rcOn = false; whSend('x'); return true; });
+  ipcMain.handle('scrShareEnd', () => { sysAu.stop(); scrShare = null; rcOn = false; whSend('x'); return true; });
 
   ipcMain.handle('winCtl', (_e, a) => { if (!win) return; if (a === 'min') win.minimize(); else if (a === 'max') { if (win.isMaximized()) win.unmaximize(); else win.maximize(); } else if (a === 'close') win.close(); });
   ipcMain.handle('quit', () => { quitting = true; app.quit(); });

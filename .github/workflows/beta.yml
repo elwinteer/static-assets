@@ -2,7 +2,7 @@ name: Beta
 on:
   push:
     branches: [beta]
-    paths: ['main.js','preload.js','webskin.js','dl.js','src.js','bt.js','bt/**','index.html','package.json','icon.ico','icon.png','sagas/**','audio/**','img/**']
+    paths: ['main.js','preload.js','webskin.js','dl.js','src.js','sysaud.js','bt.js','bt/**','index.html','package.json','icon.ico','icon.png','sagas/**','audio/**','img/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -57,6 +57,8 @@ jobs:
       - run: npm install
       - name: Prueba del lector de memoria (registro de PES)
         run: node scripts/prueba-memlog.js
+      - name: Prueba del audio compartido
+        run: node scripts/prueba-sysaud.js
       - name: Código en 1 byte por letra (menos memoria al abrir)
         run: node scripts/latin1.js index.html main.js dl.js src.js spotify.js webskin.js overlay.tpl.html
       - name: Preparar 7-Zip (para descomprimir descargas)
