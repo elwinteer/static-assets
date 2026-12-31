@@ -79,6 +79,8 @@ contextBridge.exposeInMainWorld('winteerNative', {
   achGet: (id) => ipcRenderer.invoke('achGet', id),
   rgirls: (o) => ipcRenderer.invoke('rgirls', o || {}),
   rgpick: () => ipcRenderer.invoke('rgpick'),
+  rgraw: (o) => ipcRenderer.invoke('rgraw', o || {}),
+  rgface: (o) => ipcRenderer.invoke('rgface', o || {}),
   rgimg: (o) => ipcRenderer.invoke('rgimg', o || {}),
   rlog: (exe) => ipcRenderer.invoke('rlog', exe),
   achConnect: (k) => ipcRenderer.invoke('achConnect', k),

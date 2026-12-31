@@ -58,3 +58,7 @@ test('escenas por tipo: por nombre, agrupa tomas y descarta lo que no correspond
   const k = [['ana', /(^|[^a-z])ana([^a-z]|$)/], ['eva', /(^|[^a-z])eva([^a-z]|$)/]];
   assert.deepStrictEqual(R.acts(['ana_bj_1', 'ana_bj_2', 'ep5_ana_anal_3', 'eva_canal_1', 'eva_analog', 'eva blowjob 1 2', 'eva_oral', 'ana_school_bj', 'otra_bj'], k), { ana: { o: 1, a: 1 }, eva: { o: 2 } });
 });
+
+test('caras: carga el clasificador y no inventa caras en una imagen lisa', () => {
+  const { caras } = require('../caras.js'); assert.deepStrictEqual(caras(new Uint8Array(200 * 120).fill(90), 200, 120), []);
+});
