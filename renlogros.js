@@ -146,18 +146,36 @@ function girlGame(fs, path, dir, exe, nm) {
   const e = String(exe || '').split(/[\\/]/).pop().toLowerCase().replace(/(-32)?\.exe$/, ''), n = norm(nm), en = e.replace(/[^a-z0-9]/g, '');
   return D.g.find((g) => g.t.some((t) => n === t || n.startsWith(t + ' ') || en === t.replace(/ /g, ''))) || null;
 }
+/* personajes que quedan afuera (solo su huella, sin nombres en el repositorio) */
+const OUT = new Set(['f0d346c1b2aeb2b8', '1032bccbb879cc01', '68f1800641f1cfaf']);
+const out = (n) => n.split(/[^a-z]+/).some((w) => w && OUT.has(require('crypto').createHash('sha1').update('wt:' + w).digest('hex').slice(0, 16)));
+/* detección por nombre de archivo: la primera palabra de la imagen suele ser el personaje */
+const STOP = new Set('bg cg ui gui fx sfx anim animation scene scenes event events img image images black white menu main map icon icons button phone text title logo end intro room day night kitchen bedroom bathroom house school college office street park bar club car bus beach pool city outside inside hall door window the and movie video transition effect overlay screen side sprite sprites body face eyes mouth hair hand item items inventory quest shop game new old all mc player you guy guys man men boy dad father splash loading note mail msg chat cursor mask layer frame border blank temp test'.split(' '));
+function detect(seen, at, known) {
+  const G = new Map();
+  for (const n of seen) {
+    if (NOI.test(n) || out(n) || known.some((r) => r.test(n))) continue;
+    const t = (n.split(/[ _]/)[0] || '').replace(/\d+$/, ''); if (!/^[a-z]{3,16}$/.test(t) || STOP.has(t)) continue;
+    const f = at(n); if (!f) continue; if (!G.has(t)) G.set(t, { all: [], vid: [] });
+    G.get(t)[/\.(webm|mp4|ogv)$/i.test(f) ? 'vid' : 'all'].push(f);
+  }
+  return [...G].map(([k, v]) => ({ k, n: k[0].toUpperCase() + k.slice(1), d: '', auto: true, all: [...new Set(v.all)], vid: [...new Set(v.vid)] }))
+    .filter((c) => c.all.length >= 5).sort((a, b) => b.all.length - a.all.length).slice(0, 40).map((c) => Object.assign(c, { hero: c.all.slice(0, 60) }));
+}
 async function girls(fs, path, dir, exe, nm, base) {
   const G = girlGame(fs, path, dir, exe, nm); if (!G || !exe) return null;
   const root = path.join(path.dirname(exe), 'game'); let P = null; for (const f of [G.sav && path.join(base, G.sav, 'persistent'), path.join(root, 'saves', 'persistent')]) if (f && !P) try { P = persistent(fs.readFileSync(f)); } catch (e) {}
   const S = P && P.get('_seen_images'); if (!(S instanceof Map)) return { list: [] };
   const M = await index(fs, path, root), seen = new Set(); for (const k of S.keys()) if (Array.isArray(k) && k.every((x) => typeof x === 'string')) seen.add(k.join(' ').toLowerCase());
   const at = (n) => M.get(n) || M.get(n + '_blink0') || '', list = [];
+  const known = [];
   for (const c of G.c) {
     const key = new RegExp('(^|[^a-z])' + (c.k || c.n.toLowerCase()) + '([^a-z]|$)'), by = new Set(c.by || []), all = [], h = [], vid = [];
     for (const n of seen) { const own = key.test(n), said = by.has(n); if ((!own && !said) || NOI.test(n)) continue; const f = at(n); if (!f) continue; if (/\.(webm|mp4|ogv)$/i.test(f)) { if (own && !/[\\/]report[\\/]/i.test(f)) vid.push(f); continue; } all.push(f); if (own && said) h.push(f); }
     const best = (c.best || []).filter((n) => seen.has(n)).map(at).filter(Boolean); const hero = best.length ? best.concat(h.filter((f) => !best.includes(f) && !/[\\/]ep1[\\/]/.test(f))) : h.length ? h : by.size ? [] : all;
-    if (hero.length) list.push({ n: c.n, d: c.d, hero, all: hero.concat(all.filter((f) => !hero.includes(f))), vid: [...new Set(vid)] });
+    known.push(key);
+    if (hero.length) list.push({ k: c.k || c.n.toLowerCase(), n: c.n, d: c.d, hero, all: hero.concat(all.filter((f) => !hero.includes(f))), vid: [...new Set(vid)] });
   }
-  return { list };
+  return { list: list.concat(detect(seen, at, known)) };
 }
 module.exports = { girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
