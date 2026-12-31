@@ -41,5 +41,5 @@ test('personajes: solo imágenes ya vistas', async () => {
   fs.writeFileSync(path.join(d, 'c.dat'), R.pack({ g: [{ t: ['mi juego'], c: [{ n: 'Ana', d: 'x' }, { n: 'Eva', d: 'y' }] }] }));
   const exe = path.join(d, 'juego', 'MiJuego.exe'), r = await R.girls(fs, path, d, exe, 'Mi Juego [v0.2]', d);
   assert.deepStrictEqual(r.list.map((c) => [c.n, c.all.map((f) => path.basename(f)).sort()]), [['Ana', ['ana1.jpg', 'ana2_blink0.jpg']]]);
-  assert.deepStrictEqual(await R.girls(fs, path, d, path.join(d, 'otro', 'otro.exe'), 'Otro', d), { list: [], imgs: [] });
+  assert.deepStrictEqual(await R.girls(fs, path, d, path.join(d, 'otro', 'otro.exe'), 'Otro', d), { list: [], imgs: [], vids: [] });
 });
