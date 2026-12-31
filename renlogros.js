@@ -72,11 +72,11 @@ function save(buf) { const r = unpickle(unzip(buf, 'log')); return r && r[0] ins
 /* ---- imágenes dentro de los paquetes .rpa del juego ---- */
 function rpaIx(fs, fd) { const h = Buffer.alloc(80); fs.readSync(fd, h, 0, 80, 0); const m = /^RPA-3\.[0-9] ([0-9a-f]+) ([0-9a-f]+)/.exec(h.toString('latin1')); if (!m) return null; const off = parseInt(m[1], 16), sz = fs.fstatSync(fd).size - off; if (sz <= 0 || sz > 64e6) return null; const ib = Buffer.alloc(sz); fs.readSync(fd, ib, 0, sz, off); return { ix: unpickle(zlib.inflateSync(ib)), key: parseInt(m[2], 16) }; }
 const rpaNames = (fs, file) => { const fd = fs.openSync(file, 'r'); try { const r = rpaIx(fs, fd); return r ? [...r.ix.keys()].map(String) : []; } finally { fs.closeSync(fd); } };
-function rpaRead(fs, file, names) {
+function rpaRead(fs, file, names, max = 4e6) {
   const fd = fs.openSync(file, 'r'), out = {};
   try {
     const r = rpaIx(fs, fd); if (!r) return out; const ix = r.ix, key = r.key, X = (a) => Number(BigInt(a) ^ BigInt(key));
-    for (const n of names) { let v = ix.get(n) || ix.get('images/' + n); if (!v) for (const [k, x] of ix) if (typeof k === 'string' && k.endsWith('/' + n)) { v = x; break; } if (!v || !v[0]) continue; const o = X(v[0][0]), l = X(v[0][1]), pre = Buffer.from(String(v[0][2] || ''), 'latin1'); if (l <= 0 || l > 4e6) continue; const b = Buffer.alloc(l); fs.readSync(fd, b, 0, l, o); out[n] = Buffer.concat([pre, b]); }
+    for (const n of names) { let v = ix.get(n) || ix.get('images/' + n); if (!v) for (const [k, x] of ix) if (typeof k === 'string' && k.endsWith('/' + n)) { v = x; break; } if (!v || !v[0]) continue; const o = X(v[0][0]), l = X(v[0][1]), pre = Buffer.from(String(v[0][2] || ''), 'latin1'); if (l <= 0 || l > max) continue; const b = Buffer.alloc(l); fs.readSync(fd, b, 0, l, o); out[n] = Buffer.concat([pre, b]); }
   } finally { fs.closeSync(fd); }
   return out;
 }
@@ -232,4 +232,32 @@ async function girls(fs, path, dir, exe, nm, base) {
   for (const c of L) { const a = A[c.k] || {}, b = B[c.k] || {}; c.ac = { o: a.o || b.o || 0, a: a.a || b.a || 0 }; }
   return { list: L, imgs: [...new Set(imgs)].sort(), vids: [...new Set(vids)].sort() };
 }
-module.exports = { acts, loose, rpgm, girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
+/* escenas del juego con sus imágenes y su tipo. El tipo sale del nombre del archivo y, si el nombre no dice nada, de lo que se habla en ese momento.
+   sc incluye las que todavía no se vieron (sn: 0): sirven solo para reconocerlas en pantalla y nunca se muestran */
+const SEXN = /(^|[^a-z])(sex\d*|fuck\w*|cum\w*|creampie|missionary|doggy\w*|cowgirl|hand_?job|tit_?job|foot_?job|cunni\w*|69|threesome|orgasm|finger(ing)?|riding)(?![a-z])/, VX = /\.(webm|mp4|ogv|rpgmvm|webm_)$/i;
+const stem = (n) => n.replace(/[ _-]*\d+[a-z]?([ _-]+\d*[a-z]?)*$/, '') || n;
+async function escenas(fs, path, dir, exe, nm, base, guion) {
+  const G = await girls(fs, path, dir, exe, nm, base); if (!G || G.blocked) return { blocked: !!(G && G.blocked), ac: {}, sc: [] };
+  const rx = (k) => new RegExp('(^|[^a-z])' + String(k).replace(/[^a-z0-9|()?:_ -]/g, '') + '([^a-z]|$)'), L = G.list.map((c) => [c.k, rx(c.k), norm(c.n)]), who = (n) => (L.find((x) => x[1].test(n)) || [''])[0], bad = (n) => NOI.test(n) || out(n) || YNG.test(n);
+  const kind = (n) => (ACT.o.test(n) ? 'o' : ACT.a.test(n) ? 'a' : ''), sc = [], used = new Set(), ac = {}; for (const c of G.list) ac[c.k] = Object.assign({ o: 0, a: 0 }, c.ac);
+  let seen = null, M = null, img = {};
+  if (!G.loose) {
+    const root = path.join(path.dirname(exe), 'game'), H = girlGame(fs, path, dir, exe, nm) || {}; let P = null; for (const f of [H.sav && path.join(base, H.sav, 'persistent'), path.join(root, 'saves', 'persistent')]) if (f && !P) try { P = persistent(fs.readFileSync(f)); } catch (e) {}
+    seen = new Set(); const S = P && P.get('_seen_images'); if (S instanceof Map) for (const k of S.keys()) if (Array.isArray(k) && k.every((x) => typeof x === 'string')) seen.add(k.join(' ').toLowerCase());
+    M = await index(fs, path, root); const g = await guion(root); img = g.img || {}; const at = (n) => M.get(n) || M.get(img[n]) || M.get(n.split(' ').pop()) || '';
+    for (const s of g.sc || []) {
+      if (s.im.some((n) => out(n) || YNG.test(n)) || Object.keys(s.w).some((n) => out(n.toLowerCase()))) continue;
+      const im = s.im.filter((n) => !NOI.test(n)), f = [...new Set(im.map(at).filter(Boolean))]; if (!f.length) continue; im.forEach((n) => used.add(n)); f.forEach((x) => used.add(x));
+      /* de quién es: primero el nombre de las imágenes; si no, la que habla casi siempre */
+      const c = {}; im.forEach((n) => { const k = who(n); if (k) c[k] = (c[k] || 0) + 1; }); let k = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || '';
+      if (!k) { const w = {}; let t = 0; for (const n in s.w) { const q = L.find((x) => x[2] === norm(n) || norm(n).split(' ')[0] === x[2] || x[0] === n.toLowerCase()); if (q) { w[q[0]] = (w[q[0]] || 0) + s.w[n]; t += s.w[n]; } } const b = Object.keys(w).sort((a, z) => w[z] - w[a])[0]; if (b && w[b] >= t * 0.7) k = b; }
+      const sn = im.some((n) => seen.has(n)), nk = im.map(kind); if (sn && k) for (const t of ['o', 'a']) if (s[t] && !nk.includes(t) && !ACT[t].test(s.id)) ac[k][t]++;
+      sc.push({ id: s.id, k, o: s.o || nk.includes('o') ? 1 : 0, a: s.a || nk.includes('a') ? 1 : 0, f, sn: sn ? 1 : 0 });
+    }
+  }
+  /* las que no pasan por el guion: videos e imágenes cuyo nombre lo dice */
+  const by = new Map(), add = (n, f, sn) => { if (!f || used.has(n) || used.has(f) || bad(n) || !(VX.test(f) || kind(n) || SEXN.test(n))) return; const id = stem(n), s = by.get(id) || { id, k: who(n), o: 0, a: 0, f: [], sn: 0 }; by.set(id, s); if (!s.f.includes(f)) s.f.push(f); if (sn) s.sn = 1; const t = kind(n); if (t) s[t] = 1; };
+  if (M) for (const [n, f] of M) add(n, f, seen.has(n)); else for (const f of G.vids.concat(G.imgs)) add(f.replace(/^\w+:/, '').split(/[\\/]/).pop().replace(/\.[^.]+$/, '').toLowerCase(), f, 1);
+  return { ac, sc: sc.concat([...by.values()]) };
+}
+module.exports = { rpaNames, escenas, acts, loose, rpgm, girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };

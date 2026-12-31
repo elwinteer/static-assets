@@ -2285,6 +2285,29 @@ function flFix() {
     }
   } catch (e) {}
 }
+/* huellas de lo que se ve en los juegos privados, para contar cuántas veces se repite cada escena (renvistas.js). Todo queda en esta PC */
+const VW = new Map(), VWR = {}, vwKey = (id) => require('crypto').createHash('sha1').update('wt:' + id).digest('hex').slice(0, 16), vwDir = () => path.join(app.getPath('userData'), 'logros-r'), vwFile = (t, id) => path.join(vwDir(), t + vwKey(id) + '.dat');
+const vwBase = () => path.join(app.getPath('appData'), 'RenPy');
+async function vwScan(o) {
+  const exe = String(o.exe || ''), g = (root) => require('./renguion.js').leer(fs, path, root, path.join(vwDir(), 's' + vwKey(root) + '.dat'));
+  return require('./renlogros.js').escenas(fs, path, vwDir(), exe, String(o.name || ''), vwBase(), g);
+}
+async function vwStart(id, o) {
+  if (process.platform !== 'win32' || VW.has(id) || !o.exe) return; const e = { m: null, t: 0 }; VW.set(id, e);
+  try {
+    /* los juegos que quedan afuera del todo no se miran nunca */
+    const g = await require('./renlogros.js').girls(fs, path, vwDir(), String(o.exe), String(o.vname || o.name || ''), vwBase()); if (g && g.blocked) return;
+    if (VW.get(id) !== e || !track.has(id)) return; const t = track.get(id), own = (p) => !!p && (p === t.exe || (!!t.edir && p.startsWith(t.edir)));
+    try { fs.mkdirSync(vwDir(), { recursive: true }); } catch (x) {} e.m = require('./renvistas.js').mirar({ spawn: require('child_process').spawn, desktopCapturer, screen, fs }, vwFile('v', id), own);
+  } catch (x) {} finally { e.t = setInterval(() => { if (!track.has(id)) { clearInterval(e.t); VW.delete(id); if (e.m) e.m.stop(); } }, 1500); }
+}
+const vwRefs = (id) => { try { return require('./renlogros.js').unpack(fs.readFileSync(vwFile('g', id))); } catch (e) { return {}; } };
+/* un archivo del juego entero, para sacarle la huella */
+async function vwBuf(exe, f) {
+  const R = require('./renlogros.js'), MAX = 90e6; if (f.startsWith('rpgm:')) { const x = R.rpgm(fs, path, exe, f.slice(5)); return x && x.buf; }
+  const m = /^rpa:([^|\\/]+\.rpa)\|(.+)$/i.exec(f); if (m) return R.rpaRead(fs, path.join(path.dirname(exe), 'game', m[1]), [m[2]], MAX)[m[2]] || null;
+  const p = path.resolve(/^file:/i.test(f) ? fileURLToPath(f) : f), d = path.resolve(path.dirname(exe)) + path.sep; if (!p.toLowerCase().startsWith(d.toLowerCase()) || !/\.(jpe?g|png|webp|gif|webm|mp4|ogv)$/i.test(p) || (await fs.promises.stat(p)).size > MAX) return null; return fs.promises.readFile(p);
+}
 function watch(o) {
   const sep = path.sep, dirs = [];
   let exe = '';
@@ -2300,6 +2323,7 @@ function watch(o) {
   track.set(o.id, { rexe, name: String(o.name || '') + ' ' + (o.exe ? path.basename(String(o.exe)) : ''), app: (!o.exe && o.app) ? o.app : 0, exe, edir, dirs, mc, since: Date.now(), started: 0, miss: 0, bl: !!o.borderless, vault: !!o.vault });
   pollSched(900);
   syncShot();
+  if (o.vault) vwStart(o.id, o);
   try { const tt = track.get(o.id); if (tt && tt.app) acBlock({ t: tt }).then(() => { if (tt.ac === true) syncShot(); }).catch(() => {}); } catch (e) {}
   return true;
 }
@@ -5096,6 +5120,14 @@ app.whenReady().then(() => {
   ipcMain.handle('achWatch', async (_e, g) => { try { return await achWatch(g); } catch (e) { return { ok: false }; } });
   ipcMain.handle('achWatchEnd', (_e, id) => { achWatchEnd(String(id)); return true; });
   ipcMain.handle('rgirls', async (_e, o) => { try { const u = (f) => (/^(rpa|rpgm):/.test(f) ? f : pathToFileURL(f).href), r = await require('./renlogros.js').girls(fs, path, path.join(app.getPath('userData'), 'logros-r'), String(o.exe || ''), String(o.name || ''), path.join(app.getPath('appData'), 'RenPy')); /* sin registro de lo visto (no es de Ren'Py) se suman las capturas hechas mientras jugaba */ if (r && r.loose && o.id) r.imgs = (await listShotsA(o.id)).filter((s) => !s.clip).map((s) => fileURLToPath(s.file)).concat(r.imgs); return r && !r.blocked ? { ok: true, loose: !!r.loose, imgs: (r.imgs || []).slice(0, 3000).map(u), vids: (r.vids || []).slice(0, 1500).map(u), list: r.list.map((c) => ({ k: c.k, auto: !!c.auto, n: c.n, d: c.d, hero: c.hero.slice(0, 60).map(u), all: c.all.slice(0, 600).map(u), vid: c.vid.slice(0, 80).map(u), ac: c.ac || null })) } : { ok: false, blocked: !!(r && r.blocked) }; } catch (e) { return { ok: false }; } });
+  /* tipo de cada escena según lo que se habla en ella: cuánto hay de cada cosa por persona */
+  ipcMain.handle('rgsc', async (_e, o) => { try { const r = await vwScan(o); return { ok: !r.blocked, ac: r.ac }; } catch (e) { return { ok: false }; } });
+  ipcMain.handle('rgbuf', async (_e, o) => { try { return await vwBuf(String(o.exe || ''), String(o.f || '')); } catch (e) { return null; } });
+  /* ¿hay huellas sin contar? Devuelve qué escenas todavía no tienen la suya */
+  ipcMain.handle('vwst', async (_e, o) => { try { const id = String(o.id); if (VW.has(id) || !fs.existsSync(vwFile('v', id))) return { n: 0 }; const r = await vwScan(o); if (r.blocked || !r.sc.length) { try { fs.unlinkSync(vwFile('v', id)); } catch (e) {} return { n: 0 }; } VWR[id] = r.sc; const G = vwRefs(id), need = []; for (const s of r.sc.slice().sort((a, b) => b.sn - a.sn)) for (const f of s.f) if (!G[f] && need.length < 3000) need.push(f); return { n: 1, need: [...new Set(need)] }; } catch (e) { return { n: 0 }; } });
+  ipcMain.handle('vwref', async (_e, o) => { try { const id = String(o.id), G = vwRefs(id); for (const f in o.g) G[f] = o.g[f].map((h) => Buffer.from(h).toString('base64')); await fs.promises.writeFile(vwFile('g', id), require('./renlogros.js').pack(G)); return true; } catch (e) { return false; } });
+  ipcMain.handle('vwgo', async (_e, o) => { try { const id = String(o.id), V = require('./renvistas.js'), sc = VWR[id]; if (!sc || VW.has(id)) return null; const G = vwRefs(id), by = {}, refs = []; for (const s of sc) { by[s.id] = s; for (const f of s.f) if (G[f] && G[f].length) refs.push({ s: s.id, f, v: /\.(webm|mp4|ogv|rpgmvm|webm_)$/i.test(f), h: G[f].map((x) => Buffer.from(x, 'base64')) }); } const L = await V.contar(V.leer(await fs.promises.readFile(vwFile('v', id))), refs), u = (f) => (/^(rpa|rpgm):/.test(f) ? f : pathToFileURL(f).href); return L.map((x) => ({ s: x.s, t: x.t, d: x.d, f: u(x.f), k: by[x.s].k, o: by[x.s].o, a: by[x.s].a })); } catch (e) { return null; } });
+  ipcMain.handle('vwok', (_e, o) => { try { fs.unlinkSync(vwFile('v', String(o.id))); } catch (e) {} delete VWR[String(o.id)]; return true; });
   ipcMain.handle('rgpick', async (e) => { try { const r = await require('electron').dialog.showOpenDialog(require('electron').BrowserWindow.fromWebContents(e.sender), { properties: ['openFile', 'multiSelections'], filters: [{ name: 'Imágenes y videos', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'mp4', 'webm', 'ogv'] }] }); return r.canceled ? [] : r.filePaths.map((f) => pathToFileURL(f).href); } catch (err) { return []; } });
   /* imagen suelta del juego como datos, para poder mirarla por dentro, y las caras que hay en ella */
   ipcMain.handle('rgraw', async (_e, o) => { try { const f = String(o.f || ''); if (!/^file:/i.test(f) || !/\.(jpe?g|png|webp|gif)$/i.test(f)) return ''; const p = fileURLToPath(f), st = await fs.promises.stat(p); if (st.size > 25 * 1024 * 1024) return ''; const x = p.split('.').pop().toLowerCase(); return 'data:image/' + (x === 'jpg' ? 'jpeg' : x) + ';base64,' + (await fs.promises.readFile(p)).toString('base64'); } catch (e) { return ''; } });
