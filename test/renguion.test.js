@@ -15,6 +15,8 @@ test('guion: cuenta solo lo ya visto y sabe de quién es', async () => {
   const j = juego(), e = await R.escenas(fs, path, path.join(j.d, 'no'), j.exe, 'Juego', path.join(j.d, 'no'), (root) => G.leer(fs, path, root, path.join(j.d, 'c.dat')));
   assert.deepStrictEqual(e.ac, { ana: { o: 1, a: 0 }, eva: { o: 0, a: 0 } }); const s = e.sc.find((x) => /n1/.test(x.id)), t = e.sc.find((x) => /n2/.test(x.id));
   assert.deepStrictEqual([s.k, s.sn, s.f.length, t.k, t.sn], ['ana', 1, 4, 'ana', 0]); assert.ok(t.f.some((f) => /clip77\.webm$/.test(f)));
+  /* solo se muestran las tomas ya vistas de una escena */
+  assert.strictEqual(s.v.length, 2); assert.strictEqual(t.v.length, 0);
 });
 test('vistas: cuenta repeticiones y tiempo aunque haya texto encima', async () => {
   let z = 7; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, im = () => { const c = Array.from({ length: 40 }, () => rnd() * 255), b = Buffer.alloc(V.N); for (let y = 0; y < V.H; y++) for (let x = 0; x < V.W; x++) b[y * V.W + x] = c[Math.floor(y / 4) * 8 + Math.floor(x / 4)] | 0; return b; };

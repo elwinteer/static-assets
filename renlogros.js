@@ -72,10 +72,13 @@ function save(buf) { const r = unpickle(unzip(buf, 'log')); return r && r[0] ins
 /* ---- imágenes dentro de los paquetes .rpa del juego ---- */
 function rpaIx(fs, fd) { const h = Buffer.alloc(80); fs.readSync(fd, h, 0, 80, 0); const m = /^RPA-3\.[0-9] ([0-9a-f]+) ([0-9a-f]+)/.exec(h.toString('latin1')); if (!m) return null; const off = parseInt(m[1], 16), sz = fs.fstatSync(fd).size - off; if (sz <= 0 || sz > 64e6) return null; const ib = Buffer.alloc(sz); fs.readSync(fd, ib, 0, sz, off); return { ix: unpickle(zlib.inflateSync(ib)), key: parseInt(m[2], 16) }; }
 const rpaNames = (fs, file) => { const fd = fs.openSync(file, 'r'); try { const r = rpaIx(fs, fd); return r ? [...r.ix.keys()].map(String) : []; } finally { fs.closeSync(fd); } };
+/* el índice de cada paquete se lee una vez y se reusa mientras el archivo no cambie */
+const RIX = new Map();
+function rpaIxC(fs, fd, file) { const s = fs.fstatSync(fd), k = s.size + '|' + s.mtimeMs, c = RIX.get(file); if (c && c.k === k) return c.r; const r = rpaIx(fs, fd); if (RIX.size > 11) RIX.delete(RIX.keys().next().value); RIX.set(file, { k, r }); return r; }
 function rpaRead(fs, file, names, max = 4e6) {
   const fd = fs.openSync(file, 'r'), out = {};
   try {
-    const r = rpaIx(fs, fd); if (!r) return out; const ix = r.ix, key = r.key, X = (a) => Number(BigInt(a) ^ BigInt(key));
+    const r = rpaIxC(fs, fd, file); if (!r) return out; const ix = r.ix, key = r.key, X = (a) => Number(BigInt(a) ^ BigInt(key));
     for (const n of names) { let v = ix.get(n) || ix.get('images/' + n); if (!v) for (const [k, x] of ix) if (typeof k === 'string' && k.endsWith('/' + n)) { v = x; break; } if (!v || !v[0]) continue; const o = X(v[0][0]), l = X(v[0][1]), pre = Buffer.from(String(v[0][2] || ''), 'latin1'); if (l <= 0 || l > max) continue; const b = Buffer.alloc(l); fs.readSync(fd, b, 0, l, o); out[n] = Buffer.concat([pre, b]); }
   } finally { fs.closeSync(fd); }
   return out;
@@ -252,12 +255,13 @@ async function escenas(fs, path, dir, exe, nm, base, guion) {
       const c = {}; im.forEach((n) => { const k = who(n); if (k) c[k] = (c[k] || 0) + 1; }); let k = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || '';
       if (!k) { const w = {}; let t = 0; for (const n in s.w) { const q = L.find((x) => x[2] === norm(n) || norm(n).split(' ')[0] === x[2] || x[0] === n.toLowerCase()); if (q) { w[q[0]] = (w[q[0]] || 0) + s.w[n]; t += s.w[n]; } } const b = Object.keys(w).sort((a, z) => w[z] - w[a])[0]; if (b && w[b] >= t * 0.7) k = b; }
       const sn = im.some((n) => seen.has(n)), nk = im.map(kind); if (sn && k) for (const t of ['o', 'a']) if (s[t] && !nk.includes(t) && !ACT[t].test(s.id)) ac[k][t]++;
-      sc.push({ id: s.id, k, o: s.o || nk.includes('o') ? 1 : 0, a: s.a || nk.includes('a') ? 1 : 0, f, sn: sn ? 1 : 0 });
+      sc.push({ id: s.id, k, o: s.o || nk.includes('o') ? 1 : 0, a: s.a || nk.includes('a') ? 1 : 0, f, sn: sn ? 1 : 0, v: [...new Set(im.filter((n) => seen.has(n)).map(at).filter(Boolean))] });
     }
   }
   /* las que no pasan por el guion: videos e imágenes cuyo nombre lo dice */
-  const by = new Map(), add = (n, f, sn) => { if (!f || used.has(n) || used.has(f) || bad(n) || !(VX.test(f) || kind(n) || SEXN.test(n))) return; const id = stem(n), s = by.get(id) || { id, k: who(n), o: 0, a: 0, f: [], sn: 0 }; by.set(id, s); if (!s.f.includes(f)) s.f.push(f); if (sn) s.sn = 1; const t = kind(n); if (t) s[t] = 1; };
+  const by = new Map(), add = (n, f, sn) => { if (!f || used.has(n) || used.has(f) || bad(n) || !(VX.test(f) || kind(n) || SEXN.test(n))) return; const id = stem(n), s = by.get(id) || { id, k: who(n), o: 0, a: 0, f: [], sn: 0, v: [] }; by.set(id, s); if (!s.f.includes(f)) s.f.push(f); if (sn) { s.sn = 1; if (!s.v.includes(f)) s.v.push(f); } const t = kind(n); if (t) s[t] = 1; };
   if (M) for (const [n, f] of M) add(n, f, seen.has(n)); else for (const f of G.vids.concat(G.imgs)) add(f.replace(/^\w+:/, '').split(/[\\/]/).pop().replace(/\.[^.]+$/, '').toLowerCase(), f, 1);
-  return { ac, sc: sc.concat([...by.values()]) };
+  for (const s of by.values()) s.v.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return { ac, loose: !!G.loose, sc: sc.concat([...by.values()]) };
 }
 module.exports = { rpaNames, escenas, acts, loose, rpgm, girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
