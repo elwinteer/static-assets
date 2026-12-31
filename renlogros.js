@@ -166,7 +166,9 @@ function detect(seen, at, known) {
 const OUTG = [[14, '31bfc10186dd0a3d'], [13, 'bfafb05bcbe07f54']];
 const blocked = (...names) => names.some((s) => { const c = norm(s).replace(/ /g, ''); return OUTG.some(([l, h]) => require('crypto').createHash('sha1').update('wt:' + c.slice(0, l)).digest('hex').slice(0, 16) === h); });
 async function girls(fs, path, dir, exe, nm, base) {
-  if (blocked(nm, String(exe || '').split(/[\\/]/).pop().replace(/\.exe$/i, ''), path.basename(path.dirname(String(exe || ''))))) return { blocked: true, list: [] };
+  /* el juego se reconoce por sus propios archivos, no por el nombre que se le ponga en el launcher */
+  let own = []; try { own = fs.readdirSync(path.dirname(String(exe || ''))).filter((f) => /\.(exe|py|sh)$/i.test(f)).map((f) => f.replace(/\.[a-z]+$/i, '')); } catch (e) {}
+  if (blocked(String(exe || '').split(/[\\/]/).pop().replace(/\.exe$/i, ''), path.basename(path.dirname(String(exe || ''))), ...own)) return { blocked: true, list: [] };
   if (!exe) return null; const G = girlGame(fs, path, dir, exe, nm) || { c: [] };
   const root = path.join(path.dirname(exe), 'game'); let P = null; for (const f of [G.sav && path.join(base, G.sav, 'persistent'), path.join(root, 'saves', 'persistent')]) if (f && !P) try { P = persistent(fs.readFileSync(f)); } catch (e) {}
   const S = P && P.get('_seen_images'); if (!(S instanceof Map)) return { list: [], imgs: [], vids: [] };

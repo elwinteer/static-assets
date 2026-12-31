@@ -43,3 +43,13 @@ test('personajes: solo imágenes ya vistas', async () => {
   assert.deepStrictEqual(r.list.map((c) => [c.n, c.all.map((f) => path.basename(f)).sort()]), [['Ana', ['ana1.jpg', 'ana2_blink0.jpg']]]);
   assert.deepStrictEqual(await R.girls(fs, path, d, path.join(d, 'otro', 'otro.exe'), 'Otro', d), { list: [], imgs: [], vids: [] });
 });
+
+test('exclusiones: cambiar el nombre en el launcher no bloquea ni desbloquea', async () => {
+  const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ex-'));
+  const mk = (dir, ...f) => { fs.mkdirSync(path.join(d, dir)); for (const n of f) fs.writeFileSync(path.join(d, dir, n), ''); return path.join(d, dir, f[0]); };
+  const otro = mk('otro', 'otro.exe', 'otro.py');
+  assert.ok(!(await R.girls(fs, path, d, otro, 'Summertime Saga', d)).blocked);
+  const real = mk('cualquiera', 'juego.exe', 'SummertimeSaga.py');
+  assert.ok((await R.girls(fs, path, d, real, 'Otro nombre', d)).blocked);
+  fs.rmSync(d, { recursive: true, force: true });
+});
