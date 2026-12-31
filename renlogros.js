@@ -162,6 +162,40 @@ function detect(seen, at, known) {
   return [...G].map(([k, v]) => ({ k, n: k[0].toUpperCase() + k.slice(1), d: '', auto: true, all: [...new Set(v.all)], vid: [...new Set(v.vid)] }))
     .filter((c) => c.all.length >= 5).sort((a, b) => b.all.length - a.all.length).slice(0, 40).map((c) => Object.assign(c, { hero: c.all.slice(0, 60) }));
 }
+/* juegos que no son de Ren'Py: no dejan registro de lo visto, así que se leen los archivos sueltos de la carpeta del juego */
+const MEDIA = /\.(jpe?g|png|webp|gif|webm|mp4|ogv|rpgmvp|rpgmvm|png_|webm_)$/i, VIDEO = /\.(webm|mp4|ogv|rpgmvm|webm_)$/i, ENC = /\.(rpgmvp|rpgmvm|png_|webm_)$/i;
+const SKIP = /^(ui|gui|icons?|system|fonts?|plugins?|node_modules|locales|swiftshader|renpy|lib|engine|tiles?|tilesets?|parallaxes|animations|characters|faces|enemies|sv_actors|sv_enemies|battlebacks?\d?|titles\d?|save|saves|_commonredist|redist|directx)$/i;
+const SHARED = /^(desktop|escritorio|downloads|descargas|documents|documentos|my documents|pictures|im[aá]genes|videos|music|m[uú]sica|games|juegos|users|program files.*|onedrive)$/i;
+function isRenpy(fs, path, exe) { const d = path.dirname(exe), g = path.join(d, 'game'); if (fs.existsSync(path.join(d, 'renpy')) || fs.existsSync(path.join(g, 'saves', 'persistent'))) return true; try { return fs.readdirSync(g).some((f) => /\.(rpa|rpyc?)$/i.test(f)); } catch (e) { return false; } }
+async function loose(fs, path, exe, max = 4000) {
+  const empty = { list: [], imgs: [], vids: [], loose: true }, dir = path.dirname(exe);
+  /* solo dentro de la carpeta propia del juego: nunca en Descargas, el Escritorio o la raíz de un disco */
+  if (!/\.(exe|html?)$/i.test(exe) || path.dirname(dir) === dir || SHARED.test(path.basename(dir))) return empty;
+  let base = dir, only = null;
+  for (const b of [path.join(dir, 'www'), dir]) if (fs.existsSync(path.join(b, 'data', 'System.json')) && fs.existsSync(path.join(b, 'img'))) { base = b; only = [path.join(b, 'img', 'pictures'), path.join(b, 'movies')]; break; }
+  const files = [], P = fs.promises; let n = 0;
+  const walk = async (d, k) => { let L = []; try { L = await P.readdir(d, { withFileTypes: true }); } catch (e) { return; } for (const x of L) { if (files.length >= max || ++n > 40000) return; const f = path.join(d, x.name); if (x.isDirectory()) { if (k < 5 && !SKIP.test(x.name)) await walk(f, k + 1); } else if (MEDIA.test(x.name)) { if (!only && !VIDEO.test(x.name)) { try { if ((await P.stat(f)).size < 30720) continue; } catch (e) { continue; } } files.push(f); } } };
+  for (const d of only || [base]) await walk(d, 0);
+  const M = new Map(), imgs = [], vids = [];
+  for (const f of files) {
+    const rel = path.relative(dir, f).split(path.sep).join('/'), low = rel.toLowerCase(); if (out(low)) continue;
+    const name = low.split('/').pop().replace(/\.[^.]+$/, '').replace(/[-.]+/g, ' '); if (NOI.test(name)) continue;
+    const ref = ENC.test(f) ? 'rpgm:' + rel : f; (VIDEO.test(f) ? vids : imgs).push(ref);
+    let key = name; for (let i = 2; M.has(key); i++) key = name + ' ' + i; M.set(key, ref);
+  }
+  /* los archivos cifrados de RPG Maker se reconocen como video por su extensión original */
+  const G = detect([...M.keys()], (k) => M.get(k), []);
+  for (const c of G) { c.vid = c.vid.concat(c.all.filter((f) => VIDEO.test(f))); c.all = c.all.filter((f) => !VIDEO.test(f)); c.hero = c.all.slice(0, 60); }
+  return { list: G.filter((c) => c.all.length), imgs: imgs.sort(), vids: vids.sort(), loose: true };
+}
+/* lee un archivo cifrado de RPG Maker con la clave que trae el propio juego */
+function rpgm(fs, path, exe, rel) {
+  const dir = path.resolve(path.dirname(exe)), f = path.resolve(dir, rel); if (!f.startsWith(dir + path.sep) || !ENC.test(f)) return null;
+  let key = ''; for (const b of [path.join(dir, 'www'), dir]) if (!key) try { key = JSON.parse(fs.readFileSync(path.join(b, 'data', 'System.json'), 'utf8').replace(/^\ufeff/, '')).encryptionKey || ''; } catch (e) {}
+  const k = (key.match(/../g) || []).map((h) => parseInt(h, 16)), buf = fs.readFileSync(f); if (k.length < 16 || buf.length < 32) return null;
+  const body = Buffer.from(buf.subarray(16)); for (let i = 0; i < 16; i++) body[i] ^= k[i];
+  return { buf: body, mime: VIDEO.test(f) ? 'video/webm' : 'image/png' };
+}
 /* juegos que quedan afuera del todo (huella y largo) */
 const OUTG = [[14, '31bfc10186dd0a3d'], [13, 'bfafb05bcbe07f54']];
 const blocked = (...names) => names.some((s) => { const c = norm(s).replace(/ /g, ''); return OUTG.some(([l, h]) => require('crypto').createHash('sha1').update('wt:' + c.slice(0, l)).digest('hex').slice(0, 16) === h); });
@@ -169,7 +203,7 @@ async function girls(fs, path, dir, exe, nm, base) {
   /* el juego se reconoce por sus propios archivos, no por el nombre que se le ponga en el launcher */
   let own = []; try { own = fs.readdirSync(path.dirname(String(exe || ''))).filter((f) => /\.(exe|py|sh)$/i.test(f)).map((f) => f.replace(/\.[a-z]+$/i, '')); } catch (e) {}
   if (blocked(String(exe || '').split(/[\\/]/).pop().replace(/\.exe$/i, ''), path.basename(path.dirname(String(exe || ''))), ...own)) return { blocked: true, list: [] };
-  if (!exe) return null; const G = girlGame(fs, path, dir, exe, nm) || { c: [] };
+  if (!exe) return null; if (!isRenpy(fs, path, exe)) return loose(fs, path, exe); const G = girlGame(fs, path, dir, exe, nm) || { c: [] };
   const root = path.join(path.dirname(exe), 'game'); let P = null; for (const f of [G.sav && path.join(base, G.sav, 'persistent'), path.join(root, 'saves', 'persistent')]) if (f && !P) try { P = persistent(fs.readFileSync(f)); } catch (e) {}
   const S = P && P.get('_seen_images'); if (!(S instanceof Map)) return { list: [], imgs: [], vids: [] };
   const M = await index(fs, path, root), seen = new Set(); for (const k of S.keys()) if (Array.isArray(k) && k.every((x) => typeof x === 'string')) seen.add(k.join(' ').toLowerCase());
@@ -185,4 +219,4 @@ async function girls(fs, path, dir, exe, nm, base) {
   const imgs = [], vids = []; for (const n of seen) { if (NOI.test(n) || out(n)) continue; const f = at(n); if (f) (/\.(webm|mp4|ogv)$/i.test(f) ? vids : imgs).push(f); }
   return { list: list.concat(detect(seen, at, known)), imgs: [...new Set(imgs)].sort(), vids: [...new Set(vids)].sort() };
 }
-module.exports = { girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
+module.exports = { loose, rpgm, girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
