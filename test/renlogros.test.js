@@ -53,3 +53,8 @@ test('exclusiones: cambiar el nombre en el launcher no bloquea ni desbloquea', a
   assert.ok((await R.girls(fs, path, d, real, 'Otro nombre', d)).blocked);
   fs.rmSync(d, { recursive: true, force: true });
 });
+
+test('escenas por tipo: por nombre, agrupa tomas y descarta lo que no corresponde', () => {
+  const k = [['ana', /(^|[^a-z])ana([^a-z]|$)/], ['eva', /(^|[^a-z])eva([^a-z]|$)/]];
+  assert.deepStrictEqual(R.acts(['ana_bj_1', 'ana_bj_2', 'ep5_ana_anal_3', 'eva_canal_1', 'eva_analog', 'eva blowjob 1 2', 'eva_oral', 'ana_school_bj', 'otra_bj'], k), { ana: { o: 1, a: 1 }, eva: { o: 2 } });
+});

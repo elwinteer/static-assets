@@ -199,6 +199,16 @@ function rpgm(fs, path, exe, rel) {
 /* juegos que quedan afuera del todo (huella y largo) */
 const OUTG = [[14, '31bfc10186dd0a3d'], [13, 'bfafb05bcbe07f54']];
 const blocked = (...names) => names.some((s) => { const c = norm(s).replace(/ /g, ''); return OUTG.some(([l, h]) => require('crypto').createHash('sha1').update('wt:' + c.slice(0, l)).digest('hex').slice(0, 16) === h); });
+/* qué pasó en cada escena ya vista, según cómo la nombró el propio juego. Las tomas numeradas de una misma escena cuentan como una */
+const ACT = { o: /blow_?job|deep_?throat|face_?fuck|fellat|(^|[^a-z])(bj|oral|suck|sucking)(?![a-z])/, a: /butt_?fuck|ass_?fuck|(^|[^a-z])anal(?![a-z])/ };
+const YNG = /(^|[^a-z])(lolis?|shotas?|kids?|child\w*|teen\w*|young\w*|little|school\w*|student\w*|minors?)(?![a-z])/;
+function acts(names, keys) {
+  const o = {}; for (const n of names) {
+    if (out(n) || YNG.test(n)) continue; const k = keys.find((x) => x[1].test(n)); if (!k) continue;
+    for (const t in ACT) if (ACT[t].test(n)) { const q = o[k[0]] = o[k[0]] || {}; (q[t] = q[t] || new Set()).add(n.replace(/[ _-]*\d+[a-z]?([ _-]+\d*[a-z]?)*$/, '')); }
+  }
+  for (const k in o) for (const t in o[k]) o[k][t] = o[k][t].size; return o;
+}
 async function girls(fs, path, dir, exe, nm, base) {
   /* el juego se reconoce por sus propios archivos, no por el nombre que se le ponga en el launcher */
   let own = []; try { own = fs.readdirSync(path.dirname(String(exe || ''))).filter((f) => /\.(exe|py|sh)$/i.test(f)).map((f) => f.replace(/\.[a-z]+$/i, '')); } catch (e) {}
@@ -217,6 +227,9 @@ async function girls(fs, path, dir, exe, nm, base) {
     if (hero.length) list.push({ k: c.k || c.n.toLowerCase(), n: c.n, d: c.d, hero, all: hero.concat(all.filter((f) => !hero.includes(f))), vid: [...new Set(vid)] });
   }
   const imgs = [], vids = []; for (const n of seen) { if (NOI.test(n) || out(n)) continue; const f = at(n); if (f) (/\.(webm|mp4|ogv)$/i.test(f) ? vids : imgs).push(f); }
-  return { list: list.concat(detect(seen, at, known)), imgs: [...new Set(imgs)].sort(), vids: [...new Set(vids)].sort() };
+  const L = list.concat(detect(seen, at, known)), rx = (k) => new RegExp('(^|[^a-z])' + String(k).replace(/[^a-z0-9|()?:_ -]/g, '') + '([^a-z]|$)'), ks = L.map((c) => [c.k, rx(c.k)]), E = P.get('_seen_ever');
+  const A = acts(seen, ks), B = E instanceof Map ? acts([...E.keys()].filter((k) => typeof k === 'string').map((k) => k.toLowerCase()), ks) : {};
+  for (const c of L) { const a = A[c.k] || {}, b = B[c.k] || {}; c.ac = { o: a.o || b.o || 0, a: a.a || b.a || 0 }; }
+  return { list: L, imgs: [...new Set(imgs)].sort(), vids: [...new Set(vids)].sort() };
 }
-module.exports = { loose, rpgm, girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
+module.exports = { acts, loose, rpgm, girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
