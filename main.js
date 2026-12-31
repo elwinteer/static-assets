@@ -3111,6 +3111,13 @@ function betaPage() {
 /* ---------- navegador + descargas ---------- */
 const WEB_PART = 'persist:wt-web';
 const WDL = new Map(); let wdlN = 0, webOk = false;
+/* cerrar WINTER con algo bajando lo deja en la bandeja hasta que termine (si no está activado «segundo plano», después se cierra solo) */
+let dlHold = null;
+const dlBusy = () => [...WDL.values()].some((d) => d.state === 'run' || d.state === 'move' || d.state === 'unz');
+function dlHoldOff() { if (!dlHold) return; clearInterval(dlHold); dlHold = null; }
+function dlHoldOn() { mkTray(); try { tray && tray.setToolTip('WINTER · Descargando'); } catch (e) {} if (dlHold) return; let idle = 0;
+  dlHold = setInterval(() => { if (win && win.isVisible()) { dlHoldOff(); try { tray && tray.setToolTip('WINTER'); } catch (e) {} if (!cfg.bg) rmTray(); return; }
+    idle = dlBusy() ? 0 : idle + 1; if (idle < 3) return; dlHoldOff(); try { tray && tray.setToolTip('WINTER'); } catch (e) {} if (!cfg.bg) { quitting = true; app.quit(); } }, 4000); }
 const wsend = (m) => { if (win && !win.isDestroyed()) win.webContents.send('webdl', m); };
 const wdlSafe = (n) => { n = String(n || 'archivo').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/, '').trim(); return n || 'archivo'; };
 function wdlUniq(dir, name) { let p = path.join(dir, name); if (!fs.existsSync(p)) return p; const e = path.extname(name), b = path.basename(name, e); for (let i = 1; i < 500; i++) { p = path.join(dir, b + ' (' + i + ')' + e); if (!fs.existsSync(p)) return p; } return p; }
@@ -3404,11 +3411,21 @@ async function webCfCheck(wc) {
 }
 
 /* Al apretar «Descargar» en una página con skin (SteamRIP/FitGirl) y abrirse la página del host, se aprieta sola su propio botón Descargar */
-const AUTO_SKIN = /(^|\.)(steamrip\.com|fitgirl-repacks\.site)$/i, AUTO_HOST = /(^|\.)(buzzheavier\.com|bzzheavier\.com|bzzhr\.(co|to)|flashbang\.sh|megadb\.net)$/i, AUTO = new Map();
+const AUTO_SKIN = /(^|\.)(steamrip\.com|fitgirl-repacks\.site)$/i, AUTO_HOST = /(^|\.)(buzzheavier\.com|bzzheavier\.com|bzzhr\.(co|to)|flashbang\.sh|megadb\.net|gofile\.io|datanodes\.to|pixeldrain\.com|mediafire\.com|1fichier\.com|qiwi\.gg|vikingfile\.com|workupload\.com|send\.cm|ddownload\.com)$/i, AUTO = new Map();
+const BUZZ = /(^|\.)(buzzheavier\.com|bzzheavier\.com|bzzhr\.(co|to)|flashbang\.sh)$/i;
 function autoMark(url, ref) { try { const rh = new URL(ref).hostname, h = new URL(url).hostname; if (AUTO_SKIN.test(rh) && AUTO_HOST.test(h)) AUTO.set(h, Date.now()); } catch (e) {} }
-function autoTake(url) { try { const h = new URL(url).hostname; if (!AUTO_HOST.test(h)) return false; const t = AUTO.get(h); if (/(^|\.)megadb\.net$/i.test(h)) return !!(t && Date.now() - t < 150000); if (t && Date.now() - t < 90000) { AUTO.delete(h); return true; } } catch (e) {} return false; }
-const AUTO_JS = "(()=>{let n=0;const t=setInterval(()=>{n++;const l=[...document.querySelectorAll('a,button')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&/^\\s*(download|descargar)\\s*$/i.test(e.textContent||'')});if(l[0]){clearInterval(t);l[0].click()}else if(n>20)clearInterval(t)},400)})()";
-const MEGA_JS = "(()=>{let n=0,last=0;const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!e.disabled};const t=setInterval(()=>{n++;if(n>120){clearInterval(t);return}const cd=[...document.querySelectorAll('[id*=count],[class*=count],[id*=second],[class*=second],[id*=timer],[class*=timer]')].some(e=>vis(e)&&/^\\s*\\d+\\s*$/.test(e.textContent||'')&&+e.textContent>0);if(cd)return;const forms=[...document.querySelectorAll('form')].filter(f=>f.querySelector('input[name=op][value^=download]'));let b=null;for(const f of forms){b=[...f.querySelectorAll('button,input[type=submit],input[type=button]')].find(vis);if(b)break}if(!b)b=[...document.querySelectorAll('a')].find(a=>vis(a)&&/^\\s*(direct download|download file|click here to download)/i.test(a.textContent||''));if(b&&Date.now()-last>2500){last=Date.now();try{b.click()}catch(e){}}},500)})()";
+function autoTake(url) { try { const h = new URL(url).hostname; if (!AUTO_HOST.test(h)) return false; const t = AUTO.get(h); if (!BUZZ.test(h)) return !!(t && Date.now() - t < 150000); /* servidores de varios pasos: cada página nueva vuelve a apretar */ if (t && Date.now() - t < 90000) { AUTO.delete(h); return true; } } catch (e) {} return false; }
+/* aprieta hasta 3 veces (cada 2,5 s): el primer toque suele abrir solo publicidad. Si la descarga arranca, WINTER cierra la página antes */
+const AUTO_JS = "(()=>{let n=0,c=0,last=0;const t=setInterval(()=>{if(++n>45||c>=3){clearInterval(t);return}if(Date.now()-last<2500)return;const l=[...document.querySelectorAll('a,button')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&/^\\s*(download|descargar)\\s*$/i.test(e.textContent||'')});if(l[0]){c++;last=Date.now();l[0].click()}},400)})()";
+/* otros servidores: espera las cuentas regresivas y aprieta el botón de descarga de cada paso. Si aparece una verificación no toca nada: la resuelve el usuario */
+const HOST_JS = `(()=>{let n=0,c=0,last=0;const vis=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!e.disabled};
+const t=setInterval(()=>{if(++n>300||c>=8){clearInterval(t);return}if(Date.now()-last<3000)return;
+if([...document.querySelectorAll('iframe[src*="recaptcha"],iframe[src*="hcaptcha"],iframe[src*="challenges.cloudflare"],.g-recaptcha,.h-captcha,.cf-turnstile')].some(vis))return;
+if([...document.querySelectorAll('[id*=count],[class*=count],[id*=second],[class*=second],[id*=timer],[class*=timer]')].some((e)=>vis(e)&&/^\\s*\\d+\\s*$/.test(e.textContent||'')&&+e.textContent>0))return;
+let b=[...document.querySelectorAll('#downloadButton')].find(vis);
+if(!b)for(const f of document.querySelectorAll('form')){if(!f.querySelector('input[name=op][value^=download]'))continue;b=[...f.querySelectorAll('button,input[type=submit],input[type=button]')].find(vis);if(b)break}
+if(!b)b=[...document.querySelectorAll('a,button')].find((e)=>vis(e)&&/^(download|descargar)( file| now)?( *\\(.*\\))?$|^(direct download|click here to download|free download|slow download)/i.test((e.textContent||'').trim()));
+if(b){last=Date.now();c++;try{b.click()}catch(e){}}},400)})()`;
 function webInit() {
   if (webOk) return; webOk = true;
   const tmpDir = path.join(app.getPath('userData'), 'dl-tmp');
@@ -3570,7 +3587,7 @@ function createWindow() {
       let preP = null, preT = 0;
       const unhide = () => { clearTimeout(preT); if (preP) { const p = preP; preP = null; p.then((k) => wc.removeInsertedCSS(k)).catch(() => {}); } };
       wc.on('load-commit', (_ev, url, isMain) => { if (!isMain) return; try { const sk = require('./webskin.js'), s = sk.skinFor(url); if (!s || !sk.CONSOLE_JS[s.name]) return; unhide(); preP = wc.insertCSS('html{background:transparent!important}body{visibility:hidden!important}body>*:not(#wt-console){opacity:0!important;visibility:hidden!important}'); preP.catch(() => {}); preT = setTimeout(unhide, 7000); } catch (e) {} });
-      wc.on('dom-ready', () => { try { const u = wc.getURL(); if (autoTake(u)) { if (!/(^|\.)megadb\.net$/i.test(new URL(u).hostname)) wc.executeJavaScript(AUTO_JS).catch(() => {}); } } catch (e) {} });
+      wc.on('dom-ready', () => { try { const u = wc.getURL(); if (autoTake(u)) wc.executeJavaScript(BUZZ.test(new URL(u).hostname) ? AUTO_JS : HOST_JS).catch(() => {}); } catch (e) {} });
       wc.on('dom-ready', async () => { try { const sk = require('./webskin.js'), s = sk.skinFor(wc.getURL()); if (!s) return; if (await wc.executeJavaScript("!!(document.querySelector('#challenge-form,#challenge-running,#challenge-stage,.cf-turnstile,[id^=cf-chl],iframe[src*=\"challenges.cloudflare\"]')||/just a moment|un momento|attention required|checking if you are human/i.test(document.title+' '+((document.body&&document.body.innerText)||'').slice(0,300)))").catch(() => false)){ unhide(); return; } if (s.css) wc.insertCSS(s.css).catch(() => {}); if (s.mono) wc.executeJavaScript(sk.MONO_JS).catch(() => {}); if (sk.CONSOLE_JS[s.name]) { try { const acc = await win.webContents.executeJavaScript("(()=>{const c=getComputedStyle(document.body),g=(n)=>c.getPropertyValue(n).trim();return{argb:g('--argb'),icergb:g('--icergb'),a3rgb:g('--a3rgb')}})()"); await wc.executeJavaScript('window.__wtAcc=' + JSON.stringify(acc)).catch(() => {}); } catch (e) {} try { await wc.executeJavaScript('window.__wtAdult=false').catch(() => {}); } catch (e) {} if (['buzz', 'megadb', 'gofile'].includes(s.name)) { try { const ga = await win.webContents.executeJavaScript("(()=>{try{const a=WBR&&WBR.art;return a&&Date.now()-a.ts<15*6e4?{t:a.t||'',c:a.c||'',b:a.b||''}:null}catch(e){return null}})()"); await wc.executeJavaScript('window.__wtGame=' + JSON.stringify(ga || null)).catch(() => {}); } catch (e) {} } if (s.name === 'steamrip') { try { const own = await win.webContents.executeJavaScript("(()=>{try{return G.filter(g=>!(typeof vIs==='function'&&vIs(g))&&g.name).map(g=>String(g.name)).slice(0,6000)}catch(e){return []}})()"); await wc.executeJavaScript('window.__wtOwn=' + JSON.stringify(Array.isArray(own) ? own : [])).catch(() => {}); } catch (e) {} } await wc.executeJavaScript(sk.CONSOLE_JS[s.name]).catch(() => {}); } try { if (false && sk.SW_JS && !['buzz', 'megadb', 'gofile'].includes(s.name)) wc.executeJavaScript(sk.SW_JS(s.name)).catch(() => {}); } catch (e) {} } catch (e) {} finally { let n = 0; const poll = async () => { try { if (wc.isDestroyed()) return; const ok = await wc.executeJavaScript("!!document.getElementById('wt-console')").catch(() => true); if (ok || ++n > 30) setTimeout(unhide, 120); else setTimeout(poll, 150); } catch (e) { unhide(); } }; poll(); } });
       const blockProto = (ev, u) => { if (/^magnet:/i.test(String(u))) { ev.preventDefault(); webTorrent(u); return; } if (!/^(https?|about|blob|data):/i.test(String(u))) { ev.preventDefault(); note('La página quiso abrir algo que no es una web (' + String(u).split(':')[0] + ':) y lo bloqueé'); } };
       wc.on('will-navigate', blockProto); wc.on('will-redirect', blockProto);
@@ -3606,7 +3623,7 @@ function createWindow() {
     else if (i.key === 'F5' || (i.control && i.key.toLowerCase() === 'r')) { win.webContents.reload(); e.preventDefault(); }
     else if (i.control && i.shift && i.key.toLowerCase() === 'i') { win.webContents.toggleDevTools(); e.preventDefault(); }
   });
-  win.on('close', (e) => { if (cfg.bg && !quitting) { e.preventDefault(); win.setFullScreen(false); hideWin(); } });
+  win.on('close', (e) => { const dl = !quitting && !updatingNow && dlBusy(); if ((cfg.bg && !quitting) || dl) { e.preventDefault(); win.setFullScreen(false); if (dl) dlHoldOn(); hideWin(); } });
   win.on('closed', () => { win = null; });
 }
 
