@@ -29,7 +29,7 @@ test('saca imágenes de un paquete .rpa', () => {
   assert.strictEqual(String(R.rpaRead(fs, f, ['a/b.png', 'no.png'])['a/b.png']), 'IMAGEN'); fs.unlinkSync(f);
 });
 
-test('personajes: solo imágenes ya vistas y solo juegos con ficha', async () => {
+test('personajes: solo imágenes ya vistas', async () => {
   const fs = require('fs'), path = require('path'), os = require('os'), R = require('../renlogros.js');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-')), gm = path.join(d, 'juego', 'game'), im = path.join(gm, 'images', 'a');
   fs.mkdirSync(im, { recursive: true }); fs.mkdirSync(path.join(gm, 'saves'), { recursive: true });
@@ -41,5 +41,5 @@ test('personajes: solo imágenes ya vistas y solo juegos con ficha', async () =>
   fs.writeFileSync(path.join(d, 'c.dat'), R.pack({ g: [{ t: ['mi juego'], c: [{ n: 'Ana', d: 'x' }, { n: 'Eva', d: 'y' }] }] }));
   const exe = path.join(d, 'juego', 'MiJuego.exe'), r = await R.girls(fs, path, d, exe, 'Mi Juego [v0.2]', d);
   assert.deepStrictEqual(r.list.map((c) => [c.n, c.all.map((f) => path.basename(f)).sort()]), [['Ana', ['ana1.jpg', 'ana2_blink0.jpg']]]);
-  assert.strictEqual(await R.girls(fs, path, d, path.join(d, 'otro', 'otro.exe'), 'Otro', d), null);
+  assert.deepStrictEqual(await R.girls(fs, path, d, path.join(d, 'otro', 'otro.exe'), 'Otro', d), { list: [], imgs: [] });
 });

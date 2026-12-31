@@ -8918,6 +8918,7 @@ window.SGOFF=window.SGOFF||{n:{},c:{},sgx:{mv:{},hm:{},yr:{},ord:{}},cv:{},lg:{}
 try{window._fk=localStorage.getItem('winteer_fake');localStorage.removeItem('winteer_fake')}catch(e){}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const P={
+plus:'<path d="M12 5v14M5 12h14"/>',
 wrapped:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M17 5h4M5 17v4M3 19h4"/>',
 home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
 games:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v5M4.5 13h5"/><circle cx="16" cy="12" r=".6"/><circle cx="18.5" cy="14.5" r=".6"/>',
@@ -17411,9 +17412,12 @@ function vHubOrder(){const L=vL(),ls={};(L.ses||[]).forEach(x=>{if(!ls[x.g]||x.s
 const VGA={},VGR={};let VHTM=0;
 const vChCfg=g=>{const x=vL().x=vL().x||{};x.ch=x.ch||{};return x.ch[g.id]=x.ch[g.id]||{}};
 const vChOn=(cf,c)=>cf[c.k]&&cf[c.k].on!=null?!!cf[c.k].on:!c.auto;
-const vChApply=(g,raw)=>{const cf=vChCfg(g);return raw.filter(c=>vChOn(cf,c)).map(c=>{const o=cf[c.k]||{};return{...c,n:o.n||c.n,d:o.d!=null?o.d:c.d}})};
+/* detectadas más las armadas a mano; si eligió imágenes, se usan solo esas */
+const vChList=(g,raw)=>{const cf=vChCfg(g),all=raw.concat(Object.keys(cf).filter(k=>cf[k].man).map(k=>({k,n:'',d:'',man:true,hero:[],all:[],vid:[]})));return all.map(c=>{const o=cf[c.k]||{},im=o.im&&o.im.length?o.im:null;return{...c,n:o.n||c.n,d:o.d!=null?o.d:c.d,...(im?{hero:im,all:im,vid:[]}:{})}})};
+const vChApply=(g,raw)=>{const cf=vChCfg(g);return vChList(g,raw).filter(c=>c.all.length&&vChOn(cf,c))};
+const VGI={};
 async function vGaLoad(g){if(!g||!g.exe||!WN||!winteerNative.rgirls)return null;const o=VGA[g.id];if(o&&Date.now()-o.ts<6e4)return o.l;let r=null;try{r=await winteerNative.rgirls({exe:g.exe,name:g.name})}catch(e){}
-  const raw=r&&r.ok&&Array.isArray(r.list)?r.list:[];VGR[g.id]=raw;const l=vChApply(g,raw);if(o&&o.l.length===l.length){o.l=l;o.ts=Date.now();return l}const p=l.slice();for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}VGA[g.id]={ts:Date.now(),l:p};return p}
+  const raw=r&&r.ok&&Array.isArray(r.list)?r.list:[];VGR[g.id]=raw;VGI[g.id]=(r&&r.imgs)||[];if(r&&r.blocked)return (VGA[g.id]={ts:Date.now(),l:[]}).l;const l=vChApply(g,raw);if(o&&o.l.length===l.length){o.l=l;o.ts=Date.now();return l}const p=l.slice();for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}VGA[g.id]={ts:Date.now(),l:p};return p}
 async function vGaSrc(g,f){return String(f||'').startsWith('rpa:')?(await winteerNative.rgimg({exe:g.exe,f}).catch(()=>''))||'':f}
 function vHubG(){const{ls,arr}=vHubOrder(),pl=S.vplay&&vG(S.vplay.id),h=S.vh=S.vh||{},g=vG(h.g)||pl||arr[0]||null;h.g=g&&g.id;return{g,ls,arr}}
 function vHubTx(){const{g,ls}=vHubG();if(!g)return `<div class="vh3-t"><h1>Sin juegos todavía</h1><p>Agregá el primero desde Biblioteca.</p><div class="vh3-b"><button class="hm-go" data-a="vsec" data-v="lib">Ir a Biblioteca</button></div></div>`;
@@ -17635,8 +17639,8 @@ function vPgAfter(){const k=S.vsec;if(k==='wr'){vWrPre();vWrGo(0);const q=((vL()
 /* Ajustes de la parte privada: qué personajes se muestran, con qué nombre y descripción */
 function vAjGames(){return vHubOrder().arr.filter(g=>g.exe)}
 function vAjG(){return vAjGames().find(g=>g.id===S.vaj)||null}
-const vAjSub=g=>{const raw=VGR[g.id]||[],cf=vChCfg(g);return raw.length+(raw.length===1?' persona':' personas')+' · '+raw.filter(c=>vChOn(cf,c)).length+' en el Inicio'};
-function vAjCard(g,c,i){const cf=vChCfg(g),o=cf[c.k]||{},s=vChOn(cf,c);return `<article class="${s?'on':''}" style="--i:${Math.min(i,24)}"><button class="vaj-i" data-a="vajt" data-k="${esc(c.k)}" title="${s?'Quitar del Inicio':'Mostrar en el Inicio'}"><img alt="" data-k="${esc(c.k)}" decoding="async"><u>${ic('check')}</u></button><div><b>${esc(o.n||c.n)}</b><small>${c.all.length} imágenes</small></div><button class="ib" data-a="vaje" data-k="${esc(c.k)}" title="Nombre y descripción">${ic('edit')}</button></article>`}
+const vAjSub=g=>{const l=vChList(g,VGR[g.id]||[]),cf=vChCfg(g);return l.length+(l.length===1?' persona':' personas')+' · '+l.filter(c=>vChOn(cf,c)).length+' en el Inicio'};
+function vAjCard(g,c,i){const cf=vChCfg(g),s=vChOn(cf,c);return `<article class="${s?'on':''}" style="--i:${Math.min(i,24)}"><button class="vaj-i" data-a="vajt" data-k="${esc(c.k)}" title="${s?'Quitar del Inicio':'Mostrar en el Inicio'}"><img alt="" data-k="${esc(c.k)}" decoding="async"><u>${ic('check')}</u></button><div><b>${esc(c.n)}</b><small>${c.all.length} ${c.all.length===1?'imagen':'imágenes'}</small></div><button class="ib" data-a="vaje" data-k="${esc(c.k)}" title="Imágenes, nombre y descripción">${ic('edit')}</button></article>`}
 const vAjSc=()=>{const x=vL().x=vL().x||{};return x.sc=x.sc||{}};
 function vAjTile(x,i,done){const sc=vAjSc()[x.id];return `<button class="${done?'sc':''}" data-a="vajg" data-id="${x.id}" style="--i:${Math.min(i,24)}"><img src="${art.wide(x)}" data-fb="${art.hero(x)}" alt="" loading="lazy">${done?'':'<em>Escanear</em>'}<b>${esc(x.name)}${done?`<small>${sc.n} ${sc.n===1?'persona':'personas'} · ${sc.on} en el Inicio</small>`:''}</b></button>`}
 function vAjInner(){const g=vAjG(),st=g?S.vajs:'',raw=g&&VGR[g.id];
@@ -17645,14 +17649,28 @@ function vAjInner(){const g=vAjG(),st=g?S.vajs:'',raw=g&&VGR[g.id];
   if(!g){const a=vAjGames(),sc=vAjSc(),y=a.filter(x=>sc[x.id]),n=a.filter(x=>!sc[x.id]),sec=(t,l,d)=>l.length?`<h3>${t}</h3><div class="vaj-gm">${l.map((x,i)=>vAjTile(x,i,d)).join('')}</div>`:'';
     body=a.length?sec('Escaneados',y,1)+sec(y.length?'Sin escanear':'Elegí un juego para escanear',n,0):'<p class="vaj-e">Todavía no hay juegos.</p>'}
   else if(st==='run')body=`<div class="vaj-z"><i class="vaj-bar"></i><p>Escaneando ${esc(g.name)}…</p></div>`;
-  else if(st==='no')body=`<div class="vaj-z"><p>Este juego todavía no está revisado para el escaneo.</p></div>`;
-  else body=raw&&raw.length?`<div class="vaj-l">${raw.map((c,i)=>vAjCard(g,c,i)).join('')}</div>`:'<div class="vaj-z"><p>Todavía no se detectaron personas. Aparecen a medida que avanza la partida.</p></div>';
+  else if(st==='no')body=`<div class="vaj-z"><p>Este juego queda fuera del escaneo.</p></div>`;
+  else body=`<div class="vaj-l">${vChList(g,raw||[]).map((c,i)=>vAjCard(g,c,i)).join('')}<article class="vaj-add" style="--i:${Math.min(vChList(g,raw||[]).length,24)}"><button data-a="vaje" data-k="">${ic('plus')}<span>Agregar persona</span></button></article></div>`;
   return `<div class="vaj">${head}${body}</div>`}
-function vAjMark(g){const raw=VGR[g.id]||[],cf=vChCfg(g);vAjSc()[g.id]={n:raw.length,on:raw.filter(c=>vChOn(cf,c)).length};save()}
+function vAjMark(g){const l=vChList(g,VGR[g.id]||[]),cf=vChCfg(g);vAjSc()[g.id]={n:l.length,on:l.filter(c=>vChOn(cf,c)).length};save()}
 async function vAjScan(id){S.vaj=id;const g=vAjG();if(!g){S.vajs='';return}const had=vAjSc()[id]&&VGR[id];S.vajs=had?'ok':'run';vPgRef(1);if(had)return;const t=Date.now();let r=null;try{r=WN?await winteerNative.rgirls({exe:g.exe,name:g.name}):null}catch(e){}
-  if(r&&r.ok){VGR[g.id]=r.list||[];delete VGA[g.id];vAjMark(g)}await new Promise(z=>setTimeout(z,Math.max(0,900-(Date.now()-t))));
-  if(S.vaj!==id||S.vsec!=='aj'||S.view!=='vault')return;S.vajs=r&&r.ok?'ok':'no';vPgRef(1)}
-function vAjFill(){const g=vAjG();if(!g||S.vajs!=='ok')return;$$('#vpg .vaj-i img').forEach(async m=>{const c=(VGR[g.id]||[]).find(x=>x.k===m.dataset.k),s=c&&await vGaSrc(g,c.hero[0]);if(s)m.src=s})}
+  if(r&&r.ok){VGR[g.id]=r.list||[];VGI[g.id]=r.imgs||[];delete VGA[g.id];vAjMark(g)}await new Promise(z=>setTimeout(z,Math.max(0,900-(Date.now()-t))));
+  if(S.vaj!==id||S.vsec!=='aj'||S.view!=='vault')return;S.vajs=r&&r.blocked?'no':'ok';vPgRef(1)}
+function vAjFill(){const g=vAjG();if(!g||S.vajs!=='ok')return;const L=vChList(g,VGR[g.id]||[]);$$('#vpg .vaj-i img').forEach(async m=>{const c=L.find(x=>x.k===m.dataset.k),s=c&&await vGaSrc(g,c.hero[0]);if(s)m.src=s})}
+/* elegir las imágenes de una persona: se marcan las que van; la primera queda de portada */
+function vApOpen(k){const g=vAjG();if(!g)return;const cf=vChCfg(g),c=k?vChList(g,VGR[g.id]||[]).find(x=>x.k===k):null;$$('.vap').forEach(x=>x.remove());const d=document.createElement('div');d.className='vap';d._g=g;d._k=k;
+  d._sel=((cf[k]||{}).im||(c?c.all:[])).slice();d._pool=[...new Set(d._sel.concat(c?c.all:[],VGI[g.id]||[]))];
+  d.innerHTML=`<header><input id="vapn" maxlength="30" placeholder="Nombre" value="${esc(c?c.n:'')}"><input id="vapde" maxlength="180" placeholder="Descripción corta" value="${esc(c?c.d:'')}"><small></small>${k&&cf[k]&&cf[k].man?'<button class="b2 g sm" data-a="vapd">Eliminar</button>':''}<button class="b2 g sm" data-a="vapf">Agregar desde una carpeta</button><button class="b2 g sm" data-a="vapx">Cancelar</button><button class="b2 sm" data-a="vaps">Guardar</button></header><div class="vap-g"></div>`;
+  document.body.appendChild(d);vApFill(d)}
+function vApFill(d){const g=d._g,box=d.querySelector('.vap-g');box.innerHTML=d._pool.length?d._pool.map((f,i)=>`<button data-a="vapi" data-i="${i}"><img alt="" decoding="async"><u></u></button>`).join(''):'<p>Este juego no tiene imágenes para mostrar todavía. Se pueden agregar desde una carpeta.</p>';
+  const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const s=await vGaSrc(g,d._pool[+e.target.dataset.i]);if(s)e.target.querySelector('img').src=s}),{root:box,rootMargin:'300px'});box.querySelectorAll('button').forEach(b=>io.observe(b));vApNum(d)}
+function vApNum(d){d.querySelectorAll('.vap-g button').forEach(b=>{const n=d._sel.indexOf(d._pool[+b.dataset.i]);b.classList.toggle('on',n>=0);b.querySelector('u').textContent=n<0?'':n===0?'Portada':n+1});d.querySelector('header small').textContent=d._sel.length+(d._sel.length===1?' elegida':' elegidas')}
+function vApTog(a){const d=$('.vap'),f=d._pool[+a.dataset.i],n=d._sel.indexOf(f);if(n<0)d._sel.push(f);else d._sel.splice(n,1);vApNum(d)}
+async function vApFolder(){const d=$('.vap');if(!d||!WN)return;const l=await winteerNative.rgpick();if(!d.isConnected||!l||!l.length)return;d._pool=[...new Set(l.concat(d._pool))];d._sel=[...new Set(d._sel.concat(l))];vApFill(d)}
+function vApSave(){const d=$('.vap'),g=d._g,n=$('#vapn').value.trim();if(!n){toast('Falta el nombre');$('#vapn').focus();return}if(!d._sel.length){toast('Elegí al menos una imagen');return}
+  const cf=vChCfg(g),k=d._k||'m'+Date.now().toString(36);cf[k]=Object.assign(cf[k]||{},{n,d:$('#vapde').value.trim(),im:d._sel,on:true},d._k?{}:{man:true});vAjSave(g);d.remove();vPgRef()}
+function vApDel(){const d=$('.vap'),g=d._g;delete vChCfg(g)[d._k];vAjSave(g);d.remove();vPgRef()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.vap')){e.preventDefault();e.stopImmediatePropagation();$$('.vap').forEach(x=>x.remove())}},true);
 function vAjSave(g){delete VGA[g.id];if(vAjSc()[g.id])vAjMark(g);if(S.vh)S.vh.i=0;save()}
 function vPgRef(anim){const e=$('#vpg');if(!e||S.view!=='vault')return;e.innerHTML=vPageInner();e.classList.toggle('qt',!anim);try{counters(e)}catch(er){}vPgAfter()}
 function vCtx(e,id){const g=vG(id);if(!g)return;const run=S.vplay&&S.vplay.id===id,cur=vsOf(g),c=document.createElement('div');c.id='ctx';
@@ -17824,9 +17842,8 @@ vipgo:()=>vImgSearch(),vipsel:a=>vImgTake(+a.dataset.i),
  vcrset:a=>{const g=vG(a.dataset.id);if(!g)return;vCrName(vDevK(g),n=>{g.vdv=n;g.vdvm=1;save();const gr=vCrGroups();if(S.vcs!==0&&!gr.find(x=>x[0]===S.vcs))S.vcs=0;vCoRef()})},
  vsec:a=>{const k=a.dataset.v;if(k==='aj'){S.vaj=null;S.vajs=''}S.vsec=k==='web'?'lib':k;S.vweb=k==='web'?1:0;S.vst=0;S.vcs=0;go('vault')},
  vhg:a=>{const id=a.dataset.id;if(S.vh&&S.vh.g===id){A.vcgo(a);return}S.vh=Object.assign(S.vh||{},{g:id,i:0});vHubGo()},vhi:a=>{S.vh.i=+a.dataset.i;vHubShow()},vajg:a=>{vAjScan(a.dataset.id)},vajb:()=>{S.vaj=null;S.vajs='';vPgRef(1)},
- vajt:a=>{const g=vAjG(),c=(VGR[g.id]||[]).find(x=>x.k===a.dataset.k);if(!c)return;const cf=vChCfg(g),on=!vChOn(cf,c);cf[c.k]=Object.assign(cf[c.k]||{},{on});vAjSave(g);a.closest('article').classList.toggle('on',on);a.title=on?'Quitar del Inicio':'Mostrar en el Inicio';const s=$('#vpg .vaj header small span');if(s)s.textContent=vAjSub(g)},
- vaje:a=>{const g=vAjG(),c=(VGR[g.id]||[]).find(x=>x.k===a.dataset.k);if(!c)return;const o=vChCfg(g)[c.k]||{};modal(`<h3>Nombre y descripción</h3><div class="vaj-f"><input id="vajn" maxlength="30" placeholder="Nombre" value="${esc(o.n||c.n)}"><textarea id="vajd" maxlength="180" rows="3" placeholder="Descripción corta">${esc(o.d!=null?o.d:c.d)}</textarea></div><div class="bs"><button class="b2" data-a="vajs" data-k="${esc(c.k)}">Guardar</button><button class="b2 g" data-a="mclose">Cancelar</button></div>`,'vm')},
- vajs:a=>{const g=vAjG(),cf=vChCfg(g),k=a.dataset.k,n=$('#vajn').value.trim(),d=$('#vajd').value.trim();cf[k]=Object.assign(cf[k]||{},{n,d,on:true});vAjSave(g);a.closest('.modal').remove();vPgRef()},
+ vajt:a=>{const g=vAjG(),c=vChList(g,VGR[g.id]||[]).find(x=>x.k===a.dataset.k);if(!c)return;const cf=vChCfg(g),on=!vChOn(cf,c);cf[c.k]=Object.assign(cf[c.k]||{},{on});vAjSave(g);a.closest('article').classList.toggle('on',on);a.title=on?'Quitar del Inicio':'Mostrar en el Inicio';const s=$('#vpg .vaj header small span');if(s)s.textContent=vAjSub(g)},
+ vaje:a=>vApOpen(a.dataset.k),vapx:()=>$$('.vap').forEach(x=>x.remove()),vapi:a=>vApTog(a),vapf:()=>vApFolder(),vaps:()=>vApSave(),vapd:()=>vApDel(),
  vgv:()=>vGvOpen(),vgvx:()=>$$('.vgv').forEach(x=>x.remove()),vgvi:a=>vGvShow(+a.dataset.i),vgvc:()=>{const b=$('.vgv .vgv-b');if(b){b.hidden=true;$('.vgv')._n=-1}},vhub:()=>{S.vsec=0;S.vst=0;S.vweb=0;S.vcs=0;go('vault')},
  vwts:a=>{S.vba=a.dataset.id;vBrShow()},vwtn:()=>{S.vbn=(S.vbn||0)+1;const x={id:'t'+S.vbn,u:'about:blank',t:''};vBrTabs().push(x);S.vba=x.id;vBrMk(x);vBrShow();const i=$('#vwi');if(i){i.value='';i.focus()}},
  vwtx:a=>{const T=vBrTabs(),id=a.dataset.id,n=T.findIndex(x=>x.id===id);if(n<0)return;const w=$(`#vwvs [data-t="${id}"]`);if(w)w.remove();T.splice(n,1);if(!T.length){vBrTabs()}else if(S.vba===id)S.vba=(T[n]||T[n-1]).id;const b=$('#vwvs');if(b)vBrInit()},
@@ -24772,7 +24789,10 @@ body.nomo .vws>*,body.ultra .vws>*,body.nomo .vcc,body.ultra .vcc,body.nomo .vcr
 .vaj-i u{position:absolute;top:9px;right:9px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#111;opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s}.vaj-i u svg{width:15px;height:15px}
 .vaj-l .on .vaj-i{box-shadow:0 0 0 2px #fff}.vaj-l .on .vaj-i img{opacity:1}.vaj-l .on .vaj-i u{opacity:1;transform:none}
 .vaj-l b{display:block;font-size:13.5px}.vaj-l small{color:var(--mut,#9a9a9f);font-size:12px}:is(#_z#_z#_z,body) .vaj-l .ib{width:32px;height:32px;background:rgba(255,255,255,.07)!important;color:#fff!important;box-shadow:none!important;border:0!important}:is(#_z#_z#_z,body) .vaj-l .ib svg{width:16px;height:16px;stroke:#fff}
-.vaj-f{display:flex;flex-direction:column;gap:10px;margin:12px 0}.vaj-f input,.vaj-f textarea{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:11px;color:inherit;font:inherit;padding:10px 12px;resize:none}
+.vaj-add button{width:100%;aspect-ratio:3/4;border-radius:14px;border:1px dashed rgba(255,255,255,.22);background:transparent;color:inherit;font:inherit;font-size:13px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,border-color .2s}.vaj-add button:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.45)}.vaj-add svg{width:22px;height:22px}
+.vap{position:fixed;inset:0;z-index:2400;background:#0b0b0c;color:#fff;display:flex;flex-direction:column;animation:vajin .25s both}.vap header{display:flex;align-items:center;gap:10px;padding:44px 26px 14px;flex-wrap:wrap}.vap input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:11px;color:#fff;font:inherit;font-size:13.5px;padding:9px 12px}#vapn{width:190px}#vapde{width:360px}.vap header small{margin-right:auto;color:#9a9a9f}:is(#_z#_z#_z,body) .vap .b2{box-shadow:none!important}
+.vap-g{flex:1;overflow:auto;padding:4px 26px 26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-auto-rows:max-content;gap:12px}.vap-g p{grid-column:1/-1;color:#9a9a9f;text-align:center;margin-top:20vh}
+.vap-g button{position:relative;aspect-ratio:16/9;border:0;padding:0;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.05);cursor:pointer;transition:box-shadow .18s,transform .18s}.vap-g img{width:100%;height:100%;object-fit:cover;opacity:.6;transition:opacity .2s}.vap-g img:not([src]){visibility:hidden}.vap-g u{position:absolute;top:8px;right:8px;min-width:24px;height:24px;padding:0 8px;border-radius:12px;background:#fff;color:#111;font-size:12px;font-weight:700;text-decoration:none;display:grid;place-items:center}.vap-g u:empty{display:none}.vap-g .on{box-shadow:0 0 0 2px #fff}.vap-g .on img{opacity:1}
 .vsum{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;font-size:14px;opacity:.85}.vsum b{font-size:20px;margin-right:4px}.vsum .vsh{opacity:.6;font-size:12px;margin-left:auto}
 .vtiles-act{display:flex;gap:8px;flex-wrap:wrap}.vtiles-act .hm-go{font-size:12px;height:30px}
 .vwst{flex:1;min-height:420px;display:grid;cursor:pointer}

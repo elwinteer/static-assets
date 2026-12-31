@@ -162,10 +162,14 @@ function detect(seen, at, known) {
   return [...G].map(([k, v]) => ({ k, n: k[0].toUpperCase() + k.slice(1), d: '', auto: true, all: [...new Set(v.all)], vid: [...new Set(v.vid)] }))
     .filter((c) => c.all.length >= 5).sort((a, b) => b.all.length - a.all.length).slice(0, 40).map((c) => Object.assign(c, { hero: c.all.slice(0, 60) }));
 }
+/* juegos que quedan afuera del todo (huella y largo) */
+const OUTG = [[14, '31bfc10186dd0a3d'], [13, 'bfafb05bcbe07f54']];
+const blocked = (...names) => names.some((s) => { const c = norm(s).replace(/ /g, ''); return OUTG.some(([l, h]) => require('crypto').createHash('sha1').update('wt:' + c.slice(0, l)).digest('hex').slice(0, 16) === h); });
 async function girls(fs, path, dir, exe, nm, base) {
-  const G = girlGame(fs, path, dir, exe, nm); if (!G || !exe) return null;
+  if (blocked(nm, String(exe || '').split(/[\\/]/).pop().replace(/\.exe$/i, ''), path.basename(path.dirname(String(exe || ''))))) return { blocked: true, list: [] };
+  if (!exe) return null; const G = girlGame(fs, path, dir, exe, nm) || { c: [] };
   const root = path.join(path.dirname(exe), 'game'); let P = null; for (const f of [G.sav && path.join(base, G.sav, 'persistent'), path.join(root, 'saves', 'persistent')]) if (f && !P) try { P = persistent(fs.readFileSync(f)); } catch (e) {}
-  const S = P && P.get('_seen_images'); if (!(S instanceof Map)) return { list: [] };
+  const S = P && P.get('_seen_images'); if (!(S instanceof Map)) return { list: [], imgs: [] };
   const M = await index(fs, path, root), seen = new Set(); for (const k of S.keys()) if (Array.isArray(k) && k.every((x) => typeof x === 'string')) seen.add(k.join(' ').toLowerCase());
   const at = (n) => M.get(n) || M.get(n + '_blink0') || '', list = [];
   const known = [];
@@ -176,6 +180,7 @@ async function girls(fs, path, dir, exe, nm, base) {
     known.push(key);
     if (hero.length) list.push({ k: c.k || c.n.toLowerCase(), n: c.n, d: c.d, hero, all: hero.concat(all.filter((f) => !hero.includes(f))), vid: [...new Set(vid)] });
   }
-  return { list: list.concat(detect(seen, at, known)) };
+  const imgs = []; for (const n of seen) { if (NOI.test(n) || out(n)) continue; const f = at(n); if (f && !/\.(webm|mp4|ogv)$/i.test(f)) imgs.push(f); }
+  return { list: list.concat(detect(seen, at, known)), imgs: [...new Set(imgs)].sort() };
 }
 module.exports = { girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
