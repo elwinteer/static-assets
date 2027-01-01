@@ -11282,14 +11282,19 @@ async function rwOpen(t){const o=$('.rvm .rw-ov'),g=gmX(RE.gid);if(!o||!g)return
   if(!r.priv)return;const M=[...box.querySelectorAll('img[data-sx]')];M.forEach(sxPut);
   for(const c of r.list){if(RWP!==p||!o.isConnected)return;if(!c.ph||sxGot(c.o))continue;const b=await sxFind(c.o,1);if(b&&b.f&&RWP===p)box.querySelectorAll('img[data-sx]').forEach(q=>{if(q.dataset.k===sxKey(c.o))sxPut(q)})}}
 function rwShut(){RWP=null;const o=$('.rvm .rw-ov');if(o){o.classList.remove('on');o.innerHTML=''}}
+/* en los juegos comunes se usa el mismo buscador de caras; si no encuentra ninguna, la imagen queda como está */
+const RWCARA=['Personaje favorito','Mejor compañero','Mejor villano','Mejor jefe'];
+async function rwFace(t,m){if(!m||m.v||VW()||!RWCARA.includes(t))return m;try{const b=await sxRate(null,m.url),i=b&&await sxImg(m.url),c=i&&await rwCut(i,b);if(c){URL.revokeObjectURL(m.url);return c}}catch(e){}return m}
 /* la foto elegida se guarda recortada sobre la cara, para que se vea claro quién es */
 async function rwCrop(o){let b=sxGot(o);if(!b)try{b=await sxFind(o,1)}catch(e){}const f=(b&&b.f)||(o.p.hero||[])[0]||(o.p.all||[])[0];if(!f)return null;
-  const u=/^(rpa|rpgm):/.test(f)?await vGaSrc(o.g,f):/^file:/i.test(f)?await winteerNative.rgraw({f}):f,m=u&&await sxImg(u);if(!m)return null;const W=m.naturalWidth,H=m.naturalHeight;
+  const u=/^(rpa|rpgm):/.test(f)?await vGaSrc(o.g,f):/^file:/i.test(f)?await winteerNative.rgraw({f}):f,m=u&&await sxImg(u);return m?rwCut(m,b):null}
+/* recorte de retrato 3:4 con la cara donde se ve bien */
+async function rwCut(m,b){const W=m.naturalWidth,H=m.naturalHeight;
   let ch=H,cx=W/2,cy=H*.4;if(b&&b.f){ch=Math.min(H,b.s*H/.4);cx=b.x*W;cy=b.y*H}let cw=ch*.75;if(cw>W){cw=W;ch=cw/.75}
   const X=Math.max(0,Math.min(W-cw,cx-cw/2)),Y=Math.max(0,Math.min(H-ch,cy-ch*.42)),c=document.createElement('canvas');c.height=Math.round(Math.min(900,ch));c.width=Math.round(c.height*.75);const x=c.getContext('2d');x.fillStyle='#17171a';x.fillRect(0,0,c.width,c.height);x.drawImage(m,X,Y,cw,ch,0,0,c.width,c.height);
   const bl=await new Promise(z=>c.toBlob(z,'image/jpeg',.92));return bl?{blob:bl,v:0,url:URL.createObjectURL(bl)}:null}
 async function rwTake(i){const p=RWP;if(!p||p.busy)return;const c=p.list[i];if(!c)return;p.busy=1;let m=null;
-  try{if(c.o){if(c.ph)m=await rwCrop(c.o)}else{const d=await winteerNative.igdbImg(c.i);if(d){const bl=await(await fetch(d)).blob();m={blob:bl,v:0,url:URL.createObjectURL(bl)}}}}catch(e){}
+  try{if(c.o){if(c.ph)m=await rwCrop(c.o)}else{const d=await winteerNative.igdbImg(c.i);if(d){const bl=await(await fetch(d)).blob();m=await rwFace(p.t,{blob:bl,v:0,url:URL.createObjectURL(bl)})}}}catch(e){}
   if(RWP!==p||RE!==p.e)return;rwSet(p.t,c.n,m);rwShut();rwPaint(false)}
 function hjGrow(){const t=$('#rv-tx');if(!t)return;t.style.height='auto';t.style.height=Math.max(96,t.scrollHeight)+'px'}
 document.addEventListener('input',e=>{if(e.target.id==='rv-tx')hjGrow()});document.addEventListener('change',e=>{if(e.target.id==='hj-p'&&RE)RE.plat=e.target.value});
@@ -12537,8 +12542,8 @@ Object.assign(A,{
  rvtab:a=>{rvSync();RE.tab=a.dataset.k;RE.cap=false;rwPaint(true)},
  rwq:a=>{rvSync();rwOpen(a.dataset.t)},rwqx:a=>{rwSet(a.dataset.t,'',null);rwPaint(false)},rwpx:()=>rwShut(),rwc:a=>rwTake(+a.dataset.i),
  rwok:()=>{const p=RWP;if(!p)return;rwSet(p.t,($('#rw-nm')||{value:''}).value.trim());rwShut();rwPaint(false)},
- rwup:()=>{const p=RWP;if(!p)return;const n=($('#rw-nm')||{value:''}).value.trim();rvPickMedia(m=>{if(RE!==p.e)return;rwSet(p.t,n,m);rwShut();rwPaint(false)})},
- rwfind:()=>{const p=RWP;if(!p)return;const n=($('#rw-nm')||{value:''}).value.trim(),g=gmX(RE.gid),done=m=>{if(RE!==p.e)return;rwSet(p.t,n,m);rwShut();rwPaint(false)};VW()?vImgPick(vN(p.t),vAwQ(p.t,n,RE.gid),done):vImgPick(p.t,[g.name,n,n?'game character':'game'].filter(Boolean).join(' '),done,1)},
+ rwup:()=>{const p=RWP;if(!p)return;const n=($('#rw-nm')||{value:''}).value.trim();rvPickMedia(async x=>{const m=await rwFace(p.t,x);if(RE!==p.e)return;rwSet(p.t,n,m);rwShut();rwPaint(false)})},
+ rwfind:()=>{const p=RWP;if(!p)return;const n=($('#rw-nm')||{value:''}).value.trim(),g=gmX(RE.gid),done=async x=>{const m=await rwFace(p.t,x);if(RE!==p.e)return;rwSet(p.t,n,m);rwShut();rwPaint(false)};VW()?vImgPick(vN(p.t),vAwQ(p.t,n,RE.gid),done):vImgPick(p.t,[g.name,n,n?'game character':'game'].filter(Boolean).join(' '),done,1)},
  rvvd:a=>{RE.vd=RE.vd===a.dataset.v?'':a.dataset.v;$$('[data-a=rvvd]').forEach(b=>b.classList.toggle('on',b.dataset.v===RE.vd))},
  rvtag:a=>{const t=a.dataset.v,i=RE.tags.indexOf(t);if(i>=0)RE.tags.splice(i,1);else RE.tags.push(t);a.classList.toggle('on',i<0)},
  rvshdel:a=>{RE.shots.splice(+a.dataset.i,1);const e=$('#rv-sh');if(e)e.innerHTML=rvShotsH()},
