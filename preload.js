@@ -25,6 +25,8 @@ contextBridge.exposeInMainWorld('winteerNative', {
   playniteHltb: () => ipcRenderer.invoke('playniteHltb'),
   docScan: (o) => ipcRenderer.invoke('docScan', o),
   igdb: (o) => ipcRenderer.invoke('igdb', o),
+  igdbChars: (o) => ipcRenderer.invoke('igdbChars', o),
+  igdbImg: (i) => ipcRenderer.invoke('igdbImg', i),
   igdbVid: (o) => ipcRenderer.invoke('igdbVid', o),
   trlList: () => ipcRenderer.invoke('trlList'),
   trlGet: (a) => ipcRenderer.invoke('trlGet', a),

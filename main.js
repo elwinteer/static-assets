@@ -3071,6 +3071,23 @@ async function igdbVid({ id, secret, name, app }) {
   const pick = vs.find(v => /trailer|launch|release/i.test(v.name || '')) || vs[0];
   return { v: pick ? pick.video_id : '' };
 }
+async function igdbChars({ id, secret, name, app }) {
+  const nrm = (x) => (x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  let gid = 0;
+  if (app) for (const cond of ['external_game_source = 1', 'category = 1']) {
+    try { const ex = await igq(id, secret, 'external_games', `fields game; where uid = "${app}" & ${cond}; limit 1;`); if (ex[0] && ex[0].game) gid = ex[0].game; break; }
+    catch (e) { if (String(e.message) === 'auth') throw e; }
+  }
+  if (!gid) {
+    const n = (name || '').replace(/[™®©]/g, '').replace(/"/g, '').trim(), n0 = nrm(n);
+    const r = await igq(id, secret, 'games', `search "${n}"; fields name; limit 8;`);
+    const g = r.find((x) => nrm(x.name) === n0) || r.find((x) => nrm(x.name).startsWith(n0) || n0.startsWith(nrm(x.name)));
+    if (g) gid = g.id;
+  }
+  if (!gid) return { list: [] };
+  const r = await igq(id, secret, 'characters', `fields name,mug_shot.image_id; where games = (${+gid}); limit 60;`);
+  return { list: r.filter((x) => x.name && x.mug_shot && x.mug_shot.image_id).map((x) => ({ n: x.name, i: x.mug_shot.image_id })) };
+}
 async function igdb({ id, secret, name, app }) {
   const F = 'game_modes.slug,platforms,category,parent_game,version_parent,name,slug,summary,storyline,first_release_date,total_rating,url,genres.name,themes.name,cover.image_id,artworks.image_id,screenshots.image_id,websites.url,involved_companies.developer,involved_companies.publisher,involved_companies.company.name,involved_companies.company.websites.url';
   let g = null;
@@ -4625,6 +4642,8 @@ app.whenReady().then(() => {
     let n = 0; for (const f of (o.files || []).slice(0, 600)) { const k = String(f.k || ''); if (!/^(cv|lg)_[\w.-]+$/.test(k)) continue; const ext = /webp/.test(f.t) ? 'webp' : /png/.test(f.t) ? 'png' : 'jpg'; fs.writeFileSync(path.join(d, k + '.' + ext), Buffer.from(String(f.d || ''), 'base64')); n++; }
     return { ok: true, n, dir: d };
   } catch (e) { return { error: String(e.message || e) }; } });
+  ipcMain.handle('igdbChars', async (_e, o) => { try { return await igdbChars(o); } catch (e) { return { error: String(e.message || e) }; } });
+  ipcMain.handle('igdbImg', async (_e, i) => { try { if (!/^[a-z0-9]{3,40}$/i.test(String(i))) return ''; const r = await nfetch('https://images.igdb.com/igdb/image/upload/t_720p/' + i + '.jpg'); if (!r.ok) return ''; return 'data:image/jpeg;base64,' + Buffer.from(await r.arrayBuffer()).toString('base64'); } catch (e) { return ''; } });
   ipcMain.handle('igdbVid', async (_e, o) => { try { return await igdbVid(o); } catch (e) { return { error: String(e.message || e) }; } });
   ipcMain.handle('igdb', async (_e, o) => { try { return await igdb(o); } catch (e) { return { error: String(e.message || e) }; } });
   ipcMain.handle('hltb', async (_e, o) => { try { return await hltb(o); } catch (e) { return { error: String(e.message || e) }; } });
@@ -5235,23 +5254,24 @@ app.whenReady().then(() => {
     } catch (e) { return []; }
   });
   ipcMain.handle('vimg', async (_e, q) => {
+    const safe = !!(q && q.safe); if (safe) q = q.q;
     q = String(q || '').trim().slice(0, 120); if (!q) return [];
     const ses = session.fromPartition('persist:wt-vault'), H = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'Accept-Language': 'en' };
     const ddg = async (qq) => { try {
-      const r1 = await ses.fetch('https://duckduckgo.com/?q=' + encodeURIComponent(qq) + '&iax=images&ia=images&kp=-2', { headers: H }); const t1 = await r1.text();
+      const r1 = await ses.fetch('https://duckduckgo.com/?q=' + encodeURIComponent(qq) + '&iax=images&ia=images&kp=' + (safe ? '1' : '-2'), { headers: H }); const t1 = await r1.text();
       const vq = (t1.match(/vqd=["']?([\d-]+)/) || [])[1]; if (!vq) return [];
-      const r2 = await ses.fetch('https://duckduckgo.com/i.js?l=us-en&o=json&q=' + encodeURIComponent(qq) + '&vqd=' + vq + '&f=,,,,,&p=-1', { headers: Object.assign({ Referer: 'https://duckduckgo.com/' }, H) });
+      const r2 = await ses.fetch('https://duckduckgo.com/i.js?l=us-en&o=json&q=' + encodeURIComponent(qq) + '&vqd=' + vq + '&f=,,,,,&p=' + (safe ? '1' : '-1'), { headers: Object.assign({ Referer: 'https://duckduckgo.com/' }, H) });
       const j = JSON.parse(await r2.text());
       return ((j && j.results) || []).slice(0, 36).map((x) => String(x.image || x.thumbnail || '')).filter((u) => /^https:\/\//.test(u));
     } catch (e) { return []; } };
     const bing = async (qq) => { try {
-      const r = await ses.fetch('https://www.bing.com/images/search?q=' + encodeURIComponent(qq) + '&form=HDRSC2&first=1&adlt=off&safeSearch=off&mkt=en-US', { headers: Object.assign({ Cookie: 'SRCHHPGUSR=ADLT=OFF&SRCHLANG=en; _EDGE_S=mkt=en-us&ui=en-us' }, H) }); const t = await r.text();
+      const r = await ses.fetch('https://www.bing.com/images/search?q=' + encodeURIComponent(qq) + '&form=HDRSC2&first=1&mkt=en-US' + (safe ? '&adlt=strict&safeSearch=strict' : '&adlt=off&safeSearch=off'), { headers: Object.assign({ Cookie: 'SRCHHPGUSR=ADLT=' + (safe ? 'STRICT' : 'OFF') + '&SRCHLANG=en; _EDGE_S=mkt=en-us&ui=en-us' }, H) }); const t = await r.text();
       const out = [], re = /murl&quot;:&quot;(https?:[^&]+?)&quot;/g; let m;
       while ((m = re.exec(t)) && out.length < 36) { const u = m[1].replace(/\\u0026/g, '&'); if (/^https:\/\//.test(u) && out.indexOf(u) < 0) out.push(u); }
       return out;
     } catch (e) { return []; } };
     const yan = async (qq) => { try {
-      const r = await ses.fetch('https://yandex.com/images/search?text=' + encodeURIComponent(qq) + '&family=no&isize=large', { headers: H }); const t = (await r.text()).replace(/&quot;/g, '"');
+      const r = await ses.fetch('https://yandex.com/images/search?text=' + encodeURIComponent(qq) + '&family=' + (safe ? 'yes' : 'no') + '&isize=large', { headers: H }); const t = (await r.text()).replace(/&quot;/g, '"');
       const out = [], re = /"img_href":"(https?:[^"]+)"/g; let m;
       while ((m = re.exec(t)) && out.length < 36) { const u = m[1].replace(/\\u002F/g, '/').replace(/\\\//g, '/'); if (/^https:\/\//.test(u) && out.indexOf(u) < 0) out.push(u); }
       return out;
