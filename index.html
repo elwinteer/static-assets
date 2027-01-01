@@ -20468,7 +20468,7 @@ function intro(){
       if(f.z>.6){const g=cx.createRadialGradient(px,py,0,px,py,r*2.6);g.addColorStop(0,'rgba(230,242,255,'+a+')');g.addColorStop(1,'rgba(230,242,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(px,py,r*2.6,0,6.3);cx.fill()}
       else{cx.fillStyle='rgba(225,238,255,'+a+')';cx.fillRect(px-r/2,py-r/2,r,r)}}
     requestAnimationFrame(loop)})();
-  function finish(){if(done)return;done=true;clearInterval(iv);sp.classList.add('out');app.classList.add('enter');setTimeout(()=>{try{const r=$('#h2r');if(r&&r.classList.contains('h2first')){r.classList.remove('h2first');void r.offsetWidth;r.classList.add('h2first');h2Fx()}}catch(e){}},350);setTimeout(()=>sp.remove(),1700)}
+  function finish(){if(done)return;done=true;clearInterval(iv);sp.classList.add('out');app.classList.add('enter');setTimeout(()=>app.classList.remove('enter'),2400);setTimeout(()=>{try{const r=$('#h2r');if(r&&r.classList.contains('h2first')){r.classList.remove('h2first');void r.offsetWidth;r.classList.add('h2first');h2Fx()}}catch(e){}},350);setTimeout(()=>sp.remove(),1700)}
   iv=setInterval(()=>{const k=Math.max(0,Math.min(1,(performance.now()-T0-2600)/3700)),e=1-Math.pow(1-k,2.2),b=$('#snp');if(b)b.style.width=(e*100)+'%';if(k>=1){clearInterval(iv);setTimeout(finish,600)}},40)}
 
 /* ---------- inicio ---------- */
