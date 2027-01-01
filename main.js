@@ -5318,6 +5318,11 @@ app.whenReady().then(() => {
     const s = shStamp(dir, '', 'png'), f = path.join(dir, s + '.png'); fs.writeFileSync(f, Buffer.from(m[2], 'base64')); shMkThumb(f, path.join(dir, s + '.t.jpg'));
     return { ok: true, n: s + '.png' }; } catch (e) { return { ok: false }; } });
   ipcMain.handle('imgCopy', (_e, data) => { try { const im = nativeImage.createFromDataURL(String(data || '')); if (im.isEmpty()) return false; clipboard.writeImage(im); return true; } catch (e) { return false; } });
+  let edFr = null;
+  ipcMain.handle('ffFrames', async (e, o) => { try {
+    if (edFr) { edFr.stop(); edFr = null; } o = o || {}; const src = shFile(o.id, o.n), d = Number(o.dur) || 0; if (!o.on || !src || !/\.(webm|mp4)$/.test(src) || !ffExe() || !(d > 0)) return { ok: false };
+    const wc = e.sender, k = String(o.k), me = edFr = require('./clips.js').frames(spawn, ffExe(), src, d, (x) => { if (edFr === me || x.end && !edFr) { if (!wc.isDestroyed()) wc.send('edframes', { k, ...x }); } });
+    return { ok: true, fps: me.fps }; } catch (x) { return { ok: false }; } });
   ipcMain.handle('ffFilm', async (_e, o) => { try {
     o = o || {}; const src = shFile(o.id, o.n); if (!src || !/\.(webm|mp4)$/.test(src) || !ffExe()) return '';
     const cnt = Math.max(4, Math.min(40, Math.round(Number(o.count)) || 14)); let d = Number(o.dur) || 0; if (!(d > 0)) d = (await ffProbe(src)).dur; if (!(d > 0)) return '';

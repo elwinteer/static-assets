@@ -26,3 +26,10 @@ test('recorte: empieza en el cuadro elegido y dura lo elegido', { skip: !ff }, (
   const full = execFileSync('ffmpeg', ['-v', 'error', '-i', src, '-vf', 'scale=1:1', '-pix_fmt', 'gray', '-f', 'rawvideo', '-']);
   assert.ok(Math.abs(px[0] - full[120]) <= 3, px[0] + ' / ' + full[120]);
 });
+
+test('cuadros del recorte: llegan todos, en orden y de a tandas', { skip: !ff }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'cl-')), src = path.join(d, 'a.mp4');
+  execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=60:d=4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', src]);
+  const got = []; let n = 0; await new Promise((res) => C.frames(require('child_process').spawn, 'ffmpeg', src, 4, (x) => { assert.equal(x.i, got.length); got.push(...x.l); n++; if (x.end) res(); }));
+  assert.ok(Math.abs(got.length - 120) <= 1, 'son ' + got.length); assert.ok(n > 2); for (const f of got) assert.ok(f[0] === 255 && f[1] === 216 && f[f.length - 1] === 217);
+});

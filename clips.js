@@ -30,4 +30,20 @@ function trimArgs(src, out, s, d, hw) {
 }
 const trimHw = (d) => (d > 45 ? ['amf', 'nvenc', ''] : ['']);
 
-module.exports = { borrador, trimArgs, trimHw };
+/* cuadros chicos para mover los pilares del recorte sin esperar al video: llegan de a tandas, desde el principio.
+   Los clips largos usan menos cuadros por segundo, y los muy largos solo los cuadros completos */
+const framesFps = (d) => Math.min(30, 900 / Math.max(1, d));
+function frames(spawn, exe, src, d, on) {
+  const fps = framesFps(d), c = spawn(exe, ['-v', 'error', ...(d > 600 ? ['-skip_frame', 'nokey'] : []), '-i', src, '-an', '-vf', 'fps=' + fps.toFixed(5) + ',scale=640:-2:flags=fast_bilinear', '-c:v', 'mjpeg', '-q:v', '5', '-f', 'image2pipe', 'pipe:1'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  let b = Buffer.alloc(0), from = 0, L = [], i = 0;
+  const flush = (end) => { if (L.length || end) { on({ i, l: L, end: !!end }); i += L.length; L = []; } };
+  c.stdout.on('data', (x) => {
+    b = b.length ? Buffer.concat([b, x]) : x;
+    for (;;) { const k = b.indexOf('\xff\xd9', from, 'latin1'); if (k < 0) { from = Math.max(0, b.length - 1); break; } L.push(Buffer.from(b.subarray(0, k + 2))); b = b.subarray(k + 2); from = 0; }
+    if (L.length >= (i ? 30 : 6)) flush();
+  });
+  c.on('error', () => flush(true)); c.on('close', () => flush(true));
+  return { fps, stop: () => { try { c.kill(); } catch (e) {} } };
+}
+
+module.exports = { borrador, trimArgs, trimHw, frames, framesFps };

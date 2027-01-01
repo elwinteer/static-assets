@@ -148,6 +148,8 @@ contextBridge.exposeInMainWorld('winteerNative', {
   shotSaveImg: (o) => ipcRenderer.invoke('shotSaveImg', o),
   imgCopy: (d) => ipcRenderer.invoke('imgCopy', d),
   onFfProg: (f) => { ipcRenderer.on('ffprog', (_e, a) => { try { f(a) } catch (e) {} }) },
+  ffFrames: (o) => ipcRenderer.invoke('ffFrames', o),
+  onEdFrames: (cb) => ipcRenderer.on('edframes', (_e, x) => cb(x)),
   obsState: () => ipcRenderer.invoke('obsState'),
   obsSetup: () => ipcRenderer.invoke('obsSetup'),
   obsSet: (on) => ipcRenderer.invoke('obsSet', on),
