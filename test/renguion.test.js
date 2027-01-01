@@ -26,3 +26,8 @@ test('vistas: cuenta repeticiones y tiempo aunque haya texto encima', async () =
   const L = await V.contar(V.leer(fs.readFileSync(f)), [{ s: 'a', f: '1', h: [A] }, { s: 'b', f: '2', h: [B] }]);
   assert.deepStrictEqual(L.map((x) => x.s), ['a', 'a', 'b']); assert.ok(Math.abs(L[0].d - 30) <= 3, String(L[0].d)); assert.strictEqual(V.vec(Buffer.alloc(V.N, 9)), null);
 });
+test('escenas partidas: se juntan las partes y no las que son otra cosa', () => {
+  const s = (id, k, f) => ({ id, k, o: 0, a: 0, f, v: [], sn: 0 });
+  const r = R.juntar([s('cita_1#0', 'ana', ['a/cita 1.jpg', 'a/cita 2.jpg']), s('cita_2#0', 'ana', ['a/cita 3.jpg']), s('playa#0', 'ana', ['a/mar 1.jpg']), s('cita_3#0', 'eva', ['a/cita 4.jpg']), s('dia_1#0', 'ana', ['a/sala 1.jpg']), s('dia_2#0', 'ana', ['a/baño 1.jpg'])]);
+  assert.deepStrictEqual(r.map((x) => [x.id, x.f.length]), [['cita_1#0', 3], ['playa#0', 1], ['cita_3#0', 1], ['dia_1#0', 1], ['dia_2#0', 1]]); assert.deepStrictEqual(r[0].al, ['cita_2#0']);
+});

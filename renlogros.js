@@ -239,6 +239,20 @@ async function girls(fs, path, dir, exe, nm, base) {
    sc incluye las que todavía no se vieron (sn: 0): sirven solo para reconocerlas en pantalla y nunca se muestran */
 const SEXN = /(^|[^a-z])(sex\d*|fuck\w*|cum\w*|creampie|missionary|doggy\w*|cowgirl|hand_?job|tit_?job|foot_?job|cunni\w*|69|threesome|orgasm|finger(ing)?|riding)(?![a-z])/, VX = /\.(webm|mp4|ogv|rpgmvm|webm_)$/i;
 const stem = (n) => n.replace(/[ _-]*\d+[a-z]?([ _-]+\d*[a-z]?)*$/, '') || n;
+/* una escena que el juego parte en pedazos se junta en una: misma mujer y o comparten buena parte de lo que muestran,
+   o son partes seguidas (parte 1, parte 2) con imágenes que se llaman igual. al[] guarda los nombres anteriores */
+const parte = (id) => id.replace(/#\d+$/, '').replace(/([_ -]?(part|pt|p)[_ -]?\d+|[_ -]\d+[a-z]?|[_ -][ab])$/i, '');
+function juntar(L) {
+  const R = L.map((_, i) => i), raiz = (i) => (R[i] === i ? i : (R[i] = raiz(R[i])));
+  const I = L.map((s) => ({ f: new Set(s.f), n: new Set(s.f.map((x) => stem(x.split(/[\\/:]/).pop().replace(/\.[^.]+$/, '').toLowerCase()))), p: parte(s.id) }));
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    if (!L[i].k || L[i].k !== L[j].k) continue; let c = 0; for (const x of I[j].f) if (I[i].f.has(x)) c++;
+    if ((c >= 2 && c * 2 >= Math.min(I[i].f.size, I[j].f.size)) || (I[i].p === I[j].p && [...I[j].n].some((x) => I[i].n.has(x)))) R[raiz(j)] = raiz(i);
+  }
+  const out = [], G = new Map();
+  L.forEach((s, i) => { const r = raiz(i), o = G.get(r); if (!o) { const n = Object.assign({}, s); G.set(r, n); out.push(n); return; } o.f = [...new Set(o.f.concat(s.f))]; o.v = [...new Set(o.v.concat(s.v))]; o.o |= s.o; o.a |= s.a; o.sn |= s.sn; o.al = (o.al || []).concat(s.id); });
+  return out;
+}
 async function escenas(fs, path, dir, exe, nm, base, guion) {
   const G = await girls(fs, path, dir, exe, nm, base); if (!G || G.blocked) return { blocked: !!(G && G.blocked), ac: {}, sc: [] };
   const rx = (k) => new RegExp('(^|[^a-z])' + String(k).replace(/[^a-z0-9|()?:_ -]/g, '') + '([^a-z]|$)'), L = G.list.map((c) => [c.k, rx(c.k), norm(c.n)]), who = (n) => (L.find((x) => x[1].test(n)) || [''])[0], bad = (n) => NOI.test(n) || out(n) || YNG.test(n);
@@ -262,6 +276,6 @@ async function escenas(fs, path, dir, exe, nm, base, guion) {
   const by = new Map(), add = (n, f, sn) => { if (!f || used.has(n) || used.has(f) || bad(n) || !(VX.test(f) || kind(n) || SEXN.test(n))) return; const id = stem(n), s = by.get(id) || { id, k: who(n), o: 0, a: 0, f: [], sn: 0, v: [] }; by.set(id, s); if (!s.f.includes(f)) s.f.push(f); if (sn) { s.sn = 1; if (!s.v.includes(f)) s.v.push(f); } const t = kind(n); if (t) s[t] = 1; };
   if (M) for (const [n, f] of M) add(n, f, seen.has(n)); else for (const f of G.vids.concat(G.imgs)) add(f.replace(/^\w+:/, '').split(/[\\/]/).pop().replace(/\.[^.]+$/, '').toLowerCase(), f, 1);
   for (const s of by.values()) s.v.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  return { ac, loose: !!G.loose, sc: sc.concat([...by.values()]) };
+  return { ac, loose: !!G.loose, sc: juntar(sc).concat([...by.values()]) };
 }
-module.exports = { rpaNames, escenas, acts, loose, rpgm, girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
+module.exports = { juntar, rpaNames, escenas, acts, loose, rpgm, girls, girlGame, unpickle, persistent, save, rpaRead, ev, pack, unpack, find, sync };
