@@ -1283,10 +1283,11 @@ async function takeShot() {
 /* tamaño de un archivo sin cortar el recorrido si justo se borró o está bloqueado */
 function szOf(p, d) { try { return fs.statSync(p).size; } catch (e) { return d === undefined ? 0 : d; } }
 /* la galería pide la lista sin trabar WINTER: con cientos de capturas la versión de una sola pasada congelaba la ventana un momento */
+let BORR = null; const borr = () => BORR || (BORR = require('./clips.js').borrador(fs, path.join(app.getPath('userData'), 'borrar.json')));
 async function listShotsA(id) {
   const dir = path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')), out = [];
   let ls = []; try { ls = await fs.promises.readdir(dir); } catch (e) { return out; }
-  ls = ls.filter((f) => /^c[\d-T]+\.(webm|mp4)$/.test(f) || /^[\d-T]+\.(jpg|png)$/.test(f));
+  ls = ls.filter((f) => (/^c[\d-T]+\.(webm|mp4)$/.test(f) || /^[\d-T]+\.(jpg|png)$/.test(f)) && !borr().has(path.join(dir, f)));
   for (let k = 0; k < ls.length; k += 64) {
     const part = await Promise.all(ls.slice(k, k + 64).map((f) => fs.promises.stat(path.join(dir, f)).then((s) => [f, s.mtimeMs], () => null)));
     for (const x of part) { if (!x) continue; const [f, t] = x, clip = /^c[\d-T]+\.(webm|mp4)$/.test(f); const o = { n: f, file: pathToFileURL(path.join(dir, f)).href, thumb: pathToFileURL(path.join(dir, f.replace(/\.(webm|mp4|jpg|png)$/, '.t.jpg'))).href, t }; if (clip) o.clip = true; out.push(o); }
@@ -1298,7 +1299,7 @@ function listShots(id) {
   /* se lee la carpeta una vez y cada archivo por separado: si uno se borra o está bloqueado en ese momento, el resto se sigue mostrando */
   let ls = []; try { ls = fs.readdirSync(dir); } catch (e) { return out; }
   for (const f of ls) {
-    const clip = /^c[\d-T]+\.(webm|mp4)$/.test(f); if (!clip && !/^[\d-T]+\.(jpg|png)$/.test(f)) continue;
+    const clip = /^c[\d-T]+\.(webm|mp4)$/.test(f); if (!clip && !/^[\d-T]+\.(jpg|png)$/.test(f) || borr().has(path.join(dir, f))) continue;
     let t = 0; try { t = fs.statSync(path.join(dir, f)).mtimeMs; } catch (e) { continue; }
     const o = { n: f, file: pathToFileURL(path.join(dir, f)).href, thumb: pathToFileURL(path.join(dir, f.replace(/\.(webm|mp4|jpg|png)$/, '.t.jpg'))).href, t };
     if (clip) o.clip = true; out.push(o);
@@ -5321,17 +5322,19 @@ app.whenReady().then(() => {
     o = o || {}; const src = shFile(o.id, o.n); if (!src || !/\.(webm|mp4)$/.test(src) || !ffExe()) return '';
     const cnt = Math.max(4, Math.min(40, Math.round(Number(o.count)) || 14)); let d = Number(o.dur) || 0; if (!(d > 0)) d = (await ffProbe(src)).dur; if (!(d > 0)) return '';
     const out = path.join(app.getPath('temp'), 'wt-film-' + Date.now() + '.jpg');
-    const r = await ffRun(['-i', src, '-vf', 'fps=' + (cnt / d * 1.03).toFixed(4) + ',scale=-2:90,tile=' + cnt + 'x1:padding=0', '-frames:v', '1', '-q:v', '5', out]);
+    const r = await ffRun([...(d > cnt * 4 ? ['-skip_frame', 'nokey'] : []), '-i', src, '-an', '-vf', 'fps=' + (cnt / d * 1.03).toFixed(4) + ',scale=-2:90,tile=' + cnt + 'x1:padding=0', '-frames:v', '1', '-q:v', '5', out]);
     if (!r.ok || !fs.existsSync(out)) return ''; const b = fs.readFileSync(out); try { fs.unlinkSync(out); } catch (e) {} return 'data:image/jpeg;base64,' + b.toString('base64'); } catch (e) { return ''; } });
   ipcMain.handle('ffTrim', async (_e, o) => { try {
     o = o || {}; const src = shFile(o.id, o.n); if (!src || !/\.(webm|mp4)$/.test(src)) return { ok: false };
     const s = ffNum(o.s), e = ffNum(o.e); if (e - s < 0.3) return { ok: false, err: 'short' };
-    const dir = path.dirname(src), ext = path.extname(src).slice(1), st = shStamp(dir, 'c', ext), out = path.join(dir, st + '.' + ext);
-    ffSend(5, 'Recortando');
-    const r = await ffRun(['-ss', String(s), '-i', src, '-t', String(e - s), '-c', 'copy', '-avoid_negative_ts', 'make_zero', out], e - s, (p) => ffSend(p, 'Recortando'));
+    const C = require('./clips.js'), dir = path.dirname(src), st = shStamp(dir, 'c', 'mp4'), out = path.join(dir, st + '.mp4'), tmp = path.join(app.getPath('temp'), 'wt-rec-' + Date.now() + '.mp4');
+    ffSend(2, 'Recortando'); let r = { ok: false };
+    for (const hw of C.trimHw(e - s)) { r = await ffRun(C.trimArgs(src, tmp, s, e - s, hw), e - s, (p) => ffSend(p, 'Recortando')); if (r.ok) break; }
+    /* la lista recién ve el clip cuando está entero */
+    if (r.ok) { try { await fs.promises.copyFile(tmp, out); } catch (x) { r.ok = false; } } try { fs.unlinkSync(tmp); } catch (x) {}
     if (!r.ok || !fs.existsSync(out)) { try { fs.unlinkSync(out); } catch (x) {} ffSend(100, ''); return { ok: false, err: 'ff' }; }
     await ffRun(['-ss', String(Math.min(1, (e - s) / 2)), '-i', out, '-frames:v', '1', '-vf', 'scale=640:-2', '-q:v', '3', path.join(dir, st + '.t.jpg')]);
-    ffSend(100, ''); return { ok: true, n: st + '.' + ext }; } catch (e) { ffSend(100, ''); return { ok: false }; } });
+    ffSend(100, ''); return { ok: true, n: st + '.mp4' }; } catch (e) { ffSend(100, ''); return { ok: false }; } });
   ipcMain.handle('ffFrame', async (_e, o) => { try {
     o = o || {}; const src = shFile(o.id, o.n); if (!src || !/\.(webm|mp4)$/.test(src)) return { ok: false };
     const dir = path.dirname(src), st = shStamp(dir, '', 'png'), out = path.join(dir, st + '.png');
@@ -5384,17 +5387,17 @@ app.whenReady().then(() => {
       fs.writeFileSync(file, buf);
       let th = null; try { const m = /^data:image\/jpeg;base64,(.+)$/.exec(o.thumb || ''); if (m) { th = Buffer.from(m[1], 'base64'); fs.writeFileSync(path.join(dir, stamp + '.t.jpg'), th); } } catch (e) {}
       clipBusy = false; shotToast(th, 'Clip guardado', 'clip', String(o.info || '').slice(0, 60));
+      if (ffExe()) { const tmp = path.join(app.getPath('temp'), 'wt-idx-' + Date.now() + '.webm'); ffRun(['-i', file, '-c', 'copy', tmp]).then(async (r) => { try { if (r.ok && fs.statSync(tmp).size > buf.length * 0.8) { const s = fs.statSync(file); await fs.promises.copyFile(tmp, file + '.n'); await fs.promises.rename(file + '.n', file); await fs.promises.utimes(file, s.atime, s.mtime); } } catch (e) { try { fs.unlinkSync(file + '.n'); } catch (x) {} } try { fs.unlinkSync(tmp); } catch (e) {} }); }
       return { ok: true, file: pathToFileURL(file).href };
     } catch (e) { clipBusy = false; return { ok: false }; }
   });
+  setTimeout(() => { try { borr().run().catch(() => {}); } catch (e) {} }, 9000);
   ipcMain.handle('shotDel', async (_e, id, n) => {
     try {
       const dir = path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')); if (!/^c?[\d-T]+\.(jpg|png|webm|mp4)$/.test(n)) return false;
-      const f = path.join(dir, n);
-      /* en Windows un video que se esta reproduciendo (o recien cerrado) bloquea el archivo: se reintenta unos instantes */
-      for (let i = 0; i < 12; i++) { try { if (!fs.existsSync(f)) break; fs.unlinkSync(f); break; } catch (e) { if (i === 11) return false; await new Promise((r) => setTimeout(r, 250)); } }
-      try { fs.unlinkSync(path.join(dir, n.replace(/\.(jpg|png|webm|mp4)$/, '.t.jpg'))); } catch (e) {}
-      return !fs.existsSync(f);
+      /* se saca de la lista en el momento; el archivo se borra de fondo apenas Windows lo suelta */
+      borr().del([path.join(dir, n), path.join(dir, n.replace(/\.(jpg|png|webm|mp4)$/, '.t.jpg'))]).catch(() => {});
+      return true;
     } catch (e) { return false; }
   });
   ipcMain.handle('shotFolder', (_e, id) => { const dir = id ? path.join(SHOTS, String(id).replace(/[^\w.-]/g, '_')) : SHOTS; try { fs.mkdirSync(dir, { recursive: true }); } catch (e) {} shell.openPath(dir); return dir; });

@@ -33,6 +33,7 @@
       "main.js",
       "preload.js",
       "dl.js",
+      "clips.js",
       "src.js",
       "ach.js",
       "foco.js",
