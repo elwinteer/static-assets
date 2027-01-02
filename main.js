@@ -1816,7 +1816,7 @@ async function rmPadInstall() {
   if (process.platform !== 'win32') return { ok: false, err: 'os' };
   try {
     if (await rmPadOk()) return { ok: true };
-    rmProg('Instalando el mando virtual… aceptá el permiso de Windows');
+    rmProg('Instalando el mando virtual… acepte el permiso de Windows');
     const f = path.join(app.getPath('temp'), 'vigembus.exe');
     const urls = ['https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe', 'https://github.com/ViGEm/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe'];
     let okd = false; for (const u of urls) { okd = await rmDownload(u, f); if (okd) break; }
@@ -1824,7 +1824,7 @@ async function rmPadInstall() {
     if (!(await rmPadOk())) {
       const w = await psRun("winget install -e --id Nefarius.ViGEmBus --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 300000); trkLog('remoto vigem winget ' + String(w.out).slice(-160).replace(/\s+/g, ' '));
     }
-    if (!(await rmPadOk())) return { ok: false, err: 'No se pudo instalar el mando virtual. Probá de nuevo y aceptá el permiso de Windows.' };
+    if (!(await rmPadOk())) return { ok: false, err: 'No se pudo instalar el mando virtual. Intente de nuevo y acepte el permiso de Windows.' };
     /* Sunshine toma el driver al reiniciarse */
     await psRun("Restart-Service SunshineService -ErrorAction SilentlyContinue", 30000);
     return { ok: true };
@@ -1880,16 +1880,16 @@ async function rmInstall() {
           try { if (!ps0.err && fs.statSync(f).size > 1e6) { okd = true; isMsi = /\.msi$/i.test(u); break; } } catch (e) {}
         }
       }
-      if (!okd) return { ok: false, err: 'No se pudo descargar Sunshine. Revisá tu internet o el antivirus y probá de nuevo.' };
-      rmProg('Instalando… aceptá el permiso de Windows que aparece');
+      if (!okd) return { ok: false, err: 'No se pudo descargar Sunshine. Revise la conexión a internet o el antivirus e intente de nuevo.' };
+      rmProg('Instalando… acepte el permiso de Windows');
       const fq = f.replace(/'/g, "''"); const ps = await psRun(isMsi ? "$p=Start-Process -FilePath 'msiexec.exe' -ArgumentList '/i \"" + fq + "\" /qn /norestart' -Verb RunAs -Wait -PassThru; exit $p.ExitCode" : "$p=Start-Process -FilePath '" + fq + "' -ArgumentList '/S' -Verb RunAs -Wait -PassThru; exit $p.ExitCode", 420000);
       trkLog('remoto instalador salió ' + (ps.err ? (ps.err.code || ps.err.message) : 0) + ' ' + ps.se.slice(0, 200));
       try { fs.unlinkSync(f); } catch (e) {}
-      if (!SUN_EXE()) return { ok: false, err: 'No se pudo instalar (¿cancelaste el permiso de Windows?).' };
+      if (!SUN_EXE()) return { ok: false, err: 'No se pudo instalar. Es necesario aceptar el permiso de Windows.' };
     }
     rmProg('Iniciando Sunshine…');
     for (let i = 0; i < 40; i++) { if (await sunReq('GET', '/', null, null)) break; if (i === 6) { try { const e = SUN_EXE(); if (e) spawn(e, [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (e) {} } await new Promise(q => setTimeout(q, 1500)); }
-    if (!(await sunReq('GET', '/', null, null))) return { ok: false, err: 'Sunshine no arrancó. Probá reiniciar la PC.' };
+    if (!(await sunReq('GET', '/', null, null))) return { ok: false, err: 'Sunshine no se inició. Reinicie la PC e intente de nuevo.' };
     try { await rmPadInstall(); } catch (e) {}
     return { ok: true };
   } catch (e) { trkLog('remoto install error ' + (e && e.message)); return { ok: false, err: 'Error: ' + ((e && e.message) || e) }; }
@@ -1901,7 +1901,7 @@ async function rmSetup(games) {
     if (!c.u || !c.p) {
       const pw = require('crypto').randomBytes(12).toString('hex'), u = 'winteer';
       const r = await sunReq('POST', '/api/password', { newUsername: u, newPassword: pw, confirmNewPassword: pw }, null);
-      if (!r || r.status >= 400) { const r2 = await sunReq('GET', '/api/apps', null, null); if (r2 && r2.status === 401) return { ok: false, err: 'Sunshine ya tiene un usuario que WINTER no conoce. Desinstalalo y probá de nuevo.' }; }
+      if (!r || r.status >= 400) { const r2 = await sunReq('GET', '/api/apps', null, null); if (r2 && r2.status === 401) return { ok: false, err: 'Sunshine ya tiene un usuario que WINTER no conoce. Desinstale Sunshine e intente de nuevo.' }; }
       rmSave({ u, p: pw }); c = rmCfg();
     }
     /* que la PC no se duerma mientras estás afuera (la pantalla sí puede apagarse) */
@@ -1916,7 +1916,7 @@ async function rmApps(games) {
   for (let i = list.length - 1; i >= 0; i--) if (/--remote-play=/.test(String(list[i].cmd || ''))) await sunReq('DELETE', '/api/apps/' + i, null, a);
   let n = 0; const exe = process.execPath;
   /* app fija: abre el Modo consola de WINTER para elegir cualquier juego (además de "Desktop" de Sunshine, que muestra la PC entera) */
-  { const r0 = await sunReq('POST', '/api/apps', { index: -1, name: 'WINTEER · Elegir juego', cmd: '"' + exe + '" --remote-play=__console', output: '', 'working-dir': '', elevated: false, 'auto-detach': true, 'wait-all': false, 'exit-timeout': 5, 'exclude-global-prep-cmd': false, 'prep-cmd': [], detached: [] }, a); if (r0 && r0.status < 400) n++; }
+  { const r0 = await sunReq('POST', '/api/apps', { index: -1, name: 'WINTER · Elegir juego', cmd: '"' + exe + '" --remote-play=__console', output: '', 'working-dir': '', elevated: false, 'auto-detach': true, 'wait-all': false, 'exit-timeout': 5, 'exclude-global-prep-cmd': false, 'prep-cmd': [], detached: [] }, a); if (r0 && r0.status < 400) n++; }
   for (const g of (Array.isArray(games) ? games : []).slice(0, 200)) {
     if (!g || !g.id || !g.name) continue;
     const r = await sunReq('POST', '/api/apps', { index: -1, name: String(g.name).slice(0, 80), cmd: '"' + exe + '" --remote-play=' + encodeURIComponent(String(g.id)), output: '', 'working-dir': '', elevated: false, 'auto-detach': true, 'wait-all': false, 'exit-timeout': 5, 'exclude-global-prep-cmd': false, 'prep-cmd': [], detached: [], 'image-path': '' }, a);
@@ -1925,7 +1925,7 @@ async function rmApps(games) {
   rmSave({ apps: n }); return n;
 }
 async function rmPin(pin, nm) {
-  const a = await sunAuth(); if (!a) return { ok: false, err: 'Primero preparalo.' };
+  const a = await sunAuth(); if (!a) return { ok: false, err: 'Primero es necesario preparar la PC.' };
   pin = String(pin || '').replace(/\D/g, '').slice(0, 4); if (pin.length !== 4) return { ok: false, err: 'El código tiene 4 números.' };
   /* Sunshine 2026.9+: cada celular que espera tiene un pairing_id; hay que listarlo (GET /api/pin) y mandarlo junto al PIN */
   let ids = [];
@@ -1944,16 +1944,16 @@ async function rmPin(pin, nm) {
       last = r; trkLog('remoto pin envío ' + id.slice(0, 6) + ' -> ' + (r ? (r.status + ' ' + String(r.text || '').slice(0, 120)) : 'sin respuesta'));
       if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
     }
-    return { ok: false, err: 'El código no coincide o Moonlight se cansó de esperar. Tocá tu PC en Moonlight otra vez y escribí el nuevo código.' };
+    return { ok: false, err: 'El código no coincide o venció. Seleccione la PC en Moonlight otra vez e ingrese el código nuevo.' };
   }
   const r = await sunReq('POST', '/api/pin', { pin, name: nm || 'Celular' }, a, 20000);
   trkLog('remoto pin sin id -> ' + (r ? (r.status + ' ' + String(r.text || '').slice(0, 120)) : 'sin respuesta'));
   if (r && r.status < 400 && !(r.json && r.json.status === false)) { rmSave({ paired: true }); return { ok: true }; }
-  return { ok: false, err: 'Sunshine no ve ningún celular esperando. En Moonlight tocá tu PC (te muestra el código) y recién ahí escribilo y tocá Vincular.' };
+  return { ok: false, err: 'No hay ningún celular esperando. Seleccione esta PC en Moonlight y, cuando aparezca el código, ingréselo aquí.' };
 }
 async function rmTsInstall() {
   if (TS_EXE()) return { ok: true };
-  rmProg('Instalando Tailscale… aceptá el permiso de Windows');
+  rmProg('Instalando Tailscale… acepte el permiso de Windows');
   const r = await psRun("winget install -e --id Tailscale.Tailscale --silent --accept-source-agreements --accept-package-agreements 2>&1 | Out-String", 420000);
   if (TS_EXE()) return { ok: true };
   try { shell.openExternal('https://tailscale.com/download/windows'); } catch (e) {}
