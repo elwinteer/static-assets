@@ -32,10 +32,15 @@ function wSafe(f, s) { const t = f + '.tmp'; try { fs.writeFileSync(t, s); fs.re
 function rSafe(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { try { return JSON.parse(fs.readFileSync(f + '.tmp', 'utf8')); } catch (e2) { return null; } } }
 try { cfg = Object.assign(cfg, rSafe(CFGF) || {}); } catch (e) {}
 const saveCfg = () => { try { wSafe(CFGF, JSON.stringify(cfg)); } catch (e) {} };
-const startHidden = process.argv.includes('--hidden');
+const updSil = require('./updsil');
+/* después de instalarse sola en segundo plano, WINTER vuelve a arrancar escondido en la bandeja, como estaba */
+const UPDMK = path.join(app.getPath('userData'), 'upd-oculto'); let updVuelta = false;
+try { updVuelta = updSil.marcaVale(fs.readFileSync(UPDMK, 'utf8'), Date.now()); fs.unlinkSync(UPDMK); } catch (e) {}
+const startHidden = process.argv.includes('--hidden') || (updVuelta && cfg.bg);
+let hidAt = startHidden ? Date.now() : 0, updAt = 0;
 function applyLogin() { try { app.setLoginItemSettings({ openAtLogin: !!cfg.auto, args: ['--hidden'] }); } catch (e) {} }
-function hideWin() { if (!win) return; win.setFullScreen(false); win.hide(); try { win.webContents.setBackgroundThrottling(true); } catch (e) {} }
-function showWin() { if (pendingInstall) { installNow(); return; } if (!win) createWindow(); if (!win.isMaximized() && !win.isFullScreen()) win.maximize(); try { win.webContents.setBackgroundThrottling(false); } catch (e) {} if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+function hideWin() { if (!win) return; win.setFullScreen(false); win.hide(); hidAt = Date.now(); try { win.webContents.setBackgroundThrottling(true); } catch (e) {} }
+function showWin() { if (pendingInstall && !gameOpen()) { installNow(); return; } hidAt = 0; if (!win) createWindow(); send({ type: 'abre' }); if (Date.now() - updAt > 10 * 60e3) setTimeout(updCheck, 4000); if (!win.isMaximized() && !win.isFullScreen()) win.maximize(); try { win.webContents.setBackgroundThrottling(false); } catch (e) {} if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 function bpFromBg() { const hidden = !win || !win.isVisible() || !win.isFocused(); if (!win) createWindow(); if (hidden) { fromBg = true; showWin(); win.webContents.send('bp', 'open'); } else win.webContents.send('bp', 'toggle'); }
 function mkShortcut() {
   if (process.platform !== 'win32') return;
@@ -3655,6 +3660,7 @@ function createWindow() {
   ['minimize', 'restore', 'show', 'hide'].forEach(e => win.on(e, wvis));
   try { win.setIcon(path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png')); } catch (e) {}
   win.loadFile(betaPage() || path.join(__dirname, 'index.html'));
+  if (startHidden && cfg.bg) win.webContents.once('did-finish-load', () => { if (!win.isVisible()) send({ type: 'bgini' }); });
   win.once('ready-to-show', () => { if (!(startHidden && cfg.bg && !win.__shown)) { win.maximize(); win.show(); } win.__shown = true; if (process.env.WINTER_TEST) win.webContents.openDevTools({ mode: 'detach' }); });
   for (const ev of ['show', 'restore', 'focus', 'maximize', 'unmaximize']) win.on(ev, () => { try { win.webContents.setBackgroundThrottling(false); win.webContents.invalidate(); } catch (x) {} });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?|steam|com\.epicgames\.launcher|ms-windows-store):/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -3679,7 +3685,7 @@ const updSend = (o) => { updState = Object.assign(updState, o); send(Object.assi
 /* con un juego abierto no se busca ni se baja una actualización (podría dar lag en partidas online): se hace un minuto después de cerrarlo */
 let updLater = false;
 const gameOpen = () => { try { for (const t of track.values()) if (t && t.started) return true; } catch (e) {} return false; };
-function updCheck() { try { if (gameOpen()) { updLater = true; return; } if (autoUpdater) autoUpdater.checkForUpdates().catch(() => {}); } catch (e) {} }
+function updCheck() { try { if (gameOpen()) { updLater = true; return; } if (autoUpdater && !pendingInstall) { updAt = Date.now(); autoUpdater.checkForUpdates().catch(() => {}); } } catch (e) {} }
 function setupUpdater() {
   if (!app.isPackaged) return;
   try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) { return; }
@@ -3690,16 +3696,31 @@ function setupUpdater() {
   autoUpdater.on('update-available', (i) => updSend({ s: 'downloading', v: i.version, p: 0 }));
   autoUpdater.on('update-not-available', () => updSend({ s: 'none' }));
   autoUpdater.on('download-progress', (p) => updSend({ s: 'downloading', p: Math.round(p.percent || 0) }));
-  autoUpdater.on('update-downloaded', (i) => updSend({ s: 'ready', v: i.version }));
+  autoUpdater.on('update-downloaded', (i) => { pendingInstall = true; updSend({ s: 'ready', v: i.version }); });
   autoUpdater.on('error', (e) => updSend({ s: 'error', e: String((e && e.message) || e).slice(0, 140) }));
-  setInterval(updCheck, 4 * 3600e3);
-  /* si la búsqueda de actualizaciones falla (sin internet al abrir), se reintenta a los 10 min en vez de esperar 4 h; y también al despertar la PC */
-  let updRetry = null; autoUpdater.on('error', () => { if (!updRetry) updRetry = setTimeout(() => { updRetry = null; updCheck(); }, 10 * 60e3); });
+  setInterval(updCheck, 30 * 60e3); setInterval(updQuiet, 30e3);
+  /* si la búsqueda falla (al prender la PC internet suele tardar), se reintenta enseguida y cada vez más espaciado; y también al despertar la PC */
+  let updRetry = null, updFail = 0; autoUpdater.on('error', () => { if (!updRetry) updRetry = setTimeout(() => { updRetry = null; updCheck(); }, updSil.reintento(updFail++)); });
+  for (const e of ['update-available', 'update-not-available']) autoUpdater.on(e, () => { updFail = 0; });
   try { require('electron').powerMonitor.on('resume', () => setTimeout(updCheck, 90e3)); } catch (e) {}
   /* PC suspendida con un juego abierto: ese tiempo no cuenta como horas jugadas */
   /* apagado o cierre de sesión de Windows: se avisa a la ventana para cortar una llamada en curso al instante (el amigo no queda esperando la reconexión) */
   try { win.on('session-end', () => { send({ type: 'pcoff' }); }); } catch (e) {}
   try { const pm = require('electron').powerMonitor; let susAt = 0; pm.on('suspend', () => { susAt = Date.now(); send({ type: 'pcsleep' }); }); pm.on('resume', () => { if (susAt) { const ms = Date.now() - susAt; susAt = 0; if (ms > 60e3) { trkLog('PC suspendida ' + Math.round(ms / 60e3) + ' min'); for (const t of track.values()) { if (t.started) t.started += ms; if (t.seen) t.seen = Date.now(); } send({ type: 'slept', ms }); } } }); } catch (e) {}
+}
+/* con la ventana escondida y nada en curso, la actualización descargada se instala sola y WINTER vuelve a quedar en la bandeja */
+let updQB = false;
+async function updQuiet() {
+  if (updQB || !pendingInstall || !win || win.isDestroyed()) return;
+  const est = () => ({ lista: pendingInstall, version: updState.v, ahora: Date.now(), ocultoDesde: hidAt, visible: win.isVisible(), juego: gameOpen(), descarga: dlBusy() || !!(dlEng && dlEng.list().some((d) => /^(queue|down|extract|install|verif)/i.test(d.status || d.state || ''))), grabando: !!obsRec, instalando: updatingNow, intento: cfg.updTry });
+  if (!updSil.puedeInstalar(est())) return;
+  updQB = true;
+  try {
+    const oc = await win.webContents.executeJavaScript("(()=>{try{const o=!!(CL||CLIN||S.playing||S.vplay||document.body.classList.contains('bpon'));if(!o)save();return o}catch(e){return true}})()");
+    if (oc || !updSil.puedeInstalar(est())) return;
+    const t = cfg.updTry; cfg.updTry = { v: updState.v, n: t && t.v === updState.v ? t.n + 1 : 1 }; saveCfg();
+    fs.writeFileSync(UPDMK, String(Date.now())); trkLog('actualización ' + updState.v + ' instalada en segundo plano'); installNow();
+  } catch (e) {} finally { updQB = false; }
 }
 ipcMain.handle('updInfo', () => Object.assign({ ver: app.getVersion(), packaged: app.isPackaged, beta: !!cfg.beta }, updState));
 ipcMain.handle('betaSet', (_e, on) => { cfg.beta = !!on; saveCfg(); updFeed(cfg.beta); updSend({ s: 'idle', e: '' }); updCheck(); return cfg.beta; });
@@ -3764,8 +3785,7 @@ async function startApp() {
   if (!autoUpdater) { createWindow(); applyBg(); return; }
   if (startHidden && cfg.bg) {
     createWindow(); applyBg();
-    autoUpdater.once('update-downloaded', () => { pendingInstall = true; });
-    setTimeout(updCheck, 15000);
+    setTimeout(updCheck, 12000);
     return;
   }
   const restarting = await splashUpdate();
