@@ -5859,7 +5859,7 @@ body.light .wbd,body.light .wds{background:rgba(246,246,248,.92)}body.light .wbu
 @keyframes icSl{0%,12%{transform:translateX(0)}30%,45%{transform:translateX(-4.8px)}60%,75%{transform:translateX(4.8px)}100%{transform:translateX(0)}}
 .nav a[data-a=bp]:hover .i .xcn{animation:icCn 1.2s ease-in-out infinite}@keyframes icCn{50%{opacity:.2}}
 .nav .i .xgr,.nav .i .xgc,.nav .i .xar,.nav .i .xhn{transform-box:fill-box;transform-origin:center}
-.nav a[data-v=settings]:hover .i .xgr,.nav a.active[data-v=settings] .i .xgr{animation:icGr 5s linear infinite}
+
 .nav a[data-v=settings]:hover .i .xgc,.nav a.active[data-v=settings] .i .xgc{animation:icGc 1.6s ease-in-out infinite}
 @keyframes icGr{to{transform:rotate(360deg)}}@keyframes icGc{50%{transform:scale(1.35)}}
 .nav a[data-a=logout]:hover .i .xar{animation:icAr2 1s ease-in-out infinite}
@@ -5869,8 +5869,8 @@ body.light .wbd,body.light .wds{background:rgba(246,246,248,.92)}body.light .wbu
 .pwx{margin-top:14px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.pwx:hover{color:var(--text)}
 /* Ajustes y Salir: más vida */
 .nav .i .xdr{transform-box:fill-box;transform-origin:100% 50%}
-.nav a[data-v=settings] .i .xgr{animation:icGr 14s linear infinite}
-.nav a[data-v=settings]:hover .i .xgr,.nav a.active[data-v=settings] .i .xgr{animation:icGr 2.6s cubic-bezier(.4,0,.3,1) infinite}
+@keyframes icGs{to{rotate:360deg}}:is(#_z,#_y,body.hid) .nav a[data-v=settings]:is(a,:hover) svg.i{animation-play-state:paused!important}:is(#_z,body:not(.nomo,.ultra,.dsm)) .nav a[data-v=settings] svg.i{animation-name:icGs!important;animation-duration:14s!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important}
+:is(#_z,body:not(.nomo,.ultra,.dsm)) .nav a[data-v=settings]:is(:hover,.active) svg.i{animation-duration:2.6s!important;animation-timing-function:cubic-bezier(.4,0,.3,1)!important}
 .nav a[data-v=settings]:hover .i .xgc,.nav a.active[data-v=settings] .i .xgc{animation:icGc 1.1s ease-in-out infinite}
 .nav a[data-a=logout] .i .xar{animation:icAr3 5s ease-in-out infinite}
 @keyframes icAr3{0%,80%,100%{transform:translateX(0)}88%{transform:translateX(3.4px)}94%{transform:translateX(0)}}
@@ -5878,7 +5878,7 @@ body.light .wbd,body.light .wds{background:rgba(246,246,248,.92)}body.light .wbu
 .nav a[data-a=logout]:hover .i .xdr{animation:icDr2 .8s ease-in-out infinite}
 @keyframes icDr2{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.55)}}
 .nav a[data-a=logout]:hover .i .xhn{animation:icHn .8s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.nav .i .xdr,.nav a .i .xgr,.nav a .i .xar{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.nav .i .xdr,.nav a .i .xgr,:is(#_z,body) .nav a[data-v=settings]:is(a,:hover) svg.i,.nav a .i .xar{animation:none!important}}
 /* ===== Ajustes: nuevo diseño (menú lateral, buscador, grupos) ===== */
 .sx3{display:grid!important;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start;max-width:1500px}
 .sx3 .srl{position:sticky;top:0;display:flex;flex-direction:column;gap:14px}
@@ -20445,6 +20445,9 @@ let SNX=null,SNY=null;
 let SNR=[],SNT=0;const SNSEL='.gl,.stn,.hqz,.h2-hero,[class*="hero"],.h2-lib,.h2-c,.h2-c,.s3c,.s3t,.sv-ch,.sv-side,.sv-chat,.sv-fc,.sv-g>*,.libl,.detail,.nav,.wbv,.wbx>*,.panel,.card,.stack>*,.mq-c,.fr-bw,.tool,main>section,#fpan';
 function snErase(){const t=performance.now();if(t-SNT>350){SNT=t;SNR=[];try{const cr=cv.getBoundingClientRect();document.querySelectorAll(SNSEL).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<40||r.height<24||r.width>cr.width*.995&&r.height>cr.height*.995)return;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.2)return;SNR.push([r.left-cr.left,r.top-cr.top,r.width,r.height,parseFloat(cs.borderTopLeftRadius)||0])})}catch(e){}}
   cx.save();cx.globalCompositeOperation='destination-out';cx.shadowBlur=0;cx.fillStyle='#000';for(const q of SNR){cx.beginPath();if(cx.roundRect)cx.roundRect(q[0],q[1],q[2],q[3],q[4]);else cx.rect(q[0],q[1],q[2],q[3]);cx.fill()}cx.restore()}
+/* copo ya dibujado con su brillo, en un lienzo chico (el brillo dibujado en cada cuadro era lo que más gastaba con el launcher quieto) */
+function snSpr(f,sk,sg){const c=document.createElement('canvas'),fm=SEA_K&&SEFE.includes(SEA_K)?1.5:1,px=(f.r*5+6)*fm,h=Math.ceil((sk==='w0'&&!sg?f.r:sk==='w3'?f.r*2.4:px*1.5)+f.r*3+3);c.width=c.height=h*2;const q=c.getContext('2d');q.fillStyle=`rgba(225,235,255,${f.o})`;q.shadowColor='rgba(165,216,255,.8)';q.shadowBlur=f.r*3;
+  if(sk==='w0'&&!sg){q.beginPath();q.arc(h,h,f.r,0,6.3);q.fill()}else if(sk==='w3')q.fillRect(h,h,f.r*2.4,f.r*2.4);else{q.font=px+'px sans-serif';q.globalAlpha=f.o;q.fillText(sg||SNOWG[sk]||'●',h,h)}return c}
 function initSnow(){cancelAnimationFrame(raf);clearTimeout(initSnow.t);cx.__f='';SNX=null;const r=$('#app').getBoundingClientRect();cv.width=r.width;cv.height=r.height;cx.clearRect(0,0,cv.width,cv.height);
   if(!ST.snow||ST.fxk==='off'||document.body.classList.contains('ultra'))return;
   fl=Array.from({length:Math.round(ST.dens)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.2+.6,v:Math.random()*.8+.3,p:Math.random()*6.3,o:Math.random()*.5+.35}));
@@ -20459,10 +20462,9 @@ function initSnow(){cancelAnimationFrame(raf);clearTimeout(initSnow.t);cx.__f=''
     const sk=rwSel('snow');
     /* posiciones en arreglos numéricos: moverlas ya no crea objetos nuevos en cada cuadro (menos trabajo del recolector de memoria) */
     if(!SNX||SNX.length!==fl.length){SNX=Float64Array.from(fl,f=>f.x);SNY=Float64Array.from(fl,f=>f.y)}
-    for(let i=0,n=fl.length;i<n;i++){const f=fl[i];let x=SNX[i],y=SNY[i];y+=f.v;x+=Math.sin(t/1400+f.p)*.35;if(y>cv.height+4){y=-4;x=Math.random()*cv.width}SNX[i]=x;SNY[i]=y;
-      cx.beginPath();cx.fillStyle=f.fs||(f.fs=`rgba(225,235,255,${f.o})`);cx.shadowColor='rgba(165,216,255,.8)';cx.shadowBlur=f.r*3;
-      const sg=sk==='w0'?SEAD(f):null;if(sk==='w0'&&!sg){cx.arc(x,y,f.r,0,6.3);cx.fill()}else if(sk==='w3'){cx.fillRect(Math.round(x),Math.round(y),f.r*2.4,f.r*2.4)}else{const fm=SEA_K&&SEFE.includes(SEA_K)?1.5:1;if(f.fm!==fm){f.fm=fm;f.ft=((f.r*5+6)*fm)+'px sans-serif'}if(cx.__f!==f.ft){cx.font=f.ft;cx.__f=f.ft}cx.globalAlpha=f.o;cx.fillText(sg||SNOWG[sk]||'●',x,y);cx.globalAlpha=1}}
-    snErase();raf=requestAnimationFrame(loop)})(0)}
+    const ver=!document.body.classList.contains('inh')&&!document.body.classList.contains('bkn');cx.shadowBlur=0;for(let i=0,n=fl.length;i<n;i++){const f=fl[i];let x=SNX[i],y=SNY[i];y+=f.v;x+=Math.sin(t/1400+f.p)*.35;if(y>cv.height+4){y=-4;x=Math.random()*cv.width}SNX[i]=x;SNY[i]=y;
+      if(!ver)continue;const sg=sk==='w0'?SEAD(f):null,k=sk+(sg||'')+(SEA_K||'');if(f.sk!==k){f.sk=k;f.sp=snSpr(f,sk,sg)}const h=f.sp.width/2;if(sk==='w3')cx.drawImage(f.sp,Math.round(x)-h,Math.round(y)-h);else cx.drawImage(f.sp,x-h,y-h)}
+    if(ver)snErase();raf=requestAnimationFrame(loop)})(0)}
 
 /* ---------- escaneo de Steam ---------- */
 let _idb;
