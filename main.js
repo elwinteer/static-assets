@@ -4027,39 +4027,12 @@ async function worldRecvClose(o) {
   return finish(await worldUnpack(r.file, null));
 }
 
-/* ===== Estacion de emulacion: detectar emuladores, escanear ROMs, estados guardados y RetroAchievements ===== */
-const EMROM = new Set(['nes', 'sfc', 'smc', 'gb', 'gbc', 'gba', 'n64', 'z64', 'v64', 'nds', 'gcm', 'gcz', 'rvz', 'wbfs', 'wad', 'md', 'gen', 'smd', 'sms', 'gg', 'pce', 'cso', 'iso', 'cue', 'chd', 'pbp', 'zip', 'a26', '32x']);
-function emScan(o) {
-  const out = [], seen = new Set(); let n = 0;
-  const walk = (d, rel, depth) => {
-    if (depth > 6 || n > 30000) return; let ls = []; try { ls = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
-    for (const e of ls) {
-      if (++n > 30000) return; const p = path.join(d, e.name);
-      if (e.isDirectory()) { if (!/^(\$|\.|System Volume)/.test(e.name)) walk(p, rel + '/' + e.name, depth + 1); continue; }
-      const ext = path.extname(e.name).slice(1).toLowerCase(); if (!EMROM.has(ext)) continue;
-      let st; try { st = fs.statSync(p); } catch (x) { continue; }
-      if (st.size < 8 * 1024 && ext !== 'cue') continue;
-      const k = p.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push({ p, ext, size: st.size, hint: rel });
-    }
-  };
-  for (const d of (o.dirs || []).slice(0, 8)) { try { if (fs.statSync(d).isDirectory()) walk(d, path.basename(d), 0); } catch (e) {} }
-  const cues = new Set(out.filter(x => x.ext === 'cue').map(x => x.p.slice(0, -4).toLowerCase()));
-  return out.filter(x => !(x.ext === 'bin' && cues.has(x.p.slice(0, -4).toLowerCase()))).slice(0, 5000);
-}
-
-/* instalación de emuladores desde su página oficial */
+/* ===== Juegos de emulador: estados guardados y RetroAchievements ===== */
+/* descarga de Ludusavi desde su página oficial */
 const EMSRC = {
-  dolphin: { page: 'https://dolphin-emu.org/download/', re: /https:\/\/dl\.dolphin-emu\.org\/(?:releases|builds)\/[^"'\s<>]+?x64\.7z/g, exe: /^dolphin\.exe$/i },
-  pcsx2: { gh: 'PCSX2/pcsx2', a: /windows-x64-Qt.*\.7z$/i, bad: /symbols|arm/i, exe: /^pcsx2.*\.exe$/i },
-  duck: { gh: 'stenzek/duckstation', a: /windows-x64.*\.zip$/i, bad: /symbols|arm|debug/i, exe: /^duckstation.*\.exe$/i },
-  ppsspp: { page: 'https://www.ppsspp.org/download/', re: /(?:https?:\/\/[^"'\s<>]*)?\/files\/[^"'\s<>]*ppsspp_win\.zip/g, exe: /^ppsspp.*\.exe$/i },
-  melon: { gh: 'melonDS-emu/melonDS', a: /windows-(x86_64|x64)\.zip$/i, bad: /arm/i, exe: /^melonds\.exe$/i },
-  mgba: { gh: 'mgba-emu/mgba', a: /win64\.(zip|7z)$/i, bad: /arm|psp|wii/i, exe: /^mgba(-qt)?\.exe$/i },
-  mesen: { gh: 'SourMesen/Mesen2', a: /windows\.zip$/i, bad: /aot|linux|mac/i, exe: /^mesen2?\.exe$/i },
   ludusavi: { gh: 'mtkennerly/ludusavi', a: /win64\.zip$/i, bad: /portable|arm/i, exe: /^ludusavi\.exe$/i },
-  snes9x: { gh: 'snes9x/snes9x', a: /win32-x64\.zip$/i, bad: /arm|debug/i, exe: /^snes9x.*\.exe$/i },
 };
-const EM_HOSTS = /^(github\.com|api\.github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com|dolphin-emu\.org|dl\.dolphin-emu\.org|www\.ppsspp\.org|ppsspp\.org)$/i;
+const EM_HOSTS = /^(github\.com|api\.github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)$/i;
 function emOk(u) { try { const x = new URL(u); return x.protocol === 'https:' && EM_HOSTS.test(x.hostname); } catch (e) { return false; } }
 function emFindExe(dir, re) {
   let hit = ''; const walk = (d, depth) => {
@@ -4156,20 +4129,6 @@ function driveFind() {
   for (const d of c) { try { if (fs.statSync(d).isDirectory()) return d; } catch (e) {} }
   return '';
 }
-function emDetect(cat) {
-  const e = tmEnv(), pf = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], path.join(e.local, 'Programs'), path.join(e.home, 'Desktop'), path.join(e.home, 'Downloads'), e.docs, path.join(e.home, 'scoop', 'apps'), 'C:\\Emulators', 'D:\\Emulators', 'C:\\Emuladores', 'D:\\Emuladores', 'C:\\Games', 'D:\\Games', 'C:\\RetroArch', 'D:\\RetroArch'].filter(Boolean);
-  const res = {}, rx = (cat || []).map(c => ({ id: c.id, re: new RegExp(c.re, 'i') })); let budget = 9000;
-  const walk = (d, depth) => {
-    if (depth > 3 || budget <= 0) return; let ls = []; try { ls = fs.readdirSync(d, { withFileTypes: true }); } catch (x) { return; }
-    for (const f of ls) {
-      if (--budget <= 0) return; const p = path.join(d, f.name);
-      if (f.isDirectory()) { if (!/^(\.|node_modules|Windows|\$)/.test(f.name)) walk(p, depth + 1); }
-      else if (/\.exe$/i.test(f.name)) for (const r of rx) if (!res[r.id] && r.re.test(f.name)) res[r.id] = p;
-    }
-  };
-  for (const d of pf) walk(d, 0);
-  return res;
-}
 function emStates(o) {
   const exe = String(o.exe || ''), rom = String(o.rom || ''), base = tmNorm(path.basename(rom, path.extname(rom)));
   if (!base) return [];
@@ -4219,154 +4178,6 @@ async function raGame(o) {
   const res = { ok: true, gid: g.id, title: d.Title || g.t, total: list.length, earned: list.filter(x => x.e).length, pts: list.filter(x => x.e).reduce((s, x) => s + x.p, 0), list: list.slice(0, 200) };
   RAC.game[ck] = { t: Date.now(), r: res }; return res;
 }
-
-/* ===== IA local con Ollama: usa lo que ya esta instalado, placa de video por defecto, se descarga de memoria al terminar y se bloquea con un juego abierto ===== */
-function ollamaReq(method, p, body, ms, ctl) {
-  return new Promise((resolve) => {
-    const http = require('http'); let done = false;
-    const fin = (r) => { if (!done) { done = true; resolve(r); } };
-    const data = body ? Buffer.from(JSON.stringify(body)) : null;
-    const req = http.request({ host: '127.0.0.1', port: 11434, path: p, method, headers: data ? { 'Content-Type': 'application/json', 'Content-Length': data.length } : {} }, (res) => {
-      let t = ''; res.setEncoding('utf8'); res.on('data', d => { t += d; if (t.length > 2e6) req.destroy(); }); res.on('end', () => fin({ status: res.statusCode, text: t }));
-    });
-    req.setTimeout(ms || 4000, () => { req.destroy(); fin({ status: 0, text: '', timeout: true }); });
-    req.on('error', () => fin({ status: 0, text: '' }));
-    if (ctl) ctl.kill = () => { try { req.destroy(); } catch (e) {} fin({ status: 0, text: '', aborted: true }); };
-    if (data) req.write(data); req.end();
-  });
-}
-async function aiStatus() {
-  const busy = track.size > 0;
-  const r = await ollamaReq('GET', '/api/tags', null, 2500);
-  if (r.status !== 200) return { ok: false, busy, models: [] };
-  let m = []; try { m = (JSON.parse(r.text).models || []).map(x => x.name).filter(Boolean); } catch (e) {}
-  return { ok: true, busy, models: m };
-}
-async function aiAsk(o) {
-  if (track.size > 0) return { ok: false, busy: true };
-  const model = String(o && o.model || '').slice(0, 80); if (!model) return { ok: false, err: 'Sin modelo' };
-  const ctl = {}, watch = setInterval(() => { if (track.size > 0 && ctl.kill) ctl.kill(); }, 1200);
-  const threads = Math.max(2, Math.floor(os.cpus().length / 2));
-  const opts = (cpu) => Object.assign({ num_thread: threads, num_ctx: 4096, temperature: 0.7, num_predict: 200 }, cpu ? { num_gpu: 0 } : {});
-  const msgs = Array.isArray(o.messages) ? o.messages.slice(-30).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '').slice(0, 1500) })) : null;
-  const go = (cpu) => msgs
-    ? ollamaReq('POST', '/api/chat', { model, messages: [{ role: 'system', content: String(o.system || '').slice(0, 4000) }].concat(msgs), stream: false, keep_alive: 0, options: opts(cpu) }, 180000, ctl)
-    : ollamaReq('POST', '/api/generate', { model, prompt: String(o.prompt || '').slice(0, 8000), system: String(o.system || '').slice(0, 2000), stream: false, keep_alive: 0, options: opts(cpu) }, 180000, ctl);
-  /* por defecto usa la placa de video (no hay juego abierto, asi que no compite); si falla (poca memoria de video) reintenta con el procesador */
-  let r = await go(!!o.cpu);
-  if (!o.cpu && !r.aborted && r.status === 500 && track.size === 0) r = await go(true);
-  clearInterval(watch);
-  if (r.aborted || track.size > 0) return { ok: false, busy: true };
-  if (r.status !== 200) return { ok: false, err: r.timeout ? 'Tardó demasiado. Probá con un modelo más chico' : 'Ollama no respondió' };
-  try { const j = JSON.parse(r.text); return { ok: true, text: String(j.response || (j.message && j.message.content) || '').trim() }; } catch (e) { return { ok: false, err: 'Respuesta inválida' }; }
-}
-
-/* ===== reconocimiento de voz de Windows (sin internet) para hablarle a la mascota ===== */
-let aiLis = false;
-function aiListen() {
-  if (process.platform !== 'win32') return Promise.resolve({ ok: false, err: 'os' });
-  if (aiLis) return Promise.resolve({ ok: false, err: 'busy' }); aiLis = true;
-  const ps = `
-[Console]::OutputEncoding=[Text.Encoding]::UTF8
-try{Add-Type -AssemblyName System.Speech}catch{Write-Output 'ERR:norec';exit}
-$rec=$null
-foreach($r in [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers()){if($r.Culture.TwoLetterISOLanguageName -eq 'es'){$rec=$r;break}}
-if($rec -eq $null){Write-Output 'ERR:norec';exit}
-try{
-  $e=New-Object System.Speech.Recognition.SpeechRecognitionEngine($rec)
-  $e.SetInputToDefaultAudioDevice()
-  $e.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar))
-  $e.InitialSilenceTimeout=[TimeSpan]::FromSeconds(6)
-  $e.EndSilenceTimeout=[TimeSpan]::FromSeconds(1)
-  $e.EndSilenceTimeoutAmbiguous=[TimeSpan]::FromSeconds(1.5)
-  $res=$e.Recognize([TimeSpan]::FromSeconds(14))
-  if($res -ne $null){Write-Output ('OK:'+$res.Text)}else{Write-Output 'OK:'}
-}catch{Write-Output 'ERR:mic'}`;
-  return new Promise((resolve) => {
-    try { execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { windowsHide: true, timeout: 25000 }, (err, out) => {
-      aiLis = false; const t = String(out || '').trim().split(/\r?\n/).pop() || '';
-      if (/^OK:/.test(t)) resolve({ ok: true, text: t.slice(3).trim() }); else if (/^ERR:/.test(t)) resolve({ ok: false, err: t.slice(4) }); else resolve({ ok: false, err: 'x' });
-    }); } catch (e) { aiLis = false; resolve({ ok: false, err: 'x' }); }
-  });
-}
-
-/* ===== IA local: instalacion automatica de Ollama + modelo (solo desde la pagina oficial) ===== */
-const OLL_HOSTS = /^(ollama\.com|www\.ollama\.com|github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)$/i;
-let aiBusy = false;
-function ollamaExe() { const c = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Ollama', 'ollama.exe'); return fs.existsSync(c) ? c : ''; }
-function ollamaPull(model, prog) {
-  return new Promise((resolve) => {
-    const http = require('http'); let done = false, buf = '';
-    const fin = (r) => { if (!done) { done = true; resolve(r); } };
-    const data = Buffer.from(JSON.stringify({ name: model, stream: true }));
-    const req = http.request({ host: '127.0.0.1', port: 11434, path: '/api/pull', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': data.length } }, (res) => {
-      if (res.statusCode !== 200) { fin({ ok: false }); return; }
-      res.setEncoding('utf8');
-      res.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); try { const j = JSON.parse(l); if (j.error) { fin({ ok: false }); } else if (j.total && j.completed) prog(Math.round(j.completed / j.total * 100)); } catch (e) {} } });
-      res.on('end', () => fin({ ok: true }));
-    });
-    req.setTimeout(120000, () => { req.destroy(); fin({ ok: false }); });
-    req.on('error', () => fin({ ok: false }));
-    req.write(data); req.end();
-  });
-}
-async function aiSetup(model, force) {
-  if (process.platform !== 'win32') return { ok: false, err: 'os' };
-  if (aiBusy) return { ok: false, err: 'busy' }; aiBusy = true;
-  const send = (p, t) => { try { if (win && !win.isDestroyed()) win.webContents.send('aiprog', { p, t }); } catch (e) {} };
-  try {
-    let st = await aiStatus();
-    if (!st.ok) {
-      let exe = ollamaExe();
-      if (!exe) {
-        send(0, 'Descargando Ollama');
-        const dir = path.join(app.getPath('userData'), 'ollama'), setup = path.join(dir, 'OllamaSetup.exe'); fs.mkdirSync(dir, { recursive: true });
-        let r = null, why = '';
-        for (const u of ['https://ollama.com/download/OllamaSetup.exe', 'https://github.com/ollama/ollama/releases/latest/download/OllamaSetup.exe']) {
-          try {
-            const x = await nfetch(u, { headers: { 'User-Agent': 'WINTEER/' + app.getVersion() }, redirect: 'follow' });
-            let host = ''; try { host = new URL(x.url || u).hostname; } catch (e) {}
-            if (x.ok && x.body && OLL_HOSTS.test(host)) { r = x; break; }
-            why = 'http ' + x.status + ' ' + host;
-          } catch (e) { why = String(e && e.message || e).slice(0, 80); }
-        }
-        if (!r) return { ok: false, err: 'net', d: why };
-        const tot = Number(r.headers.get('content-length')) || 0; if (tot > 3 * 1024 * 1024 * 1024) return { ok: false, err: 'big' };
-        const ws = fs.createWriteStream(setup); let got = 0, last = 0; const rd = r.body.getReader();
-        for (;;) {
-          const { done, value } = await rd.read(); if (done) break; got += value.length; if (got > 3 * 1024 * 1024 * 1024) { ws.destroy(); return { ok: false, err: 'big' }; }
-          if (!ws.write(Buffer.from(value))) await new Promise(res => ws.once('drain', res));
-          const now = Date.now(); if (now - last > 500) { last = now; send(tot ? Math.round(got / tot * 40) : 20, 'Descargando Ollama'); }
-        }
-        await new Promise(res => ws.end(res));
-        if (got < 20 * 1024 * 1024) return { ok: false, err: 'net' };
-        send(41, 'Revisando que sea el instalador oficial');
-        const sig = await new Promise((res) => { try { execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', '$s=Get-AuthenticodeSignature -LiteralPath $env:WT_F;Write-Output ($s.Status.ToString()+"|"+$s.SignerCertificate.Subject)'], { windowsHide: true, timeout: 30000, env: Object.assign({}, process.env, { WT_F: setup }) }, (e, o) => res(String(o || ''))); } catch (e) { res(''); } });
-        if (/^HashMismatch|^NotTrusted/i.test(sig) || (/^Valid/i.test(sig) && !/ollama/i.test(sig))) { try { fs.unlinkSync(setup); } catch (e) {} return { ok: false, err: 'sig' }; }
-        send(45, 'Instalando Ollama');
-        await new Promise((res) => { try { execFile(setup, ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-'], { windowsHide: true, timeout: 15 * 60000 }, () => res()); } catch (e) { res(); } });
-        try { fs.unlinkSync(setup); } catch (e) {}
-        exe = ollamaExe(); if (!exe) return { ok: false, err: 'inst' };
-      }
-      send(70, 'Iniciando Ollama');
-      for (let i = 0; i < 20 && !(st = await aiStatus()).ok; i++) await new Promise(r => setTimeout(r, 1500));
-      if (!st.ok) { try { spawn(exe, ['serve'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (e) {} for (let i = 0; i < 25 && !(st = await aiStatus()).ok; i++) await new Promise(r => setTimeout(r, 1500)); }
-      if (!st.ok) return { ok: false, err: 'start' };
-    }
-    if (!st.models.length || (force && model && !st.models.some(x => x.startsWith(String(model))))) {
-      const m = String(model || (os.totalmem() < 12 * 1024 * 1024 * 1024 ? 'dolphin-phi' : 'huihui_ai/dolphin3-abliterated')).slice(0, 60);
-      send(75, 'Bajando el modelo ' + m);
-      const r = await ollamaPull(m, (p) => send(75 + Math.round(p * 0.24), 'Bajando el modelo ' + m));
-      if (!r.ok) return { ok: false, err: 'pull' };
-      if (force) { for (const x of st.models.filter(n => /^(dolphin-mistral|dolphin3(:|$))/.test(n))) { try { await ollamaReq('DELETE', '/api/delete', { name: x }, 20000); } catch (e) {} } }
-    }
-    send(100, 'Listo');
-    return { ok: true };
-  } catch (e) { return { ok: false, err: 'x', d: String(e && e.message || e).slice(0, 80) }; }
-  finally { aiBusy = false; }
-}
-
-
 
 /* ---- Cuenta de WINTER (Google + Firebase): datos atados a la cuenta ---- */
 const ACCT_F = () => path.join(app.getPath('userData'), 'account.json');
@@ -5150,20 +4961,13 @@ app.whenReady().then(() => {
   ipcMain.handle('worldRecvChunk', (_e, o) => { try { return worldRecvChunk(o || {}); } catch (e) { return false; } });
   ipcMain.handle('worldRecvClose', (_e, o) => worldRecvClose(o || {}));
   ipcMain.handle('worldOpen', (_e, p) => { try { if (fs.existsSync(p)) shell.showItemInFolder(path.join(p, '..', path.basename(p))); } catch (e) {} return true; });
-  ipcMain.handle('emScan', (_e, o) => { try { return emScan(o || {}); } catch (e) { return []; } });
-  ipcMain.handle('emInstall', async (_e, id) => { try { return await emInstall(String(id)); } catch (e) { return { ok: false, err: 'net' }; } });
   ipcMain.handle('bkRead', (_e, d) => { try { return bkRead(d); } catch (e) { return { ok: false, err: 'bad' }; } });
   ipcMain.handle('lsvScan', async (_e, o) => { try { return await lsvScan(o || {}); } catch (e) { return { ok: false, err: 'net' }; } });
   ipcMain.handle('driveFind', () => { try { return driveFind(); } catch (e) { return ''; } });
-  ipcMain.handle('emDetect', (_e, c) => { try { return emDetect(Array.isArray(c) ? c.slice(0, 30) : []); } catch (e) { return {}; } });
   ipcMain.handle('emStates', (_e, o) => { try { return emStates(o || {}); } catch (e) { return []; } });
   ipcMain.handle('emPick', async (_e, t) => { const r = await dialog.showOpenDialog(win, { title: String(t || 'Elegí el emulador'), properties: ['openFile'], filters: [{ name: 'Programa', extensions: ['exe'] }] }); return r.canceled ? '' : r.filePaths[0]; });
   ipcMain.handle('raSet', (_e, o) => { if (o && typeof o.u === 'string') { cfg.raUser = o.u.trim().slice(0, 40); if (o.k) cfg.raKey = String(o.k).trim().slice(0, 80); if (!cfg.raUser) { delete cfg.raKey; } saveCfg(); RAC.game = {}; } return { u: cfg.raUser || '', has: !!cfg.raKey }; });
   ipcMain.handle('raGame', async (_e, o) => { const r = await raGame(o || {}); if (!r || !r.ok) return r; try { const T = raTr(); await T.need(r.list.map((a) => [a.t, a.d]), 8000); return Object.assign({}, r, { list: r.list.map((a) => Object.assign({}, a, { t: T.es(a.t), d: T.es(a.d) })) }); } catch (e) { return r; } });
-  ipcMain.handle('aiStatus', () => aiStatus());
-  ipcMain.handle('aiListen', () => aiListen());
-  ipcMain.handle('aiSetup', (_e, m, f) => aiSetup(m, f));
-  ipcMain.handle('aiAsk', (_e, o) => aiAsk(o));
   ipcMain.handle('shotScores', (_e, id) => { try { return shotScores(id); } catch (e) { return {}; } });
   ipcMain.handle('shotsMerge', (_e, o) => { try { return shotsMerge(o.from, o.to); } catch (e) { return { ok: false, err: String(e.message || e) }; } });
   ipcMain.handle('achWatch', async (_e, g) => { try { return await achWatch(g); } catch (e) { return { ok: false }; } });
