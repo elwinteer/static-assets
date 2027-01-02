@@ -20579,7 +20579,7 @@ function intro(){
       if(f.z>.6){const g=cx.createRadialGradient(px,py,0,px,py,r*2.6);g.addColorStop(0,'rgba(230,242,255,'+a+')');g.addColorStop(1,'rgba(230,242,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(px,py,r*2.6,0,6.3);cx.fill()}
       else{cx.fillStyle='rgba(225,238,255,'+a+')';cx.fillRect(px-r/2,py-r/2,r,r)}}
     requestAnimationFrame(loop)})();
-  function finish(){if(done)return;done=true;clearInterval(iv);sp.classList.add('out');app.classList.add('enter');setTimeout(()=>app.classList.remove('enter'),2400);setTimeout(()=>{try{const r=$('#h2r');if(r&&r.classList.contains('h2first')){r.classList.remove('h2first');void r.offsetWidth;r.classList.add('h2first');h2Fx()}}catch(e){}},350);setTimeout(()=>sp.remove(),1700)}
+  function finish(){if(done)return;done=true;clearInterval(iv);sp.classList.add('out');app.classList.add('enter');setTimeout(()=>app.classList.remove('enter'),2400);try{hqRe('h2first')}catch(e){}setTimeout(()=>sp.remove(),1700)}
   iv=setInterval(()=>{const k=Math.max(0,Math.min(1,(performance.now()-T0-2600)/3700)),e=1-Math.pow(1-k,2.2),b=$('#snp');if(b)b.style.width=(e*100)+'%';if(k>=1){clearInterval(iv);setTimeout(finish,600)}},40)}
 
 /* ---------- inicio ---------- */
@@ -24491,6 +24491,9 @@ setInterval(()=>{const r=$('#h2r.hqz');if(!r)return;const on=hqRun();r.querySele
 document.addEventListener('visibilitychange',()=>{const v=document.querySelectorAll('#h2r.hqz video');v.forEach(x=>hqRun()?x.play().catch(()=>{}):x.pause())});
 
 /* cambia el juego de fondo sin tocar el resto */
+/* repite la entrada: al terminar la animación de inicio y al volver a abrir la ventana después de un rato en segundo plano */
+function hqRe(c){const r=$('#h2r.hqz');if(!r||S.view!=='home'||hqNo())return;r.classList.remove('h2first','hqin','hqw');void r.offsetWidth;r.classList.add(c);const d=c==='h2first'?3400:2400;HQ.en=Date.now()+d;hqCu(r,c==='h2first'?1150:690);setTimeout(()=>{if(r.isConnected&&Date.now()>=HQ.en-60)r.classList.remove('h2first','hqin')},d)}
+document.addEventListener('visibilitychange',()=>{clearTimeout(HQ.hi);const r=$('#h2r.hqz');if(document.hidden){HQ.hi=setTimeout(()=>{const r=$('#h2r.hqz');if(r&&document.hidden&&!S.playing&&!hqNo())r.classList.add('hqw')},120000)}else if(r&&r.classList.contains('hqw')){hqSync();hqRe('hqin');r.classList.remove('hqw')}});
 /* los números de los datos suben hasta su valor mientras aparecen */
 function hqCu(r,dl){if(hqNo()||!r)return;r.querySelectorAll('.hqz-d b').forEach((b,i)=>{const n=b.firstChild;if(!n||n.nodeType!==3)return;const t=n.data,m=t.match(/^\d+/);if(!m||+m[0]<5)return;const v=+m[0],t0=performance.now()+dl+i*80,W=b.offsetWidth;b.style.minWidth=W+'px';n.data=t.replace(m[0],0);const f=q=>{if(!b.isConnected)return;const k=Math.max(0,Math.min(1,(q-t0)/850));n.data=k<1?t.replace(m[0],Math.round(v*(1-Math.pow(1-k,3)))):t;if(k<1)requestAnimationFrame(f);else b.style.minWidth=''};requestAnimationFrame(f)})}
 function hqTo(g){const r=$('#h2r.hqz');if(!r||!g||HQ.g===g.id)return;HQ.g=g.id;const bg=r.querySelector('.hqz-bg'),m=r.querySelector('.hqz-m'),o=m.querySelector('.hqz-i:not(.zo)'),no=hqNo();r.classList.remove('h2first','hqin');
@@ -24516,7 +24519,7 @@ Object.assign(A,{h2nopen:()=>{S.nwin=0;go('news')},h2to:a=>go(a.dataset.v),wdism
   if(old&&S.view==='home'){$('#view').replaceChildren(old);gh.remove();return r}
   document.body.classList.toggle('inh',S.view==='home');
   if(gh){if(hqNo()||S.view==='web'||S.view==='vault')gh.remove();else{old.removeAttribute('id');old.classList.remove('h2first','hqin');void gh.offsetWidth;gh.classList.add('zg');setTimeout(()=>gh.remove(),620)}}
-  if(S.view==='home'){clearTimeout(HQ.t);HQ.t=setTimeout(hqLive,900);const q=$('#h2r');hqFo(q);hqCu(q,q.classList.contains('h2first')?1000:690);const fin=()=>{if(!q.isConnected)return;if($('#splash')){setTimeout(fin,1500);return}q.classList.remove('h2first','hqin')};setTimeout(fin,q.classList.contains('h2first')?4200:2200)}
+  if(S.view==='home'){clearTimeout(HQ.t);HQ.t=setTimeout(hqLive,900);const q=$('#h2r');hqFo(q);if(!$('#splash'))hqCu(q,q.classList.contains('h2first')?1000:690);const fin=()=>{if(!q.isConnected)return;if($('#splash')||Date.now()<(HQ.en||0)){setTimeout(fin,700);return}q.classList.remove('h2first','hqin')};setTimeout(fin,q.classList.contains('h2first')?4200:2200)}
   return r}}
 /* menú lateral: el cuadrado blanco viaja de un ícono a otro */
 function sdMove(q){const s=$('.side'),a=s&&s.querySelector('.nav a.active');if(!s)return;let b=$('#sdi');if(!b){b=document.createElement('i');b.id='sdi';s.prepend(b);q=1}
@@ -25544,7 +25547,7 @@ body.inh #tbar{right:calc(154px + var(--amn,0)*36px)}body.inh #tbar .tb-r{positi
 @keyframes hqC1{from{opacity:0;transform:translate3d(0,calc(var(--u)*150),calc(var(--u)*-190)) rotateX(-34deg)}36%{opacity:1}to{opacity:1;transform:none}}@keyframes hqC2{from{opacity:0;transform:translate3d(calc(var(--u)*120),calc(var(--u)*70),calc(var(--u)*-160)) rotateY(30deg)}36%{opacity:1}to{opacity:1;transform:none}}@keyframes hqZo{from{transform:scale(1.34)}}@keyframes hqTx{from{opacity:0;transform:translate3d(0,calc(var(--u)*20),0)}}
 @keyframes hqFr{from{opacity:0;transform:translate3d(calc(var(--u)*70),0,0)}}@keyframes hqIm{from{opacity:0;transform:translate3d(calc(var(--u)*60),0,0) scale(.82)}}@keyframes hqNt{from{opacity:0;transform:translate3d(calc(var(--u)*38),0,0)}}
 .hqz-gr{perspective:1500px;perspective-origin:50% 20%}.hqz-c:first-child{transform-origin:50% 100%}.hqz-c+.hqz-c{transform-origin:100% 50%}
-.h2first{--z:.35s}.hqin{--z:.04s}
+#splash :is(.sn-st,.sn-pr){transition:opacity .48s ease-in,scale .6s cubic-bezier(.5,0,.8,.5)}#splash.out :is(.sn-st,.sn-pr){opacity:0}#splash.out .sn-st{scale:1.07}.h2first{--z:.5s}.hqin{--z:.04s}body:has(#splash:not(.out)) .hqz>*,.hqz.hqw>*{visibility:hidden}
 :is(.hqin,.h2first) .hqz-bg{animation:hqF .55s ease-out var(--z) both}:is(.hqin,.h2first) .hqz-a>img{animation:hqCam 1.9s cubic-bezier(.13,.82,.2,1) var(--z) both;will-change:transform}
 :is(.hqin,.h2first,.hqz-i.zn) .hqz-lg{animation:hqWp 1.05s cubic-bezier(.3,.7,.12,1) calc(var(--z,0s) + .2s) backwards}
 :is(.hqin,.h2first,.hqz-i.zn) .hqz-y>b{animation:hqLi .7s var(--e) calc(var(--z,0s) + .42s) backwards}:is(.hqin,.h2first,.hqz-i.zn) .hqz-y>span{animation:hqLi .8s var(--e) calc(var(--z,0s) + .54s) backwards}
