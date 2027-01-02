@@ -4888,7 +4888,16 @@ app.whenReady().then(() => {
   const scLog = (a, m) => { try { const f = path.join(app.getPath('userData'), 'score.log'); logAppend(f, new Date().toISOString() + ' ' + a + ' ' + m + '\n'); } catch (e) {} };
   ipcMain.handle('scoreGet', async (_e, o) => {
     try {
-      const app_ = String((o && o.app) || '').replace(/\D/g, ''); if (!app_) return { none: 1 };
+      let app_ = String((o && o.app) || '').replace(/\D/g, '');
+      if (!app_ && o && o.name) { /* juegos de otras tiendas: se busca el mismo título en Steam, solo si el nombre coincide exacto */
+        const k = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[™®©'’]/g, '').replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').replace(/\b(the|(game of the year|goty|definitive|enhanced|complete|special|deluxe|gold|ultimate|anniversary|premium|standard|digital)( edition)?|edition|windows|pc)\b/g, ' ').replace(/\s+/g, '');
+        const nm = k(o.name); if (nm.length < 2) return { none: 1 };
+        const q0 = await nfetch('https://store.steampowered.com/api/storesearch/?l=english&cc=us&term=' + encodeURIComponent(String(o.name).replace(/[™®©]/g, '').replace(/\(.*?\)/g, ' ').trim()));
+        if (!q0.ok) return { err: 'http' + q0.status };
+        const it = (((await q0.json()) || {}).items || []).find((x) => x.type === 'app' && k(x.name) === nm); if (!it) return { none: 1 };
+        app_ = String(it.id);
+      }
+      if (!app_) return { none: 1 };
       const r = await nfetch('https://store.steampowered.com/api/appdetails?appids=' + app_ + '&filters=metacritic');
       if (!r.ok) { scLog(app_, 'appdetails ' + r.status); return { err: 'http' + r.status }; }
       const j = await r.json(), d = j && j[app_] && j[app_].data, ms = d && d.metacritic && Number(d.metacritic.score);
