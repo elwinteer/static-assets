@@ -8487,8 +8487,6 @@ body:not(.light) .sv-chh{background:none!important;border-bottom:1px solid rgba(
 body:not(.light) .sv-chat{box-shadow:none!important}
 body:not(.light) .fr-send{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
 body:not(.light) .sv-fc.sel{background-image:none!important;background:rgba(255,255,255,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
-/* Nieve de fondo: detrás de todas las ventanas */
-#snow{z-index:1!important}
 /* Modo claro: Ajustes con separadores y negros suaves */
 body.light .set .sg .row,body.light .set .sgl{border-top:1px solid rgba(60,60,70,.1)!important}
 body.light .set .sg>.row:first-of-type,body.light .set .sg>.sgl:first-child,body.light .set .sg>.sgl:first-of-type{border-top:0!important}
@@ -9100,7 +9098,7 @@ function launchGame(g,sw){if(!sw)hcnt('play');
 const DEFA='#f2f2f5';
 const SW=[DEFA,'#8b5cf6','#6366f1','#d946ef','#38bdf8','#ef4444','#dc2626','#b91c1c','#f97316','#f59e0b','#10b981','#ec4899'];
 const TPRE=[['Monocromo',DEFA,'tint'],['Violeta clásico','#8b5cf6','violet'],['Rojo sangre','#ef4444','tint'],['Carmesí oscuro','#b91c1c','black'],['Fuego','#f97316','tint'],['Ámbar','#f59e0b','tint'],['Esmeralda','#10b981','tint'],['Océano','#0ea5e9','tint'],['Rosa neón','#ec4899','tint'],['Cyber','#facc15','black']];
-let ST={accent:DEFA,snow:true,dens:90,key:'',igid:'',igsec:'',useSgdb:false,log:{},sgdb:{},intro:true};
+let ST={accent:DEFA,snow:false,dens:90,key:'',igid:'',igsec:'',useSgdb:false,log:{},sgdb:{},intro:true};
 let G=SEED.map(g=>({...g}));
 try{const s=JSON.parse(localStorage.getItem('winteer2')||'null');if(s){Object.assign(ST,s.ST||{});if(s.G&&s.G.length)G=s.G}}catch(e){
   /* los datos no se pudieron leer: se guarda una copia intacta (para no pisarlos nunca) y se intenta recuperar desde las copias automáticas */
@@ -9151,7 +9149,9 @@ function vPurge(){const L=vL();if(!L||!L.g.length)return;try{if(ST.sgdb){L.x=L.x
 const GPUSH=g=>{if(vIs(g))return;G.push(g)};
 
 const UN=()=>ST.name||'Jugador',P_=(k,d)=>ST[k]===undefined?d:ST[k];
-function applyPrefs(){const b=document.body.classList;b.toggle('nokb',!P_('kb',true));const _m=ST.fxm||'lite';ST.perf=_m!=='full';b.toggle('perf',ST.perf);b.toggle('ultra',_m==='min');b.toggle('noamb',!P_('amb',true));b.toggle('nomo',!!P_('nomo',false));
+/* una sola vez: la nieve pasa a venir apagada y se olvidan los ajustes que se quitaron (pantalla de arranque, secciones del Inicio, barra lateral, diseño, esquinas, relieve y tarjetas) */
+function prefMig(){if(ST.prfV===2)return;ST.prfV=2;if(!['rain','stars','ember'].includes(ST.fxk)){ST.snow=false;delete ST.fxk}for(const k of ['start','hh','sbm','dsn','shd','cst','round'])delete ST[k]}
+function applyPrefs(){prefMig();const b=document.body.classList;b.toggle('nokb',!P_('kb',true));const _m=ST.fxm||'lite';ST.perf=_m!=='full';b.toggle('perf',ST.perf);b.toggle('ultra',_m==='min');b.toggle('noamb',!P_('amb',true));b.toggle('nomo',!!P_('nomo',false));
   document.documentElement.style.setProperty('--r',P_('round',30)+'px');document.body.style.zoom=P_('scale',1);
   const FN={round:'"Trebuchet MS","Segoe UI",sans-serif',serif:'Georgia,"Times New Roman",serif',ind:'Bahnschrift,"Segoe UI",sans-serif',mono:'"Cascadia Code",Consolas,monospace'};if(FN[ST.font])document.documentElement.style.setProperty('--font',FN[ST.font]);else document.documentElement.style.removeProperty('--font');
   const _dn=true;b.toggle('dsn',_dn);b.toggle('dsm',ST.dsn==='min'&&!b.contains('bpon'));try{dsnIcons(_dn)}catch(e){}b.toggle('sb-ico',ST.sbm==='ico'||_dn);try{document.querySelectorAll('.nav a').forEach(a=>{if(ST.sbm==='ico'||_dn){if(!a.title)a.title=a.textContent.trim()}else a.removeAttribute('title')})}catch(e){}b.toggle('sh-flat',ST.shd==='flat');b.toggle('sh-hi',ST.shd==='hi');WASP=+ST.asp||1;
@@ -10186,7 +10186,6 @@ function setPane(t){
       sR('Iniciar con Windows','Inicia WINTER automáticamente, en segundo plano, cada vez que se enciende el equipo. Requiere que el segundo plano esté activado.',sSw('bgstw',BGC.auto,'auto')),
       sR('Abrir el Modo consola con el mando','Permite abrir el Modo consola desde el control con el botón Guía, o presionando Atrás e Inicio durante un segundo, incluso con WINTER oculto.',sSw('bgstw',BGC.pad,'pad'))]:[]),
     sH('Pantalla'),
-    sR('Abrir WINTER en','Define la pantalla que se muestra al iniciar la aplicación.',segv('start',[['home','Inicio'],['games','Biblioteca']],ST.start||'home')),
     ...(N?[sR('Tamaño de la interfaz','Reduce el tamaño de la interfaz cuando los elementos se ven demasiado grandes o quedan cortados, por ejemplo en un televisor con la escala de Windows al 150 %.',segv0('uiz',[['1','Normal'],['.9','90%'],['.8','80%'],['.67','67%']],String(ST.uiz||1)))]:[]),
     ...(N&&BGC&&BGC.win?[sH('Capturas y clips'),sR('Capturas y clips',(BGC.stCap?'Permite realizar capturas de pantalla y grabar clips, y abrir la carpeta donde se guardan, tanto en los juegos de Steam como en los demás.':'Permite realizar capturas de pantalla y grabar clips, y abrir la carpeta donde se guardan, en los juegos que no pertenecen a Steam.'),`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2 g sm" data-a="shkeyset">Captura ${esc(BGC.shotKey||'F12')}</button><button class="b2 g sm" data-a="shkeyset" data-w="clip">Clip ${esc(BGC.clipKey||'F9')}</button><button class="b2 g sm" data-a="shfolder" data-id="">Abrir carpeta</button></div>`)]:[]),
     xr(/xoinst|xotog|xopt/),
@@ -10195,9 +10194,6 @@ function setPane(t){
     ...(N&&BGC&&BGC.win&&winteerNative.rmStatus?[sH('Jugar desde el celular'),'<div id="rmbox">'+rmHtml()+'</div>',(setTimeout(rmRefresh,60),'')]:[]),
     ...(N&&BGC&&BGC.win?[sR('Capturas, clips y overlay en juegos de Steam','Habilita las capturas, los clips y el overlay de WINTER también en los juegos de Steam, sin necesidad de migrarlos. No se recomienda su uso en juegos con sistema antitrampas.','<div style="display:flex;gap:8px;align-items:center"><button class="b2 g sm" data-a="stcaphelp">Cómo evitar choques</button><button class="sw '+(BGC.stCap?'on':'')+'" data-a="stcap"></button></div>')]:[]),
     ];
-const dsxSel=()=>{const cur=ST.dsn==='min'?'min':'new';
-  const mk=(v,t,d,pv)=>`<button class="dsx-c${cur===v?' on':''}" data-a="lkst" data-k="dsn" data-v="${v}" data-dsx="${v}"><span class="dsx-pv dsx-${v}"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i></span><span class="dsx-t">${t}<em class="dsx-ck"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></em></span><span class="dsx-d">${d}</span></button>`;
-  return `<div class="dsx"><div class="dsx-h"><b>Diseño de la interfaz</b><small>Define el aspecto general de WINTER. El cambio se aplica de inmediato.</small></div><div class="dsx-g">${mk('new','Diseño Predeterminado','Menú de íconos, pestañas laterales y efectos visuales.')}${mk('min','Diseño minimalista','Blanco y negro, sin efectos visuales y con transiciones suaves.')}</div></div>`};
 const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<button data-a="${act||'lkst'}" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
   const sRc=(a,b,c)=>sR(a,b,c).replace('class="row','class="row lkc');
   if(t==='look'){
@@ -10207,21 +10203,16 @@ const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<butto
     const sgs=(k,o,cv)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<button data-a="seg" data-k="${k}" data-v="${v}" class="${String(cv)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
     const tile=(on,att,cls,t)=>`<button class="lkn-t ${cls} ${on?'on':''}" ${att}><span class="lkn-pv"><i></i><i></i><i></i></span><b>${t}</b>${ck}</button>`;
     const opt=(on,att,t,d)=>`<button class="lk-o ${on?'on':''}" ${att}><b>${t}</b><small>${d}</small>${ck}</button>`;
-    return [dsxSel(),`<div class="lkn">
+    return [`<div class="lkn">
       ${card('Tema','Alterna entre el modo oscuro y el modo claro.',`<div class="lkn-tg">${tile(!lt,'data-a="theme" data-v="dark"','d','Oscuro')}${tile(lt,'data-a="theme" data-v="light"','l','Claro')}</div><div class="lkn-sw"><span>Cambio automático por horario<small>Aplica el modo claro de 8:00 a 19:00 y el oscuro durante el resto del día.</small></span><button class="sw ${ST.autoth?'on':''}" data-a="lkt" data-k="autoth"></button></div>`,2)}
       ${card('Rendimiento','Define la cantidad de efectos visuales y animaciones.',`<div class="lk-g2">${opt(cur==='lite','data-a="lkfx" data-v="lite"','Predeterminado','Incluye todos los efectos visuales, las partículas y las animaciones.')}${opt(cur==='min','data-a="lkfx" data-v="min"','Rendimiento','Reduce los efectos y las animaciones para optimizar el uso de recursos.')}</div>`,2)}
       <h4 class="shd lkn-s">Forma y estilo</h4>
-      ${card('Esquinas','Define el redondeo de los bordes de paneles y tarjetas.',sgs('round',[[30,'Suave'],[18,'Medio'],[6,'Recto']],P_('round',30)))}
-      ${card('Relieve','Ajusta las sombras, desde un estilo plano hasta uno más marcado.',seg('shd',[['flat','Plano'],['','Normal'],['hi','Dramático']],ST.shd||''))}
-      ${card('Tarjetas','Define el aspecto de las tarjetas: translúcido, opaco o solo contorno.',seg('cst',[['','Cristal'],['solid','Sólido'],['line','Contorno']],ST.cst||''),2)}
       ${card('Tipografía','Cambia la fuente de toda la interfaz.',seg('font',[['','Normal'],['round','Redonda'],['serif','Clásica'],['ind','Industrial'],['mono','Máquina']],ST.font||''),4)}
       <h4 class="shd lkn-s">Movimiento y sonido</h4>
-      ${card('Efecto de fondo','Partículas animadas que se muestran detrás de la interfaz.',seg('fxk',[['','Nieve'],['rain','Lluvia'],['stars','Estrellas'],['ember','Brasas'],['off','Ninguno']],ST.fxk||''),2)}
+      ${card('Efecto de partículas','Partículas animadas que se ven por encima de la interfaz. Aumentan el uso de recursos.',seg('fxk',[['off','Ninguno'],['','Nieve'],['rain','Lluvia'],['stars','Estrellas'],['ember','Brasas']],ST.snow?ST.fxk||'':'off'),2)}
       ${card('Animaciones','Ajusta la velocidad de las animaciones y transiciones.',seg('asp',[['0.7','Lenta'],['1','Normal'],['1.4','Rápida'],['2','Muy rápida']],ST.asp||'1'),2)}
       ${card('Sonidos de la interfaz','Reproduce un sonido breve al usar botones y menús.',seg('snd',[['','Apagado'],['soft','Suave'],['retro','Retro'],['fut','Futurista']],ST.snd||''),2)}
       <h4 class="shd lkn-s">Pantalla</h4>
-      ${card('Barra lateral','Alterna entre la barra completa y una versión con solo íconos.',seg('sbm',[['','Completa'],['ico','Solo íconos']],ST.sbm||''))}
-      ${card('Secciones del Inicio','Selecciona las secciones que se muestran en el Inicio.',`<div class="seg">${[['bib','Seguí jugando'],['nov','Novedades'],['ami','Amigos']].map(([k,l])=>`<button data-a="hhs" data-k="${k}" class="${(ST.hh||{})[k]?'':'on'}">${l}</button>`).join('')}</div>`,3)}
       <div class="lkn-c w4 lkn-rs"><div class="lkn-h"><b>Restablecer apariencia</b><small>Restaura los valores de fábrica de la apariencia. No modifica la biblioteca ni los datos guardados.</small></div><button class="b2 g" data-a="rsap">Restablecer</button></div>
     </div>`]}
   if(t==='avi')return [
@@ -10238,7 +10229,7 @@ const sg=(k,o,cur,act)=>`<div class="seg" data-k="${k}">${o.map(([v,l])=>`<butto
     sR('Xbox / Game Pass','Importa los juegos asociados a la cuenta de Microsoft. <span id="imp-xba"></span><span id="imp-xb"></span>','<div style="display:flex;gap:8px"><button class="b2" data-a="acct" data-s="xbox">Conectar</button><button class="b2 g" data-a="impstore" data-s="xbox">Instalados</button></div>'),
     sR('GOG','Sincroniza los logros de los juegos de GOG asociados a la cuenta. <span id="imp-goa"></span>','<button class="b2" data-a="acctgog">Conectar</button>'),
     sH('Información de los juegos'),
-    sR('Descargar datos','Obtiene las descripciones, las imágenes y las duraciones de los juegos. Normalmente se descargan de forma automática; desde aquí se puede forzar el proceso. <span id="ifp"></span><span id="sgp"></span><span id="hlp"></span>','<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2" data-a="infoall">Información</button><button class="b2" data-a="sgall">Arte</button><button class="b2" data-a="hltball">Duraciones</button><button class="b2" data-a="trldl">Tráilers</button><button class="b2 g" data-a="tgopen">Administrar tráilers</button></div>'),
+    sR('Descargar datos','Obtiene las descripciones, las imágenes y las duraciones de los juegos. Normalmente se descargan de forma automática; desde aquí se puede forzar el proceso. <span id="ifp"></span><span id="sgp"></span><span id="hlp"></span>','<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b2" data-a="infoall">Información</button><button class="b2" data-a="sgall">Arte</button><button class="b2" data-a="hltball">Duraciones</button></div>'),
     sR('Carpeta de Steam','Ruta de la instalación de Steam. Solo debe modificarse si Steam está instalado en una carpeta distinta de la predeterminada.',`<input class="txt" id="sdir" style="width:240px" value="${esc(ST.steamDir||'C:\\Program Files (x86)\\Steam')}">`),
     sH('Mantenimiento'),
     sR('Juegos duplicados',d?d+' juegos están repetidos entre tiendas. Permite elegir con cuál conservar cada uno.':'No se encontraron juegos repetidos.',`<button class="b2" data-a="dupopen" ${d?'':'disabled'}>Revisar</button>`),
@@ -10646,7 +10637,7 @@ const A={
   fmore:()=>{S.fmore=!S.fmore;fRef()},
   lqs:()=>lqSet(!$('#lhx').classList.contains('sr')),
   fopen:()=>{const p=$('#fpan'),b=$('#fbtn');if(!p)return;p.hidden=!p.hidden;b.classList.toggle('open',!p.hidden);if(!p.hidden){p.innerHTML=fPanel();const n=$('#fn');if(n)n.textContent=$('#list').querySelectorAll('.it').length}},
-  lkst:a=>{const k=a.dataset.k,v=a.dataset.v;if(v)ST[k]=k==='asp'?parseFloat(v):v;else delete ST[k];$$('.seg[data-k="'+k+'"] button').forEach(b=>b.classList.toggle('on',b===a));applyPrefs();if(k==='fxk')initSnow();if(k==='snd'){uiSnd('ck')}if(k==='sbm')setTimeout(moveInd,120);if(k==='dsn'){$$('.dsx-c').forEach(b=>b.classList.toggle('on',b===a));setTimeout(moveInd,120);try{const v=S.view;go(v)}catch(e){}}save()},
+  lkst:a=>{const k=a.dataset.k,v=a.dataset.v;if(v)ST[k]=k==='asp'?parseFloat(v):v;else delete ST[k];$$('.seg[data-k="'+k+'"] button').forEach(b=>b.classList.toggle('on',b===a));applyPrefs();if(k==='fxk'){ST.snow=v!=='off';initSnow()}if(k==='snd'){uiSnd('ck')}if(k==='sbm')setTimeout(moveInd,120);if(k==='dsn'){$$('.dsx-c').forEach(b=>b.classList.toggle('on',b===a));setTimeout(moveInd,120);try{const v=S.view;go(v)}catch(e){}}save()},
   lkt:a=>{const k=a.dataset.k;ST[k]=!ST[k];a.classList.toggle('on',!!ST[k]);if(k==='autoth')autoTheme();if(k==='gth'&&!ST[k]){GTH='';applyLook()}save()},
   hhs:a=>{const k=a.dataset.k,h=ST.hh=ST.hh||{};h[k]=h[k]?0:1;a.classList.toggle('on',!h[k]);save()},
   seg:a=>{const k=a.dataset.k;ST[k]=parseFloat(a.dataset.v);$$('.seg[data-k="'+k+'"] button').forEach(b=>b.classList.toggle('on',b===a));applyPrefs();save()},
@@ -10815,8 +10806,8 @@ function obStep(){if(W&&W.inline){cedRef();return}const e=$('#obs');if(!e)return
   else if(W.step===3)h=`<h2>Armá tu launcher</h2><p class="ob-sub">Lo básico para que se vea y se sienta como querés. Después hay más en Ajustes.</p>
    <label class="ob-l">Tema</label><div class="ob-th">${[['dark','Oscuro','Vidrio oscuro, el clásico',ST.dark!==false&&!ST.light],['light','Claro','Fondo claro de día',!!ST.light]].map(t=>`<button class="ob-tm ${t[3]?'on':''}" data-a="obth" data-v="${t[0]}"><i class="p-${t[0]}"></i><b>${t[1]}</b><small>${t[2]}</small></button>`).join('')}</div>
    ${sw('snow','Nieve','El efecto invierno de WINTER.')}
-   ${sg('round','Esquinas','Qué tan redondeado se ve todo.',[['Suave',30],['Medio',18],['Recto',6]],30)}${sg('scale','Tamaño','Agranda o achica la interfaz.',[['Compacto',0.9],['Normal',1],['Grande',1.1]],1)}
-   ${sg('fxm','Efectos visuales','Liviano es lo recomendado.',[['Completo','full'],['Liviano','lite'],['Mínimo','min']],'lite')}${sg('start','Al abrir, empezar en','Qué pantalla ves primero.',[['Inicio','home'],['Biblioteca','games']],'home')}`;
+   ${sg('scale','Tamaño','Agranda o achica la interfaz.',[['Compacto',0.9],['Normal',1],['Grande',1.1]],1)}
+   ${sg('fxm','Efectos visuales','Liviano es lo recomendado.',[['Completo','full'],['Liviano','lite'],['Mínimo','min']],'lite')}`;
   else if(W.step===4)h=`<h2>¿Qué tipo de jugador sos?</h2><p class="ob-sub">Elegí uno y los géneros que más te gustan.</p>
    <div class="ob-ty">${TYP.map(t=>`<button class="ob-tc ${d.type===t[0]?'on':''}" data-a="obtype" data-v="${t[0]}">${ic(t[2])}<b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div>
    <label class="ob-l">Géneros favoritos <small>(hasta 6)</small></label><div class="chips">${GENL.map(x=>`<button class="cp ${d.genres.includes(x)?'on':''}" data-a="obgen" data-v="${x}">${x}</button>`).join('')}</div>`;
@@ -13727,7 +13718,7 @@ Object.assign(A,{
  hprobe:a=>{const r=a.dataset.v,x=GA.find(g=>g[4]===r&&g[0]!=='first')||GA[0];hitoShow([x[0],'Aviso de prueba',x[2],x[3],r],()=>{})},
  wtog:a=>{ST.wtoast_on=ST.wtoast_on===false;a.classList.toggle('on',ST.wtoast_on!==false);save()},
  rsap:()=>modal(`<h3>¿Restablecer apariencia?</h3><p>Tema, color, redondeo, tamaño y efectos vuelven a los valores originales.</p><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="dorsap">Restablecer</button></div>`),
- dorsap:a=>{['dark','light','round','scale','amb','nomo','kb','perf','fxm','mqs','font','cst','fxk','sbm','dsn','asp','shd','autoth','hh','snd','gth'].forEach(k=>delete ST[k]);ST.accent=DEFA;ST.snow=true;ST.dens=90;a.closest('.modal').remove();try{setAccent(ST.accent)}catch(e){}applyTheme();applyPrefs();initSnow();save();toast('Apariencia restablecida');go('settings')},
+ dorsap:a=>{['dark','light','round','scale','amb','nomo','kb','perf','fxm','mqs','font','cst','fxk','sbm','dsn','asp','shd','autoth','hh','snd','gth'].forEach(k=>delete ST[k]);ST.accent=DEFA;ST.snow=false;ST.dens=90;a.closest('.modal').remove();try{setAccent(ST.accent)}catch(e){}applyTheme();applyPrefs();initSnow();save();toast('Apariencia restablecida');go('settings')},
  rshit:()=>modal(`<h3>¿Reiniciar hitos?</h3><p>Se borran los hitos ganados y se recalculan en silencio con tus datos actuales. No se pierde nada de tu biblioteca.</p><div class="bs"><button class="b2 g" data-a="close">Cancelar</button><button class="b2" data-a="dorshit">Reiniciar</button></div>`),
  dorshit:a=>{delete ST.gach;ST.hv=0;a.closest('.modal').remove();save();toast('Hitos reiniciados');go('settings')},
  hpop:a=>{ST.hpop=ST.hpop===false;a.classList.toggle('on',ST.hpop!==false);save()},
@@ -20441,30 +20432,26 @@ window.addEventListener('resize',()=>{moveInd();initSnow()});
 /* ---------- nieve ---------- */
 const cv=$('#snow'),cx=cv.getContext('2d');let fl=[],raf=0;
 let SNX=null,SNY=null;
-/* la nieve queda de fondo: no se dibuja sobre las ventanas (tarjetas, paneles, barras) */
-let SNR=[],SNT=0;const SNSEL='.gl,.stn,.hqz,.h2-hero,[class*="hero"],.h2-lib,.h2-c,.h2-c,.s3c,.s3t,.sv-ch,.sv-side,.sv-chat,.sv-fc,.sv-g>*,.libl,.detail,.nav,.wbv,.wbx>*,.panel,.card,.stack>*,.mq-c,.fr-bw,.tool,main>section,#fpan';
-function snErase(){const t=performance.now();if(t-SNT>350){SNT=t;SNR=[];try{const cr=cv.getBoundingClientRect();document.querySelectorAll(SNSEL).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<40||r.height<24||r.width>cr.width*.995&&r.height>cr.height*.995)return;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.2)return;SNR.push([r.left-cr.left,r.top-cr.top,r.width,r.height,parseFloat(cs.borderTopLeftRadius)||0])})}catch(e){}}
-  cx.save();cx.globalCompositeOperation='destination-out';cx.shadowBlur=0;cx.fillStyle='#000';for(const q of SNR){cx.beginPath();if(cx.roundRect)cx.roundRect(q[0],q[1],q[2],q[3],q[4]);else cx.rect(q[0],q[1],q[2],q[3]);cx.fill()}cx.restore()}
 /* copo ya dibujado con su brillo, en un lienzo chico (el brillo dibujado en cada cuadro era lo que más gastaba con el launcher quieto) */
 function snSpr(f,sk,sg){const c=document.createElement('canvas'),fm=SEA_K&&SEFE.includes(SEA_K)?1.5:1,px=(f.r*5+6)*fm,h=Math.ceil((sk==='w0'&&!sg?f.r:sk==='w3'?f.r*2.4:px*1.5)+f.r*3+3);c.width=c.height=h*2;const q=c.getContext('2d');q.fillStyle=`rgba(225,235,255,${f.o})`;q.shadowColor='rgba(165,216,255,.8)';q.shadowBlur=f.r*3;
   if(sk==='w0'&&!sg){q.beginPath();q.arc(h,h,f.r,0,6.3);q.fill()}else if(sk==='w3')q.fillRect(h,h,f.r*2.4,f.r*2.4);else{q.font=px+'px sans-serif';q.globalAlpha=f.o;q.fillText(sg||SNOWG[sk]||'●',h,h)}return c}
 function initSnow(){cancelAnimationFrame(raf);clearTimeout(initSnow.t);cx.__f='';SNX=null;const r=$('#app').getBoundingClientRect();cv.width=r.width;cv.height=r.height;cx.clearRect(0,0,cv.width,cv.height);
   if(!ST.snow||ST.fxk==='off'||document.body.classList.contains('ultra'))return;
   fl=Array.from({length:Math.round(ST.dens)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.2+.6,v:Math.random()*.8+.3,p:Math.random()*6.3,o:Math.random()*.5+.35}));
-  (function loop(t){if(document.body.classList.contains('cltapa')||document.body.classList.contains('wbcat')||document.querySelector('.shlb.cin')){initSnow.t=setTimeout(()=>{raf=requestAnimationFrame(loop)},400);return}if(document.body.classList.contains('wmopen')){snErase();raf=requestAnimationFrame(loop);return}cx.clearRect(0,0,cv.width,cv.height);
+  (function loop(t){if(document.body.classList.contains('cltapa')||document.body.classList.contains('wbcat')||document.querySelector('.shlb.cin')){initSnow.t=setTimeout(()=>{raf=requestAnimationFrame(loop)},400);return}if(document.body.classList.contains('wmopen')){raf=requestAnimationFrame(loop);return}cx.clearRect(0,0,cv.width,cv.height);
     const FK=ST.fxk;if(FK==='rain'||FK==='stars'||FK==='ember'){cx.shadowBlur=0;
       for(const f of fl){
         if(FK==='rain'){f.y+=f.v*14+6;f.x-=1.6;if(f.y>cv.height+20){f.y=-20;f.x=Math.random()*(cv.width+60)}cx.strokeStyle=`rgba(170,205,255,${f.o*.55})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo(f.x-2.2,f.y-14-f.r*3);cx.stroke()}
         else if(FK==='stars'){const a=.15+.85*Math.abs(Math.sin(t/900*f.v+f.p));cx.fillStyle=`rgba(235,240,255,${a*f.o*1.6})`;cx.beginPath();cx.arc(f.x,f.y,f.r*.7,0,6.3);cx.fill()}
         else{f.y-=f.v*1.1+.2;f.x+=Math.sin(t/900+f.p)*.5;if(f.y<-6){f.y=cv.height+6;f.x=Math.random()*cv.width}const a=Math.min(1,f.y/cv.height*1.6)*f.o;cx.fillStyle=`rgba(255,${130+Math.round(f.o*90)},60,${a})`;cx.shadowColor='rgba(255,140,50,.9)';cx.shadowBlur=f.r*4;cx.beginPath();cx.arc(f.x,f.y,f.r*.8,0,6.3);cx.fill();cx.shadowBlur=0}
-      }snErase();raf=requestAnimationFrame(loop);return}
+      }raf=requestAnimationFrame(loop);return}
     /* el estilo elegido se busca una vez por cuadro y el color de cada copo se arma una sola vez (antes se recalculaba por copo en cada cuadro y generaba basura de memoria constante) */
     const sk=rwSel('snow');
     /* posiciones en arreglos numéricos: moverlas ya no crea objetos nuevos en cada cuadro (menos trabajo del recolector de memoria) */
     if(!SNX||SNX.length!==fl.length){SNX=Float64Array.from(fl,f=>f.x);SNY=Float64Array.from(fl,f=>f.y)}
-    const ver=!document.body.classList.contains('inh')&&!document.body.classList.contains('bkn');cx.shadowBlur=0;for(let i=0,n=fl.length;i<n;i++){const f=fl[i];let x=SNX[i],y=SNY[i];y+=f.v;x+=Math.sin(t/1400+f.p)*.35;if(y>cv.height+4){y=-4;x=Math.random()*cv.width}SNX[i]=x;SNY[i]=y;
-      if(!ver)continue;const sg=sk==='w0'?SEAD(f):null,k=sk+(sg||'')+(SEA_K||'');if(f.sk!==k){f.sk=k;f.sp=snSpr(f,sk,sg)}const h=f.sp.width/2;if(sk==='w3')cx.drawImage(f.sp,Math.round(x)-h,Math.round(y)-h);else cx.drawImage(f.sp,x-h,y-h)}
-    if(ver)snErase();raf=requestAnimationFrame(loop)})(0)}
+    cx.shadowBlur=0;for(let i=0,n=fl.length;i<n;i++){const f=fl[i];let x=SNX[i],y=SNY[i];y+=f.v;x+=Math.sin(t/1400+f.p)*.35;if(y>cv.height+4){y=-4;x=Math.random()*cv.width}SNX[i]=x;SNY[i]=y;
+      const sg=sk==='w0'?SEAD(f):null,k=sk+(sg||'')+(SEA_K||'');if(f.sk!==k){f.sk=k;f.sp=snSpr(f,sk,sg)}const h=f.sp.width/2;if(sk==='w3')cx.drawImage(f.sp,Math.round(x)-h,Math.round(y)-h);else cx.drawImage(f.sp,x-h,y-h)}
+    raf=requestAnimationFrame(loop)})(0)}
 
 /* ---------- escaneo de Steam ---------- */
 let _idb;
@@ -22059,7 +22046,7 @@ Object.assign(A,{bpsndset:a=>{ST.bpSndS=a.dataset.v;save();a.parentNode.querySel
 /* ===/BPSS=== */
 setInterval(gpTick,45);
 /* ---------- arranque ---------- */
-Promise.race([loadArt(),new Promise(r=>setTimeout(r,2500))]).then(()=>{applyTheme();applyPrefs();go(ST.start==='games'?'games':'home');initSnow();intro();obBoot();hitoBoot();setTimeout(()=>{try{const n=wrapNew()[0];ST.wtoast=ST.wtoast||{};if(n&&ST.wtoast_on!==false&&!ST.wtoast[n.key]){ST.wtoast[n.key]=1;save();toast('Tenés un Wrapped nuevo. Mirá en Inicio')}}catch(e){}},7000);setTimeout(warmAll,600);});
+Promise.race([loadArt(),new Promise(r=>setTimeout(r,2500))]).then(()=>{applyTheme();applyPrefs();go('home');initSnow();intro();obBoot();hitoBoot();setTimeout(()=>{try{const n=wrapNew()[0];ST.wtoast=ST.wtoast||{};if(n&&ST.wtoast_on!==false&&!ST.wtoast[n.key]){ST.wtoast[n.key]=1;save();toast('Tenés un Wrapped nuevo. Mirá en Inicio')}}catch(e){}},7000);setTimeout(warmAll,600);});
 /* ===== AMIGOS (modo online liviano: Firestore por REST, sin cuentas) ===== */
 const FBC={key:'AIzaSyAtuOVtqa9awbvf_ba28Nrfe47jll2A-gU',pid:'elwinteer-6e4cd'};
 const fbKey=()=>ST.fbk||FBC.key,fbPid=()=>ST.fbp||FBC.pid;
@@ -24277,8 +24264,8 @@ function gTint(){try{if(!ST.gth||S.view!=='games'){if(GTH){GTH='';applyLook()}re
 const AJ={L:[],tab:'',tk:0},AJE='cubic-bezier(.16,.84,.24,1)';
 const AJN={'Segundo plano':'Seguir en segundo plano','Abrir el Modo consola con el mando':'Abrir el Modo consola con el mando','Capturas, clips y overlay en juegos de Steam':'Overlay en los juegos de Steam','Pausar el juego con el overlay abierto':'Pausar el juego al abrir el overlay','Trailers y música del Modo consola':'Tráilers y música','Trailer en el Inicio':'Tráiler en el Inicio','Volumen de hitos y logros':'Volumen','Sonido de mensajes':'Sonido','Cambio automático por horario':'Tema según el horario','Limpiar caché de imágenes':'Caché de imágenes','Restablecer apariencia':'Restablecer la apariencia'};
 /* en qué columna va cada ajuste; lo que no figura queda en la última */
-const AJG={gen:[['Ventana',/^(Segundo plano|Iniciar con|Abrir WINTER|Tamaño)/],['Durante el juego',/^(Capturas|Clips|Pausar|Abrir el Modo consola)/],['Cuenta y conexión',/./]],
- look:[['Estilo',/^(Diseño|Tema|Cambio automático|Tarjetas|Esquinas)/],['Efectos',/^(Relieve|Rendimiento|Efecto|Animaciones|Sonidos)/],['Interfaz',/./]],
+const AJG={gen:[['Ventana',/^(Segundo plano|Iniciar con|Tamaño)/],['Durante el juego',/^(Capturas|Clips|Pausar|Abrir el Modo consola)/],['Cuenta y conexión',/./]],
+ look:[['Estilo',/^(Tema|Cambio automático|Tipografía|Restablecer)/],['Efectos',/^(Rendimiento|Efecto)/],['Movimiento y sonido',/./]],
  avi:[['Hitos y logros',/hitos/i],['Mensajes de amigos',/./]],
  lib:[['Cuentas',/^(Steam|Epic|Xbox|GOG)/],['Datos de los juegos',/^(Descargar|Carpeta)/],['Mantenimiento',/./]],
  mando:[['Control',/^(Centro|Teclado|Mando|Protector)/],['Sonido y tráilers',/^(Volumen|Estilo|Trailer)/],['Fondo',/./]],
@@ -24447,16 +24434,16 @@ function hqInfo(g){const now=S.playing&&S.playing.id===g.id,lt=lastTs(g),pg=hqPg
   const sc=(ST.sc||{})[g.id];if(!now&&sc&&sc.s!=null&&(sc.src==='m'||sc.src==='u'))D.splice(h>0?D.length:0,0,sc.src==='m'?['Metacritic',sc.s+' de 100']:['Reseñas en Steam',sc.s+' % positivas']);
   return `<div class="hqz-i" data-g="${esc(g.id)}"><div class="hqz-lg"><img src="${art.logo(g)}" data-txt="${esc(g.name)}" alt="${esc(g.name)}"></div>${now?'<p class="hqz-y"><b>Jugando ahora</b></p>':day?`<p class="hqz-y"><b>Juego del día</b><span>${jdWhy(g)}</span></p>`:lt?'<p class="hqz-y"><b>Seguí jugando</b></p>':''}<div class="hqz-b"><button class="hqz-pl" data-a="${cp&&!now?'hplay':'open'}" data-id="${esc(g.id)}">${cp&&!now?HQI.pl+'Jugar':'Ver ficha'}</button>${D.slice(0,4).map(x=>`<span class="hqz-d">${x[0]}${x[2]?x[1]:`<b>${x[1]}</b>`}</span>`).join('')}</div></div>`}
 /* lo último jugado: uno grande y dos chicos */
-function hqSg(){if((ST.hh||{}).bib)return '';let L=mqList().filter(g=>jdOk(g)&&g.id!==HQ.g&&lastTs(g)>0),t=(ST.jd||{}).id===HQ.g||S.playing?'Seguí jugando':'Jugado recientemente';if(L.length<3){const s=new Set(L.map(g=>g.id));L=L.concat([...G].filter(g=>jdOk(g)&&g.id!==HQ.g&&!s.has(g.id)&&(g.hours||0)>0).sort((a,b)=>lastTs(b)-lastTs(a)))}if(!L.length){t='Para empezar';L=jdPool().map(x=>x.g).filter(g=>g.id!==HQ.g)}L=L.slice(0,3);if(!L.length)return '';
+function hqSg(){let L=mqList().filter(g=>jdOk(g)&&g.id!==HQ.g&&lastTs(g)>0),t=(ST.jd||{}).id===HQ.g||S.playing?'Seguí jugando':'Jugado recientemente';if(L.length<3){const s=new Set(L.map(g=>g.id));L=L.concat([...G].filter(g=>jdOk(g)&&g.id!==HQ.g&&!s.has(g.id)&&(g.hours||0)>0).sort((a,b)=>lastTs(b)-lastTs(a)))}if(!L.length){t='Para empezar';L=jdPool().map(x=>x.g).filter(g=>g.id!==HQ.g)}L=L.slice(0,3);if(!L.length)return '';
   const rj=(()=>{try{return rjList().length}catch(e){return 0}})(),rc=(()=>{try{return s3RecNew().length}catch(e){return 0}})(),x7=(()=>{try{return !!x7Pill()}catch(e){return false}})();
   return `<header><h3>${t}</h3><nav>${rc?`<button data-a="recgo">${rc===1?'Récord roto':rc+' récords rotos'}</button>`:''}${x7?'<button data-a="x7ask">Preguntar</button>':''}${rj?`<button data-a="x8rj" title="Juegos terminados hace tiempo que valen la pena volver a jugar">Rejugar ${rj}</button>`:''}<button data-a="go" data-v="games">Ver todos</button></nav></header><div class="hqz-gr n${L.length}">${L.map((g,i)=>{const pg=hqPg(g),cp=canPlay(g)&&!lostG(g),h=g.hours||0;return `<div class="hqz-c" style="--i:${i}" data-a="open" data-id="${esc(g.id)}" role="button" tabindex="0"><img src="${bkSrc(g)}" data-fb="${art.wide(g)}" alt=""><span><b>${esc(g.name)}</b><small>${lastTs(g)?hqCap(hqAgo(lastTs(g)))+(h>0?', '+(h>=1?hqHr(h)+' jugadas':Math.max(1,Math.round(h*60))+' min jugados'):''):'Sin jugar'}</small></span>${cp?`<button data-a="hplay" data-id="${esc(g.id)}" title="Jugar" aria-label="Jugar ${esc(g.name)}">${HQI.pl}</button>`:''}${pg>0&&pg<100?`<i class="hqz-pb"><u style="--w:${pg}%"></u></i>`:''}</div>`}).join('')}</div>`}
 /* novedades; cuando hay un Wrapped listo va primero */
-function hqNv(){if((ST.hh||{}).nov)return '';const w=wrapNew()[0],N=newsItems().filter(x=>!vIs(x.g)).slice(0,w?3:4),wg=w&&(hqWrapTop(w)||HQ.g&&gm(HQ.g)),R=[];
+function hqNv(){const w=wrapNew()[0],N=newsItems().filter(x=>!vIs(x.g)).slice(0,w?3:4),wg=w&&(hqWrapTop(w)||HQ.g&&gm(HQ.g)),R=[];
   if(w)R.push(`<button class="hqz-n" data-a="wplay" data-id="${esc(w.key)}">${wg?`<img src="${art.hero(wg)}" data-fb="${art.wide(wg)}" alt="">`:''}<span><b>Tu ${w.q?QN[w.q]+' ':'año '}${w.y}</b><small>La película está lista</small></span></button>`);
   N.forEach(x=>R.push(`<button class="hqz-n" data-a="h2nopen"><img src="${art.hero(x.g)}" data-fb="${art.wide(x.g)}" alt=""><span><b>${esc(x.te||x.t)}</b><small>${esc(x.g.name)}, ${hqAgo(x.d*1000)}</small></span></button>`));
   return `<header><h3>Novedades</h3><nav><button data-a="h2nopen">Ver todas</button></nav></header><div class="hqz-nl">${R.length?R.map((x,i)=>x.replace('class="hqz-n"',`class="hqz-n" style="--i:${i}"`)).join(''):'<p>Las noticias de los juegos de la biblioteca van a aparecer acá.</p>'}</div>`}
 /* amigos: primero los que están en línea */
-function hqAm(){document.body.style.setProperty('--amn',0);if((ST.hh||{}).ami)return '';try{const f=FR();return f.list.map(c=>[c,f.c[c]]).filter(x=>x[1]&&!x[1].gone).sort((a,b)=>(frOnl(b[1])?1:0)-(frOnl(a[1])?1:0)||(b[1].seen||0)-(a[1].seen||0)).slice(0,4).map(([c,d],i,L)=>{const o=frOnl(d);if(!i)document.body.style.setProperty('--amn',L.length);return `<button class="${o?'on':''}" style="--i:${i}" data-a="hqfr" data-id="${esc(c)}" aria-label="${esc(d.name)}"><span class="av">${frAv(d,(FRM[c]||{}).d,28)}</span>${o?'<i></i>':''}${hqAt(c,d,o)}</button>`}).join('')}catch(e){return ''}}
+function hqAm(){document.body.style.setProperty('--amn',0);try{const f=FR();return f.list.map(c=>[c,f.c[c]]).filter(x=>x[1]&&!x[1].gone).sort((a,b)=>(frOnl(b[1])?1:0)-(frOnl(a[1])?1:0)||(b[1].seen||0)-(a[1].seen||0)).slice(0,4).map(([c,d],i,L)=>{const o=frOnl(d);if(!i)document.body.style.setProperty('--amn',L.length);return `<button class="${o?'on':''}" style="--i:${i}" data-a="hqfr" data-id="${esc(c)}" aria-label="${esc(d.name)}"><span class="av">${frAv(d,(FRM[c]||{}).d,28)}</span>${o?'<i></i>':''}${hqAt(c,d,o)}</button>`}).join('')}catch(e){return ''}}
 /* tarjeta que se abre sobre un amigo: el arte de lo que está jugando (o de lo último que jugó), quién es y desde cuándo */
 function hqAt(c,d,o){const now=o&&!d.ic&&d.now||'',la=o?null:(ST.frAct||[]).find(e=>e.c===c),n=now||(la&&la.g)||'',m=n?svGm(n,0):null,im=m&&art.hero(m),fb=m&&art.wide(m),st=o?(d.ic?'En llamada':'En línea'):d.seen?hqCap(frAgo(d.seen)):'Desconectado',mi=now&&d.na?Math.floor((nowS()-d.na)/6e4):0,du=mi>=60?Math.floor(mi/60)+' h'+(mi%60?' '+mi%60+' min':''):mi>0?mi+' min':'';
   return `<span class="tt${im?' ar':''}${o?'':' of'}">${im?`<img class="bg" src="${im}" data-fb="${fb}" alt="">`:''}<span class="ro"><span class="pi">${frAv(d,(FRM[c]||{}).d,44)}</span><span class="tx"><b>${esc(d.name)}</b><small>${now?'Jugando '+esc(now):esc(st)+(la?', jugó '+esc(la.g):'')}</small></span>${du?`<em>${du}</em>`:''}</span></span>`}
@@ -25557,7 +25544,6 @@ body.inh #tbar{right:calc(154px + var(--amn,0)*36px)}body.inh #tbar .tb-r{positi
 .itw{display:flex;gap:calc(var(--u)*38);font-size:calc(var(--u)*92);font-weight:280;line-height:1.1;letter-spacing:0}.itw span{display:block;opacity:0;will-change:transform,opacity}.nx .itw span{animation:sxL 1.5s cubic-bezier(.16,.84,.24,1) calc(2.55s + var(--d)*.12s) both}@keyframes sxL{from{opacity:0;filter:blur(12px);transform:translate3d(calc(var(--o)*26px),16px,0)}50%{filter:blur(0)}to{opacity:1;filter:blur(0);transform:none}}
 #splash .itx p{margin:calc(var(--u)*30) 0 0;font-size:calc(var(--u)*21);font-weight:400;color:rgba(255,255,255,.62);opacity:0}#splash .itx p b{font-weight:640;color:#fff}#splash.nx .itx p{animation:sxP .8s cubic-bezier(.16,.84,.24,1) 3.5s both}@keyframes sxP{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
 #splash.nx.out .itx{transform-origin:50% -60%;animation:sxO .5s cubic-bezier(.5,0,.9,.5) both}@keyframes sxO{to{opacity:0;transform:scale(1.5)}}
-body:is(.inh,.bkn) #snow{opacity:0!important}
 body:is(.nomo,.ultra) :is(.hqz,.hqz-gh,#sdi),body:is(.nomo,.ultra) .hqz *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.hqz,.hqz *,#sdi,.side>*,.side>*>*{animation:none!important;transition:none!important}}
 </style>
